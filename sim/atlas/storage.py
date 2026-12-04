@@ -1,5 +1,6 @@
 """Portable append-only journals and bounded, incremental JSON import."""
 from collections import defaultdict, Counter
+import base64
 import json
 import math
 import os
@@ -7,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import time
+import zlib
 from .analysis import sid, ratio
 from .cases import FIXED, FLAGS, HIDDEN, MAP_AXES, LAYOUTS, FAMILIES, case
 from .design import digest,wire
@@ -168,6 +170,9 @@ class Journal:
 
     def append(self,obj):
         blob=(wire(obj)+"\n").encode("utf-8")
+        return self.write_line(blob)
+
+    def write_line(self,blob):
         if len(blob)>=ROTATE:
             raise ValueError("one result exceeds the journal limit")
         if self.size+len(blob)>=ROTATE:
@@ -177,6 +182,51 @@ class Journal:
             f.write(blob)
         self.size+=len(blob)
         return len(blob)
+
+class FullJournal(Journal):
+    """Keep unusually long auction transcripts without exceeding a shard's limit."""
+    def append(self,obj):
+        blob=(wire(obj)+"\n").encode("utf-8")
+        if len(blob)<ROTATE:
+            return self.write_line(blob)
+        key={k:obj[k] for k in ("plan","unit","machine")}
+        key["encoding"]="zlib-base64"
+        size=(ROTATE-len(wire(key))-96)*3//4
+        if size<1:
+            raise ValueError("journal limit too small for a full-record header")
+        payload=zlib.compress(blob)
+        count=(len(payload)+size-1)//size
+        written=0
+        for i in range(count):
+            part=base64.b64encode(payload[i*size:(i+1)*size]).decode("ascii")
+            written+=super().append(key|dict(part=i,parts=count,data=part))
+        return written
+
+def full_records(folder):
+    """Yield complete logical matches from a local full journal in write order."""
+    pending=[]
+    identity=None
+    for path in sorted(folder.glob("rows-????????.jsonl")):
+        with path.open(encoding="utf-8") as file:
+            for line in file:
+                if not line.endswith("\n"):
+                    break
+                row=json.loads(line)
+                if row.get("encoding")!="zlib-base64":
+                    pending=[]
+                    identity=None
+                    yield row
+                    continue
+                key=(row["plan"],row["unit"],row["machine"],row["parts"])
+                if row["part"]==0:
+                    pending=[]
+                    identity=key
+                if key==identity and row["part"]==len(pending):
+                    pending.append(base64.b64decode(row["data"],validate=True))
+                    if len(pending)==row["parts"]:
+                        yield json.loads(zlib.decompress(b"".join(pending)))
+                        pending=[]
+                        identity=None
 
 class Pool:
     def __init__(self):

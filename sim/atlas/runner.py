@@ -13,7 +13,7 @@ from .cases import ROOT
 from .design import digest,seed,wire
 from .match import simulate
 from .plans import SHARES,make_context,make_plan
-from .storage import (BOOT,PLAN_LIMIT,Journal,Pool,NewFormat,atomic,bounded_json,extra_case,filename,folders,free_full)
+from .storage import (BOOT,PLAN_LIMIT,Journal,FullJournal,Pool,NewFormat,atomic,bounded_json,extra_case,filename,folders,free_full)
 
 def utc():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -48,7 +48,7 @@ class Runner:
         self.args=args
         self.data=args.data_dir.resolve()
         self.compact=Journal(self.data)
-        self.full=Journal(Path(str(self.data)+"-full"))
+        self.full=FullJournal(Path(str(self.data)+"-full"))
         self.machine=args.machine or socket.gethostname()
         self.role="helper" if args.helper else "leader"
         self.key=str(args.case_seed if args.case_seed is not None else (seed(self.machine) if args.helper else 20261204))
@@ -160,7 +160,8 @@ class Runner:
                    units_done_all=len(done),units_total=total,matches=sum(self.here.values()),
                    matches_per_second=round(self.speed(),4),updated=utc(),plan=pid,coverage=cover,
                    full_tier="writing" if self.full_ok else "paused below 5 GB free",
-                   conflicts=len(self.pool.conflicts),quarantined=sorted(self.pool.bad),complete=finished,
+                   conflicts=len(self.pool.conflicts),conflict_units=sorted(self.pool.conflicts,key=str)[-10:],
+                   quarantined=sorted(self.pool.bad),complete=finished,
                    compact_bytes_session=self.compact_bytes,full_bytes_session=self.full_bytes,
                    stage_seconds=dict(self.stage_seconds),stage_matches=dict(self.orders_played))
         atomic(self.data/"status.json",stats)

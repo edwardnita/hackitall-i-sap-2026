@@ -4,18 +4,19 @@ from collections import Counter,defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import cProfile
 import json
+import multiprocessing
 from pathlib import Path
 import pstats
 from statistics import mean
 import time
 
 from .analysis import region
-from .cases import case, FIXED, cached_map, field_for_case
+from .cases import case, FIXED, FAMILIES, FLAGS, cached_map, field_for_case
 from .design import digest, seed, stratum, wire
 from .genome import ANCHORS,OPTIONS,anchor
 from .match import simulate,decode_scores,METRICS
 from .plans import CENTER_SPEC,gene
-from .storage import Journal,free_full
+from .storage import Journal,FullJournal,free_full
 from .pressure import PROFILES
 from ..tournament import play
 
@@ -41,6 +42,34 @@ def proof_jobs(kind):
             yield CENTER_SPEC,c|dict(field="pressure",cell=[cell//16,cell//4%4,cell%4],
                                      layout=("uniform","mixed","concentrated")[i//64%3],index=i%192,pressure_seed="envelope",
                                      profile=PROFILES[i//192])
+    elif kind=="hybrids":
+        for i in range(128):
+            c=case("portable hybrids",i,("weak","pressure","blind","mixed")[i%4])
+            settings=c["settings"]|dict(playingTicks=50,auctionStrategy=("ZONE_PARALLEL","SEQUENTIAL")[i%2])
+            if i%3==0:
+                settings.update({k:True for k in FLAGS})
+                c["mark"]="varied"
+            yield random_gene("portable hybrids",i),c|dict(shape="robustness",settings=settings)
+    elif kind=="crossmap":
+        families=(*sorted(FAMILIES),"sampled")
+        for panel in range(2*len(families)):
+            family=families[panel%len(families)]
+            # A common known map for each set of 64 interventions. Choose
+            # odd indices so the sampled family has its full parameter draw.
+            i=2*panel+1
+            map_key=("held-out pressure maps",panel)
+            c=case(map_key,i,sunday=True)
+            while c["mark"]!="known":
+                i+=2*len(families)
+                c=case(map_key,i,sunday=True)
+            params=c["params"] if family=="sampled" else {"outposts_per_team":2.}
+            for step in range(64):
+                j=panel*64+step
+                level=stratum(("held-out pressure cells",panel),step,64)
+                yield CENTER_SPEC,c|dict(family=family,params=params,index=j,
+                    cell=[level//16,level//4%4,level%4],
+                    layout=("uniform","mixed","concentrated")[stratum("held-out layouts",j,3)],
+                    profile=PROFILES[stratum("held-out funding",j,len(PROFILES))])
     elif kind=="parity":
         for i in range(50):
             c=case("parity",i,("mixed","blind","weak")[i%3],sunday=True)
@@ -60,15 +89,15 @@ def job(task):
         assert expected==[(r["team"],r["net_worth"]) for r in full["teams"]]
     return compact,full
 
-def run_proof(kind,destination):
+def run_proof(kind,destination,start_method=None):
     if destination.exists() or Path(str(destination)+"-full").exists():
         raise ValueError("use a fresh trial directory")
     compact=Journal(destination)
-    full=Journal(Path(str(destination)+"-full"))
+    full=FullJournal(Path(str(destination)+"-full"))
     started=time.monotonic()
     jobs=list(proof_jobs(kind))
     pid=digest(kind,jobs)[:16]
-    with ProcessPoolExecutor(8) as pool:
+    with ProcessPoolExecutor(8,mp_context=multiprocessing.get_context(start_method)) as pool:
         for i,(r,f) in enumerate(pool.map(job,[(kind,s,c) for s,c in jobs],chunksize=1)):
             f.update(plan=pid,unit=i,machine="build")
             if free_full(full.path):
@@ -139,8 +168,9 @@ def map_proof(destination):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind",choices=("anchors","parity","envelope","widen","cashflow","profile","maps"))
+    parser.add_argument("kind",choices=("anchors","parity","envelope","widen","cashflow","crossmap","hybrids","profile","maps"))
     parser.add_argument("destination",type=Path)
+    parser.add_argument("--start-method",choices=("spawn","fork"))
     args=parser.parse_args()
     if args.kind=="maps":
         map_proof(args.destination)
@@ -150,7 +180,7 @@ def main():
         with args.destination.open("w",encoding="utf-8") as f:
             pstats.Stats(p,stream=f).strip_dirs().sort_stats("tottime").print_stats(30)
     else:
-        run_proof(args.kind,args.destination)
+        run_proof(args.kind,args.destination,args.start_method)
 
 if __name__=="__main__":
     main()

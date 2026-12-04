@@ -25,6 +25,10 @@ def main():
         return 0
     if not math.isfinite(args.hours) or args.hours<=0 or args.workers<1:
         parser.error("hours and workers must be positive")
+    if args.machine is not None and not (1<=len(args.machine)<=128 and args.machine.isprintable()):
+        parser.error("machine name must have 1–128 printable characters")
+    if args.case_seed is not None and len(args.case_seed)>128:
+        parser.error("case seed is limited to 128 characters")
     from .runner import run as start
     return start(args)
 

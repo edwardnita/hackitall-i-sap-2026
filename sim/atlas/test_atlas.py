@@ -16,7 +16,7 @@ from .genome import GeneBot,OPTIONS
 from .match import simulate,encode_scores,decode_scores,METRICS
 from .plans import CENTER_SPEC,make_plan,make_context,screens,factorial
 from .runner import ordered_units
-from .storage import Pool,Journal,ROTATE,NewFormat,atomic,filename,valid_plan
+from .storage import Pool,Journal,FullJournal,full_records,ROTATE,NewFormat,atomic,filename,valid_plan
 
 
 def little_case(i):
@@ -185,10 +185,37 @@ class AtlasTests(unittest.TestCase):
 
     def test_classification(self):
         rows=[dict(case={"map_seed":i},scores=[9000 if i else -9001,1,0],ratio=2) for i in range(3)]
-        self.assertEqual(series(rows),[3,3,3])
+        self.assertEqual(series(rows),[3])
         self.assertEqual(metrics(rows)["dnq"],1)
         self.assertEqual(series(rows[:2]),[])
         self.assertEqual(surviving([]),{k:list(v) for k,v in OPTIONS.items()})
+
+    def test_long_full_transcript(self):
+        from .design import digest
+        with TemporaryDirectory() as tmp, patch("sim.atlas.storage.ROTATE",1400):
+            folder=Path(tmp)
+            j=FullJournal(folder)
+            full=dict(plan="trial",unit=2,machine="build",timeline=[digest(i) for i in range(180)])
+            j.append(full)
+            shards=list(folder.glob("rows-*.jsonl"))
+            self.assertGreater(len(shards),1)
+            self.assertTrue(all(f.stat().st_size<1400 for f in shards))
+            self.assertEqual(list(full_records(folder)),[full])
+
+    def test_paired_championship_panel(self):
+        ctx=make_context(4,[],"panel")
+        p=make_plan(4,0,320,"panel","leader",ctx,[],[],None)
+        appearances=[]
+        for si,ci,_ in p["units"][2::10]:
+            c=p["cases"][ci]
+            appearances.append((p["specs"][si],c))
+        for k in range(16):
+            self.assertEqual(appearances[k][1],appearances[k+16][1])
+        for start in range(0,16,4):
+            cases=[c for _,c in appearances[start:start+4]]
+            self.assertEqual([x["mark"] for x in cases],["known"]*3+["varied"])
+            self.assertEqual(len({x["map_seed"] for x in cases}),4)
+            self.assertEqual(len({(x["roster_seed"],x["teams"],x["absent"]) for x in cases}),1)
 
 if __name__=="__main__":
     unittest.main()

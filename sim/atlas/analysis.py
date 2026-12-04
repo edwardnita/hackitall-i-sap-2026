@@ -49,7 +49,8 @@ def series(samples, *, normalized=False):
         if len(rows)<3:
             continue
         # Cyclic triples over a seeded ordering. The overlapping draws are dependent.
-        for i in range(len(rows)):
+        # With exactly three maps every rotation is the same competition.
+        for i in range(1 if len(rows)==3 else len(rows)):
             triple = [rows[(i+j)%len(rows)]["scores"] for j in range(3)]
             result = [(any(v<0 for v in seat),-sum(map(worth,seat))) for seat in zip(*triple)]
             beaten_by=sum(s<result[0] for s in result[1:])
@@ -137,10 +138,34 @@ def surviving(rows):
     return result
 
 
+@lru_cache(maxsize=16384)
+def wholesale_reference(family,map_seed,teams,params):
+    from .cases import cached_map
+    suppliers=cached_map(family,map_seed,teams,params)[0]["suppliers"]
+    # Only public list prices and the prior elasticity enter the valuation.
+    return 3*mean(d["pricePerUnit"] for d in suppliers)
+
+
+VALUE_TERMS=("intercept","sites","customers/500","shelf/1000","capacity/10000","cash/100000",
+             "neighbours/10","customers × cash","cheapest drill share","cheapest price/25",
+             "potential margin","margin × startup funding","margin × shelf cover","margin × cheap capacity",
+             "margin / (1 + neighbours)","mean close / starting cash","cannot fund two units")
+
 def features(m,c):
+    from .design import wire
+    ref=wholesale_reference(c["family"],c["map_seed"],c["teams"],wire(c["params"]))
+    demand=1.5*m[10]
+    cost=m[19]
+    wallet=c["settings"]["startingBalance"]-m[8]
+    # At midpoint price, optimal gross profit per customer is proportional to
+    # (R-cost)^2 / (4R). Both 500 and 1.5 are priors, never the hidden setting.
+    margin=500*demand*max(0,ref-cost)**2/(4*ref)/1e6
+    funding=wallet/max(1,wallet+3*demand*cost)
     return [1.,m[9],m[10]/500,m[11]/1000,m[12]/10000,(c["settings"]["startingBalance"]-m[8])/100000,
             m[4]/10,m[10]/500*(c["settings"]["startingBalance"]-m[8])/100000,
-            m[18]/max(1,m[12]),m[19]/25]
+            m[18]/max(1,m[12]),cost/25,margin,margin*funding,
+            margin*min(1,m[11]/max(1,demand)),margin*min(1,m[18]/max(1,demand)),
+            margin/(1+m[4]),m[0]/c["settings"]["startingBalance"],int(wallet<=2*cost)]
 
 def fit_value(rows):
     rows=list({(r["s"],r["cid"]):r for r in rows}.values())
@@ -149,7 +174,7 @@ def fit_value(rows):
         c = r["case"]
         sample = features(r["m"],c),worth(r["scores"][0])/1e6
         (test if c["map_seed"]%5==0 else train).append(sample)
-    n = 10
+    n = len(VALUE_TERMS)
     if len(train)<n or not test:
         return None
     normal = [[sum(x[i]*x[j] for x,_ in train)+(.1 if i==j else 0) for j in range(n)]
@@ -212,9 +237,13 @@ def conditional_trials(rows):
     return result
 
 
-def choose(rows):
+def auction_disqualifications(rows):
+    return {r["s"] for r in rows if r["auction"] and r["m"][9]==0
+            and not r["case"]["settings"]["publicStoreVisibility"]}
+
+def choose(rows, auction_failures=()):
     rows=[r for r in rows if not r["case"]["settings"]["publicStoreVisibility"]]
-    failures={r["s"] for r in rows if r["scores"][0]<0 or worth(r["scores"][0])==0}
+    failures=set(auction_failures)|{r["s"] for r in rows if r["scores"][0]<0 or worth(r["scores"][0])==0}
     support={region(r) for r in rows if r["case"]["field"]!="pressure" and r["case"]["mark"]=="known"}
     eligible=[r for r in rows if r["stage"]==4] or rows
     groups=defaultdict(lambda:defaultdict(dict))

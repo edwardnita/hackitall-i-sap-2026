@@ -3,8 +3,8 @@ from collections import Counter, defaultdict
 from itertools import product
 from math import log, sqrt
 from statistics import mean
-from .analysis import (choose, contest_regret, conditional_trials, fit_value, guard, interval, metrics, predict, rank_candidates,
-                       region, series, sid, stratum_key, surviving, worth)
+from .analysis import (auction_disqualifications, choose, contest_regret, conditional_trials, fit_value, guard, interval, metrics, predict, rank_candidates,
+                       region, series, sid, stratum_key, surviving, worth, VALUE_TERMS)
 from .cases import FLAGS,HIDDEN,MAP_AXES,ROOT,FIXED,FAMILIES,cached_map
 from .design import wire
 from .genome import BLOCKS,OPTIONS,RANGES,CENTER,numeric_decisions
@@ -235,7 +235,8 @@ def write_report(dirs,in_dir,destination=None):
     all_rows=pool.resolved()
     rows=[r for r in all_rows if not r["auction"]]
     auction=[r for r in all_rows if r["auction"]]
-    ratio_leader,ranking,regrets,failures=choose(rows)
+    auction_failures=auction_disqualifications(auction)
+    ratio_leader,ranking,regrets,failures=choose(rows,auction_failures)
     chosen,contests=contest_regret(rows,failures)
     rules=conditional_trials(rows)
     if chosen:
@@ -252,6 +253,7 @@ def write_report(dirs,in_dir,destination=None):
            "",f"Three-round choice: **{chosen or 'insufficient comparable competitions'}**. Paired ratio leader: **{ratio_leader or 'insufficient evidence'}**. "
            "Coverage, paired regret and competition sample sizes below determine how much weight to give it."]
     lines.extend(["",f"The shared request bucket refused {sum(r['m'][17] for r in all_rows):,} focal-team operations across these units."])
+    lines.extend(["",f"Auction-only trials observed {len(auction_failures):,} distinct settings that missed qualification with public store visibility off. These settings are excluded from the choice."])
     table(lines,"Pooled contributions",("Machine","Distinct units credited"),sorted(machines.items()))
     if pool.conflicts:
         table(lines,"Conflicting submissions",("Plan","Unit","Machines"),
@@ -331,6 +333,24 @@ def write_report(dirs,in_dir,destination=None):
         data.append((cell,sum(map(len,items.values())),best,decimal(means[best]),decimal(means.get(chosen)),
                      decimal(max(0,1-means[best]))))
     table(lines,"Measured pressure map",("Auction, drills, retail","Rounds","Best observed","Mean / best rival","Choice / rival","Best shortfall"),data)
+    control_cells={r["cid"]:region(r) for r in rows if r["case"]["field"]=="pressure" and r["spec"]=={"genes":{}}}
+    paired_pressure=defaultdict(lambda:defaultdict(dict))
+    for r in rows:
+        if r["case"]["mark"]=="known" and r["cid"] in control_cells:
+            paired_pressure[control_cells[r["cid"]]][r["s"]][r["cid"]]=r["ratio"]
+    comparisons=[]
+    for cell,items in sorted(paired_pressure.items()):
+        cohort=common_cohort(items)
+        if not cohort:
+            continue
+        scores,matched=cohort
+        best=max(scores,key=scores.get)
+        comparisons.append((cell,matched,len(scores),best,decimal(scores[best]),decimal(scores.get(chosen)),
+                            decimal(max(0,1-scores[best]))))
+    table(lines,"Common-case pressure comparison",("Centre-measured region","Shared cases","Compared strategies","Best on shared cases",
+           "Best / rival","Choice / rival","Best shortfall"),comparisons)
+    lines+=["","The first map groups each player by what it experienced. Buying different sites can change that region. "
+            "The common-case map assigns a region using the centre on the same case and compares a shared cohort of challengers."]
     lines+=["","Auction bins use closing prices at 3%, 15% and 40% of starting cash. Drill bins use remaining list-price capacity at 85%, 55% and 20%. "
             "Retail bins use the cheapest neighbouring quote at 90%, 65% and 35% of reservation. Empty neighbourhoods occupy the lowest retail bin."]
     values,mixes,shares,n,response,errors=population([r for r in rows if r["case"]["mark"]=="known"])
@@ -347,8 +367,11 @@ def write_report(dirs,in_dir,destination=None):
     if model:
         lines+=[f"Ridge fit on {model['train']} rounds across {model['train_maps']} maps. On {model['test']} rounds across {model['test_maps']} held-out maps, mean absolute error "
                 f"{model['mae']:,.0f} credits, R² {decimal(model['r2'])}.",
-                "", "Weights in millions of credits for intercept, sites, customers/500, shelf/1000, capacity/10000, cash/100000, "
-                "neighbours/10, customers × cash, cheapest-drill capacity share and cheapest list/25: "+", ".join(decimal(v) for v in model["beta"])+"."]
+                "", "The valuation uses public wholesale prices, a 500-tick prior and demand of 1.5 per customer."]
+        table(lines,"Auction value coefficients",("Observable term","Weight in millions of credits"),
+              [(label,decimal(v)) for label,v in zip(VALUE_TERMS,model["beta"])])
+        if (model["r2"] or 0)<=0:
+            lines+=["","The held-out fit fails to improve on a constant mean. Its cap losses are diagnostics. Full-match confirmation samples the cap range independently of these predictions."]
     else:
         lines+=["Insufficient independent training and evaluation maps."]
     candidates=defaultdict(list)
@@ -381,8 +404,13 @@ def write_report(dirs,in_dir,destination=None):
            if len({x[1] for x in v})>1 for best in [min(v)]])
     lines+=["","Cap is the configured cash ceiling before slot, affordability and qualification adjustments. "
             "Hindsight compares the sampled settings against the same rivals on the same map. It uses out-of-sample-checked predictions."]
+    groups=sensitivity_groups(rows)
     table(lines,"Map and hidden-setting sensitivity",("Dimension","Range","Comparable strategies","Common known or varied cases","Leading strategy","Leader ratio"),
-          sensitivity(rows))
+          sensitivity(groups))
+    table(lines,"Changes in the leading strategy",("Dimension","First range","First winner","Paired cases","Ratio gain",
+          "Second range","Second winner","Paired cases","Ratio gain"),choice_changes(groups))
+    lines+=["","A change requires the two strategies to exchange the lead on common cases in each range, with both paired gains above the noise threshold. "
+            "Several settings vary together. These associations do not isolate the effect of changing one rule."]
     table(lines,"Calibrating the pressure fields",("Resident strategy","Uniform-resident matches","Measured cells","Reached by pressure fields"),
           calibration(rows))
     table(lines,"Observable switch rules",("Rule strategy","If observed during play","Use option","Known triplets","Varied triplets","Gain vs base","Gain vs always on","Both gains exceed noise"),
@@ -406,7 +434,7 @@ def auction_losses(cases,specs):
     return [(s,specs[s],v) for s,v in sorted(loss.items(),key=lambda a:mean(a[1])) if "fine" in specs[s]]
 
 
-def sensitivity(rows):
+def sensitivity_groups(rows):
     groups=defaultdict(lambda:defaultdict(dict))
     observed={}
     for r in rows:
@@ -432,6 +460,11 @@ def sensitivity(rows):
             lower=max((n for n in edges if n<=value),default=0)
             upper=next((str(n) for n in edges if n>value),"∞")
             groups[f"measured map {name} ({c['mark']})",f"[{lower}, {upper})"][r["s"]][r["cid"]]=r["ratio"]
+        if c["mark"]=="known":
+            for name in ("demandPerCustomer","maxContractDurationFraction","playingTicks","auctionRoundDurationSeconds"):
+                groups[name+" (known)",c["settings"][name]][r["s"]][r["cid"]]=r["ratio"]
+            for name in ("seat","absent"):
+                groups[name+" (known)",c[name]][r["s"]][r["cid"]]=r["ratio"]
         if c["mark"]=="varied":
             for k,(lo,hi) in HIDDEN.items():
                 cut=(lo+hi)/2
@@ -446,23 +479,49 @@ def sensitivity(rows):
                 cut=(lo+hi)/2
                 tag=("<" if c["params"][k]<cut else "≥")+decimal(cut,2)
                 groups["map "+k,tag][r["s"]][r["cid"]]=r["ratio"]
+    return groups
+
+def common_cohort(group):
+    by_case=defaultdict(dict)
+    for s,values in group.items():
+        for cid,v in values.items():
+            by_case[cid][s]=v
+    cohorts=defaultdict(list)
+    for vals in by_case.values():
+        if len(vals)>=2:
+            cohorts[tuple(sorted(vals))].append(vals)
+    if cohorts:
+        contestants,data=max(cohorts.items(),key=lambda a:(len(a[1]),len(a[0]),a[0]))
+        return {s:mean(v[s] for v in data) for s in contestants},len(data)
+
+def sensitivity(groups):
     for (name,tag),g in sorted(groups.items(),key=lambda x:str(x[0])):
-        by_case=defaultdict(dict)
-        for s,values in g.items():
-            for cid,v in values.items():
-                by_case[cid][s]=v
-        # Compare equally exposed competitors in the largest common cohort.
-        cohorts=defaultdict(list)
-        for vals in by_case.values():
-            if len(vals)>=2:
-                cohorts[tuple(sorted(vals))].append(vals)
-        if cohorts:
-            contestants,data=max(cohorts.items(),key=lambda a:(len(a[1]),len(a[0])))
-            scores={s:mean(v[s] for v in data) for s in contestants}
+        cohort=common_cohort(g)
+        if cohort:
+            scores,n=cohort
             best=max(scores,key=scores.get)
-            yield name,tag,len(contestants),len(data),best,decimal(scores[best])
+            yield name,tag,len(scores),n,best,decimal(scores[best])
         else:
             yield name,tag,0,0,"—","—"
+
+def choice_changes(groups):
+    from itertools import combinations
+    contenders=defaultdict(list)
+    for name,tag,_,n,best,_ in sensitivity(groups):
+        if n>=3:
+            contenders[name].append((tag,best))
+    for name,bands in contenders.items():
+        for (lower,a),(upper,b) in combinations(bands,2):
+            if a==b:
+                continue
+            margins=[]
+            for band,first,second in ((lower,a,b),(upper,b,a)):
+                data=groups[name,band]
+                left,right=data.get(first,{}),data.get(second,{})
+                margins.append([left[c]-right[c] for c in sorted(left.keys() & right.keys())])
+            if all(len(x)>=3 and mean(x)>interval(x) for x in margins):
+                x,y=margins
+                yield name,lower,a,len(x),decimal(mean(x)),upper,b,len(y),decimal(mean(y))
 
 def calibration(rows):
     cells={region(r) for r in rows if r["case"]["field"]=="pressure"}

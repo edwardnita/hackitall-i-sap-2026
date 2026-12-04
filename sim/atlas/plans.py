@@ -3,13 +3,13 @@ from collections import Counter,defaultdict
 from itertools import combinations, product
 from math import gcd,prod
 from statistics import mean
-from .analysis import choose,contest_regret,fit_value,predict,rank_candidates,sid,surviving,interval
+from .analysis import auction_disqualifications,choose,contest_regret,fit_value,predict,rank_candidates,sid,surviving,interval
 from .cases import FIXED, case
 from .design import digest, seed, stratum, wire
 from .genome import BLOCKS, CENTER, OPTIONS, anchor
 from .refine import proposals, split_genome
 
-FORMAT = 3
+FORMAT = 4
 SHARES = (.18,.22,.12,.40,.08)
 BACKGROUNDS = ("mixed","blind","weak","pressure")
 CENTER_SPEC = {"genes":{}}
@@ -81,6 +81,9 @@ def varied_behaviors(rows, n):
 def make_context(stage,rows,key,breadth=40):
     known = [r for r in rows if r["case"]["mark"]=="known" and not r["auction"]]
     genes = [r for r in known if "fixed" not in r["spec"]]
+    disqualified=auction_disqualifications(rows)
+    if stage>=3:
+        genes=[r for r in genes if r["s"] not in disqualified]
     ranked = ranking(genes)
     base = ranked[0] if ranked else CENTER_SPEC
     options = surviving(genes) if stage>=2 else OPTIONS
@@ -105,7 +108,7 @@ def make_context(stage,rows,key,breadth=40):
         from .conditions import nominated_rules
         ranked=ranking([r for r in genes if r["stage"]==4])
         full=[r for r in rows if not r["auction"]]
-        ratio_best,_,_,failures=choose(full)
+        ratio_best,_,_,failures=choose(full,disqualified)
         contest_best,_=contest_regret(full,failures)
         priority={k:i for i,k in enumerate(dict.fromkeys([contest_best,ratio_best])) if k}
         selected=sorted(ranked or ctx["finalists"],key=lambda s:priority.get(sid(s),3))[:4]
@@ -174,13 +177,15 @@ def make_plan(stage, ext, budget, key, leader, ctx, prior, rows, parent):
         candidates=racing(raced) or [base]
     if kind=="confirmation":
         model=fit_value([r for r in rows if not r["auction"]])
+        predictive=model is not None and (model["r2"] or 0)>0
         predictions=defaultdict(list)
         auction_cases=defaultdict(list)
         auction_specs={}
+        disqualified=auction_disqualifications(rows)
         for r in rows:
-            if r["auction"]:
+            if r["auction"] and r["s"] not in disqualified:
                 k=r["s"]
-                value=predict(model,r["m"],r["case"]) if model else r["m"][10]
+                value=predict(model,r["m"],r["case"]) if predictive else r["m"][10]
                 auction_cases[r["cid"]].append((k,value))
                 auction_specs[k]=r["spec"]
         for samples in auction_cases.values():
@@ -190,11 +195,16 @@ def make_plan(stage, ext, budget, key, leader, ctx, prior, rows, parent):
             for k,v in samples:
                 predictions[k].append(best-v)
         front=sorted(predictions,key=lambda k:(mean(predictions[k]),-len(predictions[k]),k))
-        candidates=[base]+[auction_specs[k] for k in front[:10]]
+        if not predictive:
+            # A failed holdout gives no basis for ranking cap trials. Confirm
+            # settings across the first-cap range with actual trading instead.
+            eligible=sorted(auction_specs,key=lambda k:(auction_specs[k].get("fine",{}).get("first_cap",0),k))
+            front=[eligible[i*(len(eligible)-1)//9] for i in range(10)] if eligible else []
+        candidates=[base]+[auction_specs[k] for k in dict.fromkeys(front[:10])]
     auction_neighbors=[]
     if kind=="auction" and ext>1:
         model=fit_value([r for r in rows if not r["auction"]])
-        if model:
+        if model and (model["r2"] or 0)>0:
             coarse=defaultdict(list)
             for r in rows:
                 if r["auction"] and "fine" in r["spec"]:
@@ -316,7 +326,24 @@ def make_plan(stage, ext, budget, key, leader, ctx, prior, rows, parent):
                 s=registry[population_ids[idx]]
                 case_no=epoch
                 if channel==2:
-                    c=normal(14000+case_no,("mixed","weak","blind","hostile")[case_no%4])
+                    # In a short run finish paired three-round contests for a
+                    # few challengers before widening to every benchmark.
+                    tour,arm=divmod(group,16*len(population_ids))
+                    challenger,leg=divmod(arm,16)
+                    field_index,round_index=divmod(leg,4)
+                    field=("mixed","blind","weak","hostile")[field_index]
+                    panel=14000+64*tour+16*field_index
+                    band="varied" if round_index==3 else "known"
+                    sample=[baseline_case(panel+j,field) for j in range(12)]
+                    # Twelve consecutive indices include at least three of
+                    # both marks. The focal and all challengers share the map.
+                    eligible_maps=[x for x in sample if x["mark"]==band]
+                    c=eligible_maps[0 if round_index==3 else round_index]
+                    c=c|{"roster_seed":sample[0]["roster_seed"],"absent":sample[0]["absent"]}
+                    # Keep team count stable across a championship.
+                    if c["shape"]!="sunday":
+                        c=case(key,c["index"],field,sunday=True)|{"roster_seed":c["roster_seed"],"absent":c["absent"]}
+                    s=registry[population_ids[challenger]]
                 else:
                     c=case(key,15000+case_no,"population",sunday=True)
                     roster=case_no//3
