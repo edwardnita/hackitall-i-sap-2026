@@ -74,7 +74,8 @@ if [ ! -f "$S/pc-ready.ok" ] && [ ! -f "$S/pc-ready.failed" ]; then
       if [ -z "$why" ]; then
         # the PC's conditions, as closely as this machine can imitate them: no kit folder, spawned processes
         extra=""; case "$help" in *--start-method*) extra="--start-method spawn" ;; esac
-        rm -rf logs/pc-check; mkdir -p logs/pc-check
+        rm -rf logs/pc-check; mkdir -p logs/pc-check/in
+        case "$help" in *--in-dir*) extra="$extra --in-dir logs/pc-check/in" ;; esac
         # shellcheck disable=SC2086
         if ! SPICE_NO_KIT=1 timeout --kill-after=30 900 python3 -m sim.atlas run --hours 0.03 --workers 2 \
              --data-dir logs/pc-check/data --case-seed 99 $extra > logs/pc-check/run.log 2>&1; then
@@ -87,7 +88,17 @@ if [ ! -f "$S/pc-ready.ok" ] && [ ! -f "$S/pc-ready.failed" ]; then
         touch "$S/pc-ready.failed"; say "pc-ready: not ready for the PC: $why"
         tell "The atlas is built and running on the server, but not ready for the Windows PC yet. Open the chat so I fix it."
       else
-        printf '{"ready": "%s", "extra_args": []}\n' "$(date '+%F %T')" > pc-atlas.ready
+        # Helper mode (the PC follows the server's plan and the work rebalances) needs both the atlas's --helper
+        # and a transport that really reaches GitHub. Without them the PC computes its own cases, as before.
+        args='[]'; mode="its own cases"
+        if case "$help" in *--helper*) true ;; *) false ;; esac && [ -f tools/atlas_sync.py ] \
+           && [ "$(cat logs/codex-atlas-sync.done 2>/dev/null)" = 0 ] \
+           && timeout 300 python3 tools/atlas_sync.py once --data-dir data/atlas --machine server >> "$S/pc-ready.log" 2>&1 \
+           && [ -n "$(timeout 60 git ls-remote origin refs/heads/machine/server 2>/dev/null)" ]; then
+          args='["--helper"]'; mode="helper of the server's run"
+        fi
+        say "pc-ready: the PC will run as: $mode"
+        printf '{"ready": "%s", "extra_args": %s}\n' "$(date '+%F %T')" "$args" > pc-atlas.ready
         n=0; until bash tools/save.sh "Atlas ready for the Windows PC" >> "$S/pc-ready.log" 2>&1 || [ $n -ge 5 ]; do n=$((n+1)); sleep 60; done
         if git diff --quiet origin/main -- pc-atlas.ready 2>/dev/null && git cat-file -e origin/main:pc-atlas.ready 2>/dev/null; then
           touch "$S/pc-ready.ok"; say "pc-ready: atlas published for the PC"

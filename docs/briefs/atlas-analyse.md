@@ -14,9 +14,9 @@ HackItAll SAP 2026, game **The Spice Rush**. An unattended run of `python3 -m si
    - what the atlas could not answer and what would change the choice (hidden settings, network delay, visibility of rivals).
 4. Register the chosen genome as policy `ours_atlas` (a fixed-gene `GeneBot`, plus the condition rules), and run the train gauntlet with `ours_atlas` and with the current `ours` as challenger (`python3 -m sim.gauntlet sim/experiments/gauntlet_train.json --workers 8 --challenger ...`), then the holdout once for both. Put both scoreboards in the report and in a new notebook entry "Atlas, run 1". Do not replace `sim/policies/ours.py`: the defender cycles decide which rules move over, on the gauntlet.
 
-## More data from a second machine
+## More data from other machines
 
-The owner's Windows PC may have computed more cases for the same strategies (other maps and game seeds). If `data/atlas-from-pc/` exists and holds results, pool it: `python3 -m sim.atlas report --data-dir data/atlas --data-dir data/atlas-from-pc`, and say in the report how many matches came from each machine and whether the two disagree on any choice. If it does not exist, go on without it; the strategist pools it later.
+The owner's Windows PC (and possibly a rented server) may have worked on the same run: their copies are under `data/atlas-in/<machine>/` (see section 6 of `docs/briefs/atlas-build.md`). `report` pools them by default. Say in the report how many matches came from each machine, check that the machines agree where they played the same units (a disagreement means a platform difference: report it and trust the server's rows), and go on without them if there are none.
 
 ## Rules for you
 

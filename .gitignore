@@ -4,3 +4,7 @@ __pycache__/
 logs/
 .arena/*/data/
 .arena/*/logs/
+# other machines' atlas data arrives on the machine/* branches (tools/atlas_sync.py), not on main
+data/atlas-in/
+data/atlas-pc/
+data/atlas-t*/
