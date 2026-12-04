@@ -393,3 +393,9 @@ Astra v2 stays as `ours` on the strength of its Sunday P10. The Sunday mean gap 
 - The five together gained 430,011 per round at kit defaults and 629,281 with public prices and receipts. [Registered combination](../../sim/policies/edge_refinance_portfolio.py)
 - Against seven twin-and-ladder rivals the five returned -79,158 per round relative to v2 and made 28/36 pitch cutoffs. Frozen v2 made 33/36.
 - Archived Java replay matched 34,618 fields over 142 ticks. The venue bid latency remains unmeasured. [Source checks and timing fixture](../../sim/edge_hunt.py)
+
+## Strategy atlas build · 4 December 2026
+
+- The Sunday benchmark ran 200 full matches in 79.21 seconds with eight workers (2.525 matches/s). On 20 paired maps apiece, the gene settings for `ours`, `blind_astra`, `blind_sol`, `blind_opus` and `reference` reproduced the original final worth of every seat. Players received a 500-tick prior while the actual horizon varied.
+- On one common calibration map, the PressureBot fields reached the measured region and scalar pressure ranges of all 67 fixed policies and 12 sampled genomes. Across calibration, fresh-map surveys and targeted trials, all 64 coarse combinations of closing price, available drill capacity and neighbouring retail price occurred. Reaching a cell establishes feasibility. Estimating payoffs there requires paired repeats. [Build measurements and coverage](atlas-build-report.md)
+- The release proof ran all five stages in 892.6 seconds with 772 full matches and 272 auction-only trials. Only four population-stage comparisons had three distinct maps. Held-out auction-value R² was −0.252 on 25 maps and 0.643 on a separate 31-map split. The run did not establish a contest winner. [Paired results and field regret](atlas-tables.md)

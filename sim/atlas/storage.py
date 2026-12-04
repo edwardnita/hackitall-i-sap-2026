@@ -83,7 +83,9 @@ def valid_case(c):
         return False
     settings=c["settings"]
     if set(c)-{"seed","roster_seed","map_seed","teams","family","params","shape","settings","mark","seat","field",
-              "absent","index","cell","layout","rivals","refine","pressure_seed","auction_grid","profile","target_cell"}:
+              "absent","index","cell","layout","rivals","refine","pressure_seed","auction_grid","profile","target_cell","allocation"}:
+        return False
+    if "allocation" in c and ("target_cell" not in c or c["allocation"]!=c["target_cell"]):
         return False
     if "target_cell" in c and not (c["field"]=="pressure" and isinstance(c["target_cell"],list)
             and len(c["target_cell"])==3 and all(type(n)==int and 0<=n<4 for n in c["target_cell"])):

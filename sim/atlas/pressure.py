@@ -17,7 +17,7 @@ CATEGORIES = dict(lots=("early","best","late","hot","random"), bid=("high","step
                   shelf=("full","intermittent"), cancel=(False,True))
 
 
-def parameters(key, index, cell, layout, seat, count, refine=None, profile=None):
+def parameters(key, index, cell, layout, seat, count, refine=None, profile=None, allocation=None):
     a,d,z = cell
     if layout=="uniform":
         seat=0
@@ -93,6 +93,20 @@ def parameters(key, index, cell, layout, seat, count, refine=None, profile=None)
             values["hold"] *= (.3,1.,1.7)[seat%3]
         if layout=="concentrated":
             values["drills"]="busy"
+    if allocation is not None:
+        # A low quote need only come from one neighbour. The remainder of
+        # the field can finance long-lived bookings through profitable sales.
+        a,d,z=allocation
+        wallet=((.001,.05),(.06,.17),(.20,.52),(.68,.95))[a]
+        book=((.02,.16),(.30,.66),(.80,1.35),(1.6,3.2))[d]
+        quote_band=((.91,.99),(.67,.84),(.37,.61),(.04,.29))[z]
+        values.update(profile="separate_roles",wanted=2,basis="cash",lots="early",bid="high",
+                      cash=draw((key,"auction wallet"),index,*wallet),drills="spread",when="open",
+                      shelf="full",cancel=True,premium=0,free_share=1,demand=12,
+                      hold=draw((key,"field booking"),index,*book)/max(1,count),shield=False,drain=False,
+                      price=draw((key,"retail quote"),index,*quote_band),movement="fixed",
+                      funded_price=(.95,.80,.72,.68)[z],retail_role=seat%3 if layout!="uniform" else -1,
+                      role_offset=seed(key,index,"shop role")%3)
     if refine:
         axis,parent,steps=refine
         low,high,geometric=PARAMS[axis]
@@ -234,10 +248,14 @@ class DirectPressure(Model):
         for s in stores:
             sid,stock = s["storeId"],s["usedShelfSpace"]
             # The reference-to-cost interval plus the sub-cost part is scale independent.
-            price = self.cost*.05 + (self.R-self.cost*.05)*p["price"]
+            seller=p.get("retail_role",0)
+            if seller==-1:
+                seller=(sid+p["role_offset"])%3
+            price_fraction=p["price"] if seller==0 else p.get("funded_price",p["price"])
+            price = self.cost*.05 + (self.R-self.cost*.05)*price_fraction
             funded=p.get("profile","independent")!="independent"
             incoming=sum(c["quantityPerTick"] for c in live if c["storeId"]==sid and c["status"]=="ACTIVE")
-            if funded and p["profile"]!="service" and p["price"]>=.7 and stock+incoming==0:
+            if funded and p["profile"] not in ("service","separate_roles") and p["price"]>=.7 and stock+incoming==0:
                 price=1000000
             if p.get("shield") and (not (stock+incoming) or p["shelf"]=="intermittent"):
                 price=1000000
@@ -306,6 +324,8 @@ class DirectPressure(Model):
                 duration=max(2,min(duration,19-tick%40))
             demand = sum(self.population[z]/max(1,len(self.members[z])) for z in self.zones[s["storeName"]])*self.demand
             target = min(self.capacity*p["hold"]/len(stores),demand*p["demand"])
+            if p["profile"]=="separate_roles" and seller==0 and price<self.cost:
+                target=min(target,.15*demand)
             if funded and not cash:
                 continue
             need = max(0,ceil(target)-active.get(sid,0))

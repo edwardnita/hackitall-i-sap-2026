@@ -155,7 +155,7 @@ def field_for_case(c, strategy):
     rivals = []
     for seat in range(2,n+1):
         if c["field"]=="pressure":
-            p = parameters(c.get("pressure_seed",game_seed),c["index"],c["cell"],c["layout"],seat-2,n-1,c.get("refine"),c.get("profile"))
+            p = parameters(c.get("pressure_seed",game_seed),c["index"],c["cell"],c["layout"],seat-2,n-1,c.get("refine"),c.get("profile"),c.get("allocation"))
             if "auction_grid" in c:
                 p.update(cash=c["auction_grid"]/100,basis="cash",grid_cap=True)
             rivals.append(dict(policy="pressure",params=dict(params=p,seed=stable_seed("private decisions",game_seed,seat))))

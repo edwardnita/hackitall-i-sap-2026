@@ -231,7 +231,7 @@ class AtlasTests(unittest.TestCase):
         self.assertTrue(stress_field({"field":"invasion","rivals":[{"fixed":"anti_queue@manifest"}]}))
 
     def test_paired_ranking_and_guard(self):
-        from .analysis import auction_disqualifications,rank_candidates
+        from .analysis import auction_disqualifications,behavior_labels,rank_candidates
         c=case("controls",0,"mixed",sunday=True)|{"mark":"known"}
         sample=dict(case=c,cid="shared",spec={"genes":{"rating":"none"}},scores=[10,20],ratio=.5)
         rows=[sample|dict(s="a"),sample|dict(s="b",ratio=.6),sample|dict(s="unpaired",cid="solo",ratio=2)]
@@ -239,6 +239,8 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(ranked,["b","a","unpaired"])
         c["settings"]["publicStoreVisibility"]=False
         self.assertEqual(auction_disqualifications([dict(case=c,s="failed",auction=True,m=[0]*20)]),{"failed"})
+        aliases=behavior_labels([{"s":sid(CENTER_SPEC),"spec":CENTER_SPEC},{"s":"ours","spec":{"fixed":"ours"}}])
+        self.assertEqual(len(set(aliases.values())),1)
 
     def test_measured_pressure_extension_keeps_its_pair(self):
         from .refine import pressure_evidence,target_pressure_case

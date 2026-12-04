@@ -1,7 +1,9 @@
 """One leader, opportunistic helpers, and passive exchange through copied directories."""
 from collections import Counter,deque
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 from datetime import datetime,timezone
+from itertools import cycle
 import multiprocessing as mp
 import os
 from pathlib import Path
@@ -311,11 +313,30 @@ class Runner:
                 self.extra_index[p["id"]]=idx+self.args.workers
         return 0
 
+class PoolGroup:
+    """Keep each Windows executor below its native wait-handle limit."""
+    def __init__(self,slots):
+        self.slots=slots
+
+    def map(self,func,items,chunksize=1):
+        pending=[executor.submit(func,item) for executor,item in zip(cycle(self.slots),items)]
+        return (future.result() for future in pending)
+
+
 def run(args):
     runner=Runner(args)
     method=args.start_method or ("spawn" if os.name=="nt" or __import__("sys").platform=="darwin" else "fork")
     try:
-        with ProcessPoolExecutor(args.workers,mp_context=mp.get_context(method)) as executor:
+        context=mp.get_context(method)
+        with ExitStack() as stack:
+            limit=61 if os.name=="nt" else args.workers
+            slots=[]
+            for start in range(0,args.workers,limit):
+                size=min(limit,args.workers-start)
+                executor=stack.enter_context(ProcessPoolExecutor(size,mp_context=context))
+                slots.extend([executor]*size)
+            if args.workers>limit:
+                executor=PoolGroup(slots)
             return runner.helper(executor) if args.helper else runner.leader(executor)
     except NewFormat:
         return 75

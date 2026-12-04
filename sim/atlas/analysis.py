@@ -1,14 +1,21 @@
 """Paired scoring, classification, uncertainty and held-out auction-state valuation."""
-from collections import Counter,defaultdict
+from collections import defaultdict
 from functools import lru_cache
 import math
 from statistics import mean, stdev
 from .design import digest, seed
-from .genome import CENTER, OPTIONS
+from .genome import ANCHORS,CENTER,OPTIONS,anchor
 from .match import decode_scores
 
 def sid(spec):
     return spec.get("fixed") or "g"+digest(spec)[:12]
+
+def behavior_labels(rows):
+    """Fixed anchors remain benchmarks but cannot supply evidence against their own copies."""
+    specs={r["s"]:r["spec"] for r in rows}
+    aliases={sid({"genes":anchor(name)}):name for name in ANCHORS}
+    aliases["ours_v2"]="ours"  # the pinned and production policy source match in this release
+    return {s:aliases.get(s,s) for s in specs}
 
 @lru_cache(maxsize=16384)
 def score_vector(packed):
@@ -34,7 +41,7 @@ def series_field(c):
     if field=="pressure":
         # Scripts are randomly sampled inside a cell. These competitions
         # describe a pressure regime rather than a fixed rival roster.
-        return field,tuple(c["cell"]),c["layout"],c.get("profile"),c.get("absent",0)
+        return field,tuple(c["cell"]),c["layout"],c.get("profile"),tuple(c.get("allocation",())),c.get("absent",0)
     return field,c.get("roster_seed"),c.get("absent",0)
 
 
@@ -88,6 +95,7 @@ def rank_candidates(rows, names=None):
     from .cases import field_label,stress_field
     groups = defaultdict(lambda:defaultdict(dict))
     excluded = set()
+    labels=behavior_labels(rows)
     support=ordinary_support(rows)
     controls={r["cid"]:region(r) for r in rows if r["case"]["field"]=="pressure" and r["spec"]=={"genes":{}}}
     for r in rows:
@@ -110,14 +118,14 @@ def rank_candidates(rows, names=None):
     observations=defaultdict(list)
     for field,items in groups.items():
         best = {}
-        counts=Counter()
-        for data in items.values():
+        exposed=defaultdict(set)
+        for k,data in items.items():
             for case,value in data.items():
                 best[case] = max(best.get(case,0),value)
-                counts[case]+=1
+                exposed[case].add(labels[k])
         for k,data in items.items():
             observations[k].append(mean(data.values()))
-            shared=[c for c in data if counts[c]>1]
+            shared=[c for c in data if len(exposed[c])>1]
             if shared:
                 by[k].append((field,mean(best[c]-data[c] for c in shared),mean(data[c] for c in shared)))
     def priority(k):
@@ -129,6 +137,7 @@ def rank_candidates(rows, names=None):
 
 def surviving(rows):
     """Compare single-gene treatments on the same case. Missing evidence retains an option."""
+    from .cases import FAMILIES
     singles = defaultdict(lambda:defaultdict(dict))
     for r in rows:
         s = r["spec"]
@@ -146,11 +155,13 @@ def surviving(rows):
             singles["center",""][cell][r["cid"]] = effect
     result = {}
     center = singles["center",""]
+    represented=({"mixed","blind","weak","pressure"}<={field for field,_ in center}
+                 and (set(FAMILIES)|{"sampled"})<={family for _,family in center})
     for key,options in OPTIONS.items():
         result[key] = []
         for val in options:
             data = center if val==CENTER[key] else singles[key,val]
-            if val!=CENTER[key] and center and all(
+            if val!=CENTER[key] and represented and all(
                 (lambda diffs: bool(diffs) and mean(diffs)<-interval(diffs))(
                     [group[c]-baseline for c,baseline in controls.items() if c in group])
                 for cell,controls in center.items() for group in [data.get(cell,{})]):
@@ -267,6 +278,7 @@ def auction_disqualifications(rows):
 def choose(rows, auction_failures=()):
     from .cases import stress_field,field_label
     rows=[r for r in rows if not r["case"]["settings"]["publicStoreVisibility"]]
+    labels=behavior_labels(rows)
     failures=set(auction_failures)|{r["s"] for r in rows if r["scores"][0]<0 or worth(r["scores"][0])==0}
     support=ordinary_support(rows)
     eligible=[r for r in rows if r["stage"]==4] or rows
@@ -295,7 +307,7 @@ def choose(rows, auction_failures=()):
                 regret=0
                 paired=False
                 for other,control in items.items():
-                    if other==s:
+                    if labels[other]==labels[s]:
                         continue
                     shared=data.keys() & control.keys()
                     if not shared:
@@ -334,6 +346,7 @@ def contest_regret(rows, failures):
     guard_seen={r["s"] for r in rows if r["case"]["mark"]=="varied"
                 and not r["case"]["settings"]["publicStoreVisibility"]}
     population=[r for r in rows if r["stage"]==4]
+    labels=behavior_labels(population)
     from .cases import stress_field,field_label
     support=ordinary_support(population)
     controls={r["cid"]:region(r) for r in population if r["spec"]=={"genes":{}}}
@@ -355,6 +368,8 @@ def contest_regret(rows, failures):
         for i,k in enumerate(names):
             left=items[k]
             for other in names[i+1:]:
+                if labels[k]==labels[other]:
+                    continue
                 right=items[other]
                 shared=sorted(left.keys() & right.keys())
                 if len(shared)<3:

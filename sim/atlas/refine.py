@@ -53,8 +53,14 @@ def target_pressure_case(fresh,key,index,evidence):
     profile=source.get("profile") or fresh.get("profile")
     if near and index%4==0:
         profile=PROFILES[stratum((key,"explore funding"),index//4,len(PROFILES))]
-    return fresh|dict(cell=intervention,target_cell=list(target),params=params,family=source["family"],
-                      layout=source["layout"],profile=profile,absent=source.get("absent",0))
+    out=fresh|dict(cell=intervention,target_cell=list(target),params=params,family=source["family"],
+                   layout=source["layout"],profile=profile,absent=source.get("absent",0))
+    if target[1]>=2 and target[2]>=1 and index%2==0:
+        out["allocation"]=list(target)
+        out["cell"]=list(target)
+        steps=16 if target[1]==3 else 8
+        params["capacity_multiplier"]=draw((key,"financed capacity"),index,*MAP_AXES["capacity_multiplier"],steps=steps,band=0)
+    return out
 
 
 def band_of(value,lo,hi,steps,geometric=False):
@@ -99,7 +105,7 @@ def proposals(rows,mode):
                 continue
             if r["cid"] not in params_cache:
                 params_cache[r["cid"]]=parameters(c.get("pressure_seed",c["seed"]),c["index"],c["cell"],
-                                                  c["layout"],0,c["teams"]-1,c.get("refine"),c.get("profile"))
+                                                  c["layout"],0,c["teams"]-1,c.get("refine"),c.get("profile"),c.get("allocation"))
             params=params_cache[r["cid"]]
             for k,(lo,hi,lg) in PARAMS.items():
                 refine=c.get("refine")

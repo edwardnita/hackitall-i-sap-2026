@@ -80,7 +80,7 @@ def case_coverage(rows):
             continue
         visited=defaultdict(set)
         for seat in range(c["teams"]-1):
-            p=parameters(c.get("pressure_seed",c["seed"]),c["index"],c["cell"],c["layout"],seat,c["teams"]-1,c.get("refine"),c.get("profile"))
+            p=parameters(c.get("pressure_seed",c["seed"]),c["index"],c["cell"],c["layout"],seat,c["teams"]-1,c.get("refine"),c.get("profile"),c.get("allocation"))
             if "auction_grid" in c:
                 p["cash"]=c["auction_grid"]/100
                 p["basis"]="cash"
@@ -97,7 +97,7 @@ def case_coverage(rows):
                 p_bins[k][tag]+=counts[cid]
     for k,(lo,hi,lg) in PARAMS.items():
         yield "pressure "+k,f"{lo}–{hi} "+("geometric" if lg else "linear"),"4"+(" + halves of "+",".join(sorted(levels[k])) if levels[k] else ""),"/".join(str(p_bins[k][n]) for n in range(4))
-    for k,options in dict(CATEGORIES|{"movement":(*CATEGORIES["movement"],"pulse","adaptive")},basis=("cash","value"),wanted=(0,1,2),profile=PROFILES).items():
+    for k,options in dict(CATEGORIES|{"movement":(*CATEGORIES["movement"],"pulse","adaptive")},basis=("cash","value"),wanted=(0,1,2),profile=(*PROFILES,"separate_roles")).items():
         yield "pressure "+k,", ".join(map(str,options)),len(options)," / ".join(str(p_bins[k][str(x)]) for x in options)
 
 def gene_coverage(rows):
@@ -251,11 +251,16 @@ def write_report(dirs,in_dir,destination=None):
             chosen=max(verified)[1]
     machines=Counter(r["machine"] for r in all_rows)
     dup=sum(len(v)-1 for v in pool.rows.values())
+    selection=(f"The three-round comparison selects **{chosen}**." if chosen else
+               "The three-round comparison needs more shared competitions before it can select a strategy.")
+    ratio_summary=(f"The paired ratio leader is **{ratio_leader}**." if ratio_leader else
+                   "The paired ratio comparison also needs more evidence.")
     lines=["# Strategy atlas tables","",f"{len(rows):,} full matches and {len(auction):,} auction-only matches. "
            f"{sum(r['extra'] for r in all_rows):,} extras. {dup:,} duplicate submissions. "
-           f"{len(pool.conflicts)} disagreements. Quarantined machines: {', '.join(sorted(pool.bad)) or 'none'}.",
-           "",f"Three-round choice: **{chosen or 'insufficient comparable competitions'}**. Paired ratio leader: **{ratio_leader or 'insufficient evidence'}**. "
-           "Coverage, paired regret and competition sample sizes below determine how much weight to give it."]
+           f"{len(pool.conflicts)} disagreements. {len(pool.bad)} quarantined machines.",
+           "",selection+" "+ratio_summary+" Coverage, paired regret and competition sample sizes below determine how much weight to give it."]
+    if pool.bad:
+        lines+=["","The quarantined machine names are "+", ".join(sorted(pool.bad))+"."]
     lines.extend(["",f"The shared request bucket refused {sum(r['m'][17] for r in all_rows):,} focal-team operations across these units."])
     lines.extend(["",f"Auction-only trials observed {len(auction_failures):,} distinct settings that missed qualification with public store visibility off. These settings are excluded from the choice."])
     if chosen:
