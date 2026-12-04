@@ -46,6 +46,13 @@ EOF
   *) echo "usage: $0 install | run | status"; exit 1 ;;
 esac
 
+transport_ok() { # the Codex jobs that build tools/atlas_sync.py have ended (waits up to 40 min) and its tests pass
+  local n=0
+  while { HOME=$REAL_HOME systemctl --user is-active --quiet spice-atlas-sync || HOME=$REAL_HOME systemctl --user is-active --quiet spice-atlas-pool \
+          || HOME=$REAL_HOME systemctl --user is-active --quiet spice-pool-wait; } && [ $n -lt 40 ]; do n=$((n+1)); sleep 60; done
+  timeout 600 python3 -m unittest tools.test_atlas_sync >> "$S/pc-ready.log" 2>&1
+}
+
 wait_for() { # file-ok file-failed deadline-epoch : 0 = ok, 1 = failed, 2 = too late, 3 = stop asked
   until [ -f "$1" ] || [ -f "$2" ] || [ "$(date +%s)" -ge "$3" ]; do
     [ -f "$S/stop" ] && return 3
@@ -92,7 +99,7 @@ if [ ! -f "$S/pc-ready.ok" ] && [ ! -f "$S/pc-ready.failed" ]; then
         # and a transport that really reaches GitHub. Without them the PC computes its own cases, as before.
         args='[]'; mode="its own cases"
         if case "$help" in *--helper*) true ;; *) false ;; esac && [ -f tools/atlas_sync.py ] \
-           && [ "$(cat logs/codex-atlas-sync.done 2>/dev/null)" = 0 ] \
+           && transport_ok \
            && timeout 300 python3 tools/atlas_sync.py once --data-dir data/atlas --machine server >> "$S/pc-ready.log" 2>&1 \
            && [ -n "$(timeout 60 git ls-remote origin refs/heads/machine/server 2>/dev/null)" ]; then
           args='["--helper"]'; mode="helper of the server's run"
@@ -102,11 +109,11 @@ if [ ! -f "$S/pc-ready.ok" ] && [ ! -f "$S/pc-ready.failed" ]; then
         n=0; until bash tools/save.sh "Atlas ready for the Windows PC" >> "$S/pc-ready.log" 2>&1 || [ $n -ge 5 ]; do n=$((n+1)); sleep 60; done
         if git diff --quiet origin/main -- pc-atlas.ready 2>/dev/null && git cat-file -e origin/main:pc-atlas.ready 2>/dev/null; then
           touch "$S/pc-ready.ok"; say "pc-ready: atlas published for the PC"
-          tell "The atlas is ready. Start pc-atlas.bat on the Windows PC now; it runs by itself until morning."
+          tell "The atlas is ready. Start the join script on every machine now (docs/JOIN.md); they run by themselves until morning."
         else
           say "pc-ready: the go-ahead file could not be pushed, the next save will carry it"
           touch "$S/pc-ready.ok"
-          tell "The atlas is ready. Start pc-atlas.bat on the Windows PC; it may wait up to 30 minutes before it begins."
+          tell "The atlas is ready. Start the join script on every machine (docs/JOIN.md); they may wait up to 30 minutes to begin."
         fi
       fi ;;
   esac
