@@ -18,6 +18,7 @@ PLAN = [  # id, label
     ("atlas-build", "Build the strategy atlas"),
     ("atlas-run", "Atlas: play every strategy (8 h, no AI)"),
     ("atlas-analyse", "Atlas: choose the best strategy"),
+    ("playground", "Build the playground page"),
 ] + [(f"lab-{n}-{r}", f"Cycle {n}: {'improve' if r == 'defender' else 'attack'} our bot") for n in range(2, 8) for r in ("defender", "attacker")]
 
 

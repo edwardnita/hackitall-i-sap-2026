@@ -31,5 +31,6 @@ from pathlib import Path
 from .ours import Ours
 
 REGISTRY["ours"] = Ours
+REGISTRY["rival_best"] = import_module(".rival_best", __name__).Policy
 for version in sorted(Path(__file__).with_name("versions").glob("ours_v[0-9]*.py")):
     REGISTRY[version.stem] = import_module(f".versions.{version.stem}", __name__).Ours

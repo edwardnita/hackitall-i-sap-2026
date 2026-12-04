@@ -28,6 +28,8 @@ DEFAULTS = {
     "select_rank": 3, "select_ratio": .9, "select_cash_fraction": .5,
     # Stock left on the shelf proves sales = willing(price): refit R when the model sells more.
     "nosale_step": .15,
+    # Rating investment never prices more than this fraction below the monopoly price.
+    "build_floor": .15,
 }
 
 
@@ -224,7 +226,8 @@ class Ours:
             first = not owned and not other_bids
             last_chance = first and self.remaining_lots == len(rounds)
             # With many lots per unqualified bidder, a whale's expensive lot is replaceable.
-            selective = self.future_values and not (first and self.urgent) and not last_chance
+            # Unqualified and urgent: any lot may be the one that qualifies, including in a parallel batch.
+            selective = self.future_values and not (not owned and self.urgent) and not last_chance
             if selective:
                 # Pass a lot unless it ranks among the best (need x select_rank) lots still to come.
                 need = min(2, store_cap) - owned - other_bids
@@ -484,7 +487,8 @@ class Ours:
             anchor = average or monopoly
             # At the cap an extra positive rating increment has no value.
             discount = p["build_discount"] if self.current_rating[sid] < p["rating_max"] else 0
-            target = max(cost, min(monopoly, anchor * neutral) * (1 - discount))
+            # A floor relative to monopoly stops two followers from undercutting each other to cost.
+            target = max(cost, monopoly * (1 - p["build_floor"]), min(monopoly, anchor * neutral) * (1 - discount))
             price += build * (target - monopoly)
         until = self.dump_until.get(sid)
         shield = False

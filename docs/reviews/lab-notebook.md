@@ -1,70 +1,70 @@
 # Spice Rush lab notebook
 
-## Current train scoreboard · Sunday-format v0 baseline
+## Current train scoreboard · ours_v2
 
 | Slice | Matches | DNQ | Mean / best | P10 / best | Relative worth | Wins |
 |---|---:|---:|---:|---:|---:|---:|
-| All | 1800 | 2 | 1.2355 | 0.4775 | 5.0259 | 50.6% |
-| sunday | 1260 | 0 | 1.3198 | 0.5775 | 5.6443 | 55.4% |
-| sunday blind | 252 | 0 | 1.4001 | 0.5903 | 5.0385 | 58.7% |
-| sunday hostile | 252 | 0 | 1.4985 | 0.6791 | 7.1822 | 72.2% |
-| sunday mirror | 252 | 0 | 0.7805 | 0.4955 | 2.3940 | 16.7% |
-| sunday mixed | 252 | 0 | 1.4332 | 0.6006 | 6.4064 | 63.1% |
-| sunday weak | 252 | 0 | 1.4866 | 0.7414 | 7.2003 | 66.3% |
-| robustness | 540 | 2 | 1.0390 | 0.2942 | 3.5831 | 39.4% |
-| robustness blind | 108 | 0 | 1.1134 | 0.3017 | 3.4344 | 40.7% |
-| robustness hostile | 108 | 0 | 1.1673 | 0.3306 | 5.4227 | 50.9% |
-| robustness mirror | 108 | 2 | 0.6158 | 0.1403 | 1.4964 | 12.0% |
-| robustness mixed | 108 | 0 | 1.1476 | 0.3305 | 3.5365 | 46.3% |
-| robustness weak | 108 | 0 | 1.1507 | 0.2465 | 4.0256 | 47.2% |
-| field blind | 360 | 0 | 1.3141 | 0.4910 | 4.5573 | 53.3% |
-| field hostile | 360 | 0 | 1.3992 | 0.5590 | 6.6544 | 65.8% |
-| field mirror | 360 | 2 | 0.7311 | 0.4113 | 2.1247 | 15.3% |
-| field mixed | 360 | 0 | 1.3475 | 0.4812 | 5.5455 | 58.1% |
-| field weak | 360 | 0 | 1.3858 | 0.5245 | 6.2479 | 60.6% |
-| ticks 50 | 180 | 0 | 0.6377 | 0.3031 | 1.0954 | 8.3% |
-| ticks 300 | 180 | 1 | 1.1986 | 0.3195 | 3.3397 | 51.7% |
-| ticks 400 | 300 | 0 | 1.2972 | 0.5936 | 4.9346 | 53.0% |
-| ticks 500 | 660 | 0 | 1.3323 | 0.5853 | 5.7789 | 55.9% |
-| ticks 600 | 300 | 0 | 1.3148 | 0.5517 | 6.0579 | 56.7% |
-| ticks 1800 | 180 | 1 | 1.2806 | 0.2318 | 6.3143 | 58.3% |
-| teams 8 | 141 | 1 | 1.0047 | 0.1996 | 2.3146 | 36.9% |
-| teams 12 | 141 | 1 | 1.0611 | 0.3129 | 3.2198 | 39.0% |
-| teams 20 | 1518 | 0 | 1.2732 | 0.5201 | 5.4456 | 53.0% |
-| mode SEQUENTIAL | 1530 | 0 | 1.2681 | 0.5096 | 5.2848 | 52.4% |
-| mode ZONE_PARALLEL | 270 | 2 | 1.0512 | 0.2877 | 3.5591 | 40.7% |
-| family abundant_supply | 147 | 0 | 1.1358 | 0.3970 | 4.7064 | 43.5% |
-| family cheap_vs_expensive_suppliers | 149 | 0 | 1.2610 | 0.4764 | 5.2919 | 55.0% |
-| family default_like | 151 | 0 | 1.2336 | 0.4718 | 4.8855 | 49.0% |
-| family few_big_zones | 148 | 0 | 1.2972 | 0.5355 | 5.5933 | 56.8% |
-| family few_outposts | 149 | 2 | 1.2275 | 0.4252 | 5.2485 | 55.0% |
-| family high_overlap | 155 | 0 | 1.3479 | 0.5856 | 5.7639 | 56.8% |
-| family huge_shelves | 151 | 0 | 1.2859 | 0.5260 | 5.1035 | 53.0% |
-| family many_small_zones | 153 | 0 | 1.1431 | 0.4266 | 4.0868 | 45.8% |
-| family no_overlap | 150 | 0 | 1.2531 | 0.5197 | 5.1373 | 50.7% |
-| family one_supplier | 149 | 0 | 1.2465 | 0.4390 | 5.1868 | 49.7% |
-| family scarce_supply | 146 | 0 | 1.2426 | 0.5450 | 5.5823 | 52.7% |
-| family tiny_shelves | 152 | 0 | 1.1504 | 0.5836 | 3.7570 | 39.5% |
-| announced False | 900 | 1 | 1.6197 | 0.5797 | 8.0671 | 75.4% |
-| announced True | 900 | 1 | 0.8513 | 0.4236 | 1.9848 | 25.8% |
+| All | 1800 | 0 | 1.4778 | 0.6841 | 6.1661 | 78.4% |
+| sunday | 1260 | 0 | 1.6263 | 1.0082 | 7.0653 | 90.4% |
+| sunday blind | 252 | 0 | 1.6584 | 1.0143 | 6.5212 | 91.3% |
+| sunday hostile | 252 | 0 | 1.7782 | 1.2238 | 8.5558 | 96.4% |
+| sunday mirror | 252 | 0 | 1.2112 | 0.8751 | 3.4009 | 73.0% |
+| sunday mixed | 252 | 0 | 1.7243 | 1.1180 | 8.0723 | 95.2% |
+| sunday weak | 252 | 0 | 1.7596 | 1.1841 | 8.7764 | 96.0% |
+| robustness | 540 | 0 | 1.1311 | 0.1067 | 4.0680 | 50.4% |
+| robustness blind | 108 | 0 | 1.1697 | 0.1443 | 3.6736 | 54.6% |
+| robustness hostile | 108 | 0 | 1.1709 | 0.0740 | 5.8251 | 53.7% |
+| robustness mirror | 108 | 0 | 0.8188 | 0.1095 | 2.2285 | 31.5% |
+| robustness mixed | 108 | 0 | 1.1832 | 0.0981 | 3.8082 | 51.9% |
+| robustness weak | 108 | 0 | 1.3132 | 0.3223 | 4.8046 | 60.2% |
+| field blind | 360 | 0 | 1.5118 | 0.7495 | 5.6669 | 80.3% |
+| field hostile | 360 | 0 | 1.5960 | 0.6974 | 7.7366 | 83.6% |
+| field mirror | 360 | 0 | 1.0935 | 0.6179 | 3.0492 | 60.6% |
+| field mixed | 360 | 0 | 1.5620 | 0.7555 | 6.7930 | 82.2% |
+| field weak | 360 | 0 | 1.6257 | 0.8272 | 7.5848 | 85.3% |
+| ticks 50 | 180 | 0 | 0.5988 | 0.0687 | 1.0327 | 12.8% |
+| ticks 300 | 180 | 0 | 1.3408 | 0.2468 | 4.0855 | 64.4% |
+| ticks 400 | 300 | 0 | 1.6228 | 1.0150 | 6.3980 | 91.0% |
+| ticks 500 | 660 | 0 | 1.6316 | 0.9908 | 7.1596 | 89.7% |
+| ticks 600 | 300 | 0 | 1.6183 | 1.0226 | 7.5251 | 91.3% |
+| ticks 1800 | 180 | 0 | 1.4539 | 0.3732 | 7.0857 | 73.9% |
+| teams 8 | 141 | 0 | 1.1795 | 0.1148 | 2.7421 | 58.9% |
+| teams 12 | 141 | 0 | 1.1442 | 0.1262 | 3.6059 | 48.2% |
+| teams 20 | 1518 | 0 | 1.5365 | 0.8595 | 6.7220 | 83.0% |
+| mode SEQUENTIAL | 1530 | 0 | 1.5351 | 0.8530 | 6.5218 | 83.1% |
+| mode ZONE_PARALLEL | 270 | 0 | 1.1532 | 0.1067 | 4.1505 | 51.9% |
+| family abundant_supply | 147 | 0 | 1.4211 | 0.7517 | 6.0404 | 74.8% |
+| family cheap_vs_expensive_suppliers | 149 | 0 | 1.5357 | 0.7696 | 6.5445 | 81.9% |
+| family default_like | 151 | 0 | 1.5207 | 0.7538 | 6.2689 | 79.5% |
+| family few_big_zones | 148 | 0 | 1.5339 | 0.7167 | 6.6473 | 78.4% |
+| family few_outposts | 149 | 0 | 1.5115 | 0.5197 | 6.4673 | 78.5% |
+| family high_overlap | 155 | 0 | 1.4870 | 0.6850 | 6.7252 | 77.4% |
+| family huge_shelves | 151 | 0 | 1.5314 | 0.7938 | 6.4122 | 80.8% |
+| family many_small_zones | 153 | 0 | 1.4212 | 0.6803 | 5.2313 | 79.1% |
+| family no_overlap | 150 | 0 | 1.4895 | 0.8131 | 5.9484 | 82.7% |
+| family one_supplier | 149 | 0 | 1.4630 | 0.6450 | 6.4837 | 76.5% |
+| family scarce_supply | 146 | 0 | 1.5718 | 0.8541 | 7.0360 | 86.3% |
+| family tiny_shelves | 152 | 0 | 1.2522 | 0.6456 | 4.2454 | 65.1% |
+| announced False | 900 | 0 | 1.6996 | 0.7665 | 9.5176 | 85.7% |
+| announced True | 900 | 0 | 1.2560 | 0.6287 | 2.8147 | 71.1% |
 
 | Worst cell | Field | Map (seed) | Teams | Ticks | Mode | Fraction | Announced | Settings | Game seed | Rival | Ratio |
 |---:|---|---|---:|---:|---|---:|---|---|---:|---|---:|
-| 717 | mirror | few_outposts  (1) | 8 | 300 | SEQUENTIAL | 0.1 | True | {} | 127710578 | ours_v0 | 0.0000 |
-| 1512 | mirror | few_outposts  (1) | 8 | 50 | ZONE_PARALLEL | 0.5 | False | {} | 127710947 | blind_sol | 0.0000 |
-| 1507 | mirror | few_outposts  (1) | 8 | 50 | ZONE_PARALLEL | 0.1 | False | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":3} | 127710841 | ours_v0 | 0.0000 |
-| 111 | mixed | few_outposts  (2) | 20 | 50 | ZONE_PARALLEL | 0.1 | True | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":50000,"auctionMaxStoresPerTeam":1} | 127711111 | blind_opus | 0.0000 |
-| 797 | hostile | tiny_shelves  (3) | 20 | 1800 | SEQUENTIAL | 0.1 | True | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":50000,"auctionMaxStoresPerTeam":1} | 127710968 | blind_opus | 0.0016 |
+| 717 | mirror | few_outposts  (1) | 8 | 300 | SEQUENTIAL | 0.1 | True | {} | 127710578 | blind_opus | 0.0000 |
+| 1797 | mirror | few_outposts  (1) | 20 | 1800 | SEQUENTIAL | 0.1 | True | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":50000,"auctionMaxStoresPerTeam":3} | 127711245 | ours_v0 | 0.0000 |
+| 884 | mirror | high_overlap  (3) | 8 | 1800 | SEQUENTIAL | 0.1 | True | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":50000,"auctionMaxStoresPerTeam":3} | 127710927 | ours_v0 | 0.0007 |
+| 374 | hostile | few_big_zones  (3) | 20 | 1800 | SEQUENTIAL | 0.1 | True | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":50000,"auctionMaxStoresPerTeam":3} | 127710940 | blind_opus | 0.0018 |
+| 797 | hostile | tiny_shelves  (3) | 20 | 1800 | SEQUENTIAL | 0.1 | True | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":50000,"auctionMaxStoresPerTeam":1} | 127710968 | blind_opus | 0.0020 |
 | 159 | mixed | tiny_shelves  (3) | 20 | 300 | ZONE_PARALLEL | 0.5 | True | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127710303 | monopoly_fixed | 0.0027 |
-| 1741 | mirror | default_like  (3) | 20 | 1800 | SEQUENTIAL | 0.5 | False | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":50000,"auctionMaxStoresPerTeam":1} | 127710519 | ours_v0 | 0.0029 |
-| 782 | weak | tiny_shelves  (3) | 12 | 300 | ZONE_PARALLEL | 0.1 | False | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127710503 | reference | 0.0041 |
-| 439 | mixed | tiny_shelves  (2) | 12 | 300 | ZONE_PARALLEL | 0.1 | False | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127710896 | reference | 0.0045 |
+| 326 | mixed | tiny_shelves  (2) | 8 | 50 | ZONE_PARALLEL | 0.5 | True | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127711272 | late_starter | 0.0033 |
+| 907 | mixed | tiny_shelves  (1) | 20 | 50 | ZONE_PARALLEL | 0.1 | False | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127711239 | monopoly_fixed | 0.0042 |
+| 539 | hostile | tiny_shelves  (1) | 20 | 50 | SEQUENTIAL | 0.5 | False | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127711140 | parallel_fallback | 0.0043 |
+| 439 | mixed | tiny_shelves  (2) | 12 | 300 | ZONE_PARALLEL | 0.1 | False | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127710896 | reference | 0.0046 |
+| 782 | weak | tiny_shelves  (3) | 12 | 300 | ZONE_PARALLEL | 0.1 | False | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127710503 | reference | 0.0049 |
+| 917 | mirror | no_overlap  (3) | 8 | 1800 | SEQUENTIAL | 0.5 | True | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":50000,"auctionMaxStoresPerTeam":1} | 127710061 | ours_v0 | 0.0052 |
 | 1659 | mixed | tiny_shelves  (3) | 20 | 1800 | SEQUENTIAL | 0.5 | False | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":1} | 127710109 | reference | 0.0058 |
-| 1611 | mirror | scarce_supply  (2) | 20 | 1800 | SEQUENTIAL | 0.1 | True | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":50000,"auctionMaxStoresPerTeam":1} | 127711124 | blind_opus | 0.0060 |
-| 1038 | mirror | few_outposts  (2) | 12 | 1800 | ZONE_PARALLEL | 0.5 | False | {"demandPerCustomer":1,"demandElasticityK":4,"contractCancelPenaltyPercent":40,"startingBalance":200000,"auctionMaxStoresPerTeam":3} | 127710894 | ours_v0 | 0.0068 |
-| 1797 | mirror | few_outposts  (1) | 20 | 1800 | SEQUENTIAL | 0.1 | True | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":50000,"auctionMaxStoresPerTeam":3} | 127711245 | ours_v0 | 0.0071 |
-| 1175 | weak | tiny_shelves  (1) | 20 | 300 | SEQUENTIAL | 0.1 | True | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":50000,"auctionMaxStoresPerTeam":3} | 127711380 | monopoly_fixed | 0.0073 |
-| 73 | weak | tiny_shelves  (2) | 12 | 1800 | ZONE_PARALLEL | 0.5 | False | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":3} | 127710704 | reference | 0.0078 |
+| 73 | weak | tiny_shelves  (2) | 12 | 1800 | ZONE_PARALLEL | 0.5 | False | {"demandPerCustomer":1,"demandElasticityK":2,"contractCancelPenaltyPercent":10,"startingBalance":200000,"auctionMaxStoresPerTeam":3} | 127710704 | reference | 0.0071 |
+| 1032 | hostile | tiny_shelves  (2) | 20 | 300 | ZONE_PARALLEL | 0.5 | False | {"demandPerCustomer":2,"demandElasticityK":2,"contractCancelPenaltyPercent":40,"startingBalance":200000,"auctionMaxStoresPerTeam":3} | 127710617 | capacity_buyer | 0.0087 |
 
 ## Historical pre-brief gauntlet
 
@@ -153,3 +153,63 @@ The independent frozen-v0 registration reproduced all 1,800 train rows exactly a
 - All 20 teams play in one game per round, no groups. One key per team.
 - Every reading a player key gives about rivals may be used as a tactic. This replaces the last line of the 14:10 note: contract-id gaps are allowed (count of all rivals' orders between two of ours, queued ones included).
 - Hidden economy settings: start from the values in the code, correct them from what the bot observes in the round.
+
+### Experiment 1 · reserve auction slots for productive sites · kept as ours_v1
+
+With qualification still comfortable, pass on a site below the upper quartile of the projected earnings of the remaining visible sites. Split acquisition funds by the earning power of this site and a plausible second purchase, open cheaply and counter at the funded ceiling. When a storeless team faces scarce parallel lots and its bid has been beaten, pursue the best value per asking credit among affordable substitutes.
+
+| Slice | DNQ | Mean / best | P10 / best | Relative worth | Wins |
+|---|---:|---:|---:|---:|---:|
+| all | 2 → 0 | 1.2355 → 1.4643 | 0.4775 → 0.6736 | 5.0259 → 6.0866 | 50.6% → 77.1% |
+| sunday | 0 → 0 | 1.3198 → 1.6031 | 0.5775 → 0.9764 | 5.6443 → 6.9358 | 55.4% → 88.4% |
+| robustness | 2 → 0 | 1.0390 → 1.1405 | 0.2942 → 0.1703 | 3.5831 → 4.1052 | 39.4% → 50.6% |
+
+All five Sunday field means rose, by 0.2385–0.4092. The largest gain was against frozen mirrors. Mean Sunday challenger net worth increased by 1,490,625 credits per paired round. The robustness P10 fell 0.1239 even as its mean rose 0.1015 and both DNQs disappeared. The revised Sunday-first acceptance rule permits this robustness tail loss. Two scarce robustness purchases left no trading cash. The full train took 1,392.4 seconds on eight workers. Files sunday-base, sunday-frozen-v0 and sunday-exp1 in the train results directory contain the paired score rows.
+
+### Remaining losses after v1
+
+Forty-eight full trace replays matched the saved challenger and best rival scores. In the six losing Sunday games in the systematic sample, the equal-rating site deficit averaged 1,048,483 credits, versus 360,360 from executed prices. Across the six worst Sunday ratios, site quality cost 1,514,500, rating-driven traffic 403,187, and executed price 244,310. Across the whole systematic sample, site selection was now a net advantage of 360,752. Procurement beyond the cheapest-list benchmark cost 227,758 more than the best rival, queue penalties 65,718 more and overflow 17,535 more. Queued expiries cost zero.
+
+Sixty-five Sunday games ended with one outpost. The six weakest of those had a 1,204,167-credit site deficit on average. In cell 240, v1 paid 51,829 for lot 16, retained 48,171, and prepaid just 14,630 at the opening. The next 22 lots all sold below its cash balance. The reserve for an owned shop still used four assumed zone members even on a public map with ten or more. Three other one-site replays spent nearly the entire opening balance, so the cost of giving up working capital must be tested in the paired run.
+
+Across the 21 systematic Sunday replays, sold lots averaged 43,151 credits at positions 1–13, 17,701 at positions 14–26 and 7,823 at positions 27–38. The corresponding medians were 31,104, 13,020 and 10,560. All 546 lots in the first two groups sold. Only 165 of the final 252 did. These simulated fields can leave substantially more late sites unsold than the organisers expect on Sunday.
+
+The maximum observed v1 decision CPU was 1.498 ms for auctions and 0.710 ms for trading, excluding cyclic collection by the Python trace process. With collection included, maxima were 1.631 and 35.571 ms. Venue end-to-end latency and a hard wall-clock bound remain unverified.
+
+### Experiment 2 · fund a second site from early receipts · kept as ours_v2
+
+When the normal cash reserve would rule out a bid for a second outpost, recalculate the first shop's volume from its observed zone membership and occupancy. Reserve the shortest profitable opening term for both shops and use subsequent revenue for renewals. The first-store qualification rule and ordinary affordable bids use the v1 decision.
+
+| Slice | DNQ | Mean / best | P10 / best | Relative worth | Wins |
+|---|---:|---:|---:|---:|---:|
+| all | 0 → 0 | 1.4643 → 1.4778 | 0.6736 → 0.6841 | 6.0866 → 6.1661 | 77.1% → 78.4% |
+| sunday | 0 → 0 | 1.6031 → 1.6263 | 0.9764 → 1.0082 | 6.9358 → 7.0653 | 88.4% → 90.4% |
+| robustness | 0 → 0 | 1.1405 → 1.1311 | 0.1703 → 0.1067 | 4.1052 → 4.0680 | 50.6% → 50.4% |
+
+All five Sunday field means rose. The robustness mean fell 0.0093 from v1, within the 0.03 limit. Its P10 fell further to 0.1067. Of the 65 one-outpost Sunday rounds in v1, 64 became two-outpost rounds. Those 64 pairs added an average of 2,490,295 credits of challenger worth for 37,077 additional auction credits. The second site's causal effect includes rivals' reactions to the changed auction.
+
+Every train auction ran again on eight workers. The evaluator checked that the only source difference was in the auction-choice method and ran v1 alongside v2 on the same player snapshots. It simulated trading in all 617 games with a different bid transcript or player state at PLAYING. Of the other 1,183 games it independently simulated 109 to completion and verified every output field. For the other 1,074 it reused the previous deterministic trading result after comparing every bid and the entire challenger instance dictionary at PLAYING. This paired run took 695 seconds. The ordinary full simulator reproduces the scoreboard with the frozen policy and fixed spec.
+
+Two changes were kept this cycle. Holdout seeds remain unused for performance selection. Compare the next qualifying change with frozen v2 on holdout as the third kept change.
+
+### Final trace check and next experiment
+
+Forty-seven v2 replays independently reproduced both saved net worths. Across its six lowest Sunday ratios, the mean deficits were 668,157 credits from rating-driven traffic, 545,050 from site selection and 395,238 from executed prices. Queue penalties gave a 1,969-credit advantage there. In the six lowest robustness ratios, pricing cost 1,052,122 and empty shelves cost 803,493. The systematic 30 gave a different picture, with a 2,165,671-credit rating advantage and 100,063 more spent on queue penalties. These are differences from the strongest realized rival.
+
+**Next experiment.** Replace the fixed rating-building discount with a choice between the margin price and a markdown. Charge the immediate lost margin against the extra future sales predicted from one rating step, using actual paying rivals in the zone, available supply, rating headroom and the remaining horizon. In Sunday cell 305 the two teams sold 206,326 and 210,961 units, yet our average price was 33.1 against 44.0. The executed-price deficit was 1,060,758 credits in that round alone.
+
+The final policy is byte-identical to frozen ours_v2. Eight policy unit tests passed, including a regression for moving to a parallel substitute after being outbid on the last batch. The independent worst-case trace CPU measurements excluding simulator GC were 1.542 ms for bidding and 0.710 ms for trading. Maximum gross trading callback time during trace collection was 38.586 ms.
+
+To rescore the saved final train, run the following from the repository root.
+
+~~~sh
+python3 -m sim.gauntlet sim/experiments/gauntlet_train.json --score-only --output data/tournaments/gauntlet_train/sunday-exp2.jsonl
+~~~
+
+To independently simulate every tick with the frozen final policy, use the standard runner.
+
+~~~sh
+python3 -m sim.gauntlet sim/experiments/gauntlet_train.json --workers 8 --challenger ours_v2
+~~~
+
+A second timing check replayed decoded public/private player snapshots in fresh policy-only processes, with normal garbage collection. All 8,483 decisions exactly matched the recorded actions across seven of the slowest traced cells. Maximum decision CPU was 1.515 ms, and the slowest cell's P99 CPU was 0.648 ms. Maximum wall time was 10.641 ms. The CPU measurements met the 2 ms target on these samples; scheduler latency can exceed it. Network delay was outside both measurements.

@@ -233,6 +233,23 @@ class Ours:
             else:
                 cap = min(cap, floor(value * p["second_value_fraction"]))
             ask = max(settings["minBid"], high + 1)
+            if owned and not other_bids and cap < ask and value > 0:
+                # The full opening order does not fit after another purchase.
+                # Reserve a profitable seed order for the actual traffic at both
+                # shops; early receipts can pay for the rest of the flow.
+                owned_flow = 0
+                for sid, owner in self.owners.items():
+                    if owner == self.name:
+                        name = self.names[sid]
+                        others = self.occupied - Counter(self.members.get(name, ()))
+                        site = {"storeName": name, "shelfCapacity": self.shelves[name]}
+                        _, flow = self._lot(site, others, self.expected_slots, Counter())
+                        owned_flow += flow
+                price = (self.reservation + self.minimum) / 2
+                if price > self.minimum:
+                    term = min(self.limit, floor(price / (price - self.minimum)) + 1)
+                    seed_cash = ceil(p["reserve_factor"] * (owned_flow + units) * self.minimum * term)
+                    cap = min(max(cap, budget - seed_cash), floor(value * p["second_value_fraction"]))
             if last_chance and len(rounds) == 1 and high >= cap:
                 cap = budget
             legal = min(settings["maxBid"], max(settings["minBid"], self.richest + 1), cap)
