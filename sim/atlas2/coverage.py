@@ -46,6 +46,13 @@ def load_plans(folders):
                 continue
             if genes:
                 genomes[genome_id(genes)] = genes
+        try:
+            final = json.loads((Path(folder) / "plan" / "final.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            final = {}
+        for strategy in final.get("strategies", []):
+            if strategy.get("genes"):
+                genomes[genome_id(strategy["genes"])] = strategy["genes"]
         if latest and (ranges is None or sum(map(len, latest.values())) > sum(map(len, ranges.values()))):
             ranges = latest
     return genomes, ranges or initial_ranges()

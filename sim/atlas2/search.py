@@ -46,6 +46,30 @@ SCALES = {
 }
 
 
+FINALISTS = Path(__file__).with_name("finalists.json")
+
+
+def published_finalists():
+    """Genomes every machine plays in the final stage, written once from all machines' race rows by
+    `python -m sim.atlas2.finalists`. While the file is there, the race ends and the final stage starts."""
+    data = read_json(FINALISTS, {}) or {}
+    out = []
+    for entry in data.get("genomes", []) if isinstance(data, dict) else []:
+        genes = entry.get("genes") if isinstance(entry, dict) else None
+        if isinstance(genes, dict) and clean(genes) not in out:
+            out.append(clean(genes))
+    return out
+
+
+def lower_bound(values):
+    """Mean minus two standard errors: what a genome is worth at least, so a lucky short record does not win."""
+    n = len(values)
+    if n < 2:
+        return -9.
+    m = sum(values) / n
+    return m - 2 * math.sqrt(sum((x - m) ** 2 for x in values) / (n - 1) / n)
+
+
 def default_machine():
     return "m-" + hashlib.sha256(socket.gethostname().encode()).hexdigest()[:8]
 
@@ -629,14 +653,18 @@ class Runner:
         sc = self.scale
         race = [r for r in self.done.values() if r["k"] == "race"]
         cent = centred(race)
-        means = {s: sum(v) / len(v) for s, v in cent.items() if len(v) >= 4}
         genomes = self.all_genomes()
-        chosen = []
-        for s in sorted(means, key=lambda s: (-means[s], s)):
-            if s in genomes and genomes[s] not in chosen:
-                chosen.append(genomes[s])
-            if len(chosen) >= sc["final_genomes"]:
-                break
+        chosen = published_finalists() if self.match_budget is None else []  # test runs keep their own pick
+        if not chosen:
+            # Own pick: genomes met again on new cases (two generations or more), by their lower bound.
+            tested = {s: lower_bound(v) for s, v in cent.items() if len(v) >= 2 * sc["block"] * sc["blocks"]}
+            if len(tested) < sc["final_genomes"]:
+                tested = {s: sum(v) / len(v) for s, v in cent.items() if len(v) >= 4}
+            for s in sorted(tested, key=lambda s: (-tested[s], s)):
+                if s in genomes and genomes[s] not in chosen:
+                    chosen.append(genomes[s])
+                if len(chosen) >= sc["final_genomes"]:
+                    break
         if v2_genes() not in chosen:
             chosen.append(v2_genes())
         strategies = [{"genes": g} for g in chosen] + [{"fixed": f} for f in FIXED[:sc["final_fixed"]]]
@@ -685,7 +713,7 @@ class Runner:
             race_share = self.scale["race_share"]
             in_final = self.plan_path("final").exists()
             while not in_final and not self.out_of_budget():
-                if self.used() >= race_share and g >= 2:
+                if (self.used() >= race_share or (self.match_budget is None and published_finalists())) and g >= 2:
                     break
                 if not self.run_generation(g):
                     break
