@@ -7,6 +7,12 @@ Every endpoint, field, error and limit is listed in `API-AND-DATA.md`.
 
 ## Known for Sunday (from the organisers, 4 Dec)
 
+**Mentors' answers, 4 Dec 18:02–18:14 (newer; where the points below differ, these win):**
+- The final maps have **exactly 40 outposts**, at most 2 per team. With 20 teams that is 40 slots for 40 outposts: nobody has to end without one, and near the end only the teams with a free slot can still bid.
+- Round length: "probably around 500 ticks, do not rely on it". The bot must work with a length it is not told.
+- Auction lot: "probably 10 seconds, do not rely on it" (the code's default; the bot reads it from `auctionSettings` before the auction). 40 lots of 10 seconds is almost 7 minutes of auction.
+- Players will **not** see rivals' prices or stock, only the rating; the setting that would allow it stays off. Only the readings that work with every flag off count (below, "Readable with every flag off").
+
 - 20 teams, one bot per team. About 38 outposts on the map, at most 2 per team. So 40 slots for 38 outposts: nearly every outpost will be sold, and if 19 teams take two each, the last team gets none.
 - **About 500 ticks per round** (a round should last about 20 minutes; a playing tick will probably stay 2 seconds). Treat 400–600 as possible. With the kit's 10% rule the longest contract is then about 50 ticks.
 - **The auction is sequential: one outpost at a time, a few seconds each**, 2–3 minutes in total (so about 3–5 seconds per outpost; with the 500 ms bid cooldown that is 6–10 bid attempts per outpost at most).
