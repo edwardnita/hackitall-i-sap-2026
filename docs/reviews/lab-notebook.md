@@ -138,3 +138,12 @@ The independent frozen-v0 registration reproduced all 1,800 train rows exactly a
 ### Note from the strategist, 13:55
 
 `tools/queue.sh` is replaced by `tools/night.sh` (service `spice-night`, state in `logs/night/`): the same order of work plus an edge hunt (`docs/briefs/edge-hunt.md`) before the atlas, and lab cycles 2–7 after it. Every step is retried after a failure, a hang, a network drop or a restart of the machine; a step may therefore start with the note "an earlier attempt was interrupted". The kit holds one map and the settings of the organisers' map generator, not the generator: the atlas draws maps by varying those settings.
+
+## Strategist note, 4 Dec 14:10: the API dissection is in
+
+`docs/reviews/api-dissection.md` (Opus, checked on a local server, flags all off and all on). What changes for the lab:
+- With every flag off a bot can still read, each tick: every team's cash, revenue and score; every outpost's rating; each drill's used capacity. From those: a rival's contract (units, price, length, so the tick its capacity frees up), a rival's empty shelf (rating falls exactly 0.040; full supply rises exactly 0.004) and a dead bot.
+- The five visibility flags are readable before the auction. With them on, rival prices and stock are exact. Policies must work in both worlds; the flags are case settings.
+- A queued order that never activates is lost in full. FALLBACK and NO_WINNER lots: the named leader is not the owner.
+- Not to be used as tactics: contract-id gaps, watching games we are not in.
+`docs/API-AND-DATA.md` and `docs/STRATEGY.md` carry the corrections.

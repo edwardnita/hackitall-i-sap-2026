@@ -100,6 +100,26 @@ What the API does not tell us: round length, tick interval, demandPerCustomer, k
 11. Working capital depends on the orders. At quantity 96, offer 19 and D=5, one line prepays 9,120 and two prepay 18,240 before replacements.
 12. Stock is valued at the cheapest listed supplier for the SKU. Activation delay and discarded overflow raise cost per delivered unit. Only contracts still live at T carry refund value.
 
+## What we can read about rivals (API dissection, 4 Dec)
+
+Checked on a local server with all visibility flags off and all on; details and proofs in `docs/reviews/api-dissection.md`. Whether each reading earns credits is measured by the atlas; this section fixes what the live bot must record and must never do.
+
+Readable with every flag off:
+- Every team's cash, revenue and score each tick. Revenue change minus cash change is its contract spend, exact. With the change in each drill's used capacity one tick later, the spend splits into units, price and length, so we know when that capacity frees up.
+- Every outpost's rating each tick. A fall of exactly 0.040 means an empty shelf; a rise of exactly 0.004 means full supply. An empty rival in our zone sends its customers to us next tick.
+- In the auction: the leader, the high bid, each team's cash and how many outposts it holds. A leader that already holds 2 cannot win; do not raise against it.
+- A frozen row with falling ratings is a dead bot.
+
+Readable only when the organisers switch a flag on (the bot reads the flags from the first `/game/state` and `/suppliers`, before the auction, and changes mode by itself): rival prices and shelf stock, revenue per outpost, which drill feeds which outpost, queued units per drill.
+
+Rules for the live bot:
+- One stream per key. A second stream on our key (the player console, a second copy of the bot) silently closes the first. Never open the console with our key on Sunday.
+- A 500 with an empty body on `/stream` is the reconnect limit (12 per minute): wait 60 s. Send no `Accept` header.
+- A queued order that never activates is lost in full (45,068 in the test). Check the private `contracts` frame every tick.
+- On a lot that closes as FALLBACK or NO_WINNER the named leader is not the owner; read the owner.
+- Record every frame with its arrival time to a file (about 4 reads per tick on top of the stream). It is also pitch material.
+- Not used as a tactic: the gaps in contract ids (they count all teams' orders) and watching games we are not in. Both are in the report's list for the organisers.
+
 ## Round length changes everything
 
 Directional only. `sim/`, the exact engine replica, supersedes this `tools/zone_sim.py` table. The one-zone script rounds ties to even, truncates R, fixes unit cost at 19.8 and assumes full supply from tick 1, fixed rivals and a harvest chosen in hindsight.
@@ -194,7 +214,8 @@ End of round
 ## Open questions
 
 - Sunday's settings: ticks per round, tick interval, auction mode (sequential or zone batches), visibility flags. Ask the organisers; rounds 2 and 3 can reuse what round 1 revealed.
-- Is the production server reachable from the internet, or only on the venue network?
+- Is the production server reachable from the internet, or only on the venue network? (answered 4 Dec: over the internet)
+- From the API dissection: do all 20 teams play in one game per round; is there a proxy in front of the server (stream timeouts); can a team get a second read-only key for a dashboard; are the hidden economy settings left at their defaults.
 - How rivals really bid and price. Friday's and the weekend's local matches against several rival types tune the two numbers that matter: how much to bid, and how much margin to trade for rating.
 
 ## Evidence

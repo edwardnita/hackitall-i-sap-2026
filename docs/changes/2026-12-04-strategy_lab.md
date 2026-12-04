@@ -9,6 +9,8 @@
 - `sim/` holds an offline copy of the game engine, a map maker, predicted rival bots, our first bot and a fixed set of test matches shaped like Sunday (20 teams, 38 outposts, about 500 ticks).
 - `tools/night.sh` runs the lab unattended: improvement cycles, an attacker that looks for our weaknesses, a hunt for unusual plays and a broad search over strategies. Steps resume after a failure or a restart.
 - `tools/save.sh` saves the work to GitHub every 30 minutes.
+- A check of the whole player API on a local server (`docs/reviews/api-dissection.md`): what a bot can read about rivals with the visibility settings off and on. Its corrections are in the two rule documents.
+- `index.html` shows the lab's progress (steps, test results, latest events) from a summary rewritten every minute.
 
 ## Why
 The contest is decided by rules that can be simulated exactly, so the strategy is chosen from measured matches against many kinds of rivals, not from guesses.

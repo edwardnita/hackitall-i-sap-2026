@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spice Rush lab</title>
+<style>
+  :root { --bg:#14110f; --card:#1e1a17; --line:#332c27; --text:#efe7df; --dim:#a39586; --ok:#7fc47f; --run:#e8a33d; --bad:#e2665b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:16px 14px 40px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  h2 { font-size:16px; margin:26px 0 8px; }
+  .sub { color:var(--dim); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:8px 0; }
+  .step { display:flex; gap:10px; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--line); }
+  .step:last-child { border-bottom:0; }
+  .dot { width:9px; height:9px; border-radius:50%; flex:none; background:var(--line); transform:translateY(-1px); }
+  .done .dot { background:var(--ok); } .running .dot { background:var(--run); box-shadow:0 0 0 4px #e8a33d33; }
+  .given .dot { background:var(--bad); }
+  .waiting { color:var(--dim); }
+  .says { white-space:pre-wrap; font-size:13px; color:var(--dim); margin:6px 0 2px 19px; border-left:2px solid var(--run); padding-left:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:right; padding:4px 5px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--dim); font-weight:500; }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:6px 0; }
+  .bar i { display:block; height:100%; background:var(--run); }
+  .up { color:var(--ok); } .down { color:var(--bad); }
+  pre { white-space:pre-wrap; font-size:12px; color:var(--dim); margin:0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spice Rush lab</h1>
+  <div class="sub" id="head">Loading…</div>
+
+  <h2>What is running</h2>
+  <div class="card" id="plan"></div>
+
+  <h2>Test matches</h2>
+  <div class="sub">Our bot ÷ best rival's net worth (1.00 = level). Sunday shape: 20 teams, 38 outposts, ~500 ticks. Robustness: other sizes and settings.</div>
+  <div id="runs"></div>
+
+  <h2>Latest events</h2>
+  <div class="card"><pre id="events"></pre></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]));
+const fmt = (x) => x == null ? '–' : Number(x).toFixed(2);
+
+function slice(s, base) {
+  if (!s) return '<td colspan="4">–</td>';
+  const d = base ? s.mean - base.mean : null;
+  const delta = d == null ? '' : ` <span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : ''}${d.toFixed(2)}</span>`;
+  return `<td>${s.dnq}</td><td>${fmt(s.mean)}${delta}</td><td>${fmt(s.p10)}</td><td>${Math.round(s.win)}%</td>`;
+}
+
+function render(d) {
+  $('head').textContent = `Updated ${d.updated} · pipeline ${d.pipeline} · Codex weekly limit used ${d.codex_limit}%`
+    + (d.opus.round_done ? ' · Opus round finished' : '')
+    + (d.opus.api_dissection ? ` · API dissection written ${d.opus.api_dissection}` : '');
+
+  $('plan').innerHTML = d.plan.map((s) => {
+    const cls = s.state === 'given up' ? 'given' : s.state;
+    let extra = '';
+    if (s.state === 'running' && s.minutes != null) extra = ` · ${s.minutes} min`;
+    if (s.hours_done != null) extra += ` · ${s.hours_done} of 8 h`;
+    if (s.state === 'given up') extra = ' · given up';
+    const says = s.says ? `<div class="says">${esc(s.says)}</div>` : '';
+    return `<div class="${cls}"><div class="step"><span class="dot"></span><span>${esc(s.label)}<span class="sub">${extra}</span></span></div>${says}</div>`;
+  }).join('');
+
+  $('runs').innerHTML = d.runs.map((r) => {
+    const pct = r.total ? Math.min(100, 100 * r.n / r.total) : 100;
+    const base = r.paired ? r.paired.score : null;
+    const state = r.done ? 'finished' : `running · ${r.n} of ${r.total ?? '?'}`;
+    const vs = r.paired ? `<div class="sub">Change against ${esc(r.paired.against)} on the same matches.</div>` : '';
+    return `<div class="card">
+      <div><b>${esc(r.name)}</b> <span class="sub">${r.who} · ${r.spec} · ${state}</span></div>
+      ${r.done ? '' : `<div class="bar"><i style="width:${pct}%"></i></div>`}
+      <table><tr><th></th><th>No outpost</th><th>Mean</th><th>Worst 10%</th><th>Wins</th></tr>
+        <tr><td>Sunday</td>${slice(r.score.sunday, base && base.sunday)}</tr>
+        <tr><td>Robustness</td>${slice(r.score.robustness, base && base.robustness)}</tr>
+      </table>${vs}</div>`;
+  }).join('') || '<div class="card sub">No results yet.</div>';
+
+  $('events').textContent = [...d.events].reverse().join('\n') + (d.saves.length ? '\n\nSaved to GitHub: ' + d.saves[d.saves.length - 1] : '');
+}
+
+async function load() {
+  try {
+    const r = await fetch('logs/dashboard.json?' + Date.now(), { cache: 'no-store' });
+    render(await r.json());
+  } catch (e) {
+    $('head').textContent = 'No data yet (the summary is written every minute).';
+  }
+}
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

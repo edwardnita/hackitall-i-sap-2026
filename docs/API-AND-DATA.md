@@ -1,10 +1,10 @@
 # Spice Rush: player API and data inventory
 
-Source: the organisers' kit `SpiceRush` (Spring Boot, package `com.hackathon.retail`). Every claim is "from code" unless marked "verified", which means it was also seen in a local match (see `STRATEGY.md`, Evidence); the file and method are given in brackets. Paths are relative to `game-server/src/main/java/com/hackathon/retail/` unless noted. Credentials are written as `<TEAM_API_KEY>` and `<ADMIN_SECRET>`. Where README or manual and code disagree, the code wins (none found in the player-facing parts).
+Source: the organisers' kit `SpiceRush` (Spring Boot, package `com.hackathon.retail`). Every claim is "from code" unless marked "verified", which means it was also seen in a local match (see `STRATEGY.md`, Evidence); the file and method are given in brackets. Paths are relative to `game-server/src/main/java/com/hackathon/retail/` unless noted. Credentials are written as `<TEAM_API_KEY>` and `<ADMIN_SECRET>`. Items marked "live, 4 Dec" come from `docs/reviews/api-dissection.md` (five local games, flags all off and all on). Where README or manual and code disagree, the code wins (none found in the player-facing parts).
 
 ## Summary
 
-1. The endpoint list has 12 player method/path pairs plus SSE when conditional supplier links are included, or 11 plus SSE when excluded. `/health` and static player, renderer and admin UI assets are public. `/metrics` requires `<ADMIN_SECRET>`.
+1. The endpoint list has 12 player method/path pairs plus SSE when conditional supplier links are included, or 11 plus SSE when excluded. On the game port `/health` answers 403; health and metrics live on the management port (default 8080). The static player and renderer folders are served from a path relative to the server's working folder and answered 403 when the server was started elsewhere (live, 4 Dec). `/metrics` requires `<ADMIN_SECRET>`.
 2. One fair lock covers annotated paths, including ticks, writes, team identification and stream registration. Ordinary reads bypass it. A live tick counter can lead committed rows.
 3. Bid, submit, cancel and price writes return an empty 200. Submission emits no event. A private `contracts` snapshot on connect or cancel can show a queued ID before the next tick.
 4. `/leaderboard` returns scoped competitors' scores, balances and revenues. A regular `tick` carries these after shopping. A connect snapshot includes a leaderboard in any phase.
@@ -28,12 +28,12 @@ Phases: LOBBY, AUCTION, PLAYING, FINISHED. Every response carries `X-Request-Id`
 - `phase`, `gameName` (null with no active game), `mapId`
 - `auctionSettings`: `startingBalance`, `roundDurationSeconds`, `pollIntervalMs`, `bidCooldownMs`, `maxStoresPerTeam`, `minBid`, `maxBid`
 - `teamDisplayNames`: `{teamName: displayName}`
-- `lobbyTeams` (LOBBY only): `[{name, displayName, connected}]`, Spectator excluded
+- `lobbyTeams` (LOBBY only): `[{name, displayName, connected}]`, Spectator excluded once a game is published. Before publish, `teamDisplayNames` and `lobbyTeams` list every team registered on the server, Spectator included. `connected` means an open stream only; `/teams/me` does not set it (live, 4 Dec)
 - `tick`, `storeRevenueVisible`, `storeRevenueSummaryVisible`, `supplierAssociationsVisible`
 - `stores`: `[{id, name, rating, owner (team name or null), pricing, financials}]`
 - `zones`: `[{id, name, population}]` (no membership here)
 
-`pricing` is null when hidden. The owner and admin can read prices. With `publicStoreVisibility` enabled, every viewer can read them. Spectator also sees them when `spectatorPriceVisibility` is on (default true). `financials` is null when hidden. Otherwise it includes `tick`, plus `totalRevenue` for revenue visibility and `windowTicks`, `recentRevenue`, `previousRevenue` for summary visibility. These flags apply to all stores. [GameController.canReadPrices, StoreFinancialsService.summarize]
+`pricing` is null when hidden. With `publicStoreVisibility` on it is `[]` on every store, unowned ones included, so the flag can be read in LOBBY or AUCTION (live, 4 Dec). The owner and admin can read prices. With `publicStoreVisibility` enabled, every viewer can read them. Spectator also sees them when `spectatorPriceVisibility` is on (default true). `financials` is null when hidden. Otherwise it includes `tick`, plus `totalRevenue` for revenue visibility and `windowTicks`, `recentRevenue`, `previousRevenue` for summary visibility. These flags apply to all stores. [GameController.canReadPrices, StoreFinancialsService.summarize]
 
 At completed tick t, `recentRevenue` sums transaction revenue over (t−5,t] and `previousRevenue` sums (t−10,t−5]. `windowTicks` is 5. `totalRevenue` sums all rows through t. [StoreFinancialsService, TransactionRepository.summarizeRevenueByStoreIds]
 
@@ -55,7 +55,7 @@ Always includes `id`, `name`, `rating`, `shelfCapacity`, `owner` and nullable `f
 `[{supplierId, storeId, teamName, status}]`. Team keys work only if `playerSupplierAssociationsVisibility` is on (or team is Spectator); else 403 `{"error":"Supplier links are not visible to this viewer"}`. Players see ACTIVE only; Spectator/admin also QUEUED. [api/SupplierLinksController]
 
 ### GET /leaderboard  (key; any phase)
-`[{teamName, score, balance, totalRevenue, classificationStatus?, dsqReason?}]`, sorted by descending score for selected participants, excluding Spectator. Frozen after FINISHED. Score = balance + inventory at each SKU's cheapest scoped list price + current cancellation value of QUEUED and ACTIVE contracts. [ScoringService]
+`[{teamName, score, balance, totalRevenue, classificationStatus?, dsqReason?}]`, sorted by descending score for selected participants, excluding Spectator. `classificationStatus` and `dsqReason` are absent from this response and null in `tick` events during play; they are filled (DNS/DNQ) only after FINISHED or a cancel (live, 4 Dec). A key outside the game can still read `/game/state`, `/leaderboard` and the full stream of the running game; only its actions get 403 `NOT_PARTICIPANT` (live, 4 Dec). Frozen after FINISHED. Score = balance + inventory at each SKU's cheapest scoped list price + current cancellation value of QUEUED and ACTIVE contracts. [ScoringService]
 
 ### GET /teams/me  (key)
 `{teamName, displayName, balance}`. Side effect under the lock: marks the team "identified/active" in LOBBY, or in AUCTION/PLAYING if on the roster. [GameController, @GameMutation]
@@ -79,7 +79,7 @@ Body `{productCategory, qualityTier, price}`; category/tier match `[A-Z][A-Z0-9_
 See section 2. A team `apiKey` query parameter gets 400 from `ApiKeyFilter` before the stream controller's 403 check. Use `X-Api-Key: <TEAM_API_KEY>`. [ApiKeyFilter, SseController]
 
 ### Unauthenticated
-`GET /health`, static `/player/*`, `/map-renderer/*` and admin HTML/JS/CSS are public. `/actuator/**` has a Security permit rule but still passes through the key filter. `/metrics` and admin API routes require `<ADMIN_SECRET>`, with separate viewer checks for supplier links. [SecurityConfig, ApiKeyFilter, AdminSecretFilter]
+By the filter rules `GET /health`, static `/player/*`, `/map-renderer/*` and admin HTML/JS/CSS need no key. Live (4 Dec): `/health` on the game port gave 403 with an empty body (the health answer is on the management port), and the static folders gave 403 because they are resolved relative to the server's working folder. `/actuator/**` has a Security permit rule but still passes through the key filter. `/metrics` and admin API routes require `<ADMIN_SECRET>`, with separate viewer checks for supplier links. [SecurityConfig, ApiKeyFilter, AdminSecretFilter]
 
 ### Body and JSON rules
 - Noninteger JSON ID tokens (string, decimal or exponent) get 400 `{"error":"Entity IDs must be integer JSON numbers"}`. Missing or null required IDs use field validation, e.g. `{"errors":{"roundId":"roundId is required"}}`. For other strict integer fields, invalid tokens or null get `{"error":"<field> must be an integer JSON number"}`. [StrictIdDeserializer, StrictIntegerDeserializer, BidRequest, GlobalExceptionHandler]
@@ -90,7 +90,7 @@ See section 2. A team `apiKey` query parameter gets 400 from `ApiKeyFilter` befo
 
 One stream per team identity. A new one completes the old. `SecurityProperties` sets lifetime (30 min) and heartbeat delay (15 s, named `heartbeat` with data `{}`). `SseProperties` sets the per-identity queue (32) and send timeout (2 s). Overflow or a stalled send disconnects. Frames use `event:<name>` and `data:<json>`, without `id:`, `retry:` or Last-Event-ID resume. The auction deadline is `endsAtEpochMs`. [SseService, SseProperties, SecurityProperties]
 
-Open refusals: 429 `STREAM_RECONNECT_LIMIT` at 12/min has `X-Limit-Budget: stream_reconnects` and `Retry-After: 1`. Shutdown, a closing writer or a full queue returns 503 `STREAM_BUSY`. The 64-writer-identity cap returns 503 `STREAM_CAPACITY`. Both 503s have `X-Limit-Budget: stream_admission` with no guaranteed `Retry-After`. [SseService, GlobalExceptionHandler]
+Open refusals: 429 `STREAM_RECONNECT_LIMIT` at 12/min has `X-Limit-Budget: stream_reconnects` and `Retry-After: 1`. **Live (4 Dec): a client that sends `Accept: text/event-stream` (the Go bot and `tools/localkit.py` do) gets HTTP 500 with an empty body instead**, because the JSON error cannot be written as an event stream. Send no `Accept` header, and treat a 500 on `/stream` as this limit: wait at least 60 s. Shutdown, a closing writer or a full queue returns 503 `STREAM_BUSY`. The 64-writer-identity cap returns 503 `STREAM_CAPACITY`. Both 503s have `X-Limit-Budget: stream_admission` with no guaranteed `Retry-After`. [SseService, GlobalExceptionHandler]
 
 An ordinary team connect snapshot sends `tick` (live or frozen scoped leaderboard), one `auction` OPEN with round ID per open lot during AUCTION, then private `market` and `contracts` frames. It omits `zone-stats`. [SnapshotService.sendSnapshot]
 
@@ -139,7 +139,7 @@ The JSON limit can reject a declared oversized body before parsing, or reject a 
 12. 400 "Insufficient balance: need {totalCost}" (no code)
 
 ### Cancel [ContractService.cancelContract]
-409 `WRONG_PHASE`, 403 participant checks, 400 "Contract not found: id", 409 `OUTSIDE_GAME` "Contract is outside the running game", 400 "Contract does not belong to this team", or 409 `{"error":"Contract already CANCELLED"}` (or EXPIRED). Let b = quantity × offer, D = duration, a = activation tick, e = submission tick + D and h = penaltyPercent/100. Queued basis B = bD before e and zero when due. Active B = b × max(0, D − (now − a)). Refund = max(0, min(bD, B − floor(hB))). At 20%, B=32 returns 26. Natural expiry credits zero. DELETE releases active capacity and sends only the owner's `contracts` snapshot after commit. [ContractService, ContractRefundCalculator]
+409 `WRONG_PHASE`, 403 participant checks, 400 "Contract not found: id", 409 `OUTSIDE_GAME` "Contract is outside the running game", 400 "Contract does not belong to this team", or 409 `{"error":"Contract already CANCELLED"}` (or EXPIRED). Let b = quantity × offer, D = duration, a = activation tick, e = submission tick + D and h = penaltyPercent/100. Queued basis B = bD before e and zero when due. Active B = b × max(0, D − (now − a)). Refund = max(0, min(bD, B − floor(hB))). At 20%, B=32 returns 26. Natural expiry credits zero (live, 4 Dec: a QUEUED contract that never activated lost its whole 45,068 prepayment; the score fell at `endTick`). Ownership is checked before status, so the errors leak nothing about a rival's contract. DELETE releases active capacity and sends only the owner's `contracts` snapshot after commit. [ContractService, ContractRefundCalculator]
 
 ### Pricing [service/PricingService.setPrice]
 1. 409 `WRONG_PHASE` "Prices can only change during AUCTION or PLAYING"
@@ -167,7 +167,7 @@ Token buckets with continuous refill, start full, no boundary reset. [config/Req
 | stream reconnects per team | 12/min | 12 | `stream_reconnects` |
 
 - IP and per-identity bucket denials return 429 `REQUEST_LIMIT`, `Retry-After: 1` and the refusing `X-Limit-Budget`. Each passed check spends its token. A mutation denial still spends the general request token. The shared request limiter and the separate stream-open limiter each track up to 512 bucket entries by default. A new key at capacity evicts entries idle over 120 s and can still fail if full.
-- Bid cooldown returns `BID_RATE_LIMITED`. Stream-open refusals use `STREAM_RECONNECT_LIMIT` (429) or `STREAM_BUSY`/`STREAM_CAPACITY` (503), as in section 2. Either contract count cap returns 429 `CONTRACT_LIMIT` and `Retry-After: 1`.
+- Bid cooldown returns `BID_RATE_LIMITED`. Stream-open refusals use `STREAM_RECONNECT_LIMIT` (429, or 500 with an empty body when the client sent `Accept: text/event-stream`) or `STREAM_BUSY`/`STREAM_CAPACITY` (503), as in section 2. Either contract count cap returns 429 `CONTRACT_LIMIT` and `Retry-After: 1`.
 - A bid that passes the cooldown gate stamps it even if parsing or later rule checks fail. A pre-gate rejection or cooldown denial leaves the stamp alone. Bid 429 reports the remaining wait rounded up in `retryAfterMs`, with `Retry-After` rounded up to seconds, minimum 1. [AuctionBidLimiter]
 - No rate-limit headers are sent on success (not found in the filters).
 - Compression, HTTP/2 and keep-alive: not configured in `application.yml`, so Spring Boot defaults apply (compression off, HTTP/2 off, Tomcat keep-alive on). A reverse proxy at the event could differ; not determinable from code.
@@ -177,7 +177,10 @@ Token buckets with continuous refill, start full, no boundary reset. [config/Req
 
 | Item | Visibility | Where |
 |---|---|---|
-| Team names, display names, connected (LOBBY) | public | `/game/state` |
+| Team names, display names, connected (LOBBY) | public | `/game/state`. Before publish: every registered team. `connected` = open stream |
+| How many contracts all rivals submitted (queued ones included) | computable | contract ids are one counter for the whole server: the gap between two of our ids. Auction round ids too: the first lot id shows how many lots the server ran before. Passive reading only; reported to the organisers (see `api-dissection.md`, section 10) |
+| A rival's contract: units, supplier, price, length | computable | leaderboard Δ + `usedCapacity` Δ, section 8 |
+| A rival's empty shelf and fulfilment rate | computable | rating step per tick, section 8 |
 | Score, balance, total revenue | scoped competitors | `/leaderboard`, connect snapshot and regular post-shopping `tick` |
 | Store owner and rating | public | `/game/state`, `zone-stats` |
 | Store membership, shelf capacity, coordinates | renderer needs archived geometry | `/game/map` or matched Default assets for geometry. OPEN and regular `zone-stats` confirm membership. `/stores/{id}` gives capacity |
@@ -216,7 +219,7 @@ Game defaults come from `GameProperties` and are stored at init (`GameService.ap
 | demandElasticityK | 3 | no; infer |
 | fulfillmentTarget / fulfillmentRewardScale | 0.8 / 0.02 | no |
 | stockoutPenaltyScale / ratingDeltaScale | 0.05 / 0.05 | no |
-| publicStoreVisibility | false | indirectly (null fields) |
+| publicStoreVisibility | false | yes, before the auction: `stores[].pricing` is `[]` (on) or `null` (off) on every store; `/stores/{id}` then has an `inventory` key |
 | exposeQueuedDemand | false | indirectly (`queuedQuantity` present) |
 | spectatorPriceVisibility | true | no |
 | playerStoreRevenueVisibility / SummaryVisibility | false / false | yes, `storeRevenueVisible`, `storeRevenueSummaryVisible` |
@@ -279,6 +282,11 @@ The table uses ordinary player data. The optional queued total requires `exposeQ
 | A rival's price in our zone | Under the same conditions for the rival and a known average, price = avg × (1 − u). One rival dumping at 1 was recovered as 1.00 | verified, one match |
 | A rival's units sold | ΔtotalRevenue / price over aligned sales, only if one known positive price covers all the team's sales. Zero-price units leave no receipts | from code |
 | A rival's net contract prepayment | During PLAYING, ΔtotalRevenue − Δbalance = signing debits − cancellation refunds. Auction awards debit cash separately. Δscore − Δbalance mixes inventory and live refund value | from code |
+| A rival's contract, piece by piece | spend = ΔtotalRevenue − Δbalance (exact). Units per supplier = `usedCapacity` Δ at activation, one tick later. Then spend = Σ q × p × D gives price and length. Blind when two rivals activate on the same supplier in the same tick, or the offer is above list. A cash drop without a `usedCapacity` rise is a queued order | verified live, 4 Dec (57,546 = 148×18×6 + 155×19×6 + 181×22×6) |
+| A rival's stockout and fulfilment | An owned store that sells nothing loses exactly 0.040 per tick; full fulfilment gains exactly 0.004. In between f = 0.8 + Δ/0.02 (Δ ≥ 0) or 0.8 + Δ/0.05 (Δ < 0). Mixed with the price term where 2+ stores sell the SKU in a zone; clamps at 0.5 and 5.0 | verified live, 4 Dec |
+| A dead bot | leaderboard row frozen, ratings falling 0.04 per tick | verified live, 4 Dec |
+| A rival's stock + live contract value | score − balance (stock at the cheapest list price + refund value) | from code |
+| A rival's cancel | balance rises with no revenue, score falls by the penalty, `usedCapacity` falls | verified live, 4 Dec |
 | A rival's bidding power | Cash, slots and maxBid bound a legal bid. The actual high and eligibility also matter. At close the server rechecks slots and funds across all saved bids | from code |
 | Drill capacity and waiting demand | `usedCapacity` counts ACTIVE reservations. Optional `queuedQuantity` sums waiting quantities without prices or priority. Our QUEUED status says only that our line has yet to activate | from code |
 | Auction deadline checks | The −9.9 ms over-balance trial returned 400 `INSUFFICIENT_FUNDS` and used a bid slot. It passed only the first clock check. An affordable bid faces another check just before save | verified first check only |
@@ -289,5 +297,6 @@ For a partial qualifying share, inversion also needs the known sale weights and 
 
 - Tournament game settings (playingTicks, auction strategy, visibility flags and cancellation penalty) are set by the organiser.
 - Proxy, TLS, HTTP/2 and compression behaviour of the hosted server.
-- Exact filter order (inferred from registration); SEQUENTIAL round order.
+- Exact filter order (inferred from registration).
+- Settled (live, 4 Dec): the SEQUENTIAL lot order changes from game to game and cannot be predicted from ids or errors (`NO_OPEN_ROUND` is the same for a pending and a non-existent lot). ZONE_PARALLEL shows as several OPEN lots with the same `endsAtEpochMs`.
 - Domain entities, liquibase seeds and map-renderer were only skimmed; Go bot payload structs (`playbot/internal/client/types.go`) were not compared field by field.
