@@ -13,10 +13,12 @@ class Policy(Ours):
             return
         contracts = view["contracts"]["contracts"]
         cancelled = set()
+        attempted = set()
         refund = 0
         for c in contracts:
             if c["status"] != "QUEUED" or not c["endTick"] - c["durationTicks"] < tick < c["endTick"]:
                 continue
+            attempted.add(c["contractId"])
             status = yield dict(type="cancel", contractId=c["contractId"])
             if status == 200:
                 cancelled.add(c["contractId"])
@@ -28,4 +30,5 @@ class Policy(Ours):
                                  contracts=dict(view["contracts"], contracts=[
                                      c for c in contracts if c["contractId"] not in cancelled])), view)
         for action in super().on_tick(view):
-            yield action
+            if action["type"] != "cancel" or action["contractId"] not in attempted:
+                yield action

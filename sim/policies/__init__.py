@@ -33,13 +33,19 @@ from .versions.ours_opus1 import Ours as OpusRoundOne
 
 REGISTRY["ours"] = Ours
 REGISTRY["ours_opus1"] = OpusRoundOne
-EDGE_POLICIES = (
+INITIAL_EDGES = (
     "edge_rating_upside", "edge_passed_lots", "edge_quiet_close",
     "edge_refund_float", "edge_spare_drill", "edge_headroom", "edge_runway",
     "edge_growth_term", "edge_coast", "edge_supply_frontier",
+)
+FOLLOWUP_EDGES = (
     "edge_wallet_option", "edge_priority_ladder", "edge_sister_quote",
     "edge_refinance", "edge_price_impact", "edge_first_till",
-    "edge_twin_bid", "edge_release_wave", "edge_class_position", "edge_twin_ladder",
+    "edge_twin_bid", "edge_release_wave",
+)
+EDGE_POLICIES = INITIAL_EDGES + FOLLOWUP_EDGES + (
+    "edge_class_position", "edge_twin_ladder", "edge_local_receipts",
+    "edge_selective_second", "edge_selective_twin_ladder",
 )
 for name in EDGE_POLICIES:
     REGISTRY[name] = import_module(f".{name}", __name__).Policy

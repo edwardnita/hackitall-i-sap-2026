@@ -38,7 +38,8 @@ BUILTIN_TYPES = frozenset(REGISTRY[name] for name in NAMES)
 
 
 def uses_ours_adapter(policy):
-    return policy in EDGE_POLICIES or policy in ("ours", "ours_opus1") or re.fullmatch(r"ours_v\d+", policy) is not None
+    return (policy in EDGE_POLICIES or policy in ("ours", "ours_opus1")
+            or re.fullmatch(r"ours_v\d+", policy) is not None)
 
 
 def freeze(obj):

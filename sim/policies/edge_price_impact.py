@@ -23,7 +23,8 @@ class Policy(Ours):
             for other in others:
                 owner = self.owners[other]
                 if owner == self.name:
-                    revenue += self.sales.get(other, 0) * prices.get(other, 0) / max(1, len(self.members[self.names[other]]))
+                    zones_served = len(self.members[self.names[other]])
+                    revenue += self.sales.get(other, 0) * prices.get(other, 0) / max(1, zones_served)
                     continue
                 earned = self.revenue_change.get(owner, 0)
                 if earned <= 0:
