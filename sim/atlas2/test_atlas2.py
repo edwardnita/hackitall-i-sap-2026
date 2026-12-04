@@ -102,8 +102,8 @@ class Atlas2(unittest.TestCase):
         out, champ = self.tmp / "tables.md", self.tmp / "champion.json"
         report(folders, out, champ)
         text = out.read_text(encoding="utf-8")
-        self.assertIn("| a | 60", text)
-        self.assertIn("| b | 60", text)
+        self.assertIn("\na | 60\n", text)
+        self.assertIn("\nb | 60\n", text)
         self.assertIn("## Coverage", text)
         self.assertIn("cap1", text)
         doc = json.loads(champ.read_text(encoding="utf-8"))

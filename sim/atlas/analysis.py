@@ -178,6 +178,7 @@ def predict(model,m,c):
 def conditional_trials(rows):
     observed={(r["cid"],r["s"]):r for r in rows if r["stage"]==5 and not r["extra"]}
     samples=defaultdict(list)
+    varied=defaultdict(list)
     for (cid,key),r in observed.items():
         spec=r["spec"]
         if not spec.get("rules"):
@@ -189,18 +190,25 @@ def conditional_trials(rows):
         controls=[observed.get((cid,sid(s))) for s in (base,alternate)]
         if not all(controls):
             continue
-        if r["case"]["mark"]!="known":
+        if r["case"]["settings"]["publicStoreVisibility"]:
             continue
         def quality(v):
             return v["ratio"] if v["scores"][0]>=0 else -1
-        samples[key].append((r,*(quality(r)-quality(b) for b in controls)))
+        collection=samples if r["case"]["mark"]=="known" else varied
+        collection[key].append((r,*(quality(r)-quality(b) for b in controls)))
     result=[]
     for k,records in sorted(samples.items()):
         r=records[0][0]
         left=[x[1] for x in records]
         right=[x[2] for x in records]
+        stress=varied[k]
+        safe=bool(stress) and all(rec["scores"][0]>0 for rec,_,_ in stress)
+        for side in (1,2):
+            losses=[-rec[side] for rec in stress]
+            if losses and mean(losses)-interval(losses)>.5:
+                safe=False
         result.append((k,r["spec"]["rules"][0],len(left),mean(left),mean(right),
-                       mean(left)>interval(left) and mean(right)>interval(right)))
+                       mean(left)>interval(left) and mean(right)>interval(right) and safe,len(stress)))
     return result
 
 

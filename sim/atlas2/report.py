@@ -88,9 +88,15 @@ def choose(rows, genomes):
     top = max(count.values())
     candidates = {s for s, n in count.items() if n >= .5 * top and (s.startswith("f:") or s in genomes)}
     known = [r for r in games if r["kn"] and r["s"] in candidates]
+    if not candidates:
+        return None, [], dict(source=source + ", no candidate with enough matches")
     dnq = Counter(r["s"] for r in known if r["o"] == 0)
-    least = min(dnq.get(s, 0) for s in candidates)
-    eligible = {s for s in candidates if dnq.get(s, 0) == least}
+    played = Counter(r["s"] for r in known)
+
+    def dnq_rate(s):
+        return round(dnq.get(s, 0) / max(1, played.get(s, 0)), 3)
+    least = min((dnq_rate(s) for s in candidates), default=0)
+    eligible = {s for s in candidates if dnq_rate(s) == least}
     reg = regrets(known, candidates)
     ratio = {s: stats([r for r in known if r["s"] == s]) for s in candidates}
     ranked = []
@@ -191,6 +197,8 @@ def bid_rule(rows, vt):
         if not cases:
             continue
         grid = sorted(set.intersection(*[set(c["values"]) for c in cases]))
+        if not grid:
+            continue
 
         def best_constant(subset):
             def loss(cap):
@@ -310,7 +318,7 @@ def report(folders, out, champion_path):
     final = [r for r in games if r["k"] == "final" and not r.get("rb")] or [r for r in games if r["k"] == "race"]
     lines = ["# Second atlas: tables", "",
              f"Written by `python -m sim.atlas2 report` at {time.strftime('%Y-%m-%d %H:%M')}, from "
-             f"{len(games)} matches and {sum(r["k"] == "lab" for r in rows)} auction-only runs, {sum(r["k"] == "err" for r in rows)} crashed units in {len(folders)} folder(s).", ""]
+             f"{len(games)} matches and {sum(r['k'] == 'lab' for r in rows)} auction-only runs, {sum(r['k'] == 'err' for r in rows)} crashed units in {len(folders)} folder(s).", ""]
     lines += ["## Champion", ""]
     if champion:
         what = diff_text(genomes[champion]) if champion in genomes else f"the fixed policy {champion[2:]}"

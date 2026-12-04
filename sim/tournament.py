@@ -344,6 +344,7 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
     gm, geometry = map_data if map_data is not None else game_map(filename)
     e = Engine(gm, settings, names, seed)
     e.map_geometry = geometry
+    e.connected = [policy!="disconnected" for _,policy,_ in field]
     auctions = [] if trace or meter is not None else None
     timeline=[] if auction_only and meter is not None else None
     auction(e, bots, geometry, seed, auctions, shared_snapshots=shared_snapshots,timeline=timeline)

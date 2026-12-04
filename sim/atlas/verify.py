@@ -29,11 +29,14 @@ def proof_jobs(kind):
             for name in ANCHORS:
                 yield {"fixed":name},c
                 yield gene(anchor(name)),c
-    elif kind=="envelope":
+    elif kind in ("envelope","widen","cashflow"):
         c=case("calibration",0,"invasion",sunday=True)
         for rival in [*({"fixed":k} for k in FIXED),*(random_gene("envelope",i) for i in range(12))]:
-            yield CENTER_SPEC,c|{"rivals":[rival]}
+            if kind=="envelope":
+                yield CENTER_SPEC,c|{"rivals":[rival]}
         for i in range(64*3*len(PROFILES)):
+            if kind in ("widen","cashflow") and PROFILES[i//192]!=("service" if kind=="widen" else "cashflow"):
+                continue
             cell=stratum("calibration-cells",i%192,64)
             yield CENTER_SPEC,c|dict(field="pressure",cell=[cell//16,cell//4%4,cell%4],
                                      layout=("uniform","mixed","concentrated")[i//64%3],index=i%192,pressure_seed="envelope",
@@ -136,7 +139,7 @@ def map_proof(destination):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind",choices=("anchors","parity","envelope","profile","maps"))
+    parser.add_argument("kind",choices=("anchors","parity","envelope","widen","cashflow","profile","maps"))
     parser.add_argument("destination",type=Path)
     args=parser.parse_args()
     if args.kind=="maps":

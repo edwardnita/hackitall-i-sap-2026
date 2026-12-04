@@ -16,6 +16,7 @@ Design (see docs/reviews/atlas2-build-report.md):
 Every decision is a pure function of the rows on disk, so a stopped run resumes where it was.
 """
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures.process import BrokenProcessPool
 import hashlib
 import json
 import math
@@ -230,11 +231,17 @@ def refine(ranges, rows_by_genome, genomes, log, gen):
 
 
 def centred(rows):
-    """Score minus the mean score of everyone on the same case: removes the case's own difficulty."""
-    by_case = {}
+    """Score minus the v2 genome's score on the same case (v2 plays every case of every generation and
+    is never raced out), so genomes are compared to one reference whatever racing left alive; the
+    case mean only where v2 did not play."""
+    from .genome import genome_id as _gid
+    centre = _gid(v2_genes())
+    by_case, ref = {}, {}
     for r in rows:
         by_case.setdefault(r["c"], []).append(score(r))
-    means = {c: sum(v) / len(v) for c, v in by_case.items()}
+        if r["s"] == centre:
+            ref[r["c"]] = score(r)
+    means = {c: ref.get(c, sum(v) / len(v)) for c, v in by_case.items()}
     out = {}
     for r in rows:
         out.setdefault(r["s"], []).append(score(r) - means[r["c"]])
@@ -286,6 +293,7 @@ class Runner:
         self.pool = None
         self.start_method = start_method
         self.stopped = False
+        self.stuck = False
         self.last_status = 0.
 
     # --- budget ------------------------------------------------------------------------------
@@ -311,10 +319,28 @@ class Runner:
             ctx = multiprocessing.get_context(self.start_method)
             self.pool = ProcessPoolExecutor(self.workers, mp_context=ctx, initializer=worker_init)
 
+    def drop_pool(self):
+        """Stop the workers now (a hung or broken pool): kill the processes, do not wait for them."""
+        if self.pool is None:
+            return
+        for proc in list(getattr(self.pool, "_processes", {}).values()):
+            try:
+                proc.terminate()
+            except Exception:
+                pass
+        try:
+            self.pool.shutdown(wait=False, cancel_futures=True)
+        except Exception:
+            pass
+        self.pool = None
+
     def close(self):
         if self.pool is not None:
-            self.pool.shutdown(wait=True, cancel_futures=True)
-            self.pool = None
+            if self.stuck:
+                self.drop_pool()
+            else:
+                self.pool.shutdown(wait=True, cancel_futures=True)
+                self.pool = None
         self.rows.close()
         self.full.close()
         self.save_state()
@@ -331,19 +357,41 @@ class Runner:
         pending = set()
         queue = list(todo)
         pending_units = {}
+        idle_since = None
         while queue or pending:
             while queue and len(pending) < self.workers * 2 and not self.out_of_budget():
                 unit = queue.pop(0)
-                future = self.pool.submit(play_unit, unit)
+                try:
+                    future = self.pool.submit(play_unit, unit)
+                except BrokenProcessPool:
+                    queue.insert(0, unit)
+                    self.drop_pool()
+                    self.open_pool()
+                    continue
                 pending.add(future)
                 pending_units[future] = unit
             if not pending:
                 break
-            finished, pending = wait(pending, return_when=FIRST_COMPLETED)
+            finished, pending = wait(pending, timeout=30, return_when=FIRST_COMPLETED)
+            if not finished:
+                # Out of time and nothing finishing for 10 minutes: a match hangs. Leave; resume replays it.
+                if self.out_of_budget():
+                    idle_since = idle_since or time.time()
+                    if time.time() - idle_since > 600:
+                        self.stuck = True
+                        return False
+                continue
+            idle_since = None
+            broken = False
             for future in finished:
                 unit = pending_units.pop(future)
                 try:
                     compact, full = future.result()
+                except BrokenProcessPool:
+                    # A worker died (memory?): not the unit's fault. Play it again on a fresh pool.
+                    queue.insert(0, unit)
+                    broken = True
+                    continue
                 except (ValueError, KeyError, IndexError, TypeError, AttributeError, ZeroDivisionError,
                         RuntimeError, AssertionError) as err:
                     # A crash in one match must not stop the night: record it (reported), go on.
@@ -364,6 +412,12 @@ class Runner:
                 self.recent.append((time.time(), 1 if compact["k"] in GAMES else .15))
                 if time.time() - self.last_status > 60:
                     self.write_status()
+            if broken:
+                for future in pending:
+                    queue.insert(0, pending_units.pop(future))
+                pending = set()
+                self.drop_pool()
+                self.open_pool()
             if self.match_budget is not None and self.out_of_budget():
                 queue.clear()
         self.write_status()
@@ -639,15 +693,15 @@ class Runner:
                     break
                 g += 1
                 lab += 1
-            k = 0
+            k = int(self.state.get("final_round", 0))
             while not self.out_of_budget():
                 if not self.run_final(k):
                     break
                 k += 1
-                if k % 3 == 0 and not self.run_lab(lab):
+                self.state["final_round"] = k
+                # Every third final round, an auction lab on the final leader (own index range).
+                if k % 3 == 0 and not self.run_lab(100 + k // 3):
                     break
-                if k % 3 == 0:
-                    lab += 1
             self.phase = "finished" if self.used() >= 1. else "paused" if self.session_over() else "stopped"
         finally:
             self.write_status()

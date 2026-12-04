@@ -223,18 +223,16 @@ def make_plan(stage, ext, budget, key, leader, ctx, prior, rows, parent):
         finalists=(ranked or finalists)[:4]
     for j in range(pos,pos+budget):
         if stage==1:
-            # A common four-field panel per sweep, plus rotating panels with
-            # contemporaneous centre controls. This covers new maps and pressure
-            # cells before the last within-block pair has been reached.
-            group,arm=divmod(j,8)
-            b=arm%4
+            # Complete a four-background screen before allocating another
+            # replicate. Centre controls accompany each cohort's pressure field.
+            group,b=divmod(j,4)
             count=len(candidates)-1
             groups=(count+15)//16
             epoch,within=divmod(group,count+groups)
             cohort,slot=divmod(within,17)
-            s=CENTER_SPEC if slot==0 else candidates[1+16*cohort+slot-1]
-            panel=epoch if arm<4 else (epoch+1)*groups+cohort
-            c=normal(panel*4+b,BACKGROUNDS[b])
+            s=CENTER_SPEC if slot==0 else candidates[16*cohort+slot]
+            panel=epoch if b<3 and epoch%2==0 else epoch*groups+cohort
+            c=case(key,panel*4+b,BACKGROUNDS[b],sunday=not epoch and b<3)
             if b==3:
                 cell=stratum((key,"screen pressure"),panel,64)
                 c["cell"]=[cell//16,cell//4%4,cell%4]

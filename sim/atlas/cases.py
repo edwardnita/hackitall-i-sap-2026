@@ -9,7 +9,7 @@ from ..gauntlet import field_for
 from ..policies import REGISTRY
 from ..tournament import freeze, stable_seed
 from .design import draw, seed, stratum, wire
-from .pressure import parameters
+from .pressure import PROFILES,parameters
 from .genome import GeneBot
 from .pressure import PressureBot
 
@@ -95,7 +95,9 @@ def case(key, i, field="pressure", *, sunday=False):
     # Three consecutive maps within a twelve-case background panel share the
     # same rival roster. Map, simulation order and private decisions still vary.
     roster_seed=seed(key,field,"roster",i//12)%2**32
-    return dict(pressure_seed=seed(key,"pressure design"),roster_seed=roster_seed,seed=seed(key,i,"play")%2**32,map_seed=seed(key,i,"map")%2**32,teams=teams,
+    pressure_seed=seed(key,"pressure design")
+    funding={"profile":PROFILES[stratum((pressure_seed,"funding"),i,len(PROFILES))]} if field=="pressure" else {}
+    return dict(**funding,pressure_seed=pressure_seed,roster_seed=roster_seed,seed=seed(key,i,"play")%2**32,map_seed=seed(key,i,"map")%2**32,teams=teams,
                 family=family,params=params,shape="robustness" if robust else "sunday",
                 settings=settings,mark="varied" if varied else "known",seat=pick("seat",("first","seeded","last")),
                 absent=pick("disconnected",(0,0,0,0,1,2),i//12) if field not in ("invasion","population") else 0,
@@ -128,7 +130,7 @@ def field_for_case(c, strategy):
             p = parameters(c.get("pressure_seed",game_seed),c["index"],c["cell"],c["layout"],seat-2,n-1,c.get("refine"),c.get("profile"))
             if "auction_grid" in c:
                 p.update(cash=c["auction_grid"]/100,basis="cash",grid_cap=True)
-            rivals.append(dict(policy="pressure",params=dict(params=p)))
+            rivals.append(dict(policy="pressure",params=dict(params=p,seed=stable_seed("private decisions",game_seed,seat))))
         else:
             specs = c["rivals"]
             rivals.append(entry(specs[(seat-2)%len(specs)],game_seed,seat))

@@ -7,6 +7,7 @@ from statistics import mean
 from .cases import cached_map, field_for_case
 from .design import wire
 from ..tournament import play
+from ..engine import jround,java_sum
 
 # m: mean closing price, cheapest qualified opportunity, free capacity at list at open
 # and mean (% per mille), adjacent outlets, mean/min cheapest quote and relative rating
@@ -72,7 +73,10 @@ class Meter:
                     sold_total += price
         assert cash==e.balance and counts==list(map(len,e.owned))
         self.cash = cash
-        customers = sum(pop*sum(s in self.own for s in group)/len(group) for pop,group,_,_ in e.markets if group)
+        customers=0
+        for pop,group,_,_ in e.markets:
+            total=java_sum(e.rating[s] for s in group)
+            customers+=sum(jround(pop*e.rating[s]/total) for s in group if s in self.own)
         self.base = [round(mean(l[2] for l in self.lots)),min(cheap,default=-1)]
         self.cheap_capacity=sum(q for q,cost in zip(e.capacity,e.cost) if cost==e.minimum)
         self.cheapest_cost=e.minimum

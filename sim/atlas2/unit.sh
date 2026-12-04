@@ -67,7 +67,7 @@ while :; do
   hours=$(python3 -c "print(round(($end - $now) / 3600, 4))")
   if [ ! -f logs/night/atlas-run.ok ] && pgrep -f -- "-m sim\.atlas( |$)" > /dev/null; then workers=2; else workers=8; fi
   say "chunk: $workers workers, $hours h left"
-  python3 -m sim.atlas2 run --hours "$hours" --stop-after 0.25 --workers "$workers" --quiet >> logs/atlas2.log 2>&1
+  timeout 2400 python3 -m sim.atlas2 run --hours "$hours" --stop-after 0.25 --workers "$workers" --quiet >> logs/atlas2.log 2>&1
   code=$?
   [ $code -ne 0 ] && { say "run ended with $code"; sleep 60; }
   timeout 1200 python3 -m sim.atlas2 report >> logs/atlas2.log 2>&1 || say "report failed"

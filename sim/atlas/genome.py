@@ -13,6 +13,7 @@ BLOCKS = {
                     value=("margin","share","population","none"), first_cap=("capital","low","medium","high"),
                     second_cap=("capital","low","medium","high"), lots=("selective","early","surplus","late"),
                     bid=("counter","open_cap","steps","late","jump","clock"), insurance=("normal","off","early"),
+                    connection_read=("all","connected"),
                     capped_leader=("ignore","pass","project_parallel"), parallel=("reserve","live_only","fallback"),
                     second_cutoff=("ordinary","selective","strict")),
     "opening": dict(start=("zero","first","delayed"),prepay=("adaptive","low","medium","high"), term=("adaptive","short","first_delivery","middle","longest"),
@@ -77,6 +78,10 @@ class Decisions:
             self.p["site_quantile"]={"selective":.90,"strict":.98}[self.g["second_cutoff"]]
         try:
             super()._auction_batch(view,rounds)
+            if self.g["connection_read"]=="connected" and not self.owned_count:
+                owners=set(self.owners.values())
+                seekers=1+sum(name!=self.name and name not in owners for name in self.connected_at_open)
+                self.urgent=self.remaining_lots<=self.p["qualify_lots_per_seeker"]*seekers
         finally:
             self.p["site_quantile"]=old
 
@@ -415,6 +420,7 @@ class GeneBot:
         self.hybrid = self.trade is not ours and (self.open_override or self.order_override or self.price_override or bool(self.rules))
         for bot in dict.fromkeys((self.native_auction,self.auction,self.trade,ours)):
             bot.reset(v)
+        ours.connected_at_open={r["name"] for r in v.get("lobbyTeams",()) if r["connected"]} or set(v["teamDisplayNames"])
         ours._horizon(v,0)
         ours.zone_counts = Counter(z for zones in ours.members.values() for z in zones)
         ours.forecast = self.native_auction if self.auction_override else None

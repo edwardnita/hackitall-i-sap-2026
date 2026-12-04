@@ -95,6 +95,7 @@ class Engine:
         if len(set(self.ids)) != len(teams) or len(self.ids) != len(teams) or len(set(teams)) != len(teams) or not teams or "Spectator" in teams:
             raise ValueError("Provide unique participating team names and matching IDs")
         self.rng = random.Random(seed)
+        self.connected = [True] * len(teams)
         self.order = list(range(len(teams)))
         self.rng.shuffle(self.order)
         self.stores, self.zones, self.suppliers = (
@@ -611,7 +612,7 @@ class Engine:
                      supplierAssociationsVisible=cfg["playerSupplierAssociationsVisibility"], stores=stores,
                      zones=[{k: z[k] for k in ("id", "name", "population")} for z in self.zones])
         if self.phase == "LOBBY":
-            state["lobbyTeams"] = [dict(name=n, displayName=n, connected=True) for n in self.names]
+            state["lobbyTeams"] = [dict(name=n, displayName=n, connected=connected) for n,connected in zip(self.names,self.connected)]
         return state
 
     def results(self):

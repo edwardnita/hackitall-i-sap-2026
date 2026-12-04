@@ -24,7 +24,9 @@ class Policy:
         doc = champion if isinstance(champion, dict) else load(champion)
         from . import REGISTRY
         fixed = doc.get("fixed")
-        if fixed and fixed in REGISTRY:
+        if fixed and fixed not in REGISTRY:
+            raise KeyError(f"champion names policy {fixed!r}, which is not registered")
+        if fixed:
             factory = REGISTRY[fixed]
             try:
                 self._bot = factory(playing_ticks=playing_ticks)

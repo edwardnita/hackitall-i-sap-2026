@@ -122,6 +122,25 @@ def valid_plan(p):
         return False
     if p["id"]!=digest({k:v for k,v in p.items() if k!="id"})[:16]:
         return False
+    kinds={1:("screen",),2:("factorial","auction","confirmation","race"),3:("cross",),
+           4:("population",),5:("conditions",)}
+    if p.get("kind") not in kinds.get(p.get("stage"),()):
+        return False
+    if not isinstance(p.get("leader"),str) or not 1<=len(p["leader"])<=128:
+        return False
+    ctx=p["context"]
+    if not valid_spec(ctx["base"]) or "genes" not in ctx["base"]:
+        return False
+    if set(ctx["options"])!=set(OPTIONS) or any(not v or len(v)>len(OPTIONS[k]) or
+            any(choice not in OPTIONS[k] for choice in v) for k,v in ctx["options"].items()):
+        return False
+    if not 1<=ctx["breadth"]<=40 or set(ctx["blocks"])!=set(BLOCKS):
+        return False
+    if any(not 1<=len(v)<=10 or not all(valid_spec(s) and "genes" in s for s in v)
+           for v in ctx["blocks"].values()):
+        return False
+    if not 1<=len(ctx["finalists"])<=40 or not all(valid_spec(s) for s in ctx["finalists"]):
+        return False
     s,c,u=p["specs"],p["cases"],p["units"]
     return (p["stage"] in range(1,6) and type(p["ext"])==int and 0<=p["ext"]<=99999999
             and isinstance(p["key"],str) and len(p["key"])<=128

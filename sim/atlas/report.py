@@ -101,7 +101,7 @@ def intervention_rules(rows):
     """Compare two policies on the same case, differing in exactly one switch."""
     groups=defaultdict(dict)
     for r in rows:
-        if r["stage"]==5 and not r["extra"]:
+        if r["stage"]==5 and not r["extra"] and not r["spec"].get("rules") and r["case"]["mark"]=="known":
             groups[r["cid"]][r["s"]]=r
     diffs=defaultdict(list)
     for g in groups.values():
@@ -143,37 +143,53 @@ def population(rows):
     """
     values=defaultdict(list)
     mixes=defaultdict(list)
-    for r in rows:
+    for r in {(r["s"],r["cid"]):r for r in rows}.values():
         c=r["case"]
         if c["field"]=="invasion":
             values[r["s"],sid(c["rivals"][0])].append(r["ratio"])
         if c["field"]=="population":
-            mixes[r["s"]].append((Counter(sid(s) for s in c["rivals"]),r["ratio"]))
+            counts=Counter(sid(s) for s in c["rivals"])
+            shares={k:n/sum(counts.values()) for k,n in counts.items()}
+            mixes[r["s"]].append((shares,r["ratio"],c["map_seed"]%5==0))
     names=sorted({x for x,_ in values}|set(mixes))
     matrix={}
+    errors={}
     for x in names:
         data={y:mean(values[x,y]) for y in names if values.get((x,y))}
         if not data:
             continue
         baseline=mean(data.values())
         w={y:data.get(y,baseline) for y in names}
-        # Coordinate descent minimises squared mix error plus shrinkage to the pair table.
-        obs=[({k:n/sum(c.values()) for k,n in c.items()},v) for c,v in mixes[x]]
+        train=[(cs,v) for cs,v,test in mixes[x] if not test]
         for _ in range(10):
             for y in names:
-                residual=sum(cs.get(y,0)*(v-sum(w.get(z,baseline)*f for z,f in cs.items() if z!=y)) for cs,v in obs)
-                w[y]=(data.get(y,baseline)+residual)/(1+sum(cs.get(y,0)**2 for cs,_ in obs))
+                residual=sum(cs.get(y,0)*(v-sum(w.get(z,baseline)*f for z,f in cs.items() if z!=y)) for cs,v in train)
+                w[y]=max(0,min(2,(data.get(y,baseline)+residual)/(1+sum(cs.get(y,0)**2 for cs,_ in train))))
         matrix[x]=w
-    complete=sorted(k for k in matrix if all(values.get((k,y)) for y in matrix))
+        errors[x]=[abs(v-sum(w.get(z,baseline)*f for z,f in cs.items())) for cs,v,test in mixes[x] if test]
+    # Supplementary benches with missing pairs must not hide a measured
+    # subgame. Greedy clique expansion reports a lower bound on its size.
+    candidates={x for x in matrix if values.get((x,x))}
+    neighbors={x:{y for y in candidates-{x} if values.get((x,y)) and values.get((y,x))} for x in candidates}
+    complete=[]
+    for first in sorted(candidates):
+        group=[first]
+        possible=neighbors[first].copy()
+        while possible:
+            y=min(possible,key=lambda key:(-len(possible & neighbors[key]),key))
+            group.append(y)
+            possible.intersection_update(neighbors[y])
+        if len(group)>len(complete):
+            complete=sorted(group)
     if not complete:
-        return values,mixes,[],0
+        return values,mixes,[],0,matrix,errors
     shares={x:1/len(complete) for x in complete}
     for _ in range(200):
         fitness={x:sum(shares[y]*matrix[x][y] for y in shares) for x in shares}
         step={x:shares[x]*(.1+fitness[x]) for x in shares}
         total=sum(step.values())
         shares={x:v/total for x,v in step.items()}
-    return values,mixes,sorted(shares.items(),key=lambda a:-a[1]),len(complete)
+    return values,mixes,sorted(shares.items(),key=lambda a:-a[1]),len(complete),matrix,errors
 
 def write_report(dirs,in_dir,destination=None):
     pool=Pool()
@@ -188,7 +204,7 @@ def write_report(dirs,in_dir,destination=None):
     rules=conditional_trials(rows)
     if chosen:
         strategies={r["s"]:r["spec"] for r in rows}
-        verified=[(min(a,b),k) for k,rule,n,a,b,promote in rules if promote and k not in failures
+        verified=[(min(a,b),k) for k,rule,n,a,b,promote,stress in rules if promote and k not in failures
                   and sid({axis:v for axis,v in strategies[k].items() if axis!="rules"})==chosen]
         if verified:
             chosen=max(verified)[1]
@@ -280,9 +296,13 @@ def write_report(dirs,in_dir,destination=None):
     table(lines,"Measured pressure map",("Auction, drills, retail","Rounds","Best observed","Mean / best rival","Choice / rival","Best shortfall"),data)
     lines+=["","Auction bins use closing prices at 3%, 15% and 40% of starting cash. Drill bins use remaining list-price capacity at 85%, 55% and 20%. "
             "Retail bins use the cheapest neighbouring quote at 90%, 65% and 35% of reservation. Empty neighbourhoods occupy the lowest retail bin."]
-    values,mixes,shares,n=population([r for r in rows if r["case"]["mark"]=="known"])
+    values,mixes,shares,n,response,errors=population([r for r in rows if r["case"]["mark"]=="known"])
     table(lines,"Invasion table",("Invader","Resident","Known rounds","Mean / best"),[(x,y,len(v),decimal(mean(v))) for (x,y),v in sorted(values.items()) if v])
-    table(lines,"Population response",("Strategy","Measured mixtures"),[(s,len(v)) for s,v in sorted(mixes.items())])
+    table(lines,"Population response",("Strategy","Measured mixtures","Held-out mixtures","Held-out mean absolute ratio error"),
+          [(k,len(v),len(errors.get(k,[])),decimal(mean(errors[k])) if errors.get(k) else "—") for k,v in sorted(mixes.items())])
+    table(lines,"Fitted resident shares",("Focal strategy","Resident","Fitted ratio at 100% resident","Observed invasion rounds"),
+          [(x,y,decimal(v),len(values.get((x,y),[]))) for x,w in sorted(response.items()) for y,v in sorted(w.items())])
+    lines.extend(["","A mixture prediction weights these coefficients by the 19 residents’ shares. Sparse coefficients shrink toward the invasion estimate or the focal mean."])
     lines+=["",f"Replicator shares on the complete measured submatrix ({n} strategies): "+
             (", ".join(f"{k} {v:.1%}" for k,v in shares if v>.001) or "insufficient pair coverage") + "."]
     model=fit_value(rows)
@@ -328,9 +348,9 @@ def write_report(dirs,in_dir,destination=None):
           sensitivity(rows))
     table(lines,"Calibrating the pressure fields",("Resident strategy","Uniform-resident matches","Measured cells","Reached by pressure fields"),
           calibration(rows))
-    table(lines,"Observable switch rules",("Rule strategy","If observed during play","Use option","Known triplets","Gain vs base","Gain vs always on","Both gains exceed noise"),
-          [(k,f"{rule['when']} ≥ {rule['threshold']}",f"{rule['key']} = {rule['option']}",n,decimal(a),decimal(b),passed)
-           for k,rule,n,a,b,passed in rules])
+    table(lines,"Observable switch rules",("Rule strategy","If observed during play","Use option","Known triplets","Varied triplets","Gain vs base","Gain vs always on","Both gains exceed noise"),
+          [(k,f"{rule['when']} ≥ {rule['threshold']}",f"{rule['key']} = {rule['option']}",n,stress,decimal(a),decimal(b),passed)
+           for k,rule,n,a,b,passed,stress in rules])
     table(lines,"Paired constant-option contrasts",("Condition","Switch","Option","Pairs","Mean ratio gain","95% half-width"),intervention_rules(rows))
     table(lines,"Strategy lookup",("ID","Fixed policy or non-default genes"),[(s,wire(specs[s])) for s in sorted(specs)])
     path=destination or ROOT/"docs/reviews/atlas-tables.md"
