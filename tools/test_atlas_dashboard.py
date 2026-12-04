@@ -81,6 +81,28 @@ class Dashboard(unittest.TestCase):
                                             "matches_per_second": 18.5 + 34 + 22.4 + 6.1, "times_server": 4.4})
 
 
+    def test_both_atlases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            fixture(folder)
+            both_atlases(folder)
+            (folder / "logs/night").mkdir()
+            (folder / "logs/night/lab-3-defender.ok").write_text("skipped\n", encoding="utf-8")
+            data = generate(folder)
+            first, second = data["atlases"]
+            self.assertEqual((first["state"], first["working"], second["state"], second["working"]),
+                             ("playing matches", 4, "playing matches", 3))
+            self.assertEqual([m["machine"] for m in second["machines"]], ["server", "gaming-pc-5wq1", "macbook-9zt4"])
+            self.assertEqual((second["go_ahead"], second["collected"]["peers"]), ("19:25", 2))
+            self.assertIn({"label": "Auction price steps", "done": 202, "total": 202}, second["coverage"])
+            self.assertIn({"label": "Map types", "done": 9, "total": 13}, first["coverage"])
+            self.assertEqual(data["everyone"]["machines"], 6)  # the server plays for both and counts once
+            self.assertNotIn("lab-3-defender", [step["id"] for step in data["plan"]])
+            self.assertTrue(data["on_hold"].startswith("On hold: 1 "))
+            (folder / "logs/night/atlas-build.started").write_text("", encoding="utf-8")
+            self.assertEqual(generate(folder)["atlases"][0]["machines"], [])  # the builder's trial runs are not the pool
+
+
 def pool(folder):
     status(folder, "server", 1)
     status(folder, "desktop-7k2p", 2, workers=15, matches_per_second=34, matches=9120, units_done_here=31)
@@ -89,12 +111,38 @@ def pool(folder):
     status(folder, "old-tower-h2n4", 42, workers=6, matches_per_second=9, matches=2650, units_done_here=8)
 
 
+def status2(folder, name, minutes, **changes):
+    server = name == "server"
+    path = folder / ("data/atlas2" if server else "data/atlas2-in/" + name) / "status.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = dict(machine="m-0000", workers=2 if server else 12, matches=2092 if server else 15840, errors=0,
+                  auction_only=1311, matches_per_second=0.7 if server else 9.4, phase="race gen 7 block 2/6",
+                  coverage="2092 matches, fields 6/6, known 73%, cells 41/64, met 34/64, ranges 218/273, "
+                           "cap1 101/101, cap2 101/101, families 12/12",
+                  updated=(datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat())
+    path.write_text(json.dumps({**record, **changes}), encoding="utf-8")
+
+
+def both_atlases(folder):
+    pool(folder)
+    (folder / "logs/atlas.status").write_text(
+        "run leader B 104/128 planned units ≥1; 9/13 map families, 2/2 settings; pressure 40/64 requested, "
+        "31/64 measured; 0 refinements | 21000 matches | 81/s | 2026-12-04T21:40:00+00:00\n", encoding="utf-8")
+    (folder / "logs/atlas2-mirror.log").write_text(
+        "2026-12-04T21:40:00+00:00 fetched 2 peers (4 changed files, 90211 bytes, 0 removed)\n", encoding="utf-8")
+    (folder / "pc-atlas2.ready").write_text('{"ready": "2026-12-04T19:25+0200", "extra_args": []}', encoding="utf-8")
+    status2(folder, "server", 1)
+    status2(folder, "gaming-pc-5wq1", 2)
+    status2(folder, "macbook-9zt4", 3, workers=8, matches=6120, matches_per_second=5.2, errors=3, phase="auction lab 5")
+
+
 def screenshots():
     """The page with no status file, one machine, and five machines of which one has left."""
     scenes = {
-        "none": (lambda folder: None, None, "Machines"),
+        "none": (lambda folder: None, "No computer is playing atlas matches right now.", None),
         "one": (lambda folder: status(folder, "server", 2), "1 machine working", None),
         "five": (pool, "Left: old-tower-h2n4, not heard from for 42 minutes", None),
+        "both": (both_atlases, "6 machines working", None),
     }
     dest = ROOT / "logs/sync-shots"
     dest.mkdir(parents=True, exist_ok=True)

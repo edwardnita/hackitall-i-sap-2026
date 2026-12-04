@@ -20,13 +20,22 @@
   .given .dot { background:var(--bad); }
   .waiting { color:var(--dim); }
   .says { white-space:pre-wrap; font-size:13px; color:var(--dim); margin:6px 0 2px 19px; border-left:2px solid var(--run); padding-left:8px; }
-  #machines .step { align-items:flex-start; padding:8px 0; overflow-wrap:anywhere; }
-  #machines .dot { margin-top:7px; }
-  #machines .step:last-child { padding-bottom:0; }
-  #pool { padding-bottom:8px; border-bottom:1px solid var(--line); }
-  #machines-left { overflow-wrap:anywhere; }
-  #machines-left div { padding-top:6px; }
-  #sync-status { overflow-wrap:anywhere; }
+  .atlas .step { align-items:flex-start; padding:8px 0; overflow-wrap:anywhere; }
+  .atlas .step > div { flex:1; min-width:0; }
+  .atlas .dot { margin-top:7px; }
+  .atlas .left .dot { background:var(--line); }
+  .atlas .note { padding-top:8px; }
+  .state { color:var(--run); } .state.idle { color:var(--dim); } .state.bad { color:var(--bad); } .state.end { color:var(--ok); }
+  .cover { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .cover .bar { margin:3px 0 0; } .cover .full i { background:var(--ok); }
+  .cover span { float:right; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .share { height:4px; max-width:220px; }
+  details.card summary { cursor:pointer; font-weight:600; }
+  details.card ul { margin:8px 0 0; padding-left:18px; } details.card li { margin:5px 0; }
+  .cmd { display:block; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; margin:6px 0 4px;
+         font:12px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-x:auto; white-space:pre; user-select:all; }
+  .copy { background:none; border:1px solid var(--line); border-radius:8px; color:var(--text); font:inherit; font-size:13px; padding:4px 10px; }
+  @media (max-width:520px) { .cover { grid-template-columns:1fr; } }
   table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
   th, td { text-align:right; padding:4px 5px; border-bottom:1px solid var(--line); }
   th:first-child, td:first-child { text-align:left; }
@@ -42,10 +51,33 @@
   <h1>Spice Rush lab</h1>
   <div class="sub" id="head">Loading…</div>
 
-  <section id="machine-section" hidden>
-    <h2>Machines</h2>
-    <div class="card"><div id="pool"></div><div id="machines"></div><div class="sub" id="machines-left"></div></div>
-    <div class="sub" id="sync-status"></div>
+  <section id="machine-section">
+    <h2>Machine pool</h2>
+    <div class="card" id="pool"></div>
+    <div id="atlases"></div>
+    <details class="card">
+      <summary>How the pool works</summary>
+      <ul>
+        <li>Every computer plays simulated matches on its own cores. No AI and no game server are involved.</li>
+        <li>Every 2 minutes a computer saves its results to its own branch on GitHub. The server collects them every 2 minutes, so a computer that drops out loses about 2 minutes of work.</li>
+        <li>Atlas 1 (Codex): the server keeps the list of strategies to test and the other computers take pieces of it.</li>
+        <li>Atlas 2 (Opus): every computer searches on its own set of matches and the report puts all results together.</li>
+        <li>A computer shows here a few minutes after it starts playing. While it waits for the go-ahead it is not listed.</li>
+        <li>Coverage is how much of the planned ground has been played at least once. More computers fill it faster and make each result more certain.</li>
+        <li>On Saturday morning the best strategy of each atlas plays the other one.</li>
+      </ul>
+    </details>
+    <details class="card">
+      <summary>Add a computer</summary>
+      <div class="sub" style="margin-top:8px">It needs git and uv, and access to the private repository. A work computer needs its IT team's approval first.</div>
+      <div style="margin-top:10px">Windows, in PowerShell</div>
+      <code class="cmd" id="cmd-win">$d="$HOME\hackitall-i-sap-2026"; if (!(Test-Path $d)) { git clone https://github.com/edwardnita/hackitall-i-sap-2026.git $d }; cd $d; .\join.bat --second</code>
+      <button class="copy" data-copy="cmd-win">Copy</button>
+      <div style="margin-top:10px">macOS or Linux, in Terminal</div>
+      <code class="cmd" id="cmd-nix">d=~/hackitall-i-sap-2026; [ -d "$d" ] || git clone https://github.com/edwardnita/hackitall-i-sap-2026.git "$d"; cd "$d" &amp;&amp; ./join.sh --second</code>
+      <button class="copy" data-copy="cmd-nix">Copy</button>
+      <div class="sub" style="margin-top:10px">With <b>--second</b> the computer plays for Atlas 2. Without it, it waits for Atlas 1. Add <b>--gentle</b> to leave half of the cores free.</div>
+    </details>
   </section>
 
   <h2>What is running</h2>
@@ -75,31 +107,51 @@ function render(d) {
     + (d.opus.round_done ? ' · Opus round finished' : '')
     + (d.opus.api_dissection ? ` · API dissection written ${d.opus.api_dissection}` : '');
 
-  const machines = d.machines ?? [];
-  $('machine-section').hidden = !machines.length;
   const plural = (n, one, many) => `${Number(n).toLocaleString('en')} ${n === 1 ? one : many}`;
   const ago = (s) => s < 60 ? 'just now' : s < 5400 ? plural(Math.floor(s / 60), 'minute', 'minutes')
     : plural(Math.round(s / 3600), 'hour', 'hours');
   const rate = (x) => Number(x).toLocaleString('en', { maximumFractionDigits: x < 10 ? 1 : 0 });
   const label = (m) => m.machine === 'server' ? 'Server' : m.machine;
-  const p = d.pool;
-  $('pool').innerHTML = p ? `<b>${plural(p.machines, 'machine', 'machines')} working: ${plural(p.workers, 'process', 'processes')}, `
+  const p = d.everyone;
+  $('pool').innerHTML = p && p.machines ? `<b>${plural(p.machines, 'machine', 'machines')} working: ${plural(p.workers, 'process', 'processes')}, `
     + `${rate(p.matches_per_second)} matches a second${p.machines > 1 ? ' together' : ''}</b>`
-    + (p.times_server && p.machines > 1 ? `<span class="sub"> · ${p.times_server.toLocaleString('en')}× the server alone</span>` : '')
-    : '<span class="sub">No machine heard from in the last 15 minutes.</span>';
-  $('machines').innerHTML = machines.filter((m) => m.alive).map((m) => {
-    const heard = m.age_seconds < 60 ? 'heard from just now' : `heard from ${ago(m.age_seconds)} ago`;
-    const share = m.share_percent == null ? '' : `, played ${m.share_percent}% of this stage`;
-    return `<div class="step done"><span class="dot"></span><div>
-      <b>${esc(label(m))}</b> <span class="sub">· ${esc(m.role)} · stage ${esc(m.stage)}</span>
-      <div>${plural(m.workers, 'process', 'processes')}, ${rate(m.matches_per_second)} matches a second${share}, ${heard}.</div>
-      <div class="sub">${plural(m.matches, 'match', 'matches')} played</div>
-    </div></div>`;
+    + `<div class="sub">${plural(p.matches, 'match', 'matches')} played so far in both atlases.</div>`
+    : '<span class="sub">No computer is playing atlas matches right now.</span>';
+  $('atlases').innerHTML = (d.atlases ?? []).map((a) => {
+    const tone = a.state === 'playing matches' || a.state === 'being built' ? '' : a.state === 'build failed' ? ' bad'
+      : a.state === 'finished' ? ' end' : ' idle';
+    const cover = a.coverage.length ? `<div class="cover">${a.coverage.map((c) =>
+      `<div class="${c.done >= c.total ? 'full' : ''}">${esc(c.label)}<span>${c.done} of ${c.total}</span>
+        <div class="bar"><i style="width:${100 * c.done / c.total}%"></i></div></div>`).join('')}</div>` : '';
+    const many = a.machines.length > 1;
+    const rows = a.machines.filter((m) => m.alive).map((m) => {
+      const heard = m.age_seconds < 60 ? 'heard from just now' : `heard from ${ago(m.age_seconds)} ago`;
+      const share = many && m.share_of_matches != null ? ` · ${m.share_of_matches}% of this atlas` : '';
+      const errors = m.errors ? ` · <span class="down">${plural(m.errors, 'failed match', 'failed matches')}</span>` : '';
+      return `<div class="step done"><span class="dot"></span><div>
+        <b>${esc(label(m))}</b> <span class="sub">· ${esc(m.doing)}</span>
+        <div>${plural(m.workers, 'process', 'processes')}, ${rate(m.matches_per_second)} matches a second, ${heard}.</div>
+        <div class="sub">${plural(m.matches, 'match', 'matches')} played${share}${errors}</div>
+        ${many && m.share_of_matches != null ? `<div class="bar share"><i style="width:${m.share_of_matches}%"></i></div>` : ''}
+      </div></div>`;
+    }).join('');
+    const left = a.machines.filter((m) => !m.alive).map((m) =>
+      `<div class="step left"><span class="dot"></span><div class="sub">Left: ${esc(label(m))}, not heard from for ${ago(m.age_seconds)} · ${plural(m.matches, 'match', 'matches')} played</div></div>`
+    ).join('');
+    const others = a.machines.filter((m) => m.alive && m.machine !== 'server').length;
+    let note = '';
+    if (a.state === 'being built') note = 'Codex is still writing and testing it. Computers that joined without --second are waiting and show here once they play.';
+    else if (a.state === 'build failed') note = 'The build stopped. Computers waiting for this atlas stay idle; add --second to use them for Atlas 2.';
+    else if (a.state === 'playing matches' && !others) note = 'Only the server plays so far. A computer that joins shows here a few minutes after it starts.';
+    if (a.collected && a.state !== 'being built') note += `${note ? ' ' : ''}Results last collected at ${esc(a.collected.at)} from `
+      + `${a.collected.peers ? plural(a.collected.peers, 'other computer', 'other computers') : 'no other computer yet'}.`;
+    const open = a.go_ahead ? ` · open to other computers since ${esc(a.go_ahead)}` : a.state === 'being built' ? ' · not open to other computers yet' : '';
+    return `<div class="card atlas">
+      <div><b>${esc(a.name)}</b> <span class="sub">· ${esc(a.by)} · </span><span class="state${tone}">${esc(a.state)}</span><span class="sub">${open}</span></div>
+      ${a.machines.length ? `<div class="sub">${plural(a.matches, 'match', 'matches')} played, ${rate(a.matches_per_second)} a second now.</div>` : ''}
+      ${cover}${rows}${left}${note ? `<div class="sub note">${note}</div>` : ''}
+    </div>`;
   }).join('');
-  $('machines-left').innerHTML = machines.filter((m) => !m.alive).map((m) =>
-    `<div>Left: ${esc(label(m))}, not heard from for ${ago(m.age_seconds)} · ${plural(m.matches, 'match', 'matches')} played</div>`
-  ).join('');
-  $('sync-status').textContent = d.sync_status || '';
 
   $('plan').innerHTML = d.plan.map((s) => {
     const cls = s.state === 'given up' ? 'given' : s.state;
@@ -109,7 +161,7 @@ function render(d) {
     if (s.state === 'given up') extra = ' · given up';
     const says = s.says ? `<div class="says">${esc(s.says)}</div>` : '';
     return `<div class="${cls}"><div class="step"><span class="dot"></span><span>${esc(s.label)}<span class="sub">${extra}</span></span></div>${says}</div>`;
-  }).join('');
+  }).join('') + (d.on_hold ? `<div class="sub" style="padding-top:8px">${esc(d.on_hold)}</div>` : '');
 
   $('runs').innerHTML = d.runs.map((r) => {
     const pct = r.total ? Math.min(100, 100 * r.n / r.total) : 100;
@@ -136,6 +188,13 @@ async function load() {
     $('head').textContent = 'No data yet (the summary is written every minute).';
   }
 }
+document.addEventListener('click', async (e) => {
+  const id = e.target.dataset?.copy;
+  if (!id) return;
+  try { await navigator.clipboard.writeText($(id).textContent); e.target.textContent = 'Copied'; }
+  catch { e.target.textContent = 'Select the line and copy it'; }
+  setTimeout(() => { e.target.textContent = 'Copy'; }, 2500);
+});
 load();
 setInterval(load, 30000);
 </script>

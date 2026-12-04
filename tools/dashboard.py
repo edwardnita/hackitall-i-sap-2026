@@ -16,9 +16,11 @@ PLAN = [  # id, label
     ("opus-wait", "Opus round (Claude, separate tab)"),
     ("duel", "Score Astra's bot against Opus's bot"),
     ("edge-hunt", "Hunt for unusual plays"),
-    ("atlas-build", "Build the strategy atlas"),
-    ("atlas-run", "Atlas: play every strategy (8 h, no AI)"),
-    ("atlas-analyse", "Atlas: choose the best strategy"),
+    ("atlas-build", "Atlas 1 (Codex): build"),
+    ("atlas-run", "Atlas 1: play every strategy (8 h, no AI)"),
+    ("atlas-analyse", "Atlas 1: choose the best strategy"),
+    ("atlas2-build", "Atlas 2 (Opus): build"),
+    ("atlas2-run", "Atlas 2: play every strategy (until Saturday 06:30, no AI)"),
     ("playground", "Build the playground page"),
 ] + [(f"lab-{n}-{r}", f"Cycle {n}: {'improve' if r == 'defender' else 'attack'} our bot") for n in range(2, 8) for r in ("defender", "attacker")]
 
@@ -185,6 +187,11 @@ def steps():
                 break
     out = []
     for sid, label in PLAN:
+        if sid.startswith("atlas2-"):
+            out.append(atlas2_step(sid, label))
+            continue
+        if read(f"{NIGHT}/{sid}.ok").startswith("skipped"):
+            continue  # taken out of the night by the owner (see on_hold)
         if os.path.exists(f"{NIGHT}/{sid}.ok") or any(f"done {sid}" in l for l in lab_lines):
             state = "done"
         elif os.path.exists(f"{NIGHT}/{sid}.failed"):
@@ -206,6 +213,158 @@ def steps():
                 item["hours_done"] = round(int(secs) / 3600, 1)
         out.append(item)
     return out, night_on, lab_on
+
+
+def status_file(path):
+    """A status.json as a dict, or None. Other machines write these: bounded read, parsed as JSON only."""
+    try:
+        with Path(path).open("rb") as f:
+            raw = f.read(65_537)
+        status = json.loads(raw.decode("utf-8")) if len(raw) <= 65_536 else None
+        return status if isinstance(status, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def age_of(status):
+    updated = datetime.fromisoformat(str(status["updated"]))
+    if updated.tzinfo is None:
+        updated = updated.replace(tzinfo=timezone.utc)
+    return max(0, int((datetime.now(timezone.utc) - updated).total_seconds()))
+
+
+def on_hold():
+    """Night steps the owner took out (their .ok marker says 'skipped'), as one sentence."""
+    n = sum(1 for sid, _ in PLAN if read(f"{NIGHT}/{sid}.ok").startswith("skipped"))
+    return f"On hold: {n} rewrite and attack {'step' if n == 1 else 'steps'} of cycles 2 to 7. The atlas comes first." if n else ""
+
+
+def atlas2_step(sid, label):
+    status = status_file("data/atlas2/status.json") or {}
+    try:
+        alive = age_of(status) < 900
+    except (KeyError, TypeError, ValueError):
+        alive = False
+    if sid == "atlas2-build":
+        built = os.path.exists("pc-atlas2.ready") or bool(status)
+        return {"id": sid, "label": label, "state": "done" if built else "waiting"}
+    item = {"id": sid, "label": label, "state": "running" if alive else "waiting"}
+    if alive:
+        item["says"] = str(status.get("phase", ""))[:200]
+    elif status and datetime.now() >= datetime(2026, 12, 5, 6, 30):
+        item["state"] = "done"
+    return item
+
+
+def atlas2_machines():
+    """One row per machine of the second atlas: data/atlas2/status.json (this server) and
+    data/atlas2-in/*/status.json (copies of the other machines' folders)."""
+    rows = []
+    sources = [("server", Path("data/atlas2/status.json"))]
+    sources += [(p.parent.name, p) for p in sorted(Path("data/atlas2-in").glob("*/status.json"))]
+    for name, path in sources[:64]:
+        status = status_file(path)
+        if not status:
+            continue
+        try:
+            age = age_of(status)
+            rate = float(status["matches_per_second"])
+            if not math.isfinite(rate) or rate < 0:
+                continue
+            rows.append({
+                "machine": name[:64], "doing": str(status.get("phase", ""))[:120],
+                "workers": max(0, int(status["workers"])), "matches": max(0, int(status["matches"])),
+                "auction_only": max(0, int(status.get("auction_only", 0))),
+                "errors": max(0, int(status.get("errors", 0))),
+                "matches_per_second": round(rate, 2), "age_seconds": age, "alive": age < 900,
+                "coverage": str(status.get("coverage", ""))[:400],
+            })
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+    rows.sort(key=lambda r: (not r["alive"], r["machine"] != "server", -r["matches"], r["machine"]))
+    return rows
+
+
+def go_ahead(path):
+    """When the server told the other machines to start (HH:MM), or None."""
+    if not os.path.exists(path):
+        return None
+    try:
+        return datetime.fromisoformat(str(json.loads(read(path))["ready"])).strftime("%H:%M")
+    except (KeyError, TypeError, ValueError):
+        return time.strftime("%H:%M", time.localtime(os.path.getmtime(path)))
+
+
+def coverage_of(text, names):
+    """'cells 38/64, families 12/12' -> [{label, done, total}] for the names we can put in plain words."""
+    out = []
+    for pattern, label in names:
+        found = re.search(pattern, text)
+        if found:
+            done, total = sum(int(x) for x in found.groups()[0::2]), sum(int(x) for x in found.groups()[1::2])
+            if total > 0:
+                out.append({"label": label, "done": min(done, total), "total": total})
+    return out
+
+
+COVERAGE_1 = [(r"(\d+)/(\d+) planned units", "Planned tests played"), (r"(\d+)/(\d+) map families", "Map types"),
+              (r"pressure (\d+)/(\d+) requested", "Pressure situations planned"),
+              (r"(\d+)/(\d+) measured", "Pressure situations seen in matches")]
+COVERAGE_2 = [(r"families (\d+)/(\d+)", "Map types"), (r"fields (\d+)/(\d+)", "Field types"),
+              (r"cells (\d+)/(\d+)", "Pressure situations planned"),
+              (r"met (\d+)/(\d+)", "Pressure situations seen in matches"),
+              (r"ranges (\d+)/(\d+)", "Strategy settings tried"),
+              (r"cap1 (\d+)/(\d+), cap2 (\d+)/(\d+)", "Auction price steps")]
+
+
+def collected(path):
+    """When the server last looked for other machines' results, and how many it found."""
+    lines = read(path).splitlines()
+    found = re.search(r"^(\S+) .*fetched (\d+) peers", lines[-1]) if lines else None
+    if not found:
+        return None
+    try:
+        return {"at": datetime.fromisoformat(found.group(1)).astimezone().strftime("%H:%M"), "peers": int(found.group(2))}
+    except ValueError:
+        return None
+
+
+def atlases(first):
+    """Both atlases for the pool section: state in words, go-ahead, coverage, machines with their share of the matches."""
+    for row in first:
+        row["doing"] = f"{row['role']}, stage {row['stage']}"
+    second = atlas2_machines()
+    if os.path.exists(f"{NIGHT}/atlas-run.ok"):
+        state1 = "finished"
+    elif os.path.exists(f"{NIGHT}/atlas-build.ok"):
+        state1 = "playing matches" if any(r["alive"] for r in first) else "built, starting"
+    elif os.path.exists(f"{NIGHT}/atlas-build.failed"):
+        state1 = "build failed"
+    elif os.path.exists(f"{NIGHT}/atlas-build.started"):
+        state1 = "being built"
+        first = []  # status files from the builder's own trial runs are not the pool
+    else:
+        state1 = "playing matches" if any(r["alive"] for r in first) else ("stopped" if first else "not started")
+    if any(r["alive"] for r in second):
+        state2 = "playing matches"
+    else:
+        state2 = "not started" if not second else ("finished" if datetime.now() >= datetime(2026, 12, 5, 6, 30) else "stopped")
+    lines = read("logs/atlas.status").splitlines()
+    cover1 = coverage_of(lines[-1], COVERAGE_1) if lines and first else []
+    cover2 = coverage_of(next((r["coverage"] for r in second if r["machine"] == "server"), ""), COVERAGE_2)
+    out = []
+    for key, name, by, state, rows, ready, cover, sync in (
+            (1, "Atlas 1", "Codex", state1, first, go_ahead("pc-atlas.ready"), cover1, "logs/sync.status"),
+            (2, "Atlas 2", "Opus", state2, second, go_ahead("pc-atlas2.ready"), cover2, "logs/atlas2-mirror.log")):
+        total = sum(r["matches"] for r in rows)
+        for r in rows:
+            r["share_of_matches"] = round(100 * r["matches"] / total) if total else None
+        alive = [r for r in rows if r["alive"]]
+        out.append({"id": key, "name": name, "by": by, "state": state, "go_ahead": ready, "machines": rows,
+                    "matches": total, "working": len(alive), "workers": sum(r["workers"] for r in alive),
+                    "matches_per_second": round(sum(r["matches_per_second"] for r in alive), 1),
+                    "coverage": cover, "collected": collected(sync)})
+    return out
 
 
 def atlas_machines():
@@ -279,12 +438,17 @@ def main():
         },
         "saves": read("logs/save.status").splitlines()[-3:],
     }
-    data.update(machines=[], pool=None, sync_status="")
+    data.update(machines=[], pool=None, sync_status="", atlases=[], everyone=None, on_hold=on_hold())
     try:
         lines = read("logs/sync.status").splitlines()
         data["sync_status"] = lines[-1][:400] if lines else ""
         data["machines"] = atlas_machines()
         data["pool"] = pool_total(data["machines"])
+        data["atlases"] = atlases(data["machines"])
+        names = {r["machine"] for a in data["atlases"] for r in a["machines"] if r["alive"]}
+        data["everyone"] = {"machines": len(names), "workers": sum(a["workers"] for a in data["atlases"]),
+                            "matches_per_second": round(sum(a["matches_per_second"] for a in data["atlases"]), 1),
+                            "matches": sum(a["matches"] for a in data["atlases"])}
     except Exception:
         pass  # transport or atlas data must never interrupt the progress page
     tmp = "logs/dashboard.json.tmp"
