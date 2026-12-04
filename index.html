@@ -137,7 +137,8 @@ function render(d) {
           : 'In work now, on the matches already played. A script counts every match in a few minutes; writing the rules from its tables takes longer.')
       + (w.first ? line(w.first.finished ? 'done' : 'running', `Atlas 1, the independent second opinion${w.first.finished ? ': finished' : ''}`,
         w.first.finished ? 'Its analysis follows; both atlases are compared on Saturday morning.'
-          : `Stage ${esc(w.first.stage)} of A to E, until about 04:40. Compared with Atlas 2 on Saturday morning.`) : '');
+          : `Stage ${esc(w.first.stage)} of A to E, until about 04:40. Compared with Atlas 2 on Saturday morning.`) : '')
+      + '<div class="sub note"><a href="strategy.html" style="color:var(--text)">See our strategy and what each rule is worth</a></div>';
   }
   const p = d.everyone;
   $('pool').innerHTML = p && p.machines ? `<b>${plural(p.machines, 'machine', 'machines')} working: ${plural(p.workers, 'process', 'processes')}, `

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spice Rush: our strategy</title>
+<style>
+  :root { --bg:#14110f; --card:#1e1a17; --line:#332c27; --text:#efe7df; --dim:#a39586; --ok:#7fc47f; --run:#e8a33d; --bad:#e2665b;
+          --s1:#3987e5; --s2:#d95926; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:16px 14px 40px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  h2 { font-size:16px; margin:26px 0 8px; }
+  h3 { font-size:15px; margin:0 0 6px; }
+  p { margin:6px 0; }
+  a { color:var(--text); }
+  .sub { color:var(--dim); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:8px 0; }
+  .step { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  .step:first-child { padding-top:2px; } .step:last-child { border-bottom:0; padding-bottom:2px; }
+  .step > div { flex:1; min-width:0; }
+  .dot { width:9px; height:9px; border-radius:50%; flex:none; background:var(--run); margin-top:7px; }
+  .step p { margin:3px 0 0; font-size:14px; }
+  .step p b { font-weight:600; color:var(--dim); }
+  .rule { border-left:2px solid var(--run); padding-left:8px; margin-top:6px !important; }
+  ul { margin:6px 0 0; padding-left:18px; } li { margin:6px 0; }
+  .tag { display:inline-block; font-size:12px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:0 7px; margin-left:4px; white-space:nowrap; }
+  figure { margin:0; }
+  svg { display:block; width:100%; max-width:440px; height:auto; margin:4px auto 8px; }
+  svg text { fill:var(--text); font:12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  svg .dimtext { fill:var(--dim); font-size:11px; }
+  svg .zone { fill:none; stroke:var(--dim); stroke-width:1; }
+  svg .post { fill:var(--s1); stroke:var(--card); stroke-width:2; }
+  /* bars: thin, square at the baseline, 4px rounded data end, value at the tip in text colour */
+  .bars { display:grid; gap:12px; margin-top:8px; }
+  .row { outline:none; border-radius:6px; }
+  .row .name { font-size:14px; }
+  .track { display:flex; align-items:center; gap:8px; margin-top:4px; border-left:1px solid var(--dim); min-width:0; }
+  .fill { height:14px; background:var(--s1); border-radius:0 4px 4px 0; min-width:2px; flex:0 1 auto; }
+  .fill.b { background:var(--s2); }
+  .val { font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .row:hover .fill, .row:focus .fill { filter:brightness(1.2); }
+  .pair .track + .track { margin-top:2px; }
+  .stack { display:flex; align-items:center; gap:2px; margin-top:6px; border-left:1px solid var(--dim); }
+  .stack .fill:first-child { border-radius:0; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--dim); margin:8px 0 2px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; background:var(--s1); margin-right:5px; }
+  .legend i.b { background:var(--s2); }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .tile { border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  .tile b { display:block; font-size:20px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; margin-top:8px; }
+  th, td { text-align:right; padding:4px 5px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--dim); font-weight:500; }
+  tr.pick td:first-child { font-weight:600; }
+  details { margin-top:10px; } details summary { cursor:pointer; color:var(--dim); font-size:13px; }
+  #tip { position:fixed; z-index:5; max-width:260px; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 9px;
+         font-size:13px; pointer-events:none; opacity:0; transition:opacity .1s; }
+  #tip b { display:block; font-size:15px; } #tip span { color:var(--dim); }
+  @media (max-width:520px) { .tiles { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spice Rush: our strategy</h1>
+  <div class="sub">What the bot does, how it picks its outposts and what each rule is worth. Numbers from the simulated matches of 4 December. <a href="index.html">Back to progress</a></div>
+
+  <div class="card">
+    The bot buys two well-placed outposts at the auction, keeps them stocked with long supplier contracts and sells at a steady price until the round ends.
+    It is ranked by net worth: cash, plus the stock on its shelves, plus what its running contracts would refund.
+  </div>
+
+  <h2>One round, from start to end</h2>
+  <div class="card">
+    <div class="step"><span class="dot"></span><div>
+      <b>Lobby: read the map</b>
+      <p><b>Knows</b> every zone and its population, which outposts serve which zone, the suppliers and their prices, the auction settings and the 100,000 credits everyone starts with.</p>
+      <p><b>Decides</b> what each of the 40 outposts is worth to us, and how good an outpost must be before we bid.</p>
+      <p class="rule">Is there time to analyse the map? Yes. The whole map can be read before the first outpost is offered, and scoring all 40 takes a few thousandths of a second.</p>
+    </div></div>
+    <div class="step"><span class="dot"></span><div>
+      <b>Auction: win two outposts</b>
+      <p><b>Knows</b> the outpost on offer, the highest bid so far and who made it, and who already owns what. Each outpost is offered once, probably for 10 seconds, and the order is not known ahead.</p>
+      <p><b>Decides</b> bid or pass, how much, and when.</p>
+      <p class="rule">Bid only on outposts above our bar, bid late while it is on offer, and never end with fewer than two.</p>
+    </div></div>
+    <div class="step"><span class="dot"></span><div>
+      <b>Trading: about 500 ticks</b>
+      <p><b>Knows</b> its own stock, sales and rating, and how much the suppliers can still deliver. Of rivals it sees only the rating, not their prices or stock.</p>
+      <p><b>Decides</b> the supplier contracts (how many units, for how long) and the selling price.</p>
+      <p class="rule">Long contracts, with the stock sold in several parts instead of one. Selling price halfway between what a unit costs us and the most customers will pay.</p>
+    </div></div>
+    <div class="step"><span class="dot"></span><div>
+      <b>End: count the net worth</b>
+      <p><b>Knows</b> the round can end without warning; its length is not promised.</p>
+      <p class="rule">Keep ordering until the last few ticks. No setting tuned to a guessed round length helped.</p>
+    </div></div>
+  </div>
+
+  <h2>How it picks an outpost</h2>
+  <div class="card">
+    <p>Every outpost gets one number: the profit we expect from it over the round. It is the customers the outpost would reach, times the units they buy each tick, times our margin per unit, times the ticks left.</p>
+    <p class="sub">Example, not a real map: three zones, five outposts, a round of 500 ticks, the practice kit's supplier prices. Computed with the bot's own formula.</p>
+    <figure>
+      <svg viewBox="0 0 340 196" role="img" aria-label="Example map: zone North with 480 people and outposts A, B and C; zone River with 300 people and outposts C and D; zone Dunes with 220 people and outpost E. Outpost C serves both North and River.">
+        <rect class="zone" x="6" y="8" width="196" height="112" rx="14"/>
+        <rect class="zone" x="150" y="66" width="184" height="122" rx="14"/>
+        <rect class="zone" x="6" y="132" width="132" height="56" rx="14"/>
+        <text x="18" y="28">North</text><text class="dimtext" x="18" y="42">480 people</text>
+        <text x="248" y="160">River</text><text class="dimtext" x="248" y="174">300 people</text>
+        <text x="18" y="154">Dunes</text><text class="dimtext" x="18" y="168">220 people</text>
+        <circle class="post" cx="52" cy="84" r="7"/><text x="64" y="88">A</text>
+        <circle class="post" cx="118" cy="44" r="7"/><text x="130" y="48">B</text>
+        <circle class="post" cx="170" cy="94" r="7"/><text x="182" y="98">C</text>
+        <circle class="post" cx="262" cy="118" r="7"/><text x="274" y="122">D</text>
+        <circle class="post" cx="104" cy="164" r="7"/><text x="116" y="168">E</text>
+      </svg>
+    </figure>
+    <p>A zone's people are shared equally between the outposts that serve it, because the bot expects all 40 to be sold: 20 teams, two each. Outpost C sits in two zones: 480 ÷ 3 from North plus 300 ÷ 2 from River makes 310 customers.</p>
+    <h3 style="margin-top:12px">Expected profit of each outpost</h3>
+    <div class="bars" id="value-bars">
+      <div class="row" tabindex="0" data-tip="Outpost C|1.59 million credits|310 customers. It could sell 153 units a tick, but its share of what the suppliers can deliver is 126."><div class="name">C <span class="sub">· 310 customers, serves two zones</span></div><div class="track"><div class="fill" style="width:68%"></div><span class="val">1.59 M</span></div></div>
+      <div class="row" tabindex="0" data-tip="Outpost E|1.16 million credits|220 customers, alone in its zone, 108 units a tick."><div class="name">E <span class="sub">· 220 customers, alone in its zone</span></div><div class="track"><div class="fill" style="width:49.8%"></div><span class="val">1.16 M</span></div></div>
+      <div class="row" tabindex="0" data-tip="Outposts A and B|0.85 million credits each|160 customers each, 79 units a tick."><div class="name">A, B <span class="sub">· 160 customers each</span></div><div class="track"><div class="fill" style="width:36.2%"></div><span class="val">0.85 M</span></div></div>
+      <div class="row" tabindex="0" data-tip="Outpost D|0.79 million credits|150 customers, 74 units a tick."><div class="name">D <span class="sub">· 150 customers</span></div><div class="track"><div class="fill" style="width:34%"></div><span class="val">0.79 M</span></div></div>
+    </div>
+    <p class="sub" style="margin-top:10px">Sales are limited by the shelf of the outpost and by its share of what the suppliers can deliver. That is why C, with twice the customers of A, is worth less than twice as much.</p>
+    <details><summary>The same numbers as a table</summary>
+      <table>
+        <tr><th>Outpost</th><th>Customers</th><th>Units a tick</th><th>Margin a unit</th><th>Profit, 498 ticks</th></tr>
+        <tr class="pick"><td>C</td><td>310</td><td>126</td><td>25.4</td><td>1,586,529</td></tr>
+        <tr class="pick"><td>E</td><td>220</td><td>108</td><td>21.5</td><td>1,162,378</td></tr>
+        <tr><td>A, B</td><td>160</td><td>79</td><td>21.5</td><td>845,365</td></tr>
+        <tr><td>D</td><td>150</td><td>74</td><td>21.5</td><td>792,530</td></tr>
+      </table>
+    </details>
+  </div>
+  <div class="card">
+    <h3>The rules around that number</h3>
+    <ul>
+      <li><b>A bar.</b> We bid only on outposts in the top quarter of what is still unsold. Here that is C and E. The bar is worked out again after every sale.</li>
+      <li><b>A higher bar for the second outpost.</b> In the improved version the second one must be in the top tenth.</li>
+      <li><b>No doubling up.</b> A zone we already serve counts for less. After winning C, outposts A and B drop to half (0.42 M) and D drops to nothing, because D would only take customers from our own C. E keeps its 1.16 M.</li>
+      <li><b>Money split by earning power.</b> The budget for the first outpost is the cash left after setting aside the first supplier contracts, shared between this outpost and a likely second one in proportion to what each would earn.</li>
+      <li><b>Do not be left with nothing.</b> When few outposts remain and we still own none, the bar is dropped and we take the first one we can afford.</li>
+      <li><b>Bid late.</b> A cheap opening bid if nobody has bid; otherwise one decisive bid just before the outpost closes, so rivals have no time to answer.</li>
+    </ul>
+  </div>
+
+  <h2>What each rule is worth</h2>
+  <div class="card">
+    <h3>Net worth lost when a rule is broken</h3>
+    <div class="sub">The same bot on the same matches, with one rule switched off.</div>
+    <div class="bars">
+      <div class="row" tabindex="0" data-tip="One outpost instead of two|−41.3% net worth|± 1.2, from 5,386 matches. Sure."><div class="name">One outpost instead of two <span class="tag">sure</span></div><div class="track"><div class="fill" style="width:50%"></div><span class="val">−41.3% <span class="sub">· 5,386 matches</span></span></div></div>
+      <div class="row" tabindex="0" data-tip="Bidding early|−12.1% net worth|± 1.4, from 6,682 matches. Sure."><div class="name">Bidding early <span class="tag">sure</span></div><div class="track"><div class="fill" style="width:14.6%"></div><span class="val">−12.1% <span class="sub">· 6,682 matches</span></span></div></div>
+      <div class="row" tabindex="0" data-tip="Short supplier contracts|−7.0% net worth|± 1.6, from 6,788 matches. Sure."><div class="name">Short supplier contracts <span class="tag">sure</span></div><div class="track"><div class="fill" style="width:8.5%"></div><span class="val">−7.0% <span class="sub">· 6,788 matches</span></span></div></div>
+      <div class="row" tabindex="0" data-tip="Selling in one part instead of several|−2.7% net worth|± 1.1, from 9,366 matches. Likely."><div class="name">Selling in one part <span class="tag">likely</span></div><div class="track"><div class="fill" style="width:3.3%"></div><span class="val">−2.7% <span class="sub">· 9,366 matches</span></span></div></div>
+    </div>
+    <p class="sub" style="margin-top:10px">These four are the only rules proven to matter, and they hold in every situation tested. Nothing in the data supports changing a rule with the situation.</p>
+  </div>
+  <div class="card">
+    <h3>The improved version against our house bot: about +12% net worth</h3>
+    <div class="row" tabindex="0" data-tip="Improved version|about +12% net worth|+8.5 from three changes we already knew (376 matches, direct test), about +4 from 22 other changes, none proven on its own."><div class="stack"><div class="fill" style="width:51%"></div><div class="fill b" style="width:24%"></div><span class="val" style="margin-left:6px">+12.5%</span></div></div>
+    <div class="legend"><span><i></i>+8.5%: three changes we already knew</span><span><i class="b"></i>about +4%: everything else the search changed</span></div>
+    <p class="sub">The three: a higher bar for the second outpost, paying less for an outpost when an equal one comes later, and one bidding detail. Tested directly on 376 matches <span class="tag">sure</span>. The level of about +12% has been flat since early in the search (12,143 matches) <span class="tag">sure</span>.</p>
+    <div class="tiles">
+      <div class="tile"><b>+59.8 customers</b><span class="sub">at the improved version's outposts, compared with the house bot</span></div>
+      <div class="tile"><b>3,716 credits less</b><span class="sub">spent at the auction, with the same number of outposts</span></div>
+    </div>
+    <p class="sub" style="margin-top:8px">So the gain is better sites, not more outposts and not cheaper buying (11,220 matches) <span class="tag">sure</span>.</p>
+  </div>
+
+  <h2>How it stands against the simulated field</h2>
+  <div class="card">
+    <div class="sub">Our house bot at a table of 20 simulated teams, 40 matches, then the same 40 matches with four rivals replaced by copies of us. Few matches: read it as a direction.</div>
+    <div class="legend"><span><i></i>Ordinary table</span><span><i class="b"></i>Four copies of us at the table</span></div>
+    <div class="bars">
+      <div class="row pair" tabindex="0" data-tip="First place|77.5% and 20%|31 of 40 matches at an ordinary table, 8 of 40 with four copies of us."><div class="name">Finishes first</div>
+        <div class="track"><div class="fill" style="width:58.1%"></div><span class="val">77.5%</span></div>
+        <div class="track"><div class="fill b" style="width:15%"></div><span class="val">20%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Top 7|97.5% and 90%|39 of 40 matches at an ordinary table, 36 of 40 with four copies of us."><div class="name">Finishes in the top 7</div>
+        <div class="track"><div class="fill" style="width:73.1%"></div><span class="val">97.5%</span></div>
+        <div class="track"><div class="fill b" style="width:67.5%"></div><span class="val">90%</span></div></div>
+    </div>
+    <p class="sub" style="margin-top:10px">With four copies our net worth falls by a third (4.43 M to 2.97 M), because the copies want the same outposts and the same customers. Nobody is left without an outpost and nothing stalls.</p>
+  </div>
+
+  <h2>What is not known yet</h2>
+  <div class="card">
+    <ul style="margin-top:0">
+      <li><b>A table full of bots like ours.</b> When everyone bids at the last moment, outposts sell for the opening bid and a difference of a few credits decides who gets them. Measured on six strategies only.</li>
+      <li><b>Bots written by other teams' AI assistants.</b> The rivals so far all come from our own simulator. Bots written the way other teams would get them from an assistant are being generated and tested tonight.</li>
+      <li><b>Timing on the real server.</b> A late bid depends on network delay, which the simulator does not have. To be measured on the organisers' server.</li>
+      <li><b>Teams that change their bot between Sunday's rounds.</b> The three rounds add up and bots may be edited in between, so what works in round 1 can be copied by round 2.</li>
+    </ul>
+  </div>
+  <div class="sub"><a href="index.html">Back to progress</a> · Full numbers: docs/reviews/strategy-base.md</div>
+</main>
+<div id="tip" role="status"></div>
+<script>
+// One tooltip for every bar: value first, then the label, then the detail. Same on hover, focus and tap.
+const tip = document.getElementById('tip');
+function show(row, x, y) {
+  const [label, value, detail] = row.dataset.tip.split('|');
+  tip.textContent = '';
+  const b = document.createElement('b'); b.textContent = value;
+  const l = document.createElement('div'); l.textContent = label;
+  const s = document.createElement('span'); s.textContent = detail;
+  tip.append(b, l, s);
+  tip.style.opacity = 1;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 12, innerWidth - w - 8)) + 'px';
+  tip.style.top = (y + h + 24 > innerHeight ? Math.max(8, y - h - 12) : y + 16) + 'px';
+}
+const hide = () => { tip.style.opacity = 0; };
+for (const row of document.querySelectorAll('[data-tip]')) {
+  row.addEventListener('pointermove', (e) => show(row, e.clientX, e.clientY));
+  row.addEventListener('pointerleave', hide);
+  row.addEventListener('focus', () => { const r = row.getBoundingClientRect(); show(row, r.left, r.bottom - 16); });
+  row.addEventListener('blur', hide);
+}
+addEventListener('scroll', hide, { passive: true });
+</script>
+</body>
+</html>
