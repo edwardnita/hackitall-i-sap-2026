@@ -6,10 +6,13 @@ It waits by itself until the server has published the atlas (the file pc-atlas.r
 then plays matches into data/atlas-pc/ until the hours are used up. No AI, no game server, no keys, nothing
 installed besides Python. Safe to close and start again: it carries on where it stopped.
 
-    python tools/pc_atlas.py [--hours 10] [--workers N | --gentle] [--machine NAME] [--case-seed S]
+    python tools/pc_atlas.py [--hours 10] [--workers N | --gentle] [--machine NAME] [--case-seed S] [--second]
 
 While it runs, a companion (tools/atlas_sync.py) publishes data/atlas-pc/ on the branch machine/<name>
 and copies the other machines' branches into data/atlas-in/. Nothing else leaves the computer.
+
+--second runs the second, independent atlas instead (python -m sim.atlas2): it waits for pc-atlas2.ready, plays
+into data/atlas2-pc/ and publishes only that folder, on the branch atlas2/<name>. Its hours are counted apart.
 """
 import argparse
 from contextlib import contextmanager
@@ -27,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 READY = ROOT / "pc-atlas.ready"
+READY2 = ROOT / "pc-atlas2.ready"  # the go-ahead of the second atlas (--second)
 PACE = float(os.environ.get("PC_ATLAS_PACE", 0) or 0)  # tests only: seconds between rounds instead of minutes
 WAIT_S = PACE or 180
 RETRY_S = PACE or 60
@@ -140,18 +144,19 @@ def pull():
         return False
 
 
-def ready():
+def ready(second=False):
     """The server's go-ahead, with any extra arguments it wants the run to have."""
-    if not READY.exists():
+    path = READY2 if second else READY
+    if not path.exists():
         return None
     try:
-        return json.loads(READY.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return {}
 
 
 @contextmanager
-def sync_companion(data_dir, machine, extra_args, flags=0):
+def sync_companion(data_dir, machine, extra_args, flags=0, second=False):
     # Use the same transport settings when the ready file overrides a default.
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     parser.add_argument("--machine", default=machine)
@@ -160,6 +165,8 @@ def sync_companion(data_dir, machine, extra_args, flags=0):
     opts, _ = parser.parse_known_args(extra_args)
     base = [sys.executable, str(ROOT / "tools/atlas_sync.py")]
     options = ["--data-dir", opts.data_dir, "--machine", opts.machine, "--in-dir", opts.in_dir]
+    if second:  # publish only, on atlas2/<name>; never the machine/* branches, never a mirror of the others
+        options = ["--data-dir", opts.data_dir, "--machine", opts.machine, "--branch-prefix", "atlas2/", "--no-fetch"]
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     stopping = threading.Event()
     lock = threading.Lock()
@@ -222,13 +229,16 @@ def main():
                     help="half the cores at the lowest priority, for a computer that stays in use")
     ap.add_argument("--machine", help="name of this machine's branch (default: host name plus a short id)")
     ap.add_argument("--case-seed", type=int, help="which set of extra cases (default: one of its own, from the name)")
-    ap.add_argument("--data-dir", default="data/atlas-pc")
+    ap.add_argument("--second", action="store_true", help="run the second atlas (sim.atlas2) instead of the first")
+    ap.add_argument("--data-dir", help="default: data/atlas-pc (--second: data/atlas2-pc)")
     ap.add_argument("--no-pull", action="store_true", help="do not fetch the latest code")
     args = ap.parse_args()
     if args.workers is None:
         args.workers = max(1, cores // 2) if args.gentle else max(1, cores - 1)
     if args.workers < 1:
         ap.error("--workers must be at least 1")
+    if args.data_dir is None:
+        args.data_dir = "data/atlas2-pc" if args.second else "data/atlas-pc"
     args.flags = 0
     if args.gentle:
         if os.name == "nt":
@@ -255,14 +265,14 @@ def main():
 
 def helper(args, cores):
     data = ROOT / args.data_dir
-    say(f"Spice Rush atlas, machine {args.machine}: {cores} cores here, using {args.workers}"
+    say(f"Spice Rush atlas{' (second)' if args.second else ''}, machine {args.machine}: {cores} cores here, using {args.workers}"
         + (" at low priority." if args.gentle else "."))
 
     told = False
     while True:
         if not args.no_pull:
             pull()
-        go = ready()
+        go = ready(args.second)
         if go is not None:
             break
         if not told:
@@ -271,15 +281,27 @@ def helper(args, cores):
         time.sleep(WAIT_S)
 
     data.mkdir(parents=True, exist_ok=True)
-    with sync_companion(args.data_dir, args.machine, go.get("extra_args", []), args.flags):
+    with sync_companion(args.data_dir, args.machine, go.get("extra_args", []), args.flags, args.second):
         code = run_atlas(args, data)
     if code == 0:  # only now: the last results have been sent
         say(f"FINISHED: {args.data_dir} is complete. Thank you! You can close this window.")
     return code
 
 
+def atlas_command(args, hours_left, extra_args):
+    return [
+        sys.executable, "-m", "sim.atlas2" if args.second else "sim.atlas", "run",
+        "--hours", f"{hours_left:.3f}",
+        "--workers", str(args.workers),
+        "--data-dir", args.data_dir,
+        "--case-seed", str(args.case_seed),
+        "--machine", args.machine,
+        *[str(a) for a in extra_args],
+    ]  # fmt: skip
+
+
 def run_atlas(args, data):
-    state_file = data / "pc-run.json"
+    state_file = data / ("pc-run2.json" if args.second else "pc-run.json")
     try:
         state = json.loads(state_file.read_text(encoding="utf-8"))
     except Exception:
@@ -288,17 +310,10 @@ def run_atlas(args, data):
     budget = args.hours * 3600.0
     crashes = 0
     while budget - spent > 60:
-        go = ready() or {}
-        cmd = [
-            sys.executable, "-m", "sim.atlas", "run",
-            "--hours", f"{(budget - spent) / 3600.0:.3f}",
-            "--workers", str(args.workers),
-            "--data-dir", args.data_dir,
-            "--case-seed", str(args.case_seed),
-            "--machine", args.machine,
-            *[str(a) for a in go.get("extra_args", [])],
-        ]  # fmt: skip
-        say(f"Running: {(budget - spent) / 3600.0:.1f} h left. Progress: logs/atlas.status. Close the window to stop.")
+        go = ready(args.second) or {}
+        cmd = atlas_command(args, (budget - spent) / 3600.0, go.get("extra_args", []))
+        progress = f"{args.data_dir}/status.json" if args.second else "logs/atlas.status"
+        say(f"Running: {(budget - spent) / 3600.0:.1f} h left. Progress: {progress}. Close the window to stop.")
         t0 = time.time()
         try:
             code = subprocess.call(cmd, cwd=ROOT, creationflags=args.flags)

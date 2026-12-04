@@ -1,0 +1,109 @@
+"""Paired case designs. Numeric map/engine axes are independently stratified."""
+from functools import lru_cache
+import json
+from pathlib import Path
+
+from ..engine import DEFAULTS
+from ..mapgen import FAMILIES, generate, _renderer_data
+from ..gauntlet import field_for
+from ..policies import REGISTRY
+from ..tournament import freeze, stable_seed
+from .design import draw, seed, stratum, wire
+from .pressure import parameters
+from .genome import GeneBot
+from .pressure import PressureBot
+
+ROOT = Path(__file__).resolve().parents[2]
+FILE = ROOT / "sim/experiments"
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+ATTACKERS = read(FILE/"attackers.json") if (FILE/"attackers.json").is_file() else []
+MIXED = read(FILE/"baseline_field.json")
+FIXED = {name: {"policy":name} for name in sorted(REGISTRY) if name not in ("gene", "pressure")}
+for entry in ATTACKERS:
+    if isinstance(entry, dict):
+        FIXED[entry["policy"]+"@manifest"] = entry
+REGISTRY.update(gene=GeneBot, pressure=PressureBot)
+MAP_AXES = dict(outposts_per_team=(1.1,3.8), people_per_team=(130,720), outposts_per_zone=(2,10),
+                two_zone_share=(0,.88), population_spread=(0,.88), supplier_count=(1,14),
+                capacity_multiplier=(.25,3), base_price=(9,48), supplier_price_spread=(0,.86),
+                supplier_capacity_spread=(0,.86), shelf_remaining_demand_share=(.03,.96),
+                starting_demand_spread=(0,.65))
+INTEGERS = {"people_per_team","supplier_count","base_price","startingBalance","contractCancelPenaltyPercent"}
+HIDDEN = dict(demandPerCustomer=(.9,2.4), demandElasticityK=(1.8,4.4),
+              contractCancelPenaltyPercent=(5,45),maxContractDurationFraction=(.07,.6),
+              initialRating=(2.3,3.7), minRating=(.25,1), maxRating=(4.5,6.0),
+              fulfillmentTarget=(.65,.91), fulfillmentRewardScale=(.01,.04),
+              stockoutPenaltyScale=(.025,.08),ratingDeltaScale=(.025,.08),startingBalance=(60000,150000))
+FLAGS = ("publicStoreVisibility","playerStoreRevenueVisibility","playerStoreRevenueSummaryVisibility",
+         "playerSupplierAssociationsVisibility","exposeQueuedDemand")
+LAYOUTS = ("uniform","mixed","concentrated")
+
+
+def case(key, i, field="pressure", *, sunday=False):
+    """The i-th map/setting/seat sample is independent of the challenger and field."""
+    def pick(label, options, index=i):
+        return options[stratum((key,label),index,len(options))]
+    def numeric(label, bounds, index):
+        return draw((key,label),index,*bounds,integer=label in INTEGERS)
+    robust = not sunday and stratum((key,"shape"),i,12)==0
+    teams = pick("teams",(8,12,20)) if robust else 20
+    ticks = pick("robust_ticks",(50,300,1800)) if robust else pick("ticks",(400,600,500,500,500,500,500,500))
+    mode = pick("mode",("SEQUENTIAL","ZONE_PARALLEL")) if robust else "SEQUENTIAL"
+    varied = stratum((key,"hidden"),i,4)==0
+    settings = {k:DEFAULTS[k] for k in (*HIDDEN,*FLAGS)}
+    settings.update(playingTicks=ticks,auctionStrategy=mode,auctionRoundDurationSeconds=pick("lot",(3,4,5)),
+                    demandPerCustomer=pick("demand",(1.5,1.66)),maxContractDurationFraction=pick("fraction",(.1,.5)))
+    if varied:
+        for k,r in HIDDEN.items():
+            settings[k] = numeric(k,r,i//4)
+        for k in FLAGS:
+            settings[k] = pick(k,(False,True),i//4)
+    if i%2:
+        family = "sampled"
+        params = {k:numeric(k,r,i//2) for k,r in MAP_AXES.items()}
+        for k in ("allow_monopoly","allow_duopoly","allow_complete_shelf"):
+            params[k] = pick(k,(False,True),i//2)
+    else:
+        family = pick("family",tuple(sorted(FAMILIES)),i//2)
+        params = {}
+    if not robust or not params:
+        params["outposts_per_team"] = 1.9 if not robust else pick("outposts",(1.25,2.,3.))
+    cell = stratum((key,"pressure cell"),i,64)
+    return dict(seed=seed(key,i,"play")%2**32,map_seed=seed(key,i,"map")%2**32,teams=teams,
+                family=family,params=params,shape="robustness" if robust else "sunday",
+                settings=settings,mark="varied" if varied else "known",seat=pick("seat",("first","seeded","last")),
+                field=field,index=i,cell=[cell//16,cell//4%4,cell%4],layout=pick("layout",LAYOUTS))
+
+
+@lru_cache(maxsize=24)
+def cached_map(family, map_seed, teams, params):
+    m = generate(map_seed,teams,family="default_like" if family=="sampled" else family,**json.loads(params))
+    outline,stores,zones = _renderer_data(m)
+    return m,freeze(dict(outline=outline,stores=stores,zones=zones))
+
+
+def entry(spec, game_seed, seat):
+    if "fixed" in spec:
+        return FIXED[spec["fixed"]]
+    return dict(policy="gene",params=dict(genes=spec.get("genes",{}),fine=spec.get("fine",{}),
+                                          seed=stable_seed("private decisions",game_seed,seat)))
+
+
+def field_for_case(c, strategy):
+    n, game_seed = c["teams"],c["seed"]
+    x = entry(strategy,game_seed,1)
+    if c["field"] in ("weak","mixed","blind","hostile","mirror"):
+        return field_for(c,x,["ours","rival_best","blind_opus","ours_v2"],ATTACKERS,MIXED)
+    rivals = []
+    for seat in range(2,n+1):
+        if c["field"]=="pressure":
+            p = parameters(c.get("pressure_seed",game_seed),c["index"],c["cell"],c["layout"],seat-2,n-1,c.get("refine"))
+            if "auction_grid" in c:
+                p.update(cash=c["auction_grid"]/100,basis="cash")
+            rivals.append(dict(policy="pressure",params=dict(params=p)))
+        else:
+            specs = c["rivals"]
+            rivals.append(entry(specs[(seat-2)%len(specs)],game_seed,seat))
+    return [(s,v["policy"],v.get("params",{})) for s,v in enumerate([x,*rivals],1)]

@@ -26,7 +26,8 @@ from .engine import Engine, load_map
 from .mapgen import _renderer_data, sunday_map
 from .policies import EDGE_POLICIES, NAMES, REGISTRY
 from .policies.common import Model
-from .run_match import dispatch, view, apply_actions, competition_standings, price_awards, stable_seed
+from . import run_match
+from .run_match import view, apply_actions, competition_standings, price_awards, stable_seed
 
 ROOT = Path(__file__).resolve().parents[1]
 MAPS = ROOT / "sim/maps"
@@ -58,7 +59,7 @@ def game_map(filename):
     return data, freeze(dict(outline=outline, stores=stores, zones=zones))
 
 
-def auction(e, bots, geometry, seed, history=None):
+def auction(e, bots, geometry, seed, history=None, *, shared_snapshots=False):
     """Call on changed SSE snapshots and deterministic local deadline/cooldown timers."""
     cursor = [[0, 0] for _ in bots]
     builtins = [getattr(b, "compact_auction", type(b) in BUILTIN_TYPES) for b in bots]
@@ -110,10 +111,10 @@ def auction(e, bots, geometry, seed, history=None):
                     ordering = go_iteration.sample(rounds, len(rounds))
                 for a in ordering:
                     data["auction"] = a
-                    snapshot = data if builtins[t] else view(e, t, a, cursor, rounds)
+                    snapshot = data if builtins[t] else view(e, t, a, cursor, rounds, detached=not shared_snapshots)
                     amount = b.on_auction(snapshot)
                     if amount is not None:
-                        status, _ = dispatch(e, t, "POST", "/auction/bid", dict(roundId=a["roundId"], amount=amount))
+                        status, _ = run_match.dispatch(e, t, "POST", "/auction/bid", dict(roundId=a["roundId"], amount=amount))
                         callback = getattr(b, "on_bid_result", None)
                         if callback:
                             callback(a["roundId"], amount, status)
@@ -304,7 +305,7 @@ def time_decisions(bot):
     return timings
 
 
-def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=True, trace=False, map_data=None, meter=None):
+def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=True, trace=False, map_data=None, meter=None, auction_only=False, shared_snapshots=False):
     rng = random.Random(stable_seed("seating", seed if roster_seed is None else roster_seed))
     field = list(field)
     rng.shuffle(field)
@@ -336,11 +337,13 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
     e = Engine(gm, settings, names, seed)
     e.map_geometry = geometry
     auctions = [] if trace or meter is not None else None
-    auction(e, bots, geometry, seed, auctions)
+    auction(e, bots, geometry, seed, auctions, shared_snapshots=shared_snapshots)
     auction_spend = [e.cfg["startingBalance"] - b for b in e.balance]
     e.start_play()
     if meter is not None:
         meter.start(e, names.index("House 01"), auctions)
+    if auction_only:
+        return []
     pinned = set()
     ends = set()
     for seat_pin in (() if pin == "seeded" else pin.split(",")):
@@ -376,7 +379,7 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
         for t in active:
             if not e.tick and not getattr(bots[t], "tick_zero", False):
                 continue
-            v = view(e, t, None, feed.cursor) if full_view[t] else feed.team[t]
+            v = view(e, t, None, feed.cursor, detached=not shared_snapshots) if full_view[t] else feed.team[t]
             if receipts[t]:
                 v = ChainMap(receipts[t].copy(), v)
                 receipts[t].clear()

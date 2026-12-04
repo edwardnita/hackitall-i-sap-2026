@@ -57,6 +57,12 @@ def reserved(part):
     return bool(RESERVED.fullmatch(part.split(".")[0].rstrip(" ").lower()))
 
 
+def branch_prefix(value):
+    if not re.fullmatch(r"[a-z0-9]{1,16}/", value):
+        raise argparse.ArgumentTypeError("a branch prefix looks like atlas2/")
+    return value
+
+
 def machine_name(value):
     name = re.sub(r"[^a-z0-9-]+", "-", value.lower()).strip("-")[:40].strip("-")
     if not name or reserved(name):
@@ -230,7 +236,7 @@ def listing(commit):
     return entries, skipped
 
 
-def publish(data, machine, parent, private, cache):
+def publish(data, machine, parent, private, cache, prefix="machine/"):
     keys = snapshot_keys()
     policy = hashlib.sha256(TOKEN.pattern + b"\0" + b"\0".join(keys)).hexdigest()
     old, odd = listing(parent)
@@ -300,7 +306,7 @@ def publish(data, machine, parent, private, cache):
             tree = git("write-tree", env=env).decode("ascii").strip()
             parents = ["-p", parent] if parent else []
             commit = git("commit-tree", tree, *parents, "-m", "Atlas snapshot", env=env).decode("ascii").strip()
-            ref = f"refs/heads/machine/{machine}"
+            ref = f"refs/heads/{prefix}{machine}"
             # Compare-and-swap also protects an initially absent or reset branch.
             try:
                 git("push", "--no-follow-tags", "--recurse-submodules=no",
@@ -422,27 +428,30 @@ def mirror(folder, manifest, commit):
     return len(changed), sum(wanted[k][1] for k in changed), len(removed), skipped
 
 
-def fetch_tips(machine, incoming):
+def fetch_tips(machine, incoming, prefix="machine/"):
+    # Another prefix keeps its own tip refs: a pruning fetch must never delete the other family's.
+    tips = TIPS if prefix == "machine/" else f"refs/atlas-sync/tips-{prefix}"
     fetch = ["fetch", "--no-tags", "--no-write-fetch-head", "--no-auto-maintenance", "--no-recurse-submodules",
              "--refmap="]
     if incoming:
         # One fetch for every machine's branch, however many there are.
-        git(*fetch, "--prune", "origin", f"+refs/heads/machine/*:{TIPS}*")
-        refs = git("for-each-ref", "--format=%(objectname) %(refname)", TIPS)
-        return {ref[len(TIPS):]: oid for oid, ref in (line.split(" ", 1) for line in refs.decode("utf-8").splitlines())}
+        git(*fetch, "--prune", "origin", f"+refs/heads/{prefix}*:{tips}*")
+        refs = git("for-each-ref", "--format=%(objectname) %(refname)", tips)
+        return {ref[len(tips):]: oid for oid, ref in (line.split(" ", 1) for line in refs.decode("utf-8").splitlines())}
     # Publish-only still needs our own parent if this is a fresh clone.
-    ref = f"refs/heads/machine/{machine}"
+    ref = f"refs/heads/{prefix}{machine}"
     tip = git("ls-remote", "--refs", "origin", ref).split()
     if not tip:
         return {}
-    git(*fetch, "origin", f"+{ref}:{TIPS}{machine}")
-    return {machine: git("rev-parse", TIPS + machine).decode("ascii").strip()}
+    git(*fetch, "origin", f"+{ref}:{tips}{machine}")
+    return {machine: git("rev-parse", tips + machine).decode("ascii").strip()}
 
 
 def attempt(args, messages):
     if args.no_publish and args.no_fetch:
         messages.append("publishing and fetching disabled")
         return True
+    prefix = getattr(args, "branch_prefix", "machine/")
     gdir = git_dir()
     data, incoming = (Path(os.path.abspath(ROOT / p)) for p in (args.data_dir, args.in_dir))
     for path in (data, incoming):
@@ -459,7 +468,7 @@ def attempt(args, messages):
     with closing(sqlite3.connect(private / "state.db", timeout=LOCK_WAIT)) as cache, cache:
         cache.execute("BEGIN IMMEDIATE")
         cache.execute("CREATE TABLE IF NOT EXISTS scans(path TEXT PRIMARY KEY, signature TEXT, oid TEXT)")
-        tips = fetch_tips(args.machine, not args.no_fetch)
+        tips = fetch_tips(args.machine, not args.no_fetch, prefix)
         if args.no_publish:
             pass
         elif time.monotonic() < getattr(args, "denied_until", 0):
@@ -468,7 +477,7 @@ def attempt(args, messages):
             ok = False
         else:
             try:
-                messages.append(publish(data, args.machine, tips.get(args.machine), private, cache))
+                messages.append(publish(data, args.machine, tips.get(args.machine), private, cache, prefix))
             except Exception as err:
                 text = error_text(err)
                 if DENIED in text:
@@ -569,6 +578,8 @@ def main():
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--machine", type=machine_name, help="default: host name plus an id kept in .git/")
     parser.add_argument("--in-dir", type=Path, default=Path("data/atlas-in"))
+    parser.add_argument("--branch-prefix", default="machine/", type=branch_prefix,
+                        help="branches to publish to and mirror from (default machine/; the second atlas uses atlas2/)")
     parser.add_argument("--every", type=float, default=120, metavar="SECONDS")
     parser.add_argument("--no-publish", action="store_true")
     parser.add_argument("--no-fetch", action="store_true", help="skip incoming mirrors")

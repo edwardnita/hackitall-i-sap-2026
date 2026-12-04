@@ -41,6 +41,8 @@ Options go at the end of the line, after `join.bat` or `./join.sh`:
 
 - `--gentle`: half the cores at the lowest priority, if you want to keep using the computer.
 - `--hours 6`: stop after 6 hours of computing. `--workers 4`: exactly 4 processes.
+- `--second`: play the second atlas instead of the first (it waits for its own go-ahead and keeps its own hours). Results go to the branch `atlas2/<name>`.
+  Windows: `.\join.bat --second`. macOS and Linux: `./join.sh --second`.
 
 ## Laptops
 

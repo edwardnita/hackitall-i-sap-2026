@@ -15,5 +15,5 @@ class Policy(Ours):
             return bid
         rid, amount = bid
         # A future twin is a real option, but every remaining copy can still be bought.
-        limit = int(amount / (1 + min(2, len(future))))
+        limit = int(amount / (1 + self.p.get("twin_discount", 1) * min(2, len(future))))
         return (rid, limit) if limit > rounds[0]["currentHighBid"] and limit >= self.settings["minBid"] else None

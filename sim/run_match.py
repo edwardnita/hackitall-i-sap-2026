@@ -52,7 +52,7 @@ class View(Mapping):
         return len(self._data)
 
 
-def view(e, t, current, cursor, rounds=()):
+def view(e, t, current, cursor, rounds=(), *, detached=True):
     if e._public is None:
         # Project a public-only state. No engine object reaches a callback.
         details = [e.detail(s, -2) for s in range(len(e.stores))]
@@ -79,7 +79,9 @@ def view(e, t, current, cursor, rounds=()):
     own = dict(me=dict(teamName=e.names[t], displayName=e.names[t], balance=e.balance[t]),
                stores=stores, storeDetails=details, market=e.market(t), contracts=contracts,
                auction=current, auctions=rounds or [], nowMs=e.now)
-    return View(public, own)
+    # Atlas registry policies only read these freshly projected API payloads.
+    # Other callers retain detached, lazily copied player views.
+    return View(public, own) if detached else public | own
 
 
 def policy_action(action):
