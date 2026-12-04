@@ -391,6 +391,29 @@ def atlases(first):
     return out
 
 
+NEEDED = 1300  # matches per finalist to tell apart two that differ by 2% (spread of one paired match: 0.365)
+ROUND = 12  # matches every finalist plays in one final round (sim/atlas2/search.py, normal scale)
+
+
+def where(first, second):
+    """The top of the page in plain words: search finished, finalists being compared, analysis, the first atlas.
+    None until the finalists of the second atlas are published."""
+    try:
+        doc = json.loads(read("sim/atlas2/finalists.json") or "{}")
+        made = datetime.fromisoformat(doc["made"]).astimezone().strftime("%H:%M")
+        searched, finalists = int(doc["source"]["race_rows"]), len(doc["genomes"]) + 1  # and the house bot
+    except (KeyError, TypeError, ValueError):
+        return None
+    rounds = [int(found.group(1)) - 1 for found in (re.match(r"final round (\d+)", r["doing"]) for r in second) if found]
+    page = "docs/reviews/strategy-base.md"
+    leader = next((r for r in first if r["role"] == "leader"), None)
+    return {"search": {"at": made, "matches": searched},
+            "final": {"finalists": finalists, "each": ROUND * sum(rounds), "needed": NEEDED, "machines": len(rounds)},
+            "analysis": {"page": page, "at": time.strftime("%H:%M", time.localtime(os.path.getmtime(page)))
+                         if os.path.exists(page) else None},
+            "first": {"stage": leader["stage"], "finished": os.path.exists(f"{NIGHT}/atlas-run.ok")} if leader else None}
+
+
 def atlas_machines():
     """One row per atlas machine: data/atlas/status.json (this server) and data/atlas-in/*/status.json
     (copies of the other machines' folders, written by their owners: read as bounded JSON text only)."""
@@ -462,13 +485,14 @@ def main():
         },
         "saves": read("logs/save.status").splitlines()[-3:],
     }
-    data.update(machines=[], pool=None, sync_status="", atlases=[], everyone=None, on_hold=on_hold())
+    data.update(machines=[], pool=None, sync_status="", atlases=[], everyone=None, where=None, on_hold=on_hold())
     try:
         lines = read("logs/sync.status").splitlines()
         data["sync_status"] = lines[-1][:400] if lines else ""
         data["machines"] = atlas_machines()
         data["pool"] = pool_total(data["machines"])
         data["atlases"] = atlases(data["machines"])
+        data["where"] = where(data["machines"], data["atlases"][1]["machines"])
         names = {r["machine"] for a in data["atlases"] for r in a["machines"] if r["alive"]}
         data["everyone"] = {"machines": len(names), "workers": sum(a["workers"] for a in data["atlases"]),
                             "matches_per_second": round(sum(a["matches_per_second"] for a in data["atlases"]), 1),

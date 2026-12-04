@@ -51,6 +51,11 @@
   <h1>Spice Rush lab</h1>
   <div class="sub" id="head">Loading…</div>
 
+  <section id="where-section" hidden>
+    <h2>Where we are</h2>
+    <div class="card atlas" id="where"></div>
+  </section>
+
   <section id="machine-section">
     <h2>Machine pool</h2>
     <div class="card" id="pool"></div>
@@ -112,6 +117,28 @@ function render(d) {
     : plural(Math.round(s / 3600), 'hour', 'hours');
   const rate = (x) => Number(x).toLocaleString('en', { maximumFractionDigits: x < 10 ? 1 : 0 });
   const label = (m) => m.machine === 'server' ? 'Server' : m.machine;
+  const doing = (m) => /^final round \d+/.test(m.doing) ? `comparing the finalists, round ${m.doing.match(/\d+/)[0]}`
+    : /^helper|^leader/.test(m.doing) ? `${m.doing} of A to E` : m.doing;
+  const w = d.where;
+  $('where-section').hidden = !w;
+  if (w) {
+    const f = w.final, enough = f.each >= f.needed;
+    const line = (cls, title, text, bar = '') => `<div class="step ${cls}"><span class="dot"></span><div><b>${title}</b>
+      <div class="sub">${text}</div>${bar}</div></div>`;
+    $('where').innerHTML =
+      line('done', 'Search for better strategies: finished',
+        `Stopped at ${esc(w.search.at)} after ${plural(w.search.matches, 'match', 'matches')}. The best ones had stopped improving, so no more search matches are played.`)
+      + line(enough ? 'done' : 'running', `Compare the ${f.finalists} finalists on the same matches${enough ? ': enough' : ''}`,
+        enough ? `${plural(f.each, 'match', 'matches')} each, ${f.needed.toLocaleString('en')} were needed to tell them apart. The computers keep adding matches, which only narrows the numbers, and stop by themselves by 06:30.`
+          : `${f.each.toLocaleString('en')} of ${f.needed.toLocaleString('en')} matches each. This is what the Atlas 2 computers play now. It picks one of the near-equal finalists; it does not look for new ones.`,
+        enough ? '' : `<div class="bar"><i style="width:${Math.min(100, 100 * f.each / f.needed)}%"></i></div>`)
+      + line(w.analysis.at ? 'done' : 'running', `Turn the matches into rules${w.analysis.at ? ': first version ready' : ''}`,
+        w.analysis.at ? `Written at ${esc(w.analysis.at)}: ${esc(w.analysis.page)}. A script counted every match; the rules come from its tables.`
+          : 'In work now, on the matches already played. A script counts every match in a few minutes; writing the rules from its tables takes longer.')
+      + (w.first ? line(w.first.finished ? 'done' : 'running', `Atlas 1, the independent second opinion${w.first.finished ? ': finished' : ''}`,
+        w.first.finished ? 'Its analysis follows; both atlases are compared on Saturday morning.'
+          : `Stage ${esc(w.first.stage)} of A to E, until about 04:40. Compared with Atlas 2 on Saturday morning.`) : '');
+  }
   const p = d.everyone;
   $('pool').innerHTML = p && p.machines ? `<b>${plural(p.machines, 'machine', 'machines')} working: ${plural(p.workers, 'process', 'processes')}, `
     + `${rate(p.matches_per_second)} matches a second${p.machines > 1 ? ' together' : ''}</b>`
@@ -130,7 +157,7 @@ function render(d) {
       const share = many && m.share_of_matches != null ? ` · ${m.share_of_matches}% of this atlas` : '';
       const errors = m.errors ? ` · <span class="down">${plural(m.errors, 'failed match', 'failed matches')}</span>` : '';
       return `<div class="step done"><span class="dot"></span><div>
-        <b>${esc(label(m))}</b> <span class="sub">· ${esc(m.doing)}</span>
+        <b>${esc(label(m))}</b> <span class="sub">· ${esc(doing(m))}</span>
         <div>${plural(m.workers, 'process', 'processes')}, ${rate(m.matches_per_second)} matches a second, ${heard}.</div>
         <div class="sub">${plural(m.matches, 'match', 'matches')} played${share}${errors}</div>
         ${many && m.share_of_matches != null ? `<div class="bar share"><i style="width:${m.share_of_matches}%"></i></div>` : ''}
