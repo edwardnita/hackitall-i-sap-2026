@@ -17,6 +17,8 @@ from datetime import datetime
 import json
 import os
 import re
+import shutil
+import tempfile
 import subprocess
 import sys
 import time
@@ -60,11 +62,70 @@ def job(doc):
     return None
 
 
+def atlas_complete(folder):
+    try:
+        status = json.loads((folder / "status.json").read_text())
+        return status.get("role") == "leader" and status.get("stage") == "E" and status.get("complete") is True
+    except (OSError, ValueError):
+        return False
+
+
+def atlas_first(args, config, end):
+    leader = config["leader"]
+    leading = args.machine == leader or args.machine.rsplit("-", 1)[-1] == leader.rsplit("-", 1)[-1]
+    branch_machine = leader if leading else args.machine
+    incoming = ROOT / "data/atlas-in"
+    data = ROOT / ("data/atlas-transfer-pc" if leading else "data/atlas-pc")
+    if leading and not data.exists():
+        # Copy the last published checkpoint once. Leave the tracked copy clean for git pull.
+        with tempfile.TemporaryDirectory(dir=data.parent) as tmp:
+            snapshot = shutil.copytree(ROOT / "data/atlas", os.path.join(tmp, "checkpoint"))
+            os.rename(snapshot, data)
+    if not leading and atlas_complete(incoming / leader):
+        return True
+
+    sync = [sys.executable, str(ROOT / "tools/atlas_sync.py"), "once",
+            "--data-dir", str(data), "--machine", branch_machine]
+    if leading and atlas_complete(data):
+        # The other laptop must be able to see the final checkpoint before the leader moves on.
+        return subprocess.call(sync, cwd=ROOT) == 0
+
+    data.mkdir(parents=True, exist_ok=True)
+    identity = args.machine
+    hours = 0.1
+    extra = ["--helper"]
+    if leading:
+        # Atlas requires the immutable identity of the original plan author on resume.
+        identity = json.loads((data / "plan/stage-1.json").read_text())["leader"]
+        hours = config["total_hours"]
+        extra = []
+    cmd = [sys.executable, "-m", "sim.atlas", "run", "--hours", str(hours),
+           "--workers", str(args.workers), "--machine", identity, "--data-dir", str(data), *extra]
+    say("Resuming Atlas 1 as the planner." if leading else "Helping with Atlas 1.")
+    if leading and subprocess.call([*sync, "--no-publish"], cwd=ROOT):
+        say("Waiting for the other laptop’s saved Atlas results.")
+        time.sleep(BROKEN_S)
+        return False
+    with pc_atlas.sync_companion(str(data), branch_machine, [], args.flags):
+        remaining = datetime.fromisoformat(end).timestamp() - time.time()
+        if remaining > 0:
+            try:
+                code = subprocess.call(cmd, cwd=ROOT, timeout=remaining, creationflags=args.flags)
+                if code:
+                    say(f"Atlas 1 exited with code {code}. Retrying in a minute.")
+                    time.sleep(BROKEN_S)
+            except subprocess.TimeoutExpired:
+                say("Overnight cutoff reached.")
+    return False
+
+
 def cycle(args):
     """One round: run the current job for as long as it wants (jobs come in short chunks), then publish."""
     doc = queue()
     if ended(doc):
         return FINISHED
+    if doc.get("atlas_first") and not atlas_first(args, doc["atlas_first"], doc["end"]):
+        return 0
     todo = job(doc)
     if todo is None:
         say("Nothing to compute right now. Looking again in two minutes; leave this window open.")

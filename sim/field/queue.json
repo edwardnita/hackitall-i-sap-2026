@@ -3,9 +3,17 @@
   "jobs": [
     {
       "module": "sim.field",
-      "args": ["run", "--minutes", "15"],
+      "args": [
+        "run",
+        "--minutes",
+        "15"
+      ],
       "data_dir": "data/field-pc",
       "branch": "field/"
     }
-  ]
+  ],
+  "atlas_first": {
+    "leader": "192-168-1-128-8zkx",
+    "total_hours": 6
+  }
 }

@@ -18,3 +18,4 @@ data/atlas*-full/
 data/field-in/
 data/field-pc/
 .field-write-*.tmp
+data/atlas-transfer-pc/
