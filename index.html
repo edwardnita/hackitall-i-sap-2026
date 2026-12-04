@@ -122,7 +122,8 @@ function render(d) {
       : a.state === 'finished' ? ' end' : ' idle';
     const cover = a.coverage.length ? `<div class="cover">${a.coverage.map((c) =>
       `<div class="${c.done >= c.total ? 'full' : ''}">${esc(c.label)}<span>${c.done} of ${c.total}</span>
-        <div class="bar"><i style="width:${100 * c.done / c.total}%"></i></div></div>`).join('')}</div>` : '';
+        <div class="bar"><i style="width:${100 * c.done / c.total}%"></i></div></div>`).join('')}</div>`
+      + (a.coverage_at ? `<div class="sub note">Coverage of all computers together, counted at ${esc(a.coverage_at)}.</div>` : '') : '';
     const many = a.machines.length > 1;
     const rows = a.machines.filter((m) => m.alive).map((m) => {
       const heard = m.age_seconds < 60 ? 'heard from just now' : `heard from ${ago(m.age_seconds)} ago`;

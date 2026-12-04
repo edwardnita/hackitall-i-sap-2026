@@ -317,6 +317,28 @@ COVERAGE_2 = [(r"families (\d+)/(\d+)", "Map types"), (r"fields (\d+)/(\d+)", "F
               (r"cap1 (\d+)/(\d+), cap2 (\d+)/(\d+)", "Auction price steps")]
 
 
+REPORT_2 = [("map families", "Map types"), ("field types", "Field types"), ("pressure cells planned", "Pressure situations planned"),
+            ("pressure cells met", "Pressure situations seen in matches"), ("switch options and ranges", "Strategy settings tried")]
+
+
+def pooled_coverage_2():
+    """Coverage over every machine of the second atlas, from the report it rewrites after each chunk
+    (docs/reviews/atlas2-tables.md), and the time of that report. ([], None) when it cannot be read."""
+    text = read("docs/reviews/atlas2-tables.md")
+    rows = {}
+    for line in text.partition("## Coverage")[2].splitlines()[:40]:
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) >= 3 and cells[1].isdigit() and cells[2].isdigit():
+            rows[cells[0]] = (int(cells[1]), int(cells[2]))
+    out = [{"label": label, "done": min(rows[name]), "total": rows[name][1]} for name, label in REPORT_2
+           if name in rows and rows[name][1] > 0]
+    caps = [rows[name] for name in ("auction-only cap1 steps", "auction-only cap2 steps") if name in rows]
+    if len(caps) == 2:
+        out.append({"label": "Auction price steps", "done": sum(c[0] for c in caps), "total": sum(c[1] for c in caps)})
+    when = re.search(r"report` at \S+ (\d\d:\d\d)", text[:400])
+    return out, when.group(1) if when else None
+
+
 def collected(path):
     """When the server last looked for other machines' results, and how many it found."""
     lines = read(path).splitlines()
@@ -351,7 +373,9 @@ def atlases(first):
         state2 = "not started" if not second else ("finished" if datetime.now() >= datetime(2026, 12, 5, 6, 30) else "stopped")
     lines = read("logs/atlas.status").splitlines()
     cover1 = coverage_of(lines[-1], COVERAGE_1) if lines and first else []
-    cover2 = coverage_of(next((r["coverage"] for r in second if r["machine"] == "server"), ""), COVERAGE_2)
+    cover2, cover2_at = pooled_coverage_2() if len(second) > 1 else ([], None)
+    if not cover2:  # the server alone, or no report yet: its own line
+        cover2, cover2_at = coverage_of(next((r["coverage"] for r in second if r["machine"] == "server"), ""), COVERAGE_2), None
     out = []
     for key, name, by, state, rows, ready, cover, sync in (
             (1, "Atlas 1", "Codex", state1, first, go_ahead("pc-atlas.ready"), cover1, "logs/sync.status"),
@@ -363,7 +387,7 @@ def atlases(first):
         out.append({"id": key, "name": name, "by": by, "state": state, "go_ahead": ready, "machines": rows,
                     "matches": total, "working": len(alive), "workers": sum(r["workers"] for r in alive),
                     "matches_per_second": round(sum(r["matches_per_second"] for r in alive), 1),
-                    "coverage": cover, "collected": collected(sync)})
+                    "coverage": cover, "coverage_at": cover2_at if key == 2 else None, "collected": collected(sync)})
     return out
 
 
