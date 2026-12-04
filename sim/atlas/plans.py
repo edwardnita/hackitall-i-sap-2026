@@ -4,10 +4,10 @@ from itertools import combinations, product
 from math import gcd,prod
 from statistics import mean
 from .analysis import auction_disqualifications,choose,contest_regret,fit_value,predict,rank_candidates,sid,surviving,interval
-from .cases import FIXED, case
+from .cases import FIXED, case, hackathon_mix
 from .design import digest, seed, stratum, wire
 from .genome import BLOCKS, CENTER, OPTIONS, anchor
-from .refine import proposals, split_genome
+from .refine import pressure_evidence,proposals,split_genome,target_pressure_case
 
 FORMAT = 4
 SHARES = (.18,.22,.12,.40,.08)
@@ -172,6 +172,7 @@ def make_plan(stage, ext, budget, key, leader, ctx, prior, rows, parent):
         candidates=screens(key)
     gene_splits=proposals([r for r in rows if r["stage"]<=2],"genes") if kind=="race" else []
     pressure_splits=proposals([r for r in rows if r["stage"]==4],"pressure") if stage==4 and ext else []
+    frontier=pressure_evidence(rows) if stage==4 and ext else None
     if kind=="race":
         raced=[r for r in rows if r["stage"]==2 and r["kind"] in ("factorial","race") and not r["spec"].get("fine")]
         candidates=racing(raced) or [base]
@@ -228,6 +229,18 @@ def make_plan(stage, ext, budget, key, leader, ctx, prior, rows, parent):
         core_pairs=shuffle(list(product(core,core)),(key,"core pairs"))
         extra_pairs=shuffle(extra_pairs,(key,"benchmark pairs"))
         invasion_pairs=core_pairs+extra_pairs
+        # A centre/challenger pair is ten units apart. An extension may
+        # recompute its priorities between them; retain the published control.
+        paired_cases={}
+        offset=pos
+        for old in reversed(previous):
+            offset-=len(old["units"])
+            for u in range(max(0,pos-10-offset),len(old["units"])):
+                absolute=offset+u
+                if absolute%20==6:
+                    paired_cases[absolute//20]=old["cases"][old["units"][u][1]]
+            if offset<=pos-10:
+                break
     if stage==5:
         ranked=ranking([r for r in rows if r["stage"]==4 and not r["auction"] and "fixed" not in r["spec"]])
         finalists=(ranked or finalists)[:4]
@@ -305,13 +318,19 @@ def make_plan(stage, ext, budget, key, leader, ctx, prior, rows, parent):
                 # centre. Refinements jitter the two halves on separate maps.
                 pair,arm=divmod(group,2)
                 c=normal(1000000+pair,"pressure")
-                if pressure_splits:
+                if frontier and (not pressure_splits or pair%2==0):
+                    c=target_pressure_case(c,key,pair,frontier)
+                elif pressure_splits:
                     target=pressure_splits[(pair//2)%len(pressure_splits)]
                     c["refine"]=list(target)
                     axis,band,steps=target
                     dim=0 if axis in ("cash","multiple") else 2 if axis=="price" else 1
                     c["cell"][dim]=3-4*band//steps if axis=="price" else 4*band//steps
                 focal=core[1+pair%max(1,len(core)-1)] if len(core)>1 else core[0]
+                if arm:
+                    c=paired_cases.pop(pair,c)
+                else:
+                    paired_cases[pair]=c
                 add(registry[focal] if arm else CENTER_SPEC,c)
             elif channel==7:
                 # A common focal strategy exposes the resident's measured pressure.
@@ -343,6 +362,8 @@ def make_plan(stage, ext, budget, key, leader, ctx, prior, rows, parent):
                     # Keep team count stable across a championship.
                     if c["shape"]!="sunday":
                         c=case(key,c["index"],field,sunday=True)|{"roster_seed":c["roster_seed"],"absent":c["absent"]}
+                    if field=="hostile":
+                        c=c|{"field":"population","absent":0,"rivals":hackathon_mix(key,tour,c["teams"]-1)}
                     s=registry[population_ids[challenger]]
                 else:
                     c=case(key,15000+case_no,"population",sunday=True)

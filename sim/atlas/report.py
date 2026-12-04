@@ -3,9 +3,9 @@ from collections import Counter, defaultdict
 from itertools import product
 from math import log, sqrt
 from statistics import mean
-from .analysis import (auction_disqualifications, choose, contest_regret, conditional_trials, fit_value, guard, interval, metrics, predict, rank_candidates,
-                       region, series, sid, stratum_key, surviving, worth, VALUE_TERMS)
-from .cases import FLAGS,HIDDEN,MAP_AXES,ROOT,FIXED,FAMILIES,cached_map
+from .analysis import (VALUE_TERMS, auction_disqualifications, choose, comparison_background, contest_regret,
+                       conditional_trials, fit_value, interval, metrics, predict, region, sid, surviving)
+from .cases import FLAGS,HIDDEN,KNOWN_SETTINGS,MAP_AXES,ROOT,FIXED,FAMILIES,cached_map,case,field_for_case,field_label,hackathon_mix
 from .design import wire
 from .genome import BLOCKS,OPTIONS,RANGES,CENTER,numeric_decisions
 from .match import METRICS
@@ -57,17 +57,20 @@ def case_coverage(rows):
         v=values(lambda c:c["settings"][k] if k in settings else c[k],
                  lambda c:k!="layout" or c["field"]=="pressure")
         yield k,", ".join(map(str,options)),len(options)," / ".join(str(v[n]) for n in options)
+    sunday=values(lambda c:round(c["teams"]*c["params"]["outposts_per_team"]),lambda c:c["shape"]=="sunday")
+    yield "Sunday outposts","38, 40",2,f"{sunday[38]} / {sunday[40]}"
     for k,(lo,hi) in HIDDEN.items():
         v=values(lambda c:c["settings"][k],lambda c:c["mark"]=="varied")
         normals=values(lambda c:c["settings"][k],lambda c:c["mark"]=="known")
-        yield k+" (known)",", ".join(map(str,sorted(normals))),len(normals),tally(normals)
+        allowed=KNOWN_SETTINGS[k]
+        yield k+" (known)",", ".join(map(str,allowed)),len(allowed)," / ".join(str(normals[v]) for v in allowed)
         yield k+" (varied)",f"{lo}–{hi}",4,bins(v,lo,hi,4)
     for k,(lo,hi) in MAP_AXES.items():
         v=values(lambda c:c["params"][k],lambda c:k in c["params"])
         yield "map "+k,f"{lo}–{hi}",4,bins(v,lo,hi,4)
     for k in ("allow_monopoly","allow_duopoly","allow_complete_shelf"):
         v=values(lambda c:c["params"][k],lambda c:k in c["params"])
-        yield "map "+k,"false, true",2,tally(v)
+        yield "map "+k,"false, true",2,f"{v[False]} / {v[True]}"
     # Match counts by band for numeric pressure parameters. Mixed fields can visit several
     # bins in one match, which counts once per visited bin.
     p_bins=defaultdict(Counter)
@@ -95,7 +98,7 @@ def case_coverage(rows):
     for k,(lo,hi,lg) in PARAMS.items():
         yield "pressure "+k,f"{lo}–{hi} "+("geometric" if lg else "linear"),"4"+(" + halves of "+",".join(sorted(levels[k])) if levels[k] else ""),"/".join(str(p_bins[k][n]) for n in range(4))
     for k,options in dict(CATEGORIES|{"movement":(*CATEGORIES["movement"],"pulse","adaptive")},basis=("cash","value"),wanted=(0,1,2),profile=PROFILES).items():
-        yield "pressure "+k,", ".join(map(str,options)),len(options),tally(p_bins[k])
+        yield "pressure "+k,", ".join(map(str,options)),len(options)," / ".join(str(p_bins[k][str(x)]) for x in options)
 
 def gene_coverage(rows):
     from ..run_match import stable_seed
@@ -187,16 +190,17 @@ def population(rows):
             counts=Counter(sid(s) for s in c["rivals"])
             shares={k:n/sum(counts.values()) for k,n in counts.items()}
             mixes[r["s"]].append((shares,r["ratio"],c["map_seed"]%5==0))
-    names=sorted({x for x,_ in values}|set(mixes))
+    focal=sorted({x for x,_ in values}|set(mixes))
+    names=sorted(set(focal)|{y for _,y in values}|{y for rows in mixes.values() for cs,_,_ in rows for y in cs})
     matrix={}
     errors={}
-    for x in names:
+    for x in focal:
         data={y:mean(values[x,y]) for y in names if values.get((x,y))}
-        if not data:
-            continue
-        baseline=mean(data.values())
-        w={y:data.get(y,baseline) for y in names}
         train=[(cs,v) for cs,v,test in mixes[x] if not test]
+        if not data and not train:
+            continue
+        baseline=mean(data.values()) if data else mean(v for _,v in train)
+        w={y:data.get(y,baseline) for y in names}
         for _ in range(10):
             for y in names:
                 residual=sum(cs.get(y,0)*(v-sum(w.get(z,baseline)*f for z,f in cs.items() if z!=y)) for cs,v in train)
@@ -254,6 +258,12 @@ def write_report(dirs,in_dir,destination=None):
            "Coverage, paired regret and competition sample sizes below determine how much weight to give it."]
     lines.extend(["",f"The shared request bucket refused {sum(r['m'][17] for r in all_rows):,} focal-team operations across these units."])
     lines.extend(["",f"Auction-only trials observed {len(auction_failures):,} distinct settings that missed qualification with public store visibility off. These settings are excluded from the choice."])
+    if chosen:
+        selected=next(r["spec"] for r in rows if r["s"]==chosen)
+        if selected=={"genes":{}}:
+            lines+=["","The selected centre genome uses the original ours auction and trading models with their default decisions."]
+        else:
+            lines+=["","The selected configuration is `"+wire(selected)+"`."]
     table(lines,"Pooled contributions",("Machine","Distinct units credited"),sorted(machines.items()))
     if pool.conflicts:
         table(lines,"Conflicting submissions",("Plan","Unit","Machines"),
@@ -266,10 +276,34 @@ def write_report(dirs,in_dir,destination=None):
           [(s,len(ps),sum(len(pool.done(p)) for p in ps),sum(len(p["units"]) for p in ps),
             pct(sum(len(pool.done(p)) for p in ps)/sum(len(p["units"]) for p in ps)))
            for s,ps in sorted(for_stage.items())])
+    replication=[]
+    for stage,plans in sorted(for_stage.items()):
+        cells=defaultdict(set)
+        for p in plans:
+            ids=[sid(s) for s in p["specs"]]
+            backgrounds=[comparison_background(c) for c in p["cases"]]
+            done=pool.done(p)
+            for u,(si,ci,auction_only) in enumerate(p["units"]):
+                maps=cells[ids[si],backgrounds[ci],auction_only]
+                if u in done and len(maps)<3:
+                    maps.add(p["cases"][ci]["map_seed"])
+        hit=sum(bool(maps) for maps in cells.values())
+        replicated=sum(len(maps)>=3 for maps in cells.values())
+        replication.append(("ABCDE"[stage-1],len(cells),hit,pct(hit/len(cells)),replicated,pct(replicated/len(cells))))
+    table(lines,"Replication of planned comparisons",("Stage","Planned comparisons","One map","Share","Three distinct maps","Share"),
+          replication)
+    lines+=["","A comparison is a strategy, background, settings mark and match mode. Pressure backgrounds distinguish target cells. Population backgrounds distinguish resident compositions."]
     specs={r["s"]:r["spec"] for r in all_rows}
     opts=surviving(rows)
     table(lines,"Surviving screen options",("Block","Switch","Options retained"),
           [(b,k,", ".join(opts[k])) for b,keys in BLOCKS.items() for k in keys])
+    gene_units=Counter(r["s"] for r in rows if "genes" in r["spec"])
+    counts=defaultdict(Counter)
+    for s,n in gene_units.items():
+        for k,v in (CENTER|specs[s]["genes"]).items():
+            counts[k][v]+=n
+    table(lines,"Configured options in full matches",("Switch","Options in order","Matches per option"),
+          [(k,", ".join(options)," / ".join(str(counts[k][v]) for v in options)) for k,options in OPTIONS.items()])
     from .plans import screens
     from math import prod
     taxa=[]
@@ -300,10 +334,17 @@ def write_report(dirs,in_dir,destination=None):
     counter=Counter(tuple(r["case"]["cell"]) for r in rows if r["case"]["field"]=="pressure")
     table(lines,"Requested pressure combinations",("Auction","Drills","Retail","Full matches"),
           [(a,d,z,counter[a,d,z]) for a,d,z in product(range(4),repeat=3)])
+    targets=defaultdict(list)
+    for r in rows:
+        if "target_cell" in r["case"] and r["spec"]=={"genes":{}}:
+            targets[tuple(r["case"]["target_cell"])].append(region(r))
+    table(lines,"Extensions targeting sparse measured cells",("Desired auction, drills, retail","Centre trials","Reached as requested","Observed cells"),
+          [(target,len(reached),reached.count(target),tally(Counter(reached))) for target,reached in sorted(targets.items())])
     group=defaultdict(list)
     for r in rows:
         for axis in ("field","family","shape"):
-            group[r["case"]["mark"],axis,r["case"][axis],r["s"]].append(r)
+            value=field_label(r["case"]) if axis=="field" else r["case"][axis]
+            group[r["case"]["mark"],axis,value,r["s"]].append(r)
     for mark in ("known","varied"):
         data=[]
         buckets=defaultdict(list)
@@ -359,9 +400,30 @@ def write_report(dirs,in_dir,destination=None):
           [(k,len(v),len(errors.get(k,[])),decimal(mean(errors[k])) if errors.get(k) else "—") for k,v in sorted(mixes.items())])
     table(lines,"Fitted resident shares",("Focal strategy","Resident","Fitted ratio at 100% resident","Observed invasion rounds"),
           [(x,y,decimal(v),len(values.get((x,y),[]))) for x,w in sorted(response.items()) for y,v in sorted(w.items())])
+    examples={}
+    for f in ("blind","weak","mixed"):
+        c=case("scenario",0,f,sunday=True)|{"absent":0}
+        examples[f]=[name for _,name,_ in field_for_case(c,{"genes":{}})[1:]]
+    examples["some hostile"]=[sid(s) for s in hackathon_mix("scenario",0,19)]
+    forecasts=[]
+    for label,roster in examples.items():
+        counts=Counter(roster)
+        for s,w in sorted(response.items()):
+            seen={y for y in counts if values.get((s,y)) or any(not test and y in cs for cs,_,test in mixes[s])}
+            support=sum(counts[y] for y in seen)
+            estimate=sum(w[y]*n for y,n in counts.items())/len(roster) if counts.keys()<=w.keys() else None
+            forecasts.append((label,s,decimal(estimate),f"{support}/{len(roster)}"))
+    table(lines,"Hackathon population scenarios",("Generated roster","Focal strategy","Fitted ratio","Seats with measured resident exposure"),forecasts)
+    lines+=["","The scenario fields use these generated 19-seat compositions. "+". ".join(
+        label+" – "+tally(Counter(roster)) for label,roster in examples.items())+"."]
     lines.extend(["","A mixture prediction weights these coefficients by the 19 residents’ shares. Sparse coefficients shrink toward the invasion estimate or the focal mean."])
     lines+=["",f"Replicator shares on the complete measured submatrix ({n} strategies): "+
             (", ".join(f"{k} {v:.1%}" for k,v in shares if v>.001) or "insufficient pair coverage") + "."]
+    if shares:
+        payoffs={s:sum(response[s][resident]*mass for resident,mass in shares) for s,_ in shares}
+        gain=max(payoffs.values())-sum(payoffs[s]*mass for s,mass in shares)
+        lines+=["",f"After 200 updates the best response within that submatrix gains {gain:.4f} ratio points over its population mean. "
+                "A positive residual measures the remaining incentive to change strategy."]
     model=fit_value(rows)
     lines+=["","## Auction value model",""]
     if model:
@@ -411,7 +473,7 @@ def write_report(dirs,in_dir,destination=None):
           "Second range","Second winner","Paired cases","Ratio gain"),choice_changes(groups))
     lines+=["","A change requires the two strategies to exchange the lead on common cases in each range, with both paired gains above the noise threshold. "
             "Several settings vary together. These associations do not isolate the effect of changing one rule."]
-    table(lines,"Calibrating the pressure fields",("Resident strategy","Uniform-resident matches","Measured cells","Reached by pressure fields"),
+    table(lines,"Calibrating the pressure fields",("Resident strategy","Centre vs uniform residents","Measured cells","Reached by pressure fields"),
           calibration(rows))
     table(lines,"Observable switch rules",("Rule strategy","If observed during play","Use option","Known triplets","Varied triplets","Gain vs base","Gain vs always on","Both gains exceed noise"),
           [(k,f"{rule['when']} ≥ {rule['threshold']}",f"{rule['key']} = {rule['option']}",n,stress,decimal(a),decimal(b),passed)
@@ -528,7 +590,7 @@ def calibration(rows):
     residents=defaultdict(list)
     for r in rows:
         c=r["case"]
-        if c["field"]=="invasion" and len(c["rivals"])==1:
+        if c["field"]=="invasion" and len(c["rivals"])==1 and r["spec"]=={"genes":{}}:
             residents[sid(c["rivals"][0])].append(region(r))
     for s in sorted(set(FIXED)|set(residents)):
         tested=residents.get(s,[])

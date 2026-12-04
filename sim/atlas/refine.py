@@ -1,11 +1,60 @@
 """Refine neighbouring bands only when their empirical response changes."""
-from collections import defaultdict
+from collections import Counter,defaultdict
+from itertools import product
 from math import log
 from statistics import mean
 from .analysis import interval
-from .design import seed
+from .design import draw,seed,stratum
 from .genome import RANGES, numeric_decisions
 from .pressure import PARAMS, parameters
+
+def pressure_evidence(rows):
+    """Keep distinct centre controls for inverse design on *realized* pressure."""
+    from .analysis import region
+    counts=Counter()
+    examples=defaultdict(list)
+    seen=set()
+    for r in rows:
+        c=r["case"]
+        if (r["auction"] or c["field"]!="pressure" or c["mark"]!="known" or c["shape"]!="sunday"
+                or r["spec"] not in ({"genes":{}},{"fixed":"ours"}) or r["cid"] in seen):
+            continue
+        seen.add(r["cid"])
+        reached=region(r)
+        counts[reached]+=1
+        examples[reached].append((seed(r["cid"],"exemplar"),c))
+    examples={k:[c for _,c in sorted(v,key=lambda x:x[0])[:8]] for k,v in examples.items()}
+    return counts,examples
+
+def target_pressure_case(fresh,key,index,evidence):
+    """Repeat an informative intervention on a new map, or step into an adjacent gap."""
+    from .cases import MAP_AXES
+    from .pressure import PROFILES
+    counts,examples=evidence
+    if not examples or fresh["shape"]!="sunday" or fresh["mark"]!="known":
+        return fresh
+    cells=list(product(range(4),repeat=3))
+    # Spread the new panels across the least observed physical cells, including zeros.
+    sparse=sorted(cells,key=lambda x:(counts[x],seed(key,index//16,"target",x)))[:16]
+    target=sparse[stratum((key,"target"),index,16)]
+    distance=lambda x:sum(abs(y-z) for y,z in zip(target,x))
+    near=min(map(distance,examples))
+    neighboring=sorted(x for x in examples if distance(x)==near)
+    reached=neighboring[seed(key,index,"neighbor")%len(neighboring)]
+    sources=examples[reached]
+    source=sources[seed(key,index,"source")%len(sources)]
+    intervention=[min(3,max(0,s+(t>r)-(t<r))) for s,t,r in zip(source["cell"],target,reached)]
+    params=dict(source["params"],outposts_per_team=fresh["params"]["outposts_per_team"])
+    if target[1]!=reached[1] and index%3!=0:
+        # Less installed capacity makes a given funded order book more binding.
+        # Use the same sampled-map bounds as the ordinary design.
+        band=3-target[1]
+        params["capacity_multiplier"]=draw((key,"target capacity"),index,*MAP_AXES["capacity_multiplier"],band=band)
+    profile=source.get("profile") or fresh.get("profile")
+    if near and index%4==0:
+        profile=PROFILES[stratum((key,"explore funding"),index//4,len(PROFILES))]
+    return fresh|dict(cell=intervention,target_cell=list(target),params=params,family=source["family"],
+                      layout=source["layout"],profile=profile,absent=source.get("absent",0))
 
 
 def band_of(value,lo,hi,steps,geometric=False):

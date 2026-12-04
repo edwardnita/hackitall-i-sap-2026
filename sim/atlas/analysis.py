@@ -1,5 +1,5 @@
 """Paired scoring, classification, uncertainty and held-out auction-state valuation."""
-from collections import defaultdict
+from collections import Counter,defaultdict
 from functools import lru_cache
 import math
 from statistics import mean, stdev
@@ -75,35 +75,56 @@ def region(r):
     z = 0 if m[4]==0 or m[5]<0 else sum(m[5]<n for n in (900,650,350))
     return a,d,z
 
-def guard(r):
-    return r["case"]["field"]=="pressure" and 3 in region(r)
-
-def stratum_key(r):
-    return r["case"]["field"] if r["case"]["field"]!="pressure" else "pressure "+str(region(r))
+def comparison_background(c):
+    field=c["field"]
+    if field=="pressure":
+        return field,c["mark"],tuple(c["cell"])
+    if field in ("population","invasion"):
+        return field,c["mark"],tuple(sid(s) for s in c["rivals"])
+    return field,c["mark"]
 
 def rank_candidates(rows, names=None):
-    """Common-case regret within field. Refuse unpaired and catastrophe-only winners."""
+    """Prefer paired field evidence. Keep unpaired candidates available for racing."""
+    from .cases import field_label,stress_field
     groups = defaultdict(lambda:defaultdict(dict))
     excluded = set()
+    support=ordinary_support(rows)
+    controls={r["cid"]:region(r) for r in rows if r["case"]["field"]=="pressure" and r["spec"]=={"genes":{}}}
     for r in rows:
         k = r["s"]
         if names is not None and k not in names:
             continue
         if r["scores"][0]<0 or worth(r["scores"][0])==0:
             excluded.add(k)
-        if r["case"]["mark"]!="known" or guard(r):
+        c=r["case"]
+        if c["mark"]!="known" or stress_field(c):
             continue
-        groups[stratum_key(r)][k][r["cid"]] = r["ratio"]
+        field=field_label(c)
+        if field=="pressure":
+            cell=controls.get(r["cid"],region(r))
+            if (support and cell not in support) or (not support and 3 in cell):
+                continue
+            field="pressure "+str(cell)
+        groups[field][k][r["cid"]] = r["ratio"]
     by = defaultdict(list)
+    observations=defaultdict(list)
     for field,items in groups.items():
         best = {}
+        counts=Counter()
         for data in items.values():
             for case,value in data.items():
                 best[case] = max(best.get(case,0),value)
+                counts[case]+=1
         for k,data in items.items():
-            regret = mean(best[c]-v for c,v in data.items())
-            by[k].append((field,regret,mean(data.values())))
-    return sorted(by,key=lambda k:(k in excluded,-len(by[k]),max(t[1] for t in by[k]),-mean(t[2] for t in by[k]),k)),by,excluded
+            observations[k].append(mean(data.values()))
+            shared=[c for c in data if counts[c]>1]
+            if shared:
+                by[k].append((field,mean(best[c]-data[c] for c in shared),mean(data[c] for c in shared)))
+    def priority(k):
+        comparisons=by[k]
+        return (k in excluded,not comparisons,-len(comparisons),max((t[1] for t in comparisons),default=math.inf),
+                -mean([t[2] for t in comparisons] or observations[k]),k)
+    return sorted(observations,key=priority),by,excluded
 
 
 def surviving(rows):
@@ -111,7 +132,7 @@ def surviving(rows):
     singles = defaultdict(lambda:defaultdict(dict))
     for r in rows:
         s = r["spec"]
-        if "fixed" in s or s.get("fine") or r["case"]["mark"]!="known" or guard(r):
+        if "fixed" in s or s.get("fine") or r["case"]["mark"]!="known":
             continue
         g = s.get("genes",{})
         if len(g)>1:
@@ -181,6 +202,8 @@ def fit_value(rows):
               +[sum(x[i]*y for x,y in train)] for i in range(n)]
     for i in range(n):
         pivot = max(range(i,n),key=lambda j:abs(normal[j][i]))
+        if not math.isfinite(normal[pivot][i]) or abs(normal[pivot][i])<1e-12:
+            return None
         normal[i],normal[pivot] = normal[pivot],normal[i]
         normal[i] = [v/normal[i][i] for v in normal[i]]
         for j in range(n):
@@ -242,15 +265,18 @@ def auction_disqualifications(rows):
             and not r["case"]["settings"]["publicStoreVisibility"]}
 
 def choose(rows, auction_failures=()):
+    from .cases import stress_field,field_label
     rows=[r for r in rows if not r["case"]["settings"]["publicStoreVisibility"]]
     failures=set(auction_failures)|{r["s"] for r in rows if r["scores"][0]<0 or worth(r["scores"][0])==0}
-    support={region(r) for r in rows if r["case"]["field"]!="pressure" and r["case"]["mark"]=="known"}
+    support=ordinary_support(rows)
     eligible=[r for r in rows if r["stage"]==4] or rows
     groups=defaultdict(lambda:defaultdict(dict))
     guard_groups=defaultdict(lambda:defaultdict(dict))
     control_regions={r["cid"]:region(r) for r in rows if r["spec"]=={"genes":{}} and r["case"]["field"]=="pressure"}
     for r in eligible:
         c=r["case"]
+        if stress_field(c):
+            continue
         if c["field"]=="pressure":
             # Conditioning each challenger on its OWN purchases selects on
             # the outcome. Anchor a comparison to the centre on the same case.
@@ -259,7 +285,7 @@ def choose(rows, auction_failures=()):
                 continue
             field="pressure "+str(cell)
         else:
-            field=c["field"]
+            field=field_label(c)
         target=groups if c["mark"]=="known" else guard_groups
         target[field][r["s"]][r["cid"]]=r["ratio"]
     by=defaultdict(list)
@@ -297,17 +323,23 @@ def choose(rows, auction_failures=()):
                and len(by[s])==coverage),None)
     return best,order,by,failures
 
+def ordinary_support(rows):
+    from .cases import stress_field
+    return {region(r) for r in rows if r["case"]["field"]!="pressure" and r["case"]["mark"]=="known"
+            and r["spec"] in ({"genes":{}},{"fixed":"ours"}) and not stress_field(r["case"])}
+
 def contest_regret(rows, failures):
     """Compare three-map ranks only for a pair that faced identical cases."""
     groups=defaultdict(lambda:defaultdict(dict))
     guard_seen={r["s"] for r in rows if r["case"]["mark"]=="varied"
                 and not r["case"]["settings"]["publicStoreVisibility"]}
     population=[r for r in rows if r["stage"]==4]
-    support={region(r) for r in population if r["case"]["field"]!="pressure" and r["case"]["mark"]=="known"}
+    from .cases import stress_field,field_label
+    support=ordinary_support(population)
     controls={r["cid"]:region(r) for r in population if r["spec"]=={"genes":{}}}
     for r in population:
         c=r["case"]
-        if c["mark"]!="known":
+        if c["mark"]!="known" or stress_field(c):
             continue
         if c["field"]=="pressure":
             cell=controls.get(r["cid"])
@@ -315,7 +347,7 @@ def contest_regret(rows, failures):
                 continue
             field="pressure "+str(cell)
         else:
-            field=c["field"]
+            field=field_label(c)
         groups[field][r["s"]][r["cid"]]=r
     outcomes=defaultdict(dict)
     for field,items in groups.items():

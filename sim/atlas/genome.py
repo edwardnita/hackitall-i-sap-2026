@@ -51,6 +51,16 @@ EDGE_NAMES = (*INITIAL_EDGES, *FOLLOWUP_EDGES, "edge_local_receipts")
 def anchor(name):
     return {key:name for key in ("auction_model","trade_model")} if name != "ours" else {}
 
+def observed_order_gap(last,previous_gap,events):
+    own_ids={c["contractId"] for c in events["contracts"]}
+    own_ids.update(events.get("expired",()))
+    own_ids.update(events.get("cancelled",()))
+    new=sorted(cid for cid in own_ids if cid>last)
+    if not new:
+        return last,previous_gap
+    observed=([last] if last else [])+new
+    return new[-1],max((b-a-1 for a,b in zip(observed,observed[1:])),default=0)
+
 
 def numeric_decisions(genes, fine, decision_seed):
     g = CENTER | genes
@@ -284,13 +294,7 @@ class Decisions:
         if g["drill_read"]=="public_links" and v.get("supplierAssociationsVisible"):
             self.link_pressure.update(link["supplierId"] for link in v.get("supplierLinks",()) if link["teamName"]!=self.name)
         if g["id_gap"]=="priority":
-            self.gap_in_frame = 0
-            for c in sorted(live,key=lambda c:c["contractId"]):
-                cid = c["contractId"]
-                if cid > self.last_id:
-                    self.gap = max(self.gap_in_frame,cid-self.last_id-1) if self.last_id else 0
-                    self.gap_in_frame = self.gap
-                    self.last_id = cid
+            self.last_id,self.gap=observed_order_gap(self.last_id,self.gap,v["contracts"])
         if g["empty_step"]=="harvest":
             self.empty = {r["id"] for r in v["stores"] if abs(self.ratings.get(r["id"],0)-r["rating"]-.040)<1e-8}
         if g["contract_split"]!="off":

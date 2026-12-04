@@ -10,7 +10,7 @@ import shutil
 import time
 import zlib
 from .analysis import sid, ratio
-from .cases import FIXED, FLAGS, HIDDEN, MAP_AXES, LAYOUTS, FAMILIES, case
+from .cases import FIXED, FLAGS, HIDDEN, KNOWN_SETTINGS, MAP_AXES, LAYOUTS, FAMILIES, case
 from .design import digest,wire
 from .genome import BLOCKS,CENTER,OPTIONS,RANGES
 from .conditions import valid_rule
@@ -39,7 +39,15 @@ def atomic(path,obj):
     tmp=path.with_suffix(".tmp-"+str(os.getpid()))
     with tmp.open("w",encoding="utf-8",newline="\n") as f:
         f.write((obj if isinstance(obj,str) else wire(obj))+"\n")
-    tmp.replace(path)
+    for attempt in range(5):
+        try:
+            tmp.replace(path)
+            break
+        except PermissionError:
+            if attempt==4:
+                raise
+            # Windows readers can briefly hold the prior file during a copy.
+            time.sleep(.025*2**attempt)
 
 def folders(roots,in_dir):
     result=list(roots)
@@ -67,9 +75,18 @@ def valid_spec(s):
     return True
 
 def valid_case(c):
+    required={"seed","roster_seed","map_seed","teams","family","params","shape","settings","mark","seat",
+              "field","absent","index","cell","layout"}
+    if not required<=c.keys() or c["shape"] not in ("sunday","robustness"):
+        return False
+    if c["shape"]=="sunday" and (c["teams"]!=20 or c["params"].get("outposts_per_team") not in (1.9,2.)):
+        return False
     settings=c["settings"]
     if set(c)-{"seed","roster_seed","map_seed","teams","family","params","shape","settings","mark","seat","field",
-              "absent","index","cell","layout","rivals","refine","pressure_seed","auction_grid","profile"}:
+              "absent","index","cell","layout","rivals","refine","pressure_seed","auction_grid","profile","target_cell"}:
+        return False
+    if "target_cell" in c and not (c["field"]=="pressure" and isinstance(c["target_cell"],list)
+            and len(c["target_cell"])==3 and all(type(n)==int and 0<=n<4 for n in c["target_cell"])):
         return False
     if type(c.get("absent",0))!=int or c.get("absent",0) not in (0,1,2):
         return False
@@ -99,6 +116,8 @@ def valid_case(c):
         return False
     if c["mark"]=="known" and any(settings[k] for k in FLAGS):
         return False
+    if c["mark"]=="known" and any(settings[k] not in allowed for k,allowed in KNOWN_SETTINGS.items()):
+        return False
     for k,(lo,hi) in HIDDEN.items():
         if type(settings[k]) not in (int,float) or not lo<=settings[k]<=hi:
             return False
@@ -117,6 +136,8 @@ def valid_case(c):
     if c["field"] in ("invasion","population"):
         if not 1<=len(c["rivals"])<=19 or not all(valid_spec(s) for s in c["rivals"]):
             return False
+    elif "rivals" in c:
+        return False
     return all(type(c[k])==int and 0<=c[k]<2**63 for k in ("map_seed","index","seed","roster_seed"))
 
 def valid_plan(p):
@@ -185,6 +206,15 @@ class Journal:
 
 class FullJournal(Journal):
     """Keep unusually long auction transcripts without exceeding a shard's limit."""
+    def __init__(self,path):
+        super().__init__(path)
+        # Also protect custom --data-dir names outside the default data tree.
+        try:
+            with (path/".gitignore").open("x",encoding="utf-8",newline="\n") as f:
+                f.write("*\n")
+        except FileExistsError:
+            pass
+
     def append(self,obj):
         blob=(wire(obj)+"\n").encode("utf-8")
         if len(blob)<ROTATE:
@@ -369,6 +399,12 @@ class Pool:
             auction=False
         if not (isinstance(packed,str) and len(packed)<=405 and type(m)==list and len(m) in ((len(METRICS),len(METRICS)+7) if auction else (len(METRICS),))
                 and all(type(v)==int and -1<=v<=10**12 for v in m)):
+            return
+        wallet=c["settings"]["startingBalance"]
+        if not (0<=m[0]<=wallet and -1<=m[1]<=wallet and 0<=m[8]<=wallet and 0<=m[9]<=2
+                and 0<=m[4]<=2*(c["teams"]-1) and m[18]<=m[12]):
+            return
+        if not auction and not (0<=m[2]<=1000 and 0<=m[3]<=1000):
             return
         try:
             scores=decode_scores(packed)

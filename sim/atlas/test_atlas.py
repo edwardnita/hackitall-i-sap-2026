@@ -10,9 +10,10 @@ from ..engine import Engine
 from ..mapgen import generate,load_kit_default
 from ..run_match import view
 from .analysis import metrics,series,sid,surviving
-from .cases import case,field_for_case,FIXED,FLAGS
+from .cases import case,field_for_case,field_label,stress_field,FIXED,FLAGS
 from .design import wire
 from .genome import GeneBot,OPTIONS
+from .genome import observed_order_gap
 from .match import simulate,encode_scores,decode_scores,METRICS
 from .plans import CENTER_SPEC,make_plan,make_context,screens,factorial
 from .runner import ordered_units
@@ -115,11 +116,13 @@ class AtlasTests(unittest.TestCase):
         self.assertTrue(all(k in FIXED for k in ("edge_twin_bid","anti_queue@manifest","reference")))
 
     def test_player_projection_and_ids(self):
+        events=dict(contracts=[{"contractId":13}],expired=[8],cancelled=[10])
+        self.assertEqual(observed_order_gap(5,0,events),(13,2))
+        self.assertEqual(observed_order_gap(13,2,events),(13,2))
         gm=generate(94,8)
-        for enabled in (False,True):
-            e=Engine(gm,dict(playingTicks=50,publicStoreVisibility=enabled,
-                 exposeQueuedDemand=enabled,playerStoreRevenueVisibility=enabled,
-                 playerStoreRevenueSummaryVisibility=enabled,playerSupplierAssociationsVisibility=enabled),["A","B"])
+        for mask in range(1<<len(FLAGS)):
+            flags={name:bool(mask&(1<<i)) for i,name in enumerate(FLAGS)}
+            e=Engine(gm,dict(playingTicks=50,**flags),["A","B"])
             e.start_auction()
             for s in range(2):
                 e.owner[s]=s
@@ -131,9 +134,15 @@ class AtlasTests(unittest.TestCase):
                 e.action(t,"POST","/contracts",dict(supplierId=d["id"],storeId=sids[t],offeredPrice=d["pricePerUnit"],quantityPerTick=1,durationTicks=4))
             v=view(e,0,None,[[0,0],[0,0]])
             self.assertEqual([c["contractId"] for c in v["contracts"]["contracts"]],[1,4])
-            self.assertEqual("queuedQuantity" in v["suppliers"][0],enabled)
-            self.assertEqual("inventory" in v["storeDetails"][1],enabled)
-            self.assertEqual("supplierLinks" in v,enabled)
+            self.assertEqual("queuedQuantity" in v["suppliers"][0],flags["exposeQueuedDemand"])
+            self.assertEqual("inventory" in v["storeDetails"][1],flags["publicStoreVisibility"])
+            self.assertEqual(v["stores"][1]["pricing"] is not None,flags["publicStoreVisibility"])
+            self.assertIn("inventory",v["storeDetails"][0])
+            self.assertEqual("supplierLinks" in v,flags["playerSupplierAssociationsVisibility"])
+            self.assertEqual(v["suppliers"][0]["activeTeams"] is not None,flags["playerSupplierAssociationsVisibility"])
+            revenues=v["storeDetails"][1]["financials"] or {}
+            self.assertEqual("totalRevenue" in revenues,flags["playerStoreRevenueVisibility"])
+            self.assertEqual("recentRevenue" in revenues,flags["playerStoreRevenueSummaryVisibility"])
             self.assertEqual(set(r["teamName"] for r in v["leaderboard"]),{"A","B"})
 
     def test_wire_and_pool(self):
@@ -205,6 +214,7 @@ class AtlasTests(unittest.TestCase):
     def test_paired_championship_panel(self):
         ctx=make_context(4,[],"panel")
         p=make_plan(4,0,320,"panel","leader",ctx,[],[],None)
+        self.assertTrue(valid_plan(p))
         appearances=[]
         for si,ci,_ in p["units"][2::10]:
             c=p["cases"][ci]
@@ -216,6 +226,34 @@ class AtlasTests(unittest.TestCase):
             self.assertEqual([x["mark"] for x in cases],["known"]*3+["varied"])
             self.assertEqual(len({x["map_seed"] for x in cases}),4)
             self.assertEqual(len({(x["roster_seed"],x["teams"],x["absent"]) for x in cases}),1)
+        self.assertEqual(field_label(appearances[15][1]),"population with some hostile rivals")
+        self.assertFalse(stress_field(appearances[15][1]))
+        self.assertTrue(stress_field({"field":"invasion","rivals":[{"fixed":"anti_queue@manifest"}]}))
+
+    def test_paired_ranking_and_guard(self):
+        from .analysis import auction_disqualifications,rank_candidates
+        c=case("controls",0,"mixed",sunday=True)|{"mark":"known"}
+        sample=dict(case=c,cid="shared",spec={"genes":{"rating":"none"}},scores=[10,20],ratio=.5)
+        rows=[sample|dict(s="a"),sample|dict(s="b",ratio=.6),sample|dict(s="unpaired",cid="solo",ratio=2)]
+        ranked,_,_=rank_candidates(rows)
+        self.assertEqual(ranked,["b","a","unpaired"])
+        c["settings"]["publicStoreVisibility"]=False
+        self.assertEqual(auction_disqualifications([dict(case=c,s="failed",auction=True,m=[0]*20)]),{"failed"})
+
+    def test_measured_pressure_extension_keeps_its_pair(self):
+        from .refine import pressure_evidence,target_pressure_case
+        from .storage import valid_case
+        c=next(c for i in range(8) if (c:=case("frontier",i,sunday=True))["mark"]=="known")
+        r=dict(stage=4,case=c,auction=False,extra=False,spec=CENTER_SPEC,s="center",cid="one",
+               m=[1,1,1000,1000]+[0]*16,ratio=1.)
+        evidence=pressure_evidence([r])
+        target=target_pressure_case(c,"frontier",11,evidence)
+        self.assertIn("target_cell",target)
+        self.assertTrue(valid_case(target))
+        ctx=make_context(4,[],"frontier")
+        first=make_plan(4,0,7,"frontier","leader",ctx,[],[],None)
+        second=make_plan(4,1,10,"frontier","leader",ctx,[first],[r|{"machine":"fixture"}],first["id"])
+        self.assertEqual(first["cases"][first["units"][6][1]],second["cases"][second["units"][9][1]])
 
 if __name__=="__main__":
     unittest.main()

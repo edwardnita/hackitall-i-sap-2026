@@ -1,26 +1,22 @@
 # Second atlas: tables
 
-Written by `python -m sim.atlas2 report` at 2026-12-04 19:35, from 1308 matches and 862 auction-only runs, 0 crashed units in 1 folder(s).
+Written by `python -m sim.atlas2 report` at 2026-12-04 20:05, from 10207 matches and 6663 auction-only runs, 0 crashed units in 2 folder(s).
 
 ## Champion
 
 `g5e3b26394a`: the v2 house policy.
 
-Chosen on the race (no final stage yet) from 3 candidates: fewest DNQ on known cases (0.0), then the smallest regret on its worst field type (mirror, 0.141), then the mean ratio. Skipped by the varied-cases guard: none.
+Chosen on the race (no final stage yet) from 1 candidates: fewest DNQ on known cases (0.0), then the smallest regret on its worst field type (-, 9.000), then the mean ratio. Skipped by the varied-cases guard: none.
 
 Ranking by worst-field regret (top 8):
 
 strategy | worst field | regret there | ratio mean (known)
 ---|---|---|---
-g5e3b26394a (v2) | mirror | 0.141 | 1.287
-gc725093d25 | mirror | 0.172 | 1.339
-ga8d083ab0d | hostile | 0.484 | 1.306
+g5e3b26394a (v2) | - | 9.000 | 1.278
 
 Genomes above, as changes from the v2 house policy:
 
 - `g5e3b26394a`: the v2 house policy
-- `gc725093d25`: second_quantile=0.9, twin_discount=1.0, ladder=1
-- `ga8d083ab0d`: site_quantile=0.6243, second_quantile=0.9445, second_value_fraction=0.8083, qualify_lots_per_seeker=1.5206, opening_bid=196, cap1=55308, cap2=96895, twin_discount=0.0477, reserve_factor=1.173, duration_goal=8, buffer_ticks=1.0665, flow_deadband=0.1299, scarce_fraction=0.1462, cash_reserve=0.011, price_mult=0.9914, build_discount=0.0245, build_horizon=125.8308, harvest_ticks=30.9158, dump_ratio=0.4397, rating_value_ticks=83.1741, end_stop=1, horizon_prior=300
 
 ## Top strategies per field type
 
@@ -28,83 +24,55 @@ Genomes above, as changes from the v2 house policy:
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-ga8d083ab0d | 14 | 0 | 1.86 | 100% | 100% | 0.912 | 0.509
-gc725093d25 | 16 | 0 | 2.06 | 94% | 100% | 0.909 | 0.669
-g5e3b26394a (v2) | 16 | 0 | 2.25 | 94% | 100% | 0.834 | 0.577
-g7d04d533df | 8 | 0 | 2.50 | 88% | 100% | 0.582 | 0.328
+g5e3b26394a (v2) | 140 | 1 | 2.11 | 97% | 99% | 0.871 | 0.488
 
 ### blind (known settings)
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-g3a0bd62313 | 8 | 0 | 1.00 | 100% | 100% | 2.000 | 2.000
-g6099153d46 | 10 | 0 | 1.00 | 100% | 100% | 2.000 | 2.000
-gb2ca0d4a9c | 8 | 0 | 1.00 | 100% | 100% | 2.000 | 2.000
-gbc169767fd | 8 | 0 | 1.00 | 100% | 100% | 2.000 | 2.000
-gc725093d25 | 14 | 0 | 1.07 | 100% | 100% | 1.921 | 2.000
-g5e3b26394a (v2) | 14 | 0 | 1.07 | 100% | 100% | 1.919 | 2.000
+g5e3b26394a (v2) | 84 | 0 | 1.38 | 95% | 99% | 1.794 | 0.968
 
 ### weak (known settings)
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-gc725093d25 | 8 | 0 | 1.00 | 100% | 100% | 1.937 | 1.496
-g5e3b26394a (v2) | 8 | 0 | 1.00 | 100% | 100% | 1.799 | 1.018
-ga8d083ab0d | 7 | 0 | 1.00 | 100% | 100% | 1.797 | 1.414
+g5e3b26394a (v2) | 53 | 0 | 1.08 | 98% | 100% | 1.879 | 1.455
 
 ### mirror (known settings)
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-g5e3b26394a (v2) | 17 | 1 | 3.76 | 47% | 94% | 0.680 | 0.326
-ga8d083ab0d | 15 | 1 | 4.47 | 20% | 100% | 0.677 | 0.370
-gc725093d25 | 17 | 1 | 4.06 | 41% | 94% | 0.648 | 0.306
+g5e3b26394a (v2) | 101 | 1 | 3.72 | 43% | 98% | 0.719 | 0.417
 
 ### hostile (known settings)
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-gc725093d25 | 6 | 0 | 1.50 | 100% | 100% | 1.153 | 0.847
-g5e3b26394a (v2) | 6 | 0 | 1.33 | 100% | 100% | 1.111 | 0.846
-gf6089e2632 | 3 | 0 | 1.33 | 100% | 100% | 1.095 | 0.981
-g68beaca547 | 3 | 0 | 1.33 | 100% | 100% | 1.089 | 0.986
-g06bd2d6225 | 3 | 0 | 1.33 | 100% | 100% | 1.084 | 0.989
-gb2ca0d4a9c | 4 | 0 | 1.25 | 100% | 100% | 1.071 | 0.971
+g5e3b26394a (v2) | 48 | 0 | 1.98 | 92% | 98% | 1.040 | 0.646
 
 ### pressure (known settings)
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-gc725093d25 | 28 | 0 | 1.46 | 93% | 100% | 1.609 | 0.912
-g5e3b26394a (v2) | 28 | 0 | 1.64 | 89% | 100% | 1.535 | 0.644
-ga8d083ab0d | 26 | 0 | 1.81 | 85% | 100% | 1.510 | 0.712
+g5e3b26394a (v2) | 185 | 0 | 1.60 | 92% | 100% | 1.551 | 0.640
 
 ### all known cases
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-gc725093d25 | 89 | 1 | 1.97 | 85% | 99% | 1.347 | 0.519
-ga8d083ab0d | 78 | 2 | 2.24 | 78% | 99% | 1.303 | 0.544
-g5e3b26394a (v2) | 89 | 1 | 1.99 | 85% | 99% | 1.301 | 0.526
+g5e3b26394a (v2) | 611 | 2 | 2.02 | 86% | 99% | 1.279 | 0.556
 
 ### all varied cases (guard)
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-ga8d083ab0d | 26 | 0 | 3.08 | 69% | 92% | 1.084 | 0.370
-gc725093d25 | 31 | 0 | 3.03 | 77% | 94% | 1.077 | 0.245
-g5e3b26394a (v2) | 31 | 0 | 3.00 | 74% | 94% | 1.054 | 0.287
+g5e3b26394a (v2) | 195 | 0 | 2.71 | 83% | 94% | 1.211 | 0.418
 
 ### robustness slice (8/12 teams, other lengths)
 
 strategy | matches | DNQ | mean rank | top 3 | top 7 | ratio mean | ratio P10
 ---|---|---|---|---|---|---|---
-g5e3b26394a (v2) | 12 | 1 | 1.83 | 83% | 100% | 1.465 | 0.478
-gc725093d25 | 12 | 1 | 1.83 | 83% | 100% | 1.462 | 0.478
-ga8d083ab0d | 11 | 2 | 2.73 | 73% | 91% | 1.420 | 0.294
-gcb75dbefdb | 6 | 1 | 2.00 | 83% | 100% | 1.273 | 0.474
-g1aaa651a2f | 6 | 1 | 2.00 | 83% | 100% | 1.266 | 0.474
-g7d04d533df | 6 | 1 | 2.50 | 67% | 100% | 1.229 | 0.474
+g5e3b26394a (v2) | 89 | 2 | 2.21 | 84% | 98% | 1.308 | 0.493
 
 ## Pressure map
 
@@ -114,12 +82,15 @@ Mean capped ratio (matches) by the pressure met: rows auction / drills, columns 
 
 auction / drills | outposts low | outposts medium | outposts high | outposts extreme
 ---|---|---|---|---
-medium / low | 2.00 (4) | 2.00 (2) | 1.63 (4) | 2.00 (3)
-high / low | 1.40 (27) | 0.93 (32) | 1.25 (10) | 1.46 (3)
-high / medium | - | 0.78 (3) | 2.00 (1) | -
-high / high | 2.00 (1) | 0.61 (1) | - | -
-extreme / low | 0.92 (4) | 0.92 (6) | 0.25 (2) | 2.00 (1)
-extreme / medium | 1.10 (1) | 0.56 (2) | 1.23 (1) | -
+medium / low | 1.88 (9) | 1.82 (11) | 1.81 (34) | 1.95 (18)
+medium / medium | 2.00 (1) | 2.00 (5) | 1.78 (4) | 2.00 (2)
+high / low | 1.41 (168) | 0.99 (190) | 1.29 (71) | 1.72 (33)
+high / medium | 1.25 (7) | 0.73 (14) | 1.31 (6) | 0.89 (4)
+high / high | 2.00 (1) | 0.73 (6) | 1.36 (4) | -
+extreme / low | 1.20 (24) | 0.85 (59) | 0.94 (19) | 1.68 (12)
+extreme / medium | 0.98 (2) | 0.72 (7) | 0.85 (2) | -
+extreme / high | 0.81 (1) | 0.48 (1) | 0.73 (1) | -
+extreme / extreme | - | 0.68 (1) | - | -
 
 ### v2 house policy
 
@@ -127,49 +98,56 @@ Mean capped ratio (matches) by the pressure met: rows auction / drills, columns 
 
 auction / drills | outposts low | outposts medium | outposts high | outposts extreme
 ---|---|---|---|---
-medium / low | 2.00 (4) | 2.00 (2) | 1.63 (4) | 2.00 (3)
-high / low | 1.40 (27) | 0.93 (32) | 1.25 (10) | 1.46 (3)
-high / medium | - | 0.78 (3) | 2.00 (1) | -
-high / high | 2.00 (1) | 0.61 (1) | - | -
-extreme / low | 0.92 (4) | 0.92 (6) | 0.25 (2) | 2.00 (1)
-extreme / medium | 1.10 (1) | 0.56 (2) | 1.23 (1) | -
+medium / low | 1.88 (9) | 1.82 (11) | 1.81 (34) | 1.95 (18)
+medium / medium | 2.00 (1) | 2.00 (5) | 1.78 (4) | 2.00 (2)
+high / low | 1.41 (168) | 0.99 (190) | 1.29 (71) | 1.72 (33)
+high / medium | 1.25 (7) | 0.73 (14) | 1.31 (6) | 0.89 (4)
+high / high | 2.00 (1) | 0.73 (6) | 1.36 (4) | -
+extreme / low | 1.20 (24) | 0.85 (59) | 0.94 (19) | 1.68 (12)
+extreme / medium | 0.98 (2) | 0.72 (7) | 0.85 (2) | -
+extreme / high | 0.81 (1) | 0.48 (1) | 0.73 (1) | -
+extreme / extreme | - | 0.68 (1) | - | -
 
 ## Auction: value table and bid rule
 
-Net worth fitted on 647 full matches, checked on 235 matches of unseen cases: R² 0.490 fitted, 0.252 unseen.
+Net worth fitted on 5487 full matches, checked on 1400 matches of unseen cases: R² 0.323 fitted, 0.379 unseen.
 
 feature | credits of net worth per unit
 ---|---
-1 | -619,291
-no outpost | 572,496
-outposts | 668,776
-site customers /1000 | 3,836,159
-shelf /1000 | 134,800
-cash left /1000 | 1,468
+1 | -10,995
+no outpost | 225,103
+outposts | -8,529
+site customers /1000 | 7,012,465
+shelf /1000 | 273,687
+cash left /1000 | -1,141
 
-**cap1** (4 auction-only cases): one cap for all, 9,000, loses 180,778 credits of predicted net worth per case against the best cap in hindsight (no cap loses 269,672). By the auction level met, the rule below loses 180,044.
-
-auction level (mean closing price) | cases | cap | median best cap in hindsight | loss vs hindsight
----|---|---|---|---
-medium | 2 | 9,000 | 9,000 | 355,683
-high | 2 | 7,000 | 7,000 | 4,404
-
-lot length | cases | cap | median best cap in hindsight | loss vs hindsight
----|---|---|---|---
-3 s | 2 | 9,000 | 9,000 | 5,872
-10 s | 2 | 250 | 7,000 | 206,099
-
-**cap2** (4 auction-only cases): one cap for all, 500, loses 239,952 credits of predicted net worth per case against the best cap in hindsight (no cap loses 335,591). By the auction level met, the rule below loses 239,952.
+**cap1** (30 auction-only cases): one cap for all, 57,000, loses 336,254 credits of predicted net worth per case against the best cap in hindsight (no cap loses 421,404). By the auction level met, the rule below loses 293,807.
 
 auction level (mean closing price) | cases | cap | median best cap in hindsight | loss vs hindsight
 ---|---|---|---|---
-medium | 2 | 500 | 1,000 | 479,904
-high | 2 | 250 | 250 | 0
+medium | 7 | 2,000 | 7,750 | 705,548
+high | 21 | 57,000 | 22,000 | 184,542
+extreme | 2 | 1,000 | 250 | 0
 
 lot length | cases | cap | median best cap in hindsight | loss vs hindsight
 ---|---|---|---|---
-3 s | 2 | 500 | 500 | 0
-10 s | 2 | 1,000 | 1,000 | 0
+3 s | 10 | 55,000 | 18,250 | 357,499
+5 s | 4 | 1,000 | 250 | 697,797
+10 s | 16 | 57,000 | 21,250 | 192,954
+
+**cap2** (30 auction-only cases): one cap for all, 37,000, loses 351,182 credits of predicted net worth per case against the best cap in hindsight (no cap loses 352,038). By the auction level met, the rule below loses 213,965.
+
+auction level (mean closing price) | cases | cap | median best cap in hindsight | loss vs hindsight
+---|---|---|---|---
+medium | 7 | 6,000 | 500 | 489,093
+high | 21 | 37,000 | 29,000 | 142,633
+extreme | 2 | 29,000 | 29,000 | 0
+
+lot length | cases | cap | median best cap in hindsight | loss vs hindsight
+---|---|---|---|---
+3 s | 10 | 1,000 | 11,000 | 509,221
+5 s | 4 | 6,000 | 29,000 | 413,418
+10 s | 16 | 37,000 | 29,000 | 54,562
 
 Levels: low under 1,000, medium under 10,000, high under 30,000, extreme above (mean closing price). A bot reads the level from the first lots' closing prices.
 
@@ -177,18 +155,18 @@ Levels: low under 1,000, medium under 10,000, high under 30,000, extreme above (
 
 dimension | covered | of | detail
 ---|---|---|---
-field types | 6 | 6 | mixed 283, blind 143, weak 117, mirror 256, hostile 118, pressure 391
-known settings share | 973 | 1308 | 74% known, aim 75%
-pressure cells planned | 30 | 64 | auction x drills x outposts, 4 levels each
-pressure cells met | 23 | 64 | measured in the match, not set
-auction pressure met | 4 | 4 | low 9, medium 190, high 894, extreme 215
-drills pressure met | 3 | 4 | low 1235, medium 64, high 9, extreme 0
-outposts pressure met | 4 | 4 | low 514, medium 504, high 203, extreme 87
-switch options and ranges | 178 | 219 | >= 10 matches each
-auction-only cap1 steps | 101 | 101 | 0..100,000 by 1,000; 27 finer steps
-auction-only cap2 steps | 101 | 101 | 0..100,000 by 1,000; 6 finer steps
+field types | 6 | 6 | mixed 2326, blind 1232, weak 1002, mirror 1673, hostile 997, pressure 2977
+known settings share | 7742 | 10207 | 76% known, aim 75%
+pressure cells planned | 61 | 64 | auction x drills x outposts, 4 levels each
+pressure cells met | 43 | 64 | measured in the match, not set
+auction pressure met | 4 | 4 | low 36, medium 1264, high 7203, extreme 1704
+drills pressure met | 4 | 4 | low 9287, medium 748, high 154, extreme 18
+outposts pressure met | 4 | 4 | low 3394, medium 3958, high 1874, extreme 981
+switch options and ranges | 345 | 359 | >= 10 matches each
+auction-only cap1 steps | 101 | 101 | 0..100,000 by 1,000; 135 finer steps
+auction-only cap2 steps | 101 | 101 | 0..100,000 by 1,000; 75 finer steps
 map families | 12 | 12 | 
-robustness slice | 119 | 1308 | 8/12 teams, other lengths
+robustness slice | 1128 | 10207 | 8/12 teams, other lengths
 
 Ranges split where neighbours disagreed:
 
@@ -237,4 +215,5 @@ Ranges split where neighbours disagreed:
 
 machine | matches
 ---|---
-m-3a05cd29 | 1308
+192-168-1-128-8zkx | 7634
+m-3a05cd29 | 2573

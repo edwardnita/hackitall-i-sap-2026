@@ -52,12 +52,14 @@ class Runner:
         self.machine=args.machine or socket.gethostname()
         self.role="helper" if args.helper else "leader"
         self.key=str(args.case_seed if args.case_seed is not None else (seed(self.machine) if args.helper else 20261204))
+        self.extra_token=digest("extra cases",self.key)[:16]
         self.start=time.monotonic()
         self.state_path=self.data/"run.json"
         self.elapsed_before=0
         self.pool=Pool()
         self.window=deque()
         self.written=self.compact_bytes=self.full_bytes=0
+        self.full_skipped=0
         self.extra_index={}
         self.full_ok=free_full(self.full.path)
         self.here=Counter()
@@ -82,7 +84,7 @@ class Runner:
         jobs=[]
         for i in indices:
             if extras:
-                token=digest(self.key,self.machine)[:16]
+                token=self.extra_token
                 u=f"x{token}-{i}"
                 si,ci=i%len(p["specs"]),-1
                 c=extra_case(token,i,p)
@@ -101,6 +103,8 @@ class Runner:
             if self.full_ok:
                 full.update(plan=p["id"],unit=u,machine=self.machine,strategy_id=si,case_id=ci)
                 self.full_bytes+=self.full.append(full)
+            else:
+                self.full_skipped+=1
             self.compact_bytes+=self.compact.append(row)
             self.pool.accept(row)
             self.written+=1
@@ -143,6 +147,8 @@ class Runner:
                     summaries[3].add(c["mark"])
                     if c.get("refine"):
                         summaries[4].add(tuple(c["refine"]))
+                    if c.get("target_cell"):
+                        summaries[4].add(("measured cell",*c["target_cell"]))
                     summaries[4].update((k,*v) for k,v in q["specs"][si].get("fine",{}).items() if k.startswith("band_"))
                     if c["field"]=="pressure":
                         summaries[0].add(tuple(c["cell"]))
@@ -162,7 +168,7 @@ class Runner:
                    full_tier="writing" if self.full_ok else "paused below 5 GB free",
                    conflicts=len(self.pool.conflicts),conflict_units=sorted(self.pool.conflicts,key=str)[-10:],
                    quarantined=sorted(self.pool.bad),complete=finished,
-                   compact_bytes_session=self.compact_bytes,full_bytes_session=self.full_bytes,
+                   compact_bytes_session=self.compact_bytes,full_bytes_session=self.full_bytes,full_skipped_session=self.full_skipped,
                    stage_seconds=dict(self.stage_seconds),stage_matches=dict(self.orders_played))
         atomic(self.data/"status.json",stats)
         atomic(ROOT/"logs/atlas.status",f'{self.machine} {self.role} {cover} | {stats["matches"]} matches | {self.speed():.2f}/s | {stats["updated"]}')
@@ -171,6 +177,9 @@ class Runner:
                                        started=self.started,complete=finished))
 
     def leader(self,pool):
+        # A previous binary's plan is immutable, even when its run stopped
+        # before the first result. Never replace it with a new stage one.
+        self.pool.discover([self.data],check_format=True)
         if self.state_path.exists():
             saved=bounded_json(self.state_path,10000)
             self.key=saved["key"]
@@ -180,7 +189,6 @@ class Runner:
                 return 0
         # On restart, finish reading our own durable state before scheduling.
         # Mirrored input keeps its per-batch deadline.
-        self.pool.discover([self.data])
         self.pool.scan([self.data],seconds=float("inf"))
         self.sync()
         for (pid,u),copies in self.pool.rows.items():
@@ -198,8 +206,14 @@ class Runner:
             end=self.start+budget*sum(SHARES[:stage])-self.elapsed_before
             p=existing[-1] if existing else None
             ctx=p["context"] if p else None
+            context_bad=frozenset(self.pool.bad)
             while True:
                 dirs=self.sync()
+                if self.pool.bad!=context_bad:
+                    # Previously published units remain replayable. New
+                    # extensions must select from the repaired pooled evidence.
+                    ctx=None
+                    context_bad=frozenset(self.pool.bad)
                 if self.pool.bad:
                     repaired=False
                     for old in prior:
@@ -290,7 +304,7 @@ class Runner:
                 self.batch(p,remaining[:self.args.workers],pool)
             else:
                 idx=self.extra_index.get(p["id"],0)
-                token=digest(self.key,self.machine)[:16]
+                token=self.extra_token
                 while (p["id"],f"x{token}-{idx}") in self.pool.rows:
                     idx+=1
                 self.batch(p,range(idx,idx+self.args.workers),pool,extras=True)

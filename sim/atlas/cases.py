@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ..engine import DEFAULTS
 from ..mapgen import FAMILIES, generate, _renderer_data
-from ..gauntlet import field_for
+from ..gauntlet import BLIND,HOSTILE,WEAK,field_for
 from ..policies import REGISTRY
 from ..tournament import freeze, stable_seed
 from .design import draw, seed, stratum, wire
@@ -55,9 +55,36 @@ HIDDEN = dict(demandPerCustomer=(.9,2.4), demandElasticityK=(1.8,4.4),
               initialRating=(2.3,3.7), minRating=(.25,1), maxRating=(4.5,6.0),
               fulfillmentTarget=(.65,.91), fulfillmentRewardScale=(.01,.04),
               stockoutPenaltyScale=(.025,.08),ratingDeltaScale=(.025,.08),startingBalance=(60000,150000))
+KNOWN_SETTINGS={k:(DEFAULTS[k],) for k in HIDDEN}
+KNOWN_SETTINGS.update(demandPerCustomer=(1.5,1.66),maxContractDurationFraction=(.1,.5))
 FLAGS = ("publicStoreVisibility","playerStoreRevenueVisibility","playerStoreRevenueSummaryVisibility",
          "playerSupplierAssociationsVisibility","exposeQueuedDemand")
 LAYOUTS = ("uniform","mixed","concentrated")
+
+def hostile_resident(spec):
+    name=spec.get("fixed","").split("@",1)[0]
+    return name.startswith("anti_") or name in HOSTILE
+
+def hackathon_mix(key,panel,count):
+    # Keep the economic identity of each resident fixed for all three maps.
+    n_hostile=1+seed(key,panel,"hostile count")%max(1,count//5)
+    n_weak=2+seed(key,panel,"weak count")%max(1,count//3)
+    hostile=tuple(sorted(k for k in FIXED if hostile_resident({"fixed":k})))
+    pools=[hostile]*n_hostile+[tuple(WEAK)]*n_weak+[(*BLIND,"rival_best")]*(count-n_weak-n_hostile)
+    roster=[{"fixed":names[seed(key,panel,i,"resident")%len(names)]} for i,names in enumerate(pools)]
+    return [roster[i] for i in sorted(range(count),key=lambda j:seed(key,panel,j,"seat"))]
+
+def stress_field(c):
+    residents=c.get("rivals",())
+    return c["field"]=="hostile" or (bool(residents) and sum(map(hostile_resident,residents))*2>len(residents))
+
+def field_label(c):
+    if c["field"]=="population":
+        residents=c["rivals"]
+        n=sum(map(hostile_resident,residents))
+        if 0<n and n*3<=len(residents):
+            return "population with some hostile rivals"
+    return c["field"]
 
 
 def case(key, i, field="pressure", *, sunday=False):
@@ -73,7 +100,8 @@ def case(key, i, field="pressure", *, sunday=False):
     varied = stratum((key,"hidden"),i,4)==0
     settings = {k:DEFAULTS[k] for k in (*HIDDEN,*FLAGS)}
     settings.update(playingTicks=ticks,auctionStrategy=mode,auctionRoundDurationSeconds=pick("lot",(3,5,10,10)),
-                    demandPerCustomer=pick("demand",(1.5,1.66)),maxContractDurationFraction=pick("fraction",(.1,.5)))
+                    demandPerCustomer=pick("demand",KNOWN_SETTINGS["demandPerCustomer"]),
+                    maxContractDurationFraction=pick("fraction",KNOWN_SETTINGS["maxContractDurationFraction"]))
     if varied:
         for k,r in HIDDEN.items():
             settings[k] = numeric(k,r,i//4)

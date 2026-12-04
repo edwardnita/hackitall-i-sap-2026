@@ -3,6 +3,7 @@ import argparse
 from collections import Counter,defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import cProfile
+import hashlib
 import json
 import multiprocessing
 from pathlib import Path
@@ -18,6 +19,7 @@ from .match import simulate,decode_scores,METRICS
 from .plans import CENTER_SPEC,gene
 from .storage import Journal,FullJournal,free_full
 from .pressure import PROFILES
+from .refine import pressure_evidence,target_pressure_case
 from ..tournament import play
 
 def random_gene(key,i):
@@ -89,22 +91,53 @@ def job(task):
         assert expected==[(r["team"],r["net_worth"]) for r in full["teams"]]
     return compact,full
 
-def run_proof(kind,destination,start_method=None):
+def frontier_jobs(source):
+    examples=list(proof_jobs("crossmap"))
+    evidence=[]
+    for path in sorted(source.glob("rows-*.jsonl")):
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                if not line.endswith("\n"):
+                    continue
+                row=json.loads(line)
+                spec,c=examples[row[1]]
+                evidence.append(dict(auction=False,spec=spec,case=c,cid=digest(c)[:16],m=row[-1]))
+    if len(evidence)!=len(examples):
+        raise ValueError("the frontier proof requires a complete crossmap proof directory")
+    bank=pressure_evidence(evidence)
+    for i in range(768):
+        key=("measured coverage",i)
+        j=0
+        fresh=case(key,j,sunday=True)
+        while fresh["mark"]!="known":
+            j+=1
+            fresh=case(key,j,sunday=True)
+        yield CENTER_SPEC,target_pressure_case(fresh,"pressure validation",i,bank)
+
+def run_proof(kind,destination,start_method=None,evidence_dir=None):
     if destination.exists() or Path(str(destination)+"-full").exists():
         raise ValueError("use a fresh trial directory")
     compact=Journal(destination)
     full=FullJournal(Path(str(destination)+"-full"))
     started=time.monotonic()
-    jobs=list(proof_jobs(kind))
+    jobs=list(frontier_jobs(evidence_dir) if kind=="frontier" else proof_jobs(kind))
     pid=digest(kind,jobs)[:16]
+    checksum=hashlib.sha256()
+    realized=Counter()
     with ProcessPoolExecutor(8,mp_context=multiprocessing.get_context(start_method)) as pool:
         for i,(r,f) in enumerate(pool.map(job,[(kind,s,c) for s,c in jobs],chunksize=1)):
             f.update(plan=pid,unit=i,machine="build")
             if free_full(full.path):
                 full.append(f)
             compact.append([pid,i,"build",i,i,*r])
+            checksum.update((wire(r)+"\n").encode("ascii"))
+            if kind in ("crossmap","frontier"):
+                realized[region(dict(m=r[-1],case=jobs[i][1]))]+=1
     duration=time.monotonic()-started
-    result=dict(kind=kind,units=len(jobs),seconds=duration,rate=len(jobs)/duration)
+    result=dict(kind=kind,units=len(jobs),seconds=duration,rate=len(jobs)/duration,results_sha256=checksum.hexdigest())
+    if kind in ("crossmap","frontier"):
+        result.update(maps=len({c["map_seed"] for _,c in jobs}),requested_cells=len({tuple(c["cell"]) for _,c in jobs}),
+                      measured_cells={str(k):n for k,n in sorted(realized.items())})
     if kind=="anchors":
         scores=defaultdict(list)
         journal=(json.loads(line) for path in sorted(compact.path.glob("rows-*.jsonl"))
@@ -131,6 +164,10 @@ def run_proof(kind,destination,start_method=None):
                           observed=row[:8]))
     (destination/"measurement.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     print(kind,len(jobs),round(duration,2),round(result["rate"],3),flush=True)
+    if kind=="envelope":
+        misses=[r for r in result["calibration"] if not r["covered"] or r["outside"]]
+        if misses:
+            raise AssertionError(f"{len(misses)} reference fields lie outside the measured envelope; see measurement.json")
 
 def map_proof(destination):
     """Check individual generated maps against the fixture invariants."""
@@ -168,10 +205,13 @@ def map_proof(destination):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind",choices=("anchors","parity","envelope","widen","cashflow","crossmap","hybrids","profile","maps"))
+    parser.add_argument("kind",choices=("anchors","parity","envelope","widen","cashflow","crossmap","frontier","hybrids","profile","maps"))
     parser.add_argument("destination",type=Path)
     parser.add_argument("--start-method",choices=("spawn","fork"))
+    parser.add_argument("--evidence-dir",type=Path)
     args=parser.parse_args()
+    if args.kind=="frontier" and not args.evidence_dir:
+        parser.error("frontier requires --evidence-dir with the completed crossmap sample")
     if args.kind=="maps":
         map_proof(args.destination)
     elif args.kind=="profile":
@@ -180,7 +220,7 @@ def main():
         with args.destination.open("w",encoding="utf-8") as f:
             pstats.Stats(p,stream=f).strip_dirs().sort_stats("tottime").print_stats(30)
     else:
-        run_proof(args.kind,args.destination,args.start_method)
+        run_proof(args.kind,args.destination,args.start_method,args.evidence_dir)
 
 if __name__=="__main__":
     main()
