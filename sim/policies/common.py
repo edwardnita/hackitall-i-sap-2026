@@ -3,6 +3,7 @@ from collections import defaultdict
 from functools import lru_cache
 from math import ceil, floor
 import random
+from hashlib import sha512
 
 SKU = dict(productCategory="PRODUCE", qualityTier="STANDARD")
 
@@ -64,7 +65,8 @@ class Model:
 
     def reset(self, v):
         self.name = v["me"]["teamName"]
-        self.rng = random.Random(f"{self.seed}/{self.name}")
+        material = f"{self.seed}/{self.name}".encode("utf-8")
+        self.rng = random.Random(int.from_bytes(material + sha512(material).digest(), "big"))
         self.au = v["auctionSettings"]
         self.population = {z["name"]: z["population"] for z in v["zones"]}
         self.ids = {s["name"]: s["id"] for s in v["storeDetails"]}

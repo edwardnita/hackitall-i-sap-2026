@@ -382,3 +382,14 @@ Astra v2 stays as `ours` on the strength of its Sunday P10. The Sunday mean gap 
 
 - Test Opus’s reservation-price correction first on stocked ticks with zero sales. With positive sales, fit demand separately to avoid mistaking low demand for a lower reservation price.
 - Test Opus’s rating-building price floor separately on the mirror and hostile fields, where the pricing rules face sustained competition.
+
+## Edge hunt
+
+- 9,036 scored offline rounds across the Sunday fields, including matched three-round finals on 216 fresh maps. [Full report and reproduction](edge-hunt.md)
+- After securing a first outpost, raising the second-site threshold from the 75th to the 90th percentile gained 216,863 credits per fresh round.
+- Discounting counters on future economic twins gained 202,927 per round. Insuring a small wholesale block above list gained 60,644.
+- With both store prices and totals public, ignoring a neighbour’s quote after two unchanged receipts gained 221,793 per round, concentrated in mixed fields.
+- Replacing expensive ACTIVE supply through the same expiry gained 8,574 per fresh round. The individual interval includes zero. A matched-delivery fixture kept 336 extra credits.
+- The five together gained 430,011 per round at kit defaults and 629,281 with public prices and receipts. [Registered combination](../../sim/policies/edge_refinance_portfolio.py)
+- Against seven twin-and-ladder rivals the five returned -79,158 per round relative to v2 and made 28/36 pitch cutoffs. Frozen v2 made 33/36.
+- Archived Java replay matched 34,618 fields over 142 ticks. The venue bid latency remains unmeasured. [Source checks and timing fixture](../../sim/edge_hunt.py)

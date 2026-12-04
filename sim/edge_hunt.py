@@ -183,6 +183,39 @@ def check_mechanics():
     e.step()
     assert [c.status for c in e.live.values()] == ["QUEUED", "ACTIVE", "ACTIVE"]
 
+    # An empty shop at the rating floor can post radically different prices
+    # for the next shop without changing its own cash or reputation.
+    for posted, expected_demand in ((1, 149), (60, 0)):
+        e = Engine(game_map, dict(playingTicks=50, initialRating=.5), ["One"])
+        e.start_auction()
+        e.open_round(1, 0, 3000)
+        assert bid(0, 1, 1, 0)[0] == 200
+        e.close_round(1)
+        e.start_play()
+        quote(0, posted)
+        e.step()
+        assert (e.demand[0], e.sold[0], e.rating[0], e.balance[0]) == (expected_demand, 0, .5, 99_999)
+
+    # One paid sale on tick 2. Compare the other participant's state with the
+    # projection in GameController and the two five-tick StoreFinancials windows.
+    totals = dict(tick=2, totalRevenue=20)
+    window = dict(tick=2, windowTicks=5, recentRevenue=20, previousRevenue=0)
+    expected = {"kit": (None, None), "total": (None, totals), "window": (None, window),
+                "totals_and_prices": ([SKU | {"price": 20}], totals)}
+    for visibility, (prices, financials) in expected.items():
+        e = Engine(game_map, dict(playingTicks=50) | VISIBILITY[visibility], ["Seller", "Observer"])
+        e.start_auction()
+        e.open_round(1, 0, 3000)
+        assert bid(0, 1, 1, 0)[0] == 200
+        e.close_round(1)
+        e.start_play()
+        quote(0, 20)
+        assert sign(0, 1, 1, 10, 5) == 200
+        e.step()
+        e.step()
+        row = e.state(1)["stores"][0]
+        assert (row["pricing"], row["financials"]) == (prices, financials)
+
     matches = []
     for score, status in ((10_000_000, None), (100_000, "DNQ"), (9_900_000, None)):
         matches.append({"standings": [

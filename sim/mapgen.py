@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
 import math
+import os
 from pathlib import Path
 import random
 import re
@@ -12,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 MAPS_DIR = Path(__file__).with_name("maps")
-KIT_DIR = Path("/home/eduard/Desktop/ai_server/SpiceRush")
+KIT_DIR = Path(os.environ.get("SPICERUSH_KIT", Path(__file__).resolve().parents[2] / "SpiceRush"))
 KIT_CONFIG = KIT_DIR / "game-server/src/main/resources/config"
 DEMAND_PER_CUSTOMER = 1.66
 TEAM_COUNTS = (4, 8, 12, 20)
@@ -88,7 +89,8 @@ def _apportion(total, weights):
     return parts
 
 
-def generate(seed, teams=20, *, family="default_like", **params) -> dict:
+def generate(seed, teams=20, *, family="default_like", allow_monopoly=False, allow_duopoly=True,
+             starting_demand_spread=0, allow_complete_shelf=True, **params) -> dict:
     """Return a map using a family preset with optional Settings field overrides."""
     if type(teams) is not int or teams < 1:
         raise ValueError("teams must be a positive integer")
@@ -110,7 +112,8 @@ def generate(seed, teams=20, *, family="default_like", **params) -> dict:
     total_links = store_count + overlap_count
     population = teams * settings.people_per_team
     target_zones = math.ceil(total_links / settings.outposts_per_zone)
-    max_zones = max(1, min(total_links // 2, population))
+    minimum_members = 3 if not allow_duopoly else (1 if allow_monopoly else 2)
+    max_zones = max(1, min(total_links // minimum_members, population))
     zone_count = min(max_zones, max(2 if overlap_count else 1, target_zones))
     zones = [{"name": f"{name} Zone {i + 1}", "stores": []} for i in range(zone_count)]
     store_names = [f"{name} Outpost {i + 1}" for i in range(store_count)]
@@ -140,7 +143,11 @@ def generate(seed, teams=20, *, family="default_like", **params) -> dict:
         total_demand = zone["population"] * settings.demand_per_customer
         equal_share = total_demand / len(zone["stores"])
         shelf = equal_share + settings.shelf_remaining_demand_share * (total_demand - equal_share)
+        if starting_demand_spread:
+            shelf *= 1 + rng.uniform(-starting_demand_spread, starting_demand_spread)
         shelf = math.ceil(shelf * settings.shelf_scale / 10) * 10
+        if not allow_complete_shelf:
+            shelf = min(shelf, max(1, math.ceil(total_demand) - 1))
         for store_name in zone["stores"]:
             shelf_by_store[store_name] = max(shelf_by_store[store_name], shelf)
     stores = [{"name": store_name, "shelfCapacity": shelf_by_store[store_name]}
@@ -248,6 +255,8 @@ def _read_kit_yaml(path, section):
 
 def load_kit_default() -> dict:
     """Load the gameplay map bundled with the local Spice Rush kit."""
+    if os.environ.get("SPICE_NO_KIT") == "1" or not KIT_CONFIG.is_dir():
+        return json.loads((Path(__file__).with_name("kit") / "map.json").read_text(encoding="utf-8"))
     return {"name": "Default", **{
         section: _read_kit_yaml(KIT_CONFIG / f"{section}.yaml", section)
         for section in ("stores", "zones", "suppliers")

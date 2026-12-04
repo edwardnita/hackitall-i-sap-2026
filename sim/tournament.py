@@ -3,7 +3,6 @@ import argparse
 from collections import ChainMap, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import csv
-import fcntl
 import gc
 from functools import lru_cache
 from itertools import product
@@ -12,7 +11,6 @@ import math
 import os
 from pathlib import Path
 import random
-import resource
 import re
 import inspect
 from statistics import mean
@@ -28,7 +26,7 @@ from .engine import Engine, load_map
 from .mapgen import _renderer_data, sunday_map
 from .policies import EDGE_POLICIES, NAMES, REGISTRY
 from .policies.common import Model
-from .run_match import view, apply_actions, competition_standings, price_awards, stable_seed
+from .run_match import dispatch, view, apply_actions, competition_standings, price_awards, stable_seed
 
 ROOT = Path(__file__).resolve().parents[1]
 MAPS = ROOT / "sim/maps"
@@ -63,7 +61,7 @@ def game_map(filename):
 def auction(e, bots, geometry, seed, history=None):
     """Call on changed SSE snapshots and deterministic local deadline/cooldown timers."""
     cursor = [[0, 0] for _ in bots]
-    builtins = [type(b) in BUILTIN_TYPES for b in bots]
+    builtins = [getattr(b, "compact_auction", type(b) in BUILTIN_TYPES) for b in bots]
     for t, b in enumerate(bots):
         initial = view(e, t, None, cursor)
         initial["map"]["data"] = geometry
@@ -115,7 +113,7 @@ def auction(e, bots, geometry, seed, history=None):
                     snapshot = data if builtins[t] else view(e, t, a, cursor, rounds)
                     amount = b.on_auction(snapshot)
                     if amount is not None:
-                        status, _ = e.action(t, "POST", "/auction/bid", dict(roundId=a["roundId"], amount=amount))
+                        status, _ = dispatch(e, t, "POST", "/auction/bid", dict(roundId=a["roundId"], amount=amount))
                         callback = getattr(b, "on_bid_result", None)
                         if callback:
                             callback(a["roundId"], amount, status)
@@ -306,7 +304,7 @@ def time_decisions(bot):
     return timings
 
 
-def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=True, trace=False):
+def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=True, trace=False, map_data=None, meter=None):
     rng = random.Random(stable_seed("seating", seed if roster_seed is None else roster_seed))
     field = list(field)
     rng.shuffle(field)
@@ -334,13 +332,15 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
     if trace:
         challenger = next(i for i, entry in enumerate(field) if entry[0] == 1)
         timings = time_decisions(bots[challenger])
-    gm, geometry = game_map(filename)
+    gm, geometry = map_data if map_data is not None else game_map(filename)
     e = Engine(gm, settings, names, seed)
     e.map_geometry = geometry
-    auctions = [] if trace else None
+    auctions = [] if trace or meter is not None else None
     auction(e, bots, geometry, seed, auctions)
     auction_spend = [e.cfg["startingBalance"] - b for b in e.balance]
     e.start_play()
+    if meter is not None:
+        meter.start(e, names.index("House 01"), auctions)
     pinned = set()
     ends = set()
     for seat_pin in (() if pin == "seeded" else pin.split(",")):
@@ -358,7 +358,7 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
         ends.add(end)
         pinned.add(names[t])
     feed = TradingFeed(e)
-    full_view = [type(b) not in BUILTIN_TYPES for b in bots]
+    full_view = [not getattr(b, "compact_trade", type(b) in BUILTIN_TYPES) for b in bots]
     observers = [getattr(bot, "on_response", None) for bot in bots]
     receipts = [{} for _ in bots]
     for t, (_, policy, _) in enumerate(field):
@@ -380,6 +380,8 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
             if receipts[t]:
                 v = ChainMap(receipts[t].copy(), v)
                 receipts[t].clear()
+            if meter is not None and t == meter.team:
+                meter.arrival_id = e.next_contract
             actions = bots[t].on_tick(v)
             if actions:
                 apply_actions(e, t, actions, observers[t])
@@ -387,8 +389,12 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
                 feed.sync_suppliers(e)
                 if feed.public_details:
                     feed.sync_public_stores(e, e.owned[t])
+        if meter is not None:
+            meter.capacity(e)
         feed.before_step(e)
         e.step()
+        if meter is not None:
+            meter.shop(e)
         if trace:
             history.append(dict(tick=e.tick, balance=e.balance.copy(), prices=e.price.copy(),
                                 sold=e.sold.copy(), delivered=e.delivered.copy(), stock=e.stock.copy(),
@@ -609,6 +615,9 @@ def run(spec, workers=None):
         raise ValueError("Name must be a directory basename")
     out = OUTPUT / name
     out.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt":
+        return run_grid(spec, workers, out)
+    import fcntl
     fd = os.open(out, os.O_RDONLY)
     try:
         # Same-name invocations serialize even when they use different specs.
@@ -624,7 +633,7 @@ def run_grid(spec, workers, out):
     if not tasks:
         raise ValueError("Empty experiment")
     if workers is None:
-        workers = spec.get("workers", max(1, len(os.sched_getaffinity(0)) - 1))
+        workers = spec.get("workers", max(1, (os.cpu_count() or 1) - 1))
     if workers < 1:
         raise ValueError("workers must be positive")
     path = out / "results.csv"
@@ -646,6 +655,10 @@ def run_grid(spec, workers, out):
     partial.replace(path)
     summary.replace(out / "summary.md")
     elapsed = time.monotonic() - start
+    if os.name == "nt":
+        print(f"{name}: {count} matches in {elapsed:.2f}s", flush=True)
+        return
+    import resource
     peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
     parent_peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     print(f"{name}: {count} matches, {workers} workers, {elapsed:.2f}s, {60*count/elapsed:.2f} matches/min, "

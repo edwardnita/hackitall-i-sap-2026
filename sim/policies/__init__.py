@@ -45,7 +45,7 @@ FOLLOWUP_EDGES = (
 )
 EDGE_POLICIES = INITIAL_EDGES + FOLLOWUP_EDGES + (
     "edge_class_position", "edge_twin_ladder", "edge_local_receipts",
-    "edge_selective_second", "edge_selective_twin_ladder",
+    "edge_selective_second", "edge_selective_twin_ladder", "edge_portfolio", "edge_refinance_portfolio",
 )
 for name in EDGE_POLICIES:
     REGISTRY[name] = import_module(f".{name}", __name__).Policy

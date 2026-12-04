@@ -1,0 +1,27 @@
+{
+  "storesPerPlayer": 3,
+  "supplierCapacityMultiplier": 1.13,
+  "startingDemandVariationLimitPercent": 35,
+  "allowZoneMonopoly": false,
+  "allowZoneDuopoly": true,
+  "allowCompleteZoneCapacity": true,
+  "populationPerPlayer": 335,
+  "demandPerCustomer": 1.66,
+  "targetStoresPerZone": 4,
+  "populationVariationLimitPercent": 37,
+  "supplierCount": 7,
+  "supplierVariationLimitPercent": 20,
+  "shelfCapacityRemainingDemandPercent": 45,
+  "zonesPerStoreDistribution": {
+    "1": 79,
+    "2": 21,
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "basePrices": {
+    "PRODUCE": {
+      "STANDARD": 22
+    }
+  }
+}

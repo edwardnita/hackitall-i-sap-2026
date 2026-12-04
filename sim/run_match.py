@@ -99,20 +99,25 @@ def stable_seed(*parts):
     return int.from_bytes(hashlib.sha256(json.dumps(parts).encode()).digest()[:8], "big")
 
 
+def dispatch(engine, team, method, path, body=None):
+    """Single admission point for policy writes, including bids and award pricing."""
+    return engine.action(team, method, path, body)
+
+
 def apply_actions(engine, team, actions, observe=None):
     """Policies that yield dependent requests receive each real HTTP status."""
     if hasattr(actions, "send"):
         try:
             action = next(actions)
             while True:
-                status, body = engine.action(team, *policy_action(action))
+                status, body = dispatch(engine, team, *policy_action(action))
                 if observe:
                     observe(action, status, body)
                 action = actions.send(status)
         except StopIteration:
             return
     for action in actions or ():
-        status, body = engine.action(team, *policy_action(action))
+        status, body = dispatch(engine, team, *policy_action(action))
         if observe:
             observe(action, status, body)
 
@@ -181,7 +186,7 @@ def run_match(game_map, settings, policies, seed=0, *, names=None, pin_first=Non
                     amount = policies[t].on_auction(view(e, t, current, cursor, rounds))
                     if amount is not None:
                         rid_current = current["roundId"]
-                        status, _ = e.action(t, "POST", "/auction/bid", dict(roundId=rid_current, amount=amount))
+                        status, _ = dispatch(e, t, "POST", "/auction/bid", dict(roundId=rid_current, amount=amount))
                         if hasattr(policies[t], "on_bid_result"):
                             policies[t].on_bid_result(rid_current, amount, status)
         e.now = start + ((duration + poll - 1) // poll) * poll
@@ -275,7 +280,7 @@ def benchmark(n=20, ticks=2000):
     for s in range(len(e.stores)):
         t = s % n
         e.open_round(s+1, s, e.now + 1000)
-        e.action(t, "POST", "/auction/bid", dict(roundId=s+1, amount=1))
+        dispatch(e, t, "POST", "/auction/bid", dict(roundId=s+1, amount=1))
         e.close_round(s+1)
         e.now += 1000
     e.start_play()

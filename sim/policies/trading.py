@@ -39,8 +39,8 @@ def price_options(style, parts, stock, r, cost):
     curve = demand_curve(parts, r) if 0 < r <= 256 else ()
     for p in prices:
         w = curve[p] if curve and p < len(curve) else willing(parts, p, r)
-        sold = min(stock, w)
-        group = 0 if not w else 1 if sold == w else 2
+        sold = w if w <= stock else stock
+        group = 0 if not w else 1 if w <= stock else 2
         score = (p - cost) * sold
         if group not in best or (score, p) > best[group][:2]:
             best[group] = score, p, w, sold
