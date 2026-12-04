@@ -1,0 +1,554 @@
+{
+  "name": "high_overlap-t20-s4",
+  "stores": [
+    {
+      "name": "high_overlap-t20-s4 Outpost 1",
+      "shelfCapacity": 180
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 2",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 3",
+      "shelfCapacity": 170
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 4",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 5",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 6",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 7",
+      "shelfCapacity": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 8",
+      "shelfCapacity": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 9",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 10",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 11",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 12",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 13",
+      "shelfCapacity": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 14",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 15",
+      "shelfCapacity": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 16",
+      "shelfCapacity": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 17",
+      "shelfCapacity": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 18",
+      "shelfCapacity": 200
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 19",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 20",
+      "shelfCapacity": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 21",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 22",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 23",
+      "shelfCapacity": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 24",
+      "shelfCapacity": 200
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 25",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 26",
+      "shelfCapacity": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 27",
+      "shelfCapacity": 170
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 28",
+      "shelfCapacity": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 29",
+      "shelfCapacity": 200
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 30",
+      "shelfCapacity": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 31",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 32",
+      "shelfCapacity": 200
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 33",
+      "shelfCapacity": 330
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 34",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 35",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 36",
+      "shelfCapacity": 220
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 37",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 38",
+      "shelfCapacity": 330
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 39",
+      "shelfCapacity": 330
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 40",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 41",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 42",
+      "shelfCapacity": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 43",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 44",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 45",
+      "shelfCapacity": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 46",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 47",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 48",
+      "shelfCapacity": 220
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 49",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 50",
+      "shelfCapacity": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 51",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 52",
+      "shelfCapacity": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 53",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 54",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 55",
+      "shelfCapacity": 170
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 56",
+      "shelfCapacity": 330
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 57",
+      "shelfCapacity": 170
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 58",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 59",
+      "shelfCapacity": 220
+    },
+    {
+      "name": "high_overlap-t20-s4 Outpost 60",
+      "shelfCapacity": 200
+    }
+  ],
+  "zones": [
+    {
+      "name": "high_overlap-t20-s4 Zone 1",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 6",
+        "high_overlap-t20-s4 Outpost 12",
+        "high_overlap-t20-s4 Outpost 45",
+        "high_overlap-t20-s4 Outpost 25"
+      ],
+      "population": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 2",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 20",
+        "high_overlap-t20-s4 Outpost 14",
+        "high_overlap-t20-s4 Outpost 33",
+        "high_overlap-t20-s4 Outpost 40"
+      ],
+      "population": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 3",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 5",
+        "high_overlap-t20-s4 Outpost 42",
+        "high_overlap-t20-s4 Outpost 49",
+        "high_overlap-t20-s4 Outpost 25"
+      ],
+      "population": 210
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 4",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 20",
+        "high_overlap-t20-s4 Outpost 17",
+        "high_overlap-t20-s4 Outpost 8",
+        "high_overlap-t20-s4 Outpost 52"
+      ],
+      "population": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 5",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 2",
+        "high_overlap-t20-s4 Outpost 15",
+        "high_overlap-t20-s4 Outpost 3",
+        "high_overlap-t20-s4 Outpost 57"
+      ],
+      "population": 170
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 6",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 47",
+        "high_overlap-t20-s4 Outpost 35",
+        "high_overlap-t20-s4 Outpost 49",
+        "high_overlap-t20-s4 Outpost 37"
+      ],
+      "population": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 7",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 7",
+        "high_overlap-t20-s4 Outpost 12",
+        "high_overlap-t20-s4 Outpost 11",
+        "high_overlap-t20-s4 Outpost 46"
+      ],
+      "population": 250
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 8",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 16",
+        "high_overlap-t20-s4 Outpost 15",
+        "high_overlap-t20-s4 Outpost 45",
+        "high_overlap-t20-s4 Outpost 50"
+      ],
+      "population": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 9",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 4",
+        "high_overlap-t20-s4 Outpost 58",
+        "high_overlap-t20-s4 Outpost 43",
+        "high_overlap-t20-s4 Outpost 53"
+      ],
+      "population": 260
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 10",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 16",
+        "high_overlap-t20-s4 Outpost 39",
+        "high_overlap-t20-s4 Outpost 43",
+        "high_overlap-t20-s4 Outpost 55"
+      ],
+      "population": 170
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 11",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 2",
+        "high_overlap-t20-s4 Outpost 35",
+        "high_overlap-t20-s4 Outpost 22",
+        "high_overlap-t20-s4 Outpost 9"
+      ],
+      "population": 270
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 12",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 36",
+        "high_overlap-t20-s4 Outpost 18",
+        "high_overlap-t20-s4 Outpost 32",
+        "high_overlap-t20-s4 Outpost 9"
+      ],
+      "population": 200
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 13",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 31",
+        "high_overlap-t20-s4 Outpost 51",
+        "high_overlap-t20-s4 Outpost 41",
+        "high_overlap-t20-s4 Outpost 37"
+      ],
+      "population": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 14",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 19",
+        "high_overlap-t20-s4 Outpost 4",
+        "high_overlap-t20-s4 Outpost 32",
+        "high_overlap-t20-s4 Outpost 30"
+      ],
+      "population": 190
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 15",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 26",
+        "high_overlap-t20-s4 Outpost 13",
+        "high_overlap-t20-s4 Outpost 28",
+        "high_overlap-t20-s4 Outpost 30"
+      ],
+      "population": 340
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 16",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 31",
+        "high_overlap-t20-s4 Outpost 18",
+        "high_overlap-t20-s4 Outpost 59",
+        "high_overlap-t20-s4 Outpost 60"
+      ],
+      "population": 200
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 17",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 6",
+        "high_overlap-t20-s4 Outpost 24",
+        "high_overlap-t20-s4 Outpost 21",
+        "high_overlap-t20-s4 Outpost 29"
+      ],
+      "population": 200
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 18",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 56",
+        "high_overlap-t20-s4 Outpost 39",
+        "high_overlap-t20-s4 Outpost 33",
+        "high_overlap-t20-s4 Outpost 38"
+      ],
+      "population": 330
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 19",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 56",
+        "high_overlap-t20-s4 Outpost 24",
+        "high_overlap-t20-s4 Outpost 11",
+        "high_overlap-t20-s4 Outpost 1"
+      ],
+      "population": 180
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 20",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 7",
+        "high_overlap-t20-s4 Outpost 42",
+        "high_overlap-t20-s4 Outpost 28",
+        "high_overlap-t20-s4 Outpost 23"
+      ],
+      "population": 300
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 21",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 26",
+        "high_overlap-t20-s4 Outpost 34",
+        "high_overlap-t20-s4 Outpost 59",
+        "high_overlap-t20-s4 Outpost 53"
+      ],
+      "population": 220
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 22",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 10",
+        "high_overlap-t20-s4 Outpost 17",
+        "high_overlap-t20-s4 Outpost 3",
+        "high_overlap-t20-s4 Outpost 27"
+      ],
+      "population": 170
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 23",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 10",
+        "high_overlap-t20-s4 Outpost 34",
+        "high_overlap-t20-s4 Outpost 54",
+        "high_overlap-t20-s4 Outpost 8"
+      ],
+      "population": 310
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 24",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 47",
+        "high_overlap-t20-s4 Outpost 51",
+        "high_overlap-t20-s4 Outpost 54",
+        "high_overlap-t20-s4 Outpost 60"
+      ],
+      "population": 190
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 25",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 5",
+        "high_overlap-t20-s4 Outpost 14",
+        "high_overlap-t20-s4 Outpost 21",
+        "high_overlap-t20-s4 Outpost 38"
+      ],
+      "population": 320
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 26",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 19",
+        "high_overlap-t20-s4 Outpost 58",
+        "high_overlap-t20-s4 Outpost 41",
+        "high_overlap-t20-s4 Outpost 44"
+      ],
+      "population": 250
+    },
+    {
+      "name": "high_overlap-t20-s4 Zone 27",
+      "stores": [
+        "high_overlap-t20-s4 Outpost 36",
+        "high_overlap-t20-s4 Outpost 13",
+        "high_overlap-t20-s4 Outpost 22",
+        "high_overlap-t20-s4 Outpost 48"
+      ],
+      "population": 220
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "high_overlap-t20-s4 Drill 1",
+      "pricePerUnit": 23,
+      "capacityPerTick": 1907
+    },
+    {
+      "name": "high_overlap-t20-s4 Drill 2",
+      "pricePerUnit": 21,
+      "capacityPerTick": 1714
+    },
+    {
+      "name": "high_overlap-t20-s4 Drill 3",
+      "pricePerUnit": 26,
+      "capacityPerTick": 2126
+    },
+    {
+      "name": "high_overlap-t20-s4 Drill 4",
+      "pricePerUnit": 18,
+      "capacityPerTick": 1454
+    },
+    {
+      "name": "high_overlap-t20-s4 Drill 5",
+      "pricePerUnit": 21,
+      "capacityPerTick": 1712
+    },
+    {
+      "name": "high_overlap-t20-s4 Drill 6",
+      "pricePerUnit": 20,
+      "capacityPerTick": 1596
+    },
+    {
+      "name": "high_overlap-t20-s4 Drill 7",
+      "pricePerUnit": 25,
+      "capacityPerTick": 2059
+    }
+  ]
+}

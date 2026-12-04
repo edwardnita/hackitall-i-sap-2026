@@ -1,0 +1,131 @@
+{
+  "name": "abundant_supply-t4-s3",
+  "stores": [
+    {
+      "name": "abundant_supply-t4-s3 Outpost 1",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 2",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 3",
+      "shelfCapacity": 280
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 4",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 5",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 6",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 7",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 8",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 9",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 10",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 11",
+      "shelfCapacity": 280
+    },
+    {
+      "name": "abundant_supply-t4-s3 Outpost 12",
+      "shelfCapacity": 280
+    }
+  ],
+  "zones": [
+    {
+      "name": "abundant_supply-t4-s3 Zone 1",
+      "stores": [
+        "abundant_supply-t4-s3 Outpost 10",
+        "abundant_supply-t4-s3 Outpost 9",
+        "abundant_supply-t4-s3 Outpost 7",
+        "abundant_supply-t4-s3 Outpost 2"
+      ],
+      "population": 380
+    },
+    {
+      "name": "abundant_supply-t4-s3 Zone 2",
+      "stores": [
+        "abundant_supply-t4-s3 Outpost 10",
+        "abundant_supply-t4-s3 Outpost 9",
+        "abundant_supply-t4-s3 Outpost 1"
+      ],
+      "population": 360
+    },
+    {
+      "name": "abundant_supply-t4-s3 Zone 3",
+      "stores": [
+        "abundant_supply-t4-s3 Outpost 4",
+        "abundant_supply-t4-s3 Outpost 3",
+        "abundant_supply-t4-s3 Outpost 12",
+        "abundant_supply-t4-s3 Outpost 11"
+      ],
+      "population": 280
+    },
+    {
+      "name": "abundant_supply-t4-s3 Zone 4",
+      "stores": [
+        "abundant_supply-t4-s3 Outpost 4",
+        "abundant_supply-t4-s3 Outpost 6",
+        "abundant_supply-t4-s3 Outpost 5",
+        "abundant_supply-t4-s3 Outpost 8"
+      ],
+      "population": 320
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "abundant_supply-t4-s3 Drill 1",
+      "pricePerUnit": 19,
+      "capacityPerTick": 689
+    },
+    {
+      "name": "abundant_supply-t4-s3 Drill 2",
+      "pricePerUnit": 25,
+      "capacityPerTick": 885
+    },
+    {
+      "name": "abundant_supply-t4-s3 Drill 3",
+      "pricePerUnit": 22,
+      "capacityPerTick": 804
+    },
+    {
+      "name": "abundant_supply-t4-s3 Drill 4",
+      "pricePerUnit": 20,
+      "capacityPerTick": 712
+    },
+    {
+      "name": "abundant_supply-t4-s3 Drill 5",
+      "pricePerUnit": 18,
+      "capacityPerTick": 642
+    },
+    {
+      "name": "abundant_supply-t4-s3 Drill 6",
+      "pricePerUnit": 25,
+      "capacityPerTick": 893
+    },
+    {
+      "name": "abundant_supply-t4-s3 Drill 7",
+      "pricePerUnit": 26,
+      "capacityPerTick": 936
+    }
+  ]
+}

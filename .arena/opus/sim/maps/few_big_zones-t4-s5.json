@@ -1,0 +1,119 @@
+{
+  "name": "few_big_zones-t4-s5",
+  "stores": [
+    {
+      "name": "few_big_zones-t4-s5 Outpost 1",
+      "shelfCapacity": 570
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 2",
+      "shelfCapacity": 570
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 3",
+      "shelfCapacity": 570
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 4",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 5",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 6",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 7",
+      "shelfCapacity": 570
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 8",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 9",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 10",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 11",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "few_big_zones-t4-s5 Outpost 12",
+      "shelfCapacity": 610
+    }
+  ],
+  "zones": [
+    {
+      "name": "few_big_zones-t4-s5 Zone 1",
+      "stores": [
+        "few_big_zones-t4-s5 Outpost 10",
+        "few_big_zones-t4-s5 Outpost 5",
+        "few_big_zones-t4-s5 Outpost 6",
+        "few_big_zones-t4-s5 Outpost 9",
+        "few_big_zones-t4-s5 Outpost 4",
+        "few_big_zones-t4-s5 Outpost 8",
+        "few_big_zones-t4-s5 Outpost 12",
+        "few_big_zones-t4-s5 Outpost 11"
+      ],
+      "population": 700
+    },
+    {
+      "name": "few_big_zones-t4-s5 Zone 2",
+      "stores": [
+        "few_big_zones-t4-s5 Outpost 10",
+        "few_big_zones-t4-s5 Outpost 5",
+        "few_big_zones-t4-s5 Outpost 6",
+        "few_big_zones-t4-s5 Outpost 1",
+        "few_big_zones-t4-s5 Outpost 7",
+        "few_big_zones-t4-s5 Outpost 2",
+        "few_big_zones-t4-s5 Outpost 3"
+      ],
+      "population": 640
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "few_big_zones-t4-s5 Drill 1",
+      "pricePerUnit": 24,
+      "capacityPerTick": 399
+    },
+    {
+      "name": "few_big_zones-t4-s5 Drill 2",
+      "pricePerUnit": 22,
+      "capacityPerTick": 363
+    },
+    {
+      "name": "few_big_zones-t4-s5 Drill 3",
+      "pricePerUnit": 18,
+      "capacityPerTick": 299
+    },
+    {
+      "name": "few_big_zones-t4-s5 Drill 4",
+      "pricePerUnit": 25,
+      "capacityPerTick": 412
+    },
+    {
+      "name": "few_big_zones-t4-s5 Drill 5",
+      "pricePerUnit": 18,
+      "capacityPerTick": 301
+    },
+    {
+      "name": "few_big_zones-t4-s5 Drill 6",
+      "pricePerUnit": 25,
+      "capacityPerTick": 412
+    },
+    {
+      "name": "few_big_zones-t4-s5 Drill 7",
+      "pricePerUnit": 20,
+      "capacityPerTick": 328
+    }
+  ]
+}

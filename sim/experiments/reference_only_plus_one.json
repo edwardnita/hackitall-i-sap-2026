@@ -1,0 +1,42 @@
+{
+  "name": "reference_only_plus_one",
+  "field": [
+    {
+      "policy": "reference",
+      "count": 19
+    },
+    "$challenger"
+  ],
+  "challengers": [
+    "blind_opus",
+    "blind_astra",
+    "blind_sol",
+    "monopoly_fixed",
+    "zone_follower",
+    "undercutter",
+    "price_dumper",
+    "rating_drain",
+    "rating_raid",
+    "reputation_buyer",
+    "drill_hoarder",
+    "cheap_drill_lock",
+    "capacity_buyer",
+    "parallel_fallback",
+    "auction_spoiler",
+    "deadline_sniper",
+    "auction_whale",
+    "late_starter",
+    "random_bot",
+    "idle"
+  ],
+  "maps": "default",
+  "seeds": 5,
+  "round_lengths": [
+    50,
+    300
+  ],
+  "auction_modes": [
+    "SEQUENTIAL",
+    "ZONE_PARALLEL"
+  ]
+}

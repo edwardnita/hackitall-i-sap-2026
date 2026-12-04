@@ -1,0 +1,200 @@
+{
+  "name": "no_overlap-t8-s5",
+  "stores": [
+    {
+      "name": "no_overlap-t8-s5 Outpost 1",
+      "shelfCapacity": 550
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 2",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 3",
+      "shelfCapacity": 330
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 4",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 5",
+      "shelfCapacity": 440
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 6",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 7",
+      "shelfCapacity": 330
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 8",
+      "shelfCapacity": 440
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 9",
+      "shelfCapacity": 330
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 10",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 11",
+      "shelfCapacity": 330
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 12",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 13",
+      "shelfCapacity": 550
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 14",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 15",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 16",
+      "shelfCapacity": 550
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 17",
+      "shelfCapacity": 450
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 18",
+      "shelfCapacity": 450
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 19",
+      "shelfCapacity": 450
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 20",
+      "shelfCapacity": 440
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 21",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 22",
+      "shelfCapacity": 440
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 23",
+      "shelfCapacity": 550
+    },
+    {
+      "name": "no_overlap-t8-s5 Outpost 24",
+      "shelfCapacity": 450
+    }
+  ],
+  "zones": [
+    {
+      "name": "no_overlap-t8-s5 Zone 1",
+      "stores": [
+        "no_overlap-t8-s5 Outpost 1",
+        "no_overlap-t8-s5 Outpost 16",
+        "no_overlap-t8-s5 Outpost 13",
+        "no_overlap-t8-s5 Outpost 23"
+      ],
+      "population": 560
+    },
+    {
+      "name": "no_overlap-t8-s5 Zone 2",
+      "stores": [
+        "no_overlap-t8-s5 Outpost 9",
+        "no_overlap-t8-s5 Outpost 3",
+        "no_overlap-t8-s5 Outpost 7",
+        "no_overlap-t8-s5 Outpost 11"
+      ],
+      "population": 330
+    },
+    {
+      "name": "no_overlap-t8-s5 Zone 3",
+      "stores": [
+        "no_overlap-t8-s5 Outpost 12",
+        "no_overlap-t8-s5 Outpost 15",
+        "no_overlap-t8-s5 Outpost 6",
+        "no_overlap-t8-s5 Outpost 10"
+      ],
+      "population": 440
+    },
+    {
+      "name": "no_overlap-t8-s5 Zone 4",
+      "stores": [
+        "no_overlap-t8-s5 Outpost 20",
+        "no_overlap-t8-s5 Outpost 8",
+        "no_overlap-t8-s5 Outpost 5",
+        "no_overlap-t8-s5 Outpost 22"
+      ],
+      "population": 450
+    },
+    {
+      "name": "no_overlap-t8-s5 Zone 5",
+      "stores": [
+        "no_overlap-t8-s5 Outpost 17",
+        "no_overlap-t8-s5 Outpost 18",
+        "no_overlap-t8-s5 Outpost 24",
+        "no_overlap-t8-s5 Outpost 19"
+      ],
+      "population": 460
+    },
+    {
+      "name": "no_overlap-t8-s5 Zone 6",
+      "stores": [
+        "no_overlap-t8-s5 Outpost 21",
+        "no_overlap-t8-s5 Outpost 2",
+        "no_overlap-t8-s5 Outpost 4",
+        "no_overlap-t8-s5 Outpost 14"
+      ],
+      "population": 440
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "no_overlap-t8-s5 Drill 1",
+      "pricePerUnit": 19,
+      "capacityPerTick": 626
+    },
+    {
+      "name": "no_overlap-t8-s5 Drill 2",
+      "pricePerUnit": 26,
+      "capacityPerTick": 836
+    },
+    {
+      "name": "no_overlap-t8-s5 Drill 3",
+      "pricePerUnit": 22,
+      "capacityPerTick": 709
+    },
+    {
+      "name": "no_overlap-t8-s5 Drill 4",
+      "pricePerUnit": 24,
+      "capacityPerTick": 776
+    },
+    {
+      "name": "no_overlap-t8-s5 Drill 5",
+      "pricePerUnit": 19,
+      "capacityPerTick": 617
+    },
+    {
+      "name": "no_overlap-t8-s5 Drill 6",
+      "pricePerUnit": 21,
+      "capacityPerTick": 695
+    },
+    {
+      "name": "no_overlap-t8-s5 Drill 7",
+      "pricePerUnit": 24,
+      "capacityPerTick": 768
+    }
+  ]
+}

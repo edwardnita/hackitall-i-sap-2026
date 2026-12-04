@@ -1,0 +1,87 @@
+{
+  "name": "few_outposts-t8-s1",
+  "stores": [
+    {
+      "name": "few_outposts-t8-s1 Outpost 1",
+      "shelfCapacity": 1670
+    },
+    {
+      "name": "few_outposts-t8-s1 Outpost 2",
+      "shelfCapacity": 1670
+    },
+    {
+      "name": "few_outposts-t8-s1 Outpost 3",
+      "shelfCapacity": 1080
+    },
+    {
+      "name": "few_outposts-t8-s1 Outpost 4",
+      "shelfCapacity": 1080
+    },
+    {
+      "name": "few_outposts-t8-s1 Outpost 5",
+      "shelfCapacity": 1080
+    },
+    {
+      "name": "few_outposts-t8-s1 Outpost 6",
+      "shelfCapacity": 1670
+    }
+  ],
+  "zones": [
+    {
+      "name": "few_outposts-t8-s1 Zone 1",
+      "stores": [
+        "few_outposts-t8-s1 Outpost 2",
+        "few_outposts-t8-s1 Outpost 1",
+        "few_outposts-t8-s1 Outpost 6"
+      ],
+      "population": 1580
+    },
+    {
+      "name": "few_outposts-t8-s1 Zone 2",
+      "stores": [
+        "few_outposts-t8-s1 Outpost 2",
+        "few_outposts-t8-s1 Outpost 5",
+        "few_outposts-t8-s1 Outpost 4",
+        "few_outposts-t8-s1 Outpost 3"
+      ],
+      "population": 1100
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "few_outposts-t8-s1 Drill 1",
+      "pricePerUnit": 25,
+      "capacityPerTick": 832
+    },
+    {
+      "name": "few_outposts-t8-s1 Drill 2",
+      "pricePerUnit": 25,
+      "capacityPerTick": 820
+    },
+    {
+      "name": "few_outposts-t8-s1 Drill 3",
+      "pricePerUnit": 18,
+      "capacityPerTick": 576
+    },
+    {
+      "name": "few_outposts-t8-s1 Drill 4",
+      "pricePerUnit": 18,
+      "capacityPerTick": 575
+    },
+    {
+      "name": "few_outposts-t8-s1 Drill 5",
+      "pricePerUnit": 22,
+      "capacityPerTick": 719
+    },
+    {
+      "name": "few_outposts-t8-s1 Drill 6",
+      "pricePerUnit": 25,
+      "capacityPerTick": 831
+    },
+    {
+      "name": "few_outposts-t8-s1 Drill 7",
+      "pricePerUnit": 21,
+      "capacityPerTick": 674
+    }
+  ]
+}

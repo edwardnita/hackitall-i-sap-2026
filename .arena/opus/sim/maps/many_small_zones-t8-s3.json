@@ -1,0 +1,253 @@
+{
+  "name": "many_small_zones-t8-s3",
+  "stores": [
+    {
+      "name": "many_small_zones-t8-s3 Outpost 1",
+      "shelfCapacity": 290
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 2",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 3",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 4",
+      "shelfCapacity": 160
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 5",
+      "shelfCapacity": 280
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 6",
+      "shelfCapacity": 230
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 7",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 8",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 9",
+      "shelfCapacity": 310
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 10",
+      "shelfCapacity": 150
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 11",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 12",
+      "shelfCapacity": 200
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 13",
+      "shelfCapacity": 290
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 14",
+      "shelfCapacity": 280
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 15",
+      "shelfCapacity": 160
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 16",
+      "shelfCapacity": 150
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 17",
+      "shelfCapacity": 230
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 18",
+      "shelfCapacity": 230
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 19",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 20",
+      "shelfCapacity": 200
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 21",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 22",
+      "shelfCapacity": 190
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 23",
+      "shelfCapacity": 280
+    },
+    {
+      "name": "many_small_zones-t8-s3 Outpost 24",
+      "shelfCapacity": 280
+    }
+  ],
+  "zones": [
+    {
+      "name": "many_small_zones-t8-s3 Zone 1",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 8",
+        "many_small_zones-t8-s3 Outpost 11",
+        "many_small_zones-t8-s3 Outpost 7"
+      ],
+      "population": 230
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 2",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 5",
+        "many_small_zones-t8-s3 Outpost 22"
+      ],
+      "population": 150
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 3",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 12",
+        "many_small_zones-t8-s3 Outpost 15"
+      ],
+      "population": 130
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 4",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 16",
+        "many_small_zones-t8-s3 Outpost 10"
+      ],
+      "population": 120
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 5",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 12",
+        "many_small_zones-t8-s3 Outpost 20"
+      ],
+      "population": 160
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 6",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 3",
+        "many_small_zones-t8-s3 Outpost 9"
+      ],
+      "population": 250
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 7",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 19",
+        "many_small_zones-t8-s3 Outpost 17"
+      ],
+      "population": 190
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 8",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 23",
+        "many_small_zones-t8-s3 Outpost 14"
+      ],
+      "population": 230
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 9",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 18",
+        "many_small_zones-t8-s3 Outpost 4"
+      ],
+      "population": 130
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 10",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 19",
+        "many_small_zones-t8-s3 Outpost 2"
+      ],
+      "population": 210
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 11",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 1",
+        "many_small_zones-t8-s3 Outpost 13"
+      ],
+      "population": 240
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 12",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 8",
+        "many_small_zones-t8-s3 Outpost 21"
+      ],
+      "population": 220
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 13",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 5",
+        "many_small_zones-t8-s3 Outpost 24"
+      ],
+      "population": 230
+    },
+    {
+      "name": "many_small_zones-t8-s3 Zone 14",
+      "stores": [
+        "many_small_zones-t8-s3 Outpost 18",
+        "many_small_zones-t8-s3 Outpost 6"
+      ],
+      "population": 190
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "many_small_zones-t8-s3 Drill 1",
+      "pricePerUnit": 21,
+      "capacityPerTick": 689
+    },
+    {
+      "name": "many_small_zones-t8-s3 Drill 2",
+      "pricePerUnit": 19,
+      "capacityPerTick": 613
+    },
+    {
+      "name": "many_small_zones-t8-s3 Drill 3",
+      "pricePerUnit": 21,
+      "capacityPerTick": 673
+    },
+    {
+      "name": "many_small_zones-t8-s3 Drill 4",
+      "pricePerUnit": 22,
+      "capacityPerTick": 734
+    },
+    {
+      "name": "many_small_zones-t8-s3 Drill 5",
+      "pricePerUnit": 25,
+      "capacityPerTick": 814
+    },
+    {
+      "name": "many_small_zones-t8-s3 Drill 6",
+      "pricePerUnit": 24,
+      "capacityPerTick": 787
+    },
+    {
+      "name": "many_small_zones-t8-s3 Drill 7",
+      "pricePerUnit": 22,
+      "capacityPerTick": 717
+    }
+  ]
+}

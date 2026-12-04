@@ -1,0 +1,40 @@
+{
+  "name": "speed_value",
+  "field": [],
+  "pools": [
+    {
+      "policies": [
+        "blind_opus",
+        "blind_astra",
+        "blind_sol"
+      ],
+      "seats": 20
+    }
+  ],
+  "maps": {
+    "family": [
+      "default_like",
+      "scarce_supply",
+      "one_supplier"
+    ],
+    "teams": 20,
+    "cycle": true
+  },
+  "seeds": 5,
+  "round_lengths": [
+    50,
+    300
+  ],
+  "auction_modes": [
+    "SEQUENTIAL",
+    "ZONE_PARALLEL"
+  ],
+  "tick_order": [
+    "first:blind_opus",
+    "last:blind_opus",
+    "first:blind_astra",
+    "last:blind_astra",
+    "first:blind_sol",
+    "last:blind_sol"
+  ]
+}

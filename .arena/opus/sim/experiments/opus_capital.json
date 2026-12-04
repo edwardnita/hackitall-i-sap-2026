@@ -1,0 +1,59 @@
+{
+  "name": "opus_capital",
+  "field": [
+    {
+      "policy": "blind_astra",
+      "count": 7
+    },
+    {
+      "policy": "blind_sol",
+      "count": 6
+    },
+    {
+      "policy": "blind_opus",
+      "count": 6
+    },
+    "$challenger"
+  ],
+  "challengers": [
+    "blind_opus",
+    {
+      "policy": "blind_opus",
+      "label": "half_bid",
+      "params": {
+        "bid_scale": 0.5
+      }
+    },
+    {
+      "policy": "blind_opus",
+      "label": "twelve_ticks",
+      "params": {
+        "trade_duration": 12
+      }
+    },
+    {
+      "policy": "blind_opus",
+      "label": "both",
+      "params": {
+        "trade_duration": 12,
+        "bid_scale": 0.5
+      }
+    }
+  ],
+  "maps": {
+    "family": [
+      "default_like",
+      "scarce_supply"
+    ],
+    "teams": 20,
+    "cycle": true
+  },
+  "seeds": 5,
+  "round_lengths": [
+    1800
+  ],
+  "auction_modes": [
+    "SEQUENTIAL",
+    "ZONE_PARALLEL"
+  ]
+}

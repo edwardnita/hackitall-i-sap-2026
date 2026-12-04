@@ -1,0 +1,217 @@
+{
+  "name": "huge_shelves-t8-s4",
+  "stores": [
+    {
+      "name": "huge_shelves-t8-s4 Outpost 1",
+      "shelfCapacity": 930
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 2",
+      "shelfCapacity": 1680
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 3",
+      "shelfCapacity": 1900
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 4",
+      "shelfCapacity": 1690
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 5",
+      "shelfCapacity": 860
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 6",
+      "shelfCapacity": 1900
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 7",
+      "shelfCapacity": 1690
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 8",
+      "shelfCapacity": 1900
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 9",
+      "shelfCapacity": 980
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 10",
+      "shelfCapacity": 980
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 11",
+      "shelfCapacity": 860
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 12",
+      "shelfCapacity": 1060
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 13",
+      "shelfCapacity": 1680
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 14",
+      "shelfCapacity": 1060
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 15",
+      "shelfCapacity": 980
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 16",
+      "shelfCapacity": 1720
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 17",
+      "shelfCapacity": 860
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 18",
+      "shelfCapacity": 1680
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 19",
+      "shelfCapacity": 1720
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 20",
+      "shelfCapacity": 1690
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 21",
+      "shelfCapacity": 1720
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 22",
+      "shelfCapacity": 930
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 23",
+      "shelfCapacity": 980
+    },
+    {
+      "name": "huge_shelves-t8-s4 Outpost 24",
+      "shelfCapacity": 1680
+    }
+  ],
+  "zones": [
+    {
+      "name": "huge_shelves-t8-s4 Zone 1",
+      "stores": [
+        "huge_shelves-t8-s4 Outpost 4",
+        "huge_shelves-t8-s4 Outpost 7",
+        "huge_shelves-t8-s4 Outpost 20"
+      ],
+      "population": 400
+    },
+    {
+      "name": "huge_shelves-t8-s4 Zone 2",
+      "stores": [
+        "huge_shelves-t8-s4 Outpost 8",
+        "huge_shelves-t8-s4 Outpost 3",
+        "huge_shelves-t8-s4 Outpost 6"
+      ],
+      "population": 450
+    },
+    {
+      "name": "huge_shelves-t8-s4 Zone 3",
+      "stores": [
+        "huge_shelves-t8-s4 Outpost 4",
+        "huge_shelves-t8-s4 Outpost 16",
+        "huge_shelves-t8-s4 Outpost 14",
+        "huge_shelves-t8-s4 Outpost 12"
+      ],
+      "population": 270
+    },
+    {
+      "name": "huge_shelves-t8-s4 Zone 4",
+      "stores": [
+        "huge_shelves-t8-s4 Outpost 13",
+        "huge_shelves-t8-s4 Outpost 1",
+        "huge_shelves-t8-s4 Outpost 22"
+      ],
+      "population": 220
+    },
+    {
+      "name": "huge_shelves-t8-s4 Zone 5",
+      "stores": [
+        "huge_shelves-t8-s4 Outpost 8",
+        "huge_shelves-t8-s4 Outpost 16",
+        "huge_shelves-t8-s4 Outpost 19",
+        "huge_shelves-t8-s4 Outpost 21"
+      ],
+      "population": 440
+    },
+    {
+      "name": "huge_shelves-t8-s4 Zone 6",
+      "stores": [
+        "huge_shelves-t8-s4 Outpost 10",
+        "huge_shelves-t8-s4 Outpost 5",
+        "huge_shelves-t8-s4 Outpost 17",
+        "huge_shelves-t8-s4 Outpost 11"
+      ],
+      "population": 220
+    },
+    {
+      "name": "huge_shelves-t8-s4 Zone 7",
+      "stores": [
+        "huge_shelves-t8-s4 Outpost 13",
+        "huge_shelves-t8-s4 Outpost 18",
+        "huge_shelves-t8-s4 Outpost 2",
+        "huge_shelves-t8-s4 Outpost 24"
+      ],
+      "population": 430
+    },
+    {
+      "name": "huge_shelves-t8-s4 Zone 8",
+      "stores": [
+        "huge_shelves-t8-s4 Outpost 10",
+        "huge_shelves-t8-s4 Outpost 9",
+        "huge_shelves-t8-s4 Outpost 23",
+        "huge_shelves-t8-s4 Outpost 15"
+      ],
+      "population": 250
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "huge_shelves-t8-s4 Drill 1",
+      "pricePerUnit": 23,
+      "capacityPerTick": 755
+    },
+    {
+      "name": "huge_shelves-t8-s4 Drill 2",
+      "pricePerUnit": 23,
+      "capacityPerTick": 747
+    },
+    {
+      "name": "huge_shelves-t8-s4 Drill 3",
+      "pricePerUnit": 24,
+      "capacityPerTick": 774
+    },
+    {
+      "name": "huge_shelves-t8-s4 Drill 4",
+      "pricePerUnit": 21,
+      "capacityPerTick": 681
+    },
+    {
+      "name": "huge_shelves-t8-s4 Drill 5",
+      "pricePerUnit": 24,
+      "capacityPerTick": 775
+    },
+    {
+      "name": "huge_shelves-t8-s4 Drill 6",
+      "pricePerUnit": 18,
+      "capacityPerTick": 580
+    },
+    {
+      "name": "huge_shelves-t8-s4 Drill 7",
+      "pricePerUnit": 22,
+      "capacityPerTick": 715
+    }
+  ]
+}

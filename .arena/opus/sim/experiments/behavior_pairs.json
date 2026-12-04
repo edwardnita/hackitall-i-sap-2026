@@ -1,0 +1,80 @@
+{
+  "name": "behavior_pairs",
+  "field": [
+    {
+      "policy": "blind_astra",
+      "count": 7
+    },
+    {
+      "policy": "blind_sol",
+      "count": 6
+    },
+    {
+      "policy": "blind_opus",
+      "count": 6
+    },
+    "$challenger"
+  ],
+  "challengers": [
+    "monopoly_fixed",
+    {
+      "policy": "monopoly_fixed",
+      "label": "fixed_plus_one",
+      "params": {
+        "premium": 1
+      }
+    },
+    {
+      "policy": "monopoly_fixed",
+      "label": "fixed_low_bid",
+      "params": {
+        "bid_scale": 0.5
+      }
+    },
+    "late_starter",
+    "zone_follower",
+    "undercutter",
+    "price_dumper",
+    "rating_drain",
+    "rating_raid",
+    "reputation_buyer",
+    "cheap_drill_lock",
+    "capacity_buyer",
+    "drill_hoarder",
+    "parallel_fallback",
+    "auction_spoiler",
+    "auction_whale",
+    "deadline_sniper",
+    "blind_astra",
+    {
+      "policy": "blind_astra",
+      "label": "astra_no_rating",
+      "params": {
+        "react": false
+      }
+    },
+    {
+      "policy": "blind_astra",
+      "label": "astra_no_tail",
+      "params": {
+        "tail": false
+      }
+    }
+  ],
+  "maps": {
+    "family": [
+      "default_like",
+      "scarce_supply"
+    ],
+    "teams": 20,
+    "cycle": true
+  },
+  "seeds": 5,
+  "round_lengths": [
+    50,
+    300
+  ],
+  "auction_modes": [
+    "ZONE_PARALLEL"
+  ]
+}

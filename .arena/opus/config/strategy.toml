@@ -1,0 +1,8 @@
+# Live strategy settings. The bot rereads this file every tick: edit and save, no restart needed.
+tick_seconds = 1.0        # how often we poll the market
+max_spend_fraction = 0.5  # share of budget one order may use
+storage_reserve = 0.1     # keep this share of storage free
+buy_below = 0.95          # buy when price < buy_below * fair value
+sell_above = 1.05         # sell when price > sell_above * fair value
+fair_window = 20          # ticks used to estimate fair value
+dry_run = true            # true: decide and log, but send no orders

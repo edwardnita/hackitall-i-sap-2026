@@ -1,0 +1,131 @@
+{
+  "name": "default_like-t4-s4",
+  "stores": [
+    {
+      "name": "default_like-t4-s4 Outpost 1",
+      "shelfCapacity": 400
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 2",
+      "shelfCapacity": 440
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 3",
+      "shelfCapacity": 400
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 4",
+      "shelfCapacity": 400
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 5",
+      "shelfCapacity": 440
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 6",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 7",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 8",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 9",
+      "shelfCapacity": 250
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 10",
+      "shelfCapacity": 270
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 11",
+      "shelfCapacity": 440
+    },
+    {
+      "name": "default_like-t4-s4 Outpost 12",
+      "shelfCapacity": 270
+    }
+  ],
+  "zones": [
+    {
+      "name": "default_like-t4-s4 Zone 1",
+      "stores": [
+        "default_like-t4-s4 Outpost 5",
+        "default_like-t4-s4 Outpost 2",
+        "default_like-t4-s4 Outpost 11"
+      ],
+      "population": 410
+    },
+    {
+      "name": "default_like-t4-s4 Zone 2",
+      "stores": [
+        "default_like-t4-s4 Outpost 4",
+        "default_like-t4-s4 Outpost 7",
+        "default_like-t4-s4 Outpost 10",
+        "default_like-t4-s4 Outpost 12"
+      ],
+      "population": 270
+    },
+    {
+      "name": "default_like-t4-s4 Zone 3",
+      "stores": [
+        "default_like-t4-s4 Outpost 4",
+        "default_like-t4-s4 Outpost 2",
+        "default_like-t4-s4 Outpost 1",
+        "default_like-t4-s4 Outpost 3"
+      ],
+      "population": 410
+    },
+    {
+      "name": "default_like-t4-s4 Zone 4",
+      "stores": [
+        "default_like-t4-s4 Outpost 5",
+        "default_like-t4-s4 Outpost 8",
+        "default_like-t4-s4 Outpost 6",
+        "default_like-t4-s4 Outpost 9"
+      ],
+      "population": 250
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "default_like-t4-s4 Drill 1",
+      "pricePerUnit": 25,
+      "capacityPerTick": 411
+    },
+    {
+      "name": "default_like-t4-s4 Drill 2",
+      "pricePerUnit": 23,
+      "capacityPerTick": 372
+    },
+    {
+      "name": "default_like-t4-s4 Drill 3",
+      "pricePerUnit": 21,
+      "capacityPerTick": 344
+    },
+    {
+      "name": "default_like-t4-s4 Drill 4",
+      "pricePerUnit": 19,
+      "capacityPerTick": 307
+    },
+    {
+      "name": "default_like-t4-s4 Drill 5",
+      "pricePerUnit": 21,
+      "capacityPerTick": 343
+    },
+    {
+      "name": "default_like-t4-s4 Drill 6",
+      "pricePerUnit": 22,
+      "capacityPerTick": 365
+    },
+    {
+      "name": "default_like-t4-s4 Drill 7",
+      "pricePerUnit": 23,
+      "capacityPerTick": 372
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "name": "few_outposts-t12-s2",
+  "stores": [
+    {
+      "name": "few_outposts-t12-s2 Outpost 1",
+      "shelfCapacity": 1670
+    },
+    {
+      "name": "few_outposts-t12-s2 Outpost 2",
+      "shelfCapacity": 1200
+    },
+    {
+      "name": "few_outposts-t12-s2 Outpost 3",
+      "shelfCapacity": 1670
+    },
+    {
+      "name": "few_outposts-t12-s2 Outpost 4",
+      "shelfCapacity": 1150
+    },
+    {
+      "name": "few_outposts-t12-s2 Outpost 5",
+      "shelfCapacity": 1200
+    },
+    {
+      "name": "few_outposts-t12-s2 Outpost 6",
+      "shelfCapacity": 1670
+    },
+    {
+      "name": "few_outposts-t12-s2 Outpost 7",
+      "shelfCapacity": 1670
+    },
+    {
+      "name": "few_outposts-t12-s2 Outpost 8",
+      "shelfCapacity": 1150
+    },
+    {
+      "name": "few_outposts-t12-s2 Outpost 9",
+      "shelfCapacity": 1150
+    }
+  ],
+  "zones": [
+    {
+      "name": "few_outposts-t12-s2 Zone 1",
+      "stores": [
+        "few_outposts-t12-s2 Outpost 1",
+        "few_outposts-t12-s2 Outpost 3",
+        "few_outposts-t12-s2 Outpost 6",
+        "few_outposts-t12-s2 Outpost 7"
+      ],
+      "population": 1710
+    },
+    {
+      "name": "few_outposts-t12-s2 Zone 2",
+      "stores": [
+        "few_outposts-t12-s2 Outpost 2",
+        "few_outposts-t12-s2 Outpost 9",
+        "few_outposts-t12-s2 Outpost 8",
+        "few_outposts-t12-s2 Outpost 4"
+      ],
+      "population": 1170
+    },
+    {
+      "name": "few_outposts-t12-s2 Zone 3",
+      "stores": [
+        "few_outposts-t12-s2 Outpost 1",
+        "few_outposts-t12-s2 Outpost 2",
+        "few_outposts-t12-s2 Outpost 5"
+      ],
+      "population": 1140
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "few_outposts-t12-s2 Drill 1",
+      "pricePerUnit": 22,
+      "capacityPerTick": 1054
+    },
+    {
+      "name": "few_outposts-t12-s2 Drill 2",
+      "pricePerUnit": 25,
+      "capacityPerTick": 1219
+    },
+    {
+      "name": "few_outposts-t12-s2 Drill 3",
+      "pricePerUnit": 20,
+      "capacityPerTick": 985
+    },
+    {
+      "name": "few_outposts-t12-s2 Drill 4",
+      "pricePerUnit": 22,
+      "capacityPerTick": 1083
+    },
+    {
+      "name": "few_outposts-t12-s2 Drill 5",
+      "pricePerUnit": 20,
+      "capacityPerTick": 983
+    },
+    {
+      "name": "few_outposts-t12-s2 Drill 6",
+      "pricePerUnit": 24,
+      "capacityPerTick": 1197
+    },
+    {
+      "name": "few_outposts-t12-s2 Drill 7",
+      "pricePerUnit": 21,
+      "capacityPerTick": 1020
+    }
+  ]
+}

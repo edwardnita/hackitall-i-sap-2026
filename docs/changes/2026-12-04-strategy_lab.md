@@ -1,0 +1,17 @@
+# Strategy lab
+
+- **Date:** 2026-12-04
+- **Type:** Added
+- **Milestone:** Strategies can be played and compared offline, thousands of matches at a time, without the game server.
+
+## What changed
+- The rules of The Spice Rush are written down as checked in the organisers' server source (`docs/STRATEGY.md`, `docs/API-AND-DATA.md`, reviews by three models in `docs/reviews/`).
+- `sim/` holds an offline copy of the game engine, a map maker, predicted rival bots, our first bot and a fixed set of test matches shaped like Sunday (20 teams, 38 outposts, about 500 ticks).
+- `tools/night.sh` runs the lab unattended: improvement cycles, an attacker that looks for our weaknesses, a hunt for unusual plays and a broad search over strategies. Steps resume after a failure or a restart.
+- `tools/save.sh` saves the work to GitHub every 30 minutes.
+
+## Why
+The contest is decided by rules that can be simulated exactly, so the strategy is chosen from measured matches against many kinds of rivals, not from guesses.
+
+## Notes
+The live bot is not written yet; it waits for the strategy to be approved. The kit's demo keys are read at run time and are not in this repo. `logs/` stays on the server.

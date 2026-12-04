@@ -1,0 +1,131 @@
+{
+  "name": "huge_shelves-t4-s5",
+  "stores": [
+    {
+      "name": "huge_shelves-t4-s5 Outpost 1",
+      "shelfCapacity": 1140
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 2",
+      "shelfCapacity": 1180
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 3",
+      "shelfCapacity": 1600
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 4",
+      "shelfCapacity": 1410
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 5",
+      "shelfCapacity": 1410
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 6",
+      "shelfCapacity": 1600
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 7",
+      "shelfCapacity": 1140
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 8",
+      "shelfCapacity": 1600
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 9",
+      "shelfCapacity": 1180
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 10",
+      "shelfCapacity": 1600
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 11",
+      "shelfCapacity": 1140
+    },
+    {
+      "name": "huge_shelves-t4-s5 Outpost 12",
+      "shelfCapacity": 1410
+    }
+  ],
+  "zones": [
+    {
+      "name": "huge_shelves-t4-s5 Zone 1",
+      "stores": [
+        "huge_shelves-t4-s5 Outpost 10",
+        "huge_shelves-t4-s5 Outpost 6",
+        "huge_shelves-t4-s5 Outpost 8",
+        "huge_shelves-t4-s5 Outpost 3"
+      ],
+      "population": 410
+    },
+    {
+      "name": "huge_shelves-t4-s5 Zone 2",
+      "stores": [
+        "huge_shelves-t4-s5 Outpost 5",
+        "huge_shelves-t4-s5 Outpost 1",
+        "huge_shelves-t4-s5 Outpost 7",
+        "huge_shelves-t4-s5 Outpost 11"
+      ],
+      "population": 290
+    },
+    {
+      "name": "huge_shelves-t4-s5 Zone 3",
+      "stores": [
+        "huge_shelves-t4-s5 Outpost 5",
+        "huge_shelves-t4-s5 Outpost 6",
+        "huge_shelves-t4-s5 Outpost 4",
+        "huge_shelves-t4-s5 Outpost 12"
+      ],
+      "population": 360
+    },
+    {
+      "name": "huge_shelves-t4-s5 Zone 4",
+      "stores": [
+        "huge_shelves-t4-s5 Outpost 10",
+        "huge_shelves-t4-s5 Outpost 9",
+        "huge_shelves-t4-s5 Outpost 2"
+      ],
+      "population": 280
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "huge_shelves-t4-s5 Drill 1",
+      "pricePerUnit": 19,
+      "capacityPerTick": 317
+    },
+    {
+      "name": "huge_shelves-t4-s5 Drill 2",
+      "pricePerUnit": 25,
+      "capacityPerTick": 414
+    },
+    {
+      "name": "huge_shelves-t4-s5 Drill 3",
+      "pricePerUnit": 25,
+      "capacityPerTick": 416
+    },
+    {
+      "name": "huge_shelves-t4-s5 Drill 4",
+      "pricePerUnit": 20,
+      "capacityPerTick": 331
+    },
+    {
+      "name": "huge_shelves-t4-s5 Drill 5",
+      "pricePerUnit": 21,
+      "capacityPerTick": 338
+    },
+    {
+      "name": "huge_shelves-t4-s5 Drill 6",
+      "pricePerUnit": 22,
+      "capacityPerTick": 358
+    },
+    {
+      "name": "huge_shelves-t4-s5 Drill 7",
+      "pricePerUnit": 21,
+      "capacityPerTick": 340
+    }
+  ]
+}

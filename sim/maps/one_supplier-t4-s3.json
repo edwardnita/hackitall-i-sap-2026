@@ -1,0 +1,101 @@
+{
+  "name": "one_supplier-t4-s3",
+  "stores": [
+    {
+      "name": "one_supplier-t4-s3 Outpost 1",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 2",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 3",
+      "shelfCapacity": 280
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 4",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 5",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 6",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 7",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 8",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 9",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 10",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 11",
+      "shelfCapacity": 280
+    },
+    {
+      "name": "one_supplier-t4-s3 Outpost 12",
+      "shelfCapacity": 280
+    }
+  ],
+  "zones": [
+    {
+      "name": "one_supplier-t4-s3 Zone 1",
+      "stores": [
+        "one_supplier-t4-s3 Outpost 10",
+        "one_supplier-t4-s3 Outpost 9",
+        "one_supplier-t4-s3 Outpost 7",
+        "one_supplier-t4-s3 Outpost 2"
+      ],
+      "population": 380
+    },
+    {
+      "name": "one_supplier-t4-s3 Zone 2",
+      "stores": [
+        "one_supplier-t4-s3 Outpost 10",
+        "one_supplier-t4-s3 Outpost 9",
+        "one_supplier-t4-s3 Outpost 1"
+      ],
+      "population": 360
+    },
+    {
+      "name": "one_supplier-t4-s3 Zone 3",
+      "stores": [
+        "one_supplier-t4-s3 Outpost 4",
+        "one_supplier-t4-s3 Outpost 3",
+        "one_supplier-t4-s3 Outpost 12",
+        "one_supplier-t4-s3 Outpost 11"
+      ],
+      "population": 280
+    },
+    {
+      "name": "one_supplier-t4-s3 Zone 4",
+      "stores": [
+        "one_supplier-t4-s3 Outpost 4",
+        "one_supplier-t4-s3 Outpost 6",
+        "one_supplier-t4-s3 Outpost 5",
+        "one_supplier-t4-s3 Outpost 8"
+      ],
+      "population": 320
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "one_supplier-t4-s3 Drill 1",
+      "pricePerUnit": 22,
+      "capacityPerTick": 2514
+    }
+  ]
+}

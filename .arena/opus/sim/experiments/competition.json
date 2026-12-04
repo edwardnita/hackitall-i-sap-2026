@@ -1,0 +1,63 @@
+{
+  "name": "competition",
+  "field": [
+    {
+      "policy": "blind_opus",
+      "count": 3
+    },
+    {
+      "policy": "blind_astra",
+      "count": 3
+    },
+    {
+      "policy": "blind_sol",
+      "count": 3
+    },
+    {
+      "policy": "reference",
+      "count": 2
+    }
+  ],
+  "pools": [
+    {
+      "policies": [
+        "monopoly_fixed",
+        "zone_follower",
+        "undercutter",
+        "price_dumper",
+        "rating_drain",
+        "rating_raid",
+        "reputation_buyer",
+        "drill_hoarder",
+        "cheap_drill_lock",
+        "capacity_buyer",
+        "parallel_fallback",
+        "auction_spoiler",
+        "deadline_sniper",
+        "auction_whale",
+        "late_starter",
+        "random_bot",
+        "idle"
+      ],
+      "seats": 9
+    }
+  ],
+  "maps": {
+    "family": [
+      "default_like",
+      "few_outposts",
+      "scarce_supply"
+    ],
+    "teams": 20,
+    "cycle": true
+  },
+  "seeds": 5,
+  "round_lengths": [
+    300
+  ],
+  "auction_modes": [
+    "SEQUENTIAL",
+    "ZONE_PARALLEL"
+  ],
+  "competition": true
+}

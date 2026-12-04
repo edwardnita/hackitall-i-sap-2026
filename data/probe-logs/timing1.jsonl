@@ -1,0 +1,117 @@
+{"t": 1796375891.5294, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375891.5293, "tick": 0, "phase": "LOBBY"}
+{"t": 1796375891.5517, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375891.5702, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375891.6617, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375892.6927, "kind": "info", "start_auction_sent": 1796375892.6044, "returned": 1796375892.6927}
+{"t": 1796375892.7451, "kind": "info", "rounds": 24, "cheapest": {"id": 2, "name": "Sandfire Spice Company", "productCategory": "PRODUCE", "qualityTier": "STANDARD", "pricePerUnit": 18, "capacityPerTick": 593, "usedCapacity": 0, "activeTeams": null}}
+{"t": 1796375892.9662, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375892.9662, "d": {"roundId": 1, "status": "OPEN", "storeName": "Mesquite Market Hall", "endsAtEpochMs": 1796375894684, "highBid": null, "leader": null}}
+{"t": 1796375893.0864, "kind": "action", "team": "Team Alpha", "method": "POST", "path": "/auction/bid", "body": {"roundId": 1, "amount": 1000}, "status": 200, "res": null, "ms": 69.67, "sent": 1796375893.0166, "note": "bid Mesquite Market Hall"}
+{"t": 1796375893.1989, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375893.1989, "d": {"roundId": 1, "status": "OPEN", "storeName": "Mesquite Market Hall", "endsAtEpochMs": 1796375894684, "highBid": null, "leader": null}}
+{"t": 1796375894.9702, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375894.9702, "d": {"roundId": 1, "status": "CLOSED", "storeName": "Mesquite Market Hall", "endsAtEpochMs": 1796375894684, "highBid": null, "leader": null}}
+{"t": 1796375894.9709, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375894.9708, "d": {"roundId": 2, "status": "OPEN", "storeName": "Gazelle Trading Post", "endsAtEpochMs": 1796375896959, "highBid": null, "leader": null}}
+{"t": 1796375895.0378, "kind": "action", "team": "Team Beta", "method": "POST", "path": "/auction/bid", "body": {"roundId": 2, "amount": 1000}, "status": 200, "res": null, "ms": 16.55, "sent": 1796375895.0212, "note": "bid Gazelle Trading Post"}
+{"t": 1796375895.1921, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375895.192, "d": {"roundId": 2, "status": "OPEN", "storeName": "Gazelle Trading Post", "endsAtEpochMs": 1796375896959, "highBid": null, "leader": null}}
+{"t": 1796375897.2032, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375897.2032, "d": {"roundId": 2, "status": "CLOSED", "storeName": "Gazelle Trading Post", "endsAtEpochMs": 1796375896959, "highBid": null, "leader": null}}
+{"t": 1796375897.2035, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375897.2035, "d": {"roundId": 3, "status": "OPEN", "storeName": "Sunstone Trading Post", "endsAtEpochMs": 1796375899193, "highBid": null, "leader": null}}
+{"t": 1796375897.2764, "kind": "action", "team": "Team Gamma", "method": "POST", "path": "/auction/bid", "body": {"roundId": 3, "amount": 1000}, "status": 200, "res": null, "ms": 22.39, "sent": 1796375897.2539, "note": "bid Sunstone Trading Post"}
+{"t": 1796375897.4385, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375897.4384, "d": {"roundId": 3, "status": "OPEN", "storeName": "Sunstone Trading Post", "endsAtEpochMs": 1796375899193, "highBid": null, "leader": null}}
+{"t": 1796375899.4483, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375899.4482, "d": {"roundId": 3, "status": "CLOSED", "storeName": "Sunstone Trading Post", "endsAtEpochMs": 1796375899193, "highBid": null, "leader": null}}
+{"t": 1796375899.4485, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375899.4484, "d": {"roundId": 4, "status": "OPEN", "storeName": "Basalt Outfitter", "endsAtEpochMs": 1796375901439, "highBid": null, "leader": null}}
+{"t": 1796375901.6988, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375901.6987, "d": {"roundId": 4, "status": "CLOSED", "storeName": "Basalt Outfitter", "endsAtEpochMs": 1796375901439, "highBid": null, "leader": null}}
+{"t": 1796375901.6995, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375901.6995, "d": {"roundId": 5, "status": "OPEN", "storeName": "Duneshade Trade Depot", "endsAtEpochMs": 1796375903683, "highBid": null, "leader": null}}
+{"t": 1796375903.9447, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375903.9446, "d": {"roundId": 5, "status": "CLOSED", "storeName": "Duneshade Trade Depot", "endsAtEpochMs": 1796375903683, "highBid": null, "leader": null}}
+{"t": 1796375903.945, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375903.945, "d": {"roundId": 6, "status": "OPEN", "storeName": "Ginger Salt Shop", "endsAtEpochMs": 1796375905935, "highBid": null, "leader": null}}
+{"t": 1796375906.1921, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375906.192, "d": {"roundId": 6, "status": "CLOSED", "storeName": "Ginger Salt Shop", "endsAtEpochMs": 1796375905935, "highBid": null, "leader": null}}
+{"t": 1796375906.1924, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375906.1924, "d": {"roundId": 7, "status": "OPEN", "storeName": "Ashfall Waystation", "endsAtEpochMs": 1796375908183, "highBid": null, "leader": null}}
+{"t": 1796375908.4429, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375908.4429, "d": {"roundId": 7, "status": "CLOSED", "storeName": "Ashfall Waystation", "endsAtEpochMs": 1796375908183, "highBid": null, "leader": null}}
+{"t": 1796375908.4432, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375908.4432, "d": {"roundId": 8, "status": "OPEN", "storeName": "Goldsand Trading Post", "endsAtEpochMs": 1796375910434, "highBid": null, "leader": null}}
+{"t": 1796375910.6896, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375910.6895, "d": {"roundId": 8, "status": "CLOSED", "storeName": "Goldsand Trading Post", "endsAtEpochMs": 1796375910434, "highBid": null, "leader": null}}
+{"t": 1796375910.6899, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375910.6899, "d": {"roundId": 9, "status": "OPEN", "storeName": "Aloe Water Market", "endsAtEpochMs": 1796375912681, "highBid": null, "leader": null}}
+{"t": 1796375912.9462, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375912.9461, "d": {"roundId": 9, "status": "CLOSED", "storeName": "Aloe Water Market", "endsAtEpochMs": 1796375912681, "highBid": null, "leader": null}}
+{"t": 1796375912.9464, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375912.9464, "d": {"roundId": 10, "status": "OPEN", "storeName": "Sandfire Exchange", "endsAtEpochMs": 1796375914936, "highBid": null, "leader": null}}
+{"t": 1796375915.1881, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375915.1881, "d": {"roundId": 10, "status": "CLOSED", "storeName": "Sandfire Exchange", "endsAtEpochMs": 1796375914936, "highBid": null, "leader": null}}
+{"t": 1796375915.1885, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375915.1885, "d": {"roundId": 11, "status": "OPEN", "storeName": "Mirage Trading Post", "endsAtEpochMs": 1796375917180, "highBid": null, "leader": null}}
+{"t": 1796375917.4431, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375917.4431, "d": {"roundId": 11, "status": "CLOSED", "storeName": "Mirage Trading Post", "endsAtEpochMs": 1796375917180, "highBid": null, "leader": null}}
+{"t": 1796375917.4434, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375917.4434, "d": {"roundId": 12, "status": "OPEN", "storeName": "Heat Haze Provision House", "endsAtEpochMs": 1796375919434, "highBid": null, "leader": null}}
+{"t": 1796375919.6893, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375919.6892, "d": {"roundId": 12, "status": "CLOSED", "storeName": "Heat Haze Provision House", "endsAtEpochMs": 1796375919434, "highBid": null, "leader": null}}
+{"t": 1796375919.6897, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375919.6897, "d": {"roundId": 13, "status": "OPEN", "storeName": "Badlands Spice Vault", "endsAtEpochMs": 1796375921681, "highBid": null, "leader": null}}
+{"t": 1796375921.935, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375921.935, "d": {"roundId": 13, "status": "CLOSED", "storeName": "Badlands Spice Vault", "endsAtEpochMs": 1796375921681, "highBid": null, "leader": null}}
+{"t": 1796375921.9352, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375921.9352, "d": {"roundId": 14, "status": "OPEN", "storeName": "White Cliff Caravan Market", "endsAtEpochMs": 1796375923928, "highBid": null, "leader": null}}
+{"t": 1796375924.1934, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375924.1934, "d": {"roundId": 14, "status": "CLOSED", "storeName": "White Cliff Caravan Market", "endsAtEpochMs": 1796375923928, "highBid": null, "leader": null}}
+{"t": 1796375924.1937, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375924.1937, "d": {"roundId": 15, "status": "OPEN", "storeName": "Cinder Night Market", "endsAtEpochMs": 1796375926184, "highBid": null, "leader": null}}
+{"t": 1796375926.4428, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375926.4428, "d": {"roundId": 15, "status": "CLOSED", "storeName": "Cinder Night Market", "endsAtEpochMs": 1796375926184, "highBid": null, "leader": null}}
+{"t": 1796375926.443, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375926.443, "d": {"roundId": 16, "status": "OPEN", "storeName": "Juniper Water Market", "endsAtEpochMs": 1796375928434, "highBid": null, "leader": null}}
+{"t": 1796375928.6887, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375928.6887, "d": {"roundId": 16, "status": "CLOSED", "storeName": "Juniper Water Market", "endsAtEpochMs": 1796375928434, "highBid": null, "leader": null}}
+{"t": 1796375928.689, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375928.689, "d": {"roundId": 17, "status": "OPEN", "storeName": "Addax Dry Goods", "endsAtEpochMs": 1796375930682, "highBid": null, "leader": null}}
+{"t": 1796375930.9422, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375930.9422, "d": {"roundId": 17, "status": "CLOSED", "storeName": "Addax Dry Goods", "endsAtEpochMs": 1796375930682, "highBid": null, "leader": null}}
+{"t": 1796375930.9424, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375930.9424, "d": {"roundId": 18, "status": "OPEN", "storeName": "Gazelle Water Market", "endsAtEpochMs": 1796375932933, "highBid": null, "leader": null}}
+{"t": 1796375933.1856, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375933.1855, "d": {"roundId": 18, "status": "CLOSED", "storeName": "Gazelle Water Market", "endsAtEpochMs": 1796375932933, "highBid": null, "leader": null}}
+{"t": 1796375933.1859, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375933.1858, "d": {"roundId": 19, "status": "OPEN", "storeName": "Sandgrouse Caravan Market", "endsAtEpochMs": 1796375935178, "highBid": null, "leader": null}}
+{"t": 1796375935.4396, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375935.4396, "d": {"roundId": 19, "status": "CLOSED", "storeName": "Sandgrouse Caravan Market", "endsAtEpochMs": 1796375935178, "highBid": null, "leader": null}}
+{"t": 1796375935.4442, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375935.4442, "d": {"roundId": 20, "status": "OPEN", "storeName": "Creosote Dry Goods", "endsAtEpochMs": 1796375937431, "highBid": null, "leader": null}}
+{"t": 1796375937.6896, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375937.6895, "d": {"roundId": 20, "status": "CLOSED", "storeName": "Creosote Dry Goods", "endsAtEpochMs": 1796375937431, "highBid": null, "leader": null}}
+{"t": 1796375937.6904, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375937.6904, "d": {"roundId": 21, "status": "OPEN", "storeName": "Malachite Salt Shop", "endsAtEpochMs": 1796375939681, "highBid": null, "leader": null}}
+{"t": 1796375939.9376, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375939.9376, "d": {"roundId": 21, "status": "CLOSED", "storeName": "Malachite Salt Shop", "endsAtEpochMs": 1796375939681, "highBid": null, "leader": null}}
+{"t": 1796375939.938, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375939.938, "d": {"roundId": 22, "status": "OPEN", "storeName": "Dustveil Trade Depot", "endsAtEpochMs": 1796375941929, "highBid": null, "leader": null}}
+{"t": 1796375942.1887, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375942.1886, "d": {"roundId": 22, "status": "CLOSED", "storeName": "Dustveil Trade Depot", "endsAtEpochMs": 1796375941929, "highBid": null, "leader": null}}
+{"t": 1796375942.1893, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375942.1892, "d": {"roundId": 23, "status": "OPEN", "storeName": "Mesa Salt Shop", "endsAtEpochMs": 1796375944180, "highBid": null, "leader": null}}
+{"t": 1796375944.4348, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375944.4347, "d": {"roundId": 23, "status": "CLOSED", "storeName": "Mesa Salt Shop", "endsAtEpochMs": 1796375944180, "highBid": null, "leader": null}}
+{"t": 1796375944.4352, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375944.4352, "d": {"roundId": 24, "status": "OPEN", "storeName": "Gazelle Supply Counter", "endsAtEpochMs": 1796375946428, "highBid": null, "leader": null}}
+{"t": 1796375944.4352, "kind": "info", "owned": {"Team Alpha": 17, "Team Beta": 23, "Team Gamma": 6}, "last_round": 24, "last_ends": 1796375946.428}
+{"t": 1796375946.6917, "kind": "sse", "team": "Team Alpha", "ev": "auction", "recv": 1796375946.6917, "d": {"roundId": 24, "status": "CLOSED", "storeName": "Gazelle Supply Counter", "endsAtEpochMs": 1796375946428, "highBid": null, "leader": null}}
+{"t": 1796375946.7096, "kind": "race", "team": "Team Alpha", "how": "spam", "attempts": 26, "sent": 1796375946.6753, "ms": 34.15, "after_deadline_ms": 247.32}
+{"t": 1796375946.7231, "kind": "race", "team": "Team Beta", "how": "poll", "status": 200, "sent": 1796375946.7098, "ms": 13.29, "after_deadline_ms": 281.78}
+{"t": 1796375946.7235, "kind": "schedule", "t0": 1796375892.684, "start_auction_sent": 1796375892.6044, "open_offsets_ms": [0.0, 2275.0, 4509.0, 6755.0, 8999.0, 11251.0, 13499.0, 15750.0, 17997.0, 20252.0, 22496.0, 24750.0, 26997.0, 29244.0, 31500.0, 33750.0, 35998.0, 38249.0, 40494.0, 42747.0, 44997.0, 47245.0, 49496.0, 51744.0], "open_event_delay_ms": [282.2, 11.8, 10.5, 9.4, 16.5, 10.0, 9.4, 9.2, 8.9, 10.4, 8.5, 9.4, 8.7, 7.2, 9.7, 9.0, 7.0, 9.4, 7.8, 13.2, 9.4, 9.0, 9.2, 7.2]}
+{"t": 1796375948.7521, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375948.752, "tick": 1, "phase": "PLAYING"}
+{"t": 1796375948.7632, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": [{"contractId": 1, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 17, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375948.7644, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": [{"contractId": 2, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 23, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375948.7671, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375950.7086, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375950.7085, "tick": 2, "phase": "PLAYING"}
+{"t": 1796375950.7126, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": [{"contractId": 1, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 17, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375950.7151, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": [{"contractId": 2, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 23, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375950.7171, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375952.7056, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375952.7055, "tick": 3, "phase": "PLAYING"}
+{"t": 1796375952.706, "kind": "schedule", "ticks": [[0, 1796375891.5293, 845.3], [1, 1796375948.752, 68.0], [2, 1796375950.7085, 24.5], [3, 1796375952.7055, 21.5]], "playing_open_guess_ms_after_deadline": {"Team Alpha": 247.3, "Team Beta": 281.8}, "first_tick_after_deadline_ms": 2324.0}
+{"t": 1796375952.7106, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": [{"contractId": 1, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 17, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375952.7147, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": [{"contractId": 2, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 23, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375952.718, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375954.7277, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375954.7276, "tick": 4, "phase": "PLAYING"}
+{"t": 1796375954.7333, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": [{"contractId": 1, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 17, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375954.738, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": [{"contractId": 2, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 23, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375954.7425, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375956.7343, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375956.7342, "tick": 5, "phase": "PLAYING"}
+{"t": 1796375956.7405, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": [{"contractId": 1, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 17, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375956.7448, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": [{"contractId": 2, "supplierId": 2, "supplierName": "Sandfire Spice Company", "storeId": 23, "quantityPerTick": 50, "offeredPrice": 18, "durationTicks": 6, "startTick": 1, "endTick": 6, "status": "ACTIVE"}]}}
+{"t": 1796375956.7472, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375956.7488, "kind": "limits", "phase": "hammer 4s", "counts": {"ok": 599, "429": 2443, "other": 0}, "first429": [0.918, 290, {"code": "REQUEST_LIMIT", "error": "Too many requests; retry shortly"}, "1", "mutations"]}
+{"t": 1796375958.7041, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375958.7041, "tick": 6, "phase": "PLAYING"}
+{"t": 1796375958.7094, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": [], "expired": [1]}}
+{"t": 1796375958.7114, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": [], "expired": [2]}}
+{"t": 1796375958.7136, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375959.938, "kind": "limits", "phase": "recovery, 1 write per 100 ms", "statuses": [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]}
+{"t": 1796375960.7017, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375960.7016, "tick": 7, "phase": "PLAYING"}
+{"t": 1796375960.707, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375960.7107, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375960.7144, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375960.7896, "kind": "limits", "phase": "300 fast reads", "counts": {"200": 300, "429": 0}}
+{"t": 1796375962.6983, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375962.6982, "tick": 8, "phase": "PLAYING"}
+{"t": 1796375962.702, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375962.7051, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375962.7122, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375964.7016, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375964.7015, "tick": 9, "phase": "PLAYING"}
+{"t": 1796375964.7045, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375964.7066, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375964.7088, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375966.6886, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375966.6886, "tick": 10, "phase": "PLAYING"}
+{"t": 1796375966.6918, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375966.6944, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375966.6967, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375968.6872, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375968.6872, "tick": 11, "phase": "PLAYING"}
+{"t": 1796375968.6899, "kind": "sse", "team": "Team Alpha", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375968.6921, "kind": "sse", "team": "Team Beta", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375968.6936, "kind": "sse", "team": "Team Gamma", "ev": "contracts", "d": {"contracts": []}}
+{"t": 1796375970.7515, "kind": "sse", "team": "Team Alpha", "ev": "tick", "recv": 1796375970.7515, "tick": 12, "phase": "FINISHED"}
+{"t": 1796375970.7521, "kind": "contracts_final", "team": "Team Alpha", "d": {"contracts": []}}
+{"t": 1796375970.7521, "kind": "contracts_final", "team": "Team Beta", "d": {"contracts": []}}
+{"t": 1796375970.7522, "kind": "contracts_final", "team": "Team Gamma", "d": {"contracts": []}}
+{"t": 1796375970.7522, "kind": "done"}

@@ -1,0 +1,471 @@
+{
+  "name": "tiny_shelves-t20-s4",
+  "stores": [
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 1",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 2",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 3",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 4",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 5",
+      "shelfCapacity": 60
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 6",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 7",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 8",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 9",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 10",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 11",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 12",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 13",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 14",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 15",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 16",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 17",
+      "shelfCapacity": 60
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 18",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 19",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 20",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 21",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 22",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 23",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 24",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 25",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 26",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 27",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 28",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 29",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 30",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 31",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 32",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 33",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 34",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 35",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 36",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 37",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 38",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 39",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 40",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 41",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 42",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 43",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 44",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 45",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 46",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 47",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 48",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 49",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 50",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 51",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 52",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 53",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 54",
+      "shelfCapacity": 60
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 55",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 56",
+      "shelfCapacity": 40
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 57",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 58",
+      "shelfCapacity": 30
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 59",
+      "shelfCapacity": 50
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Outpost 60",
+      "shelfCapacity": 40
+    }
+  ],
+  "zones": [
+    {
+      "name": "tiny_shelves-t20-s4 Zone 1",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 5",
+        "tiny_shelves-t20-s4 Outpost 58",
+        "tiny_shelves-t20-s4 Outpost 49",
+        "tiny_shelves-t20-s4 Outpost 48"
+      ],
+      "population": 270
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 2",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 10",
+        "tiny_shelves-t20-s4 Outpost 39",
+        "tiny_shelves-t20-s4 Outpost 28",
+        "tiny_shelves-t20-s4 Outpost 57"
+      ],
+      "population": 420
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 3",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 6",
+        "tiny_shelves-t20-s4 Outpost 36",
+        "tiny_shelves-t20-s4 Outpost 21",
+        "tiny_shelves-t20-s4 Outpost 40"
+      ],
+      "population": 300
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 4",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 31",
+        "tiny_shelves-t20-s4 Outpost 12",
+        "tiny_shelves-t20-s4 Outpost 13",
+        "tiny_shelves-t20-s4 Outpost 23"
+      ],
+      "population": 350
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 5",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 5",
+        "tiny_shelves-t20-s4 Outpost 17",
+        "tiny_shelves-t20-s4 Outpost 54"
+      ],
+      "population": 480
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 6",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 7",
+        "tiny_shelves-t20-s4 Outpost 24",
+        "tiny_shelves-t20-s4 Outpost 3",
+        "tiny_shelves-t20-s4 Outpost 29"
+      ],
+      "population": 390
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 7",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 47",
+        "tiny_shelves-t20-s4 Outpost 19",
+        "tiny_shelves-t20-s4 Outpost 60",
+        "tiny_shelves-t20-s4 Outpost 9"
+      ],
+      "population": 400
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 8",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 16",
+        "tiny_shelves-t20-s4 Outpost 15",
+        "tiny_shelves-t20-s4 Outpost 33"
+      ],
+      "population": 410
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 9",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 20",
+        "tiny_shelves-t20-s4 Outpost 4",
+        "tiny_shelves-t20-s4 Outpost 45",
+        "tiny_shelves-t20-s4 Outpost 55"
+      ],
+      "population": 350
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 10",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 16",
+        "tiny_shelves-t20-s4 Outpost 19",
+        "tiny_shelves-t20-s4 Outpost 11",
+        "tiny_shelves-t20-s4 Outpost 46"
+      ],
+      "population": 300
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 11",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 7",
+        "tiny_shelves-t20-s4 Outpost 34",
+        "tiny_shelves-t20-s4 Outpost 53",
+        "tiny_shelves-t20-s4 Outpost 38"
+      ],
+      "population": 430
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 12",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 2",
+        "tiny_shelves-t20-s4 Outpost 35",
+        "tiny_shelves-t20-s4 Outpost 25",
+        "tiny_shelves-t20-s4 Outpost 27"
+      ],
+      "population": 260
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 13",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 6",
+        "tiny_shelves-t20-s4 Outpost 2",
+        "tiny_shelves-t20-s4 Outpost 41",
+        "tiny_shelves-t20-s4 Outpost 52"
+      ],
+      "population": 310
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 14",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 26",
+        "tiny_shelves-t20-s4 Outpost 18",
+        "tiny_shelves-t20-s4 Outpost 32",
+        "tiny_shelves-t20-s4 Outpost 37"
+      ],
+      "population": 230
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 15",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 20",
+        "tiny_shelves-t20-s4 Outpost 56",
+        "tiny_shelves-t20-s4 Outpost 8",
+        "tiny_shelves-t20-s4 Outpost 30"
+      ],
+      "population": 330
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 16",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 10",
+        "tiny_shelves-t20-s4 Outpost 14",
+        "tiny_shelves-t20-s4 Outpost 59"
+      ],
+      "population": 460
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 17",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 31",
+        "tiny_shelves-t20-s4 Outpost 56",
+        "tiny_shelves-t20-s4 Outpost 42",
+        "tiny_shelves-t20-s4 Outpost 44"
+      ],
+      "population": 410
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 18",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 26",
+        "tiny_shelves-t20-s4 Outpost 36",
+        "tiny_shelves-t20-s4 Outpost 43",
+        "tiny_shelves-t20-s4 Outpost 1"
+      ],
+      "population": 360
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Zone 19",
+      "stores": [
+        "tiny_shelves-t20-s4 Outpost 47",
+        "tiny_shelves-t20-s4 Outpost 51",
+        "tiny_shelves-t20-s4 Outpost 22",
+        "tiny_shelves-t20-s4 Outpost 50"
+      ],
+      "population": 240
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "tiny_shelves-t20-s4 Drill 1",
+      "pricePerUnit": 20,
+      "capacityPerTick": 1671
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Drill 2",
+      "pricePerUnit": 21,
+      "capacityPerTick": 1688
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Drill 3",
+      "pricePerUnit": 23,
+      "capacityPerTick": 1896
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Drill 4",
+      "pricePerUnit": 20,
+      "capacityPerTick": 1651
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Drill 5",
+      "pricePerUnit": 25,
+      "capacityPerTick": 2027
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Drill 6",
+      "pricePerUnit": 23,
+      "capacityPerTick": 1843
+    },
+    {
+      "name": "tiny_shelves-t20-s4 Drill 7",
+      "pricePerUnit": 22,
+      "capacityPerTick": 1792
+    }
+  ]
+}

@@ -46,3 +46,4 @@ Pink is still available as an explicit accent in Settings.
 
 <!-- Newest last: - **YYYY-MM-DD** — [Title](YYYY-MM-DD-name_of_the_change.md) — what it makes possible -->
 - **2026-12-04** — [Trading bot skeleton](2026-12-04-trading_bot_skeleton.md) — the bot runs end to end against a fake market
+- **2026-12-04** — [Strategy lab](2026-12-04-strategy_lab.md) — strategies are compared offline over thousands of simulated matches

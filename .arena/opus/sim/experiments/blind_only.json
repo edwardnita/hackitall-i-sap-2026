@@ -1,0 +1,28 @@
+{
+  "name": "blind_only",
+  "field": [],
+  "pools": [
+    {
+      "policies": [
+        "blind_opus",
+        "blind_astra",
+        "blind_sol"
+      ],
+      "seats": 20
+    }
+  ],
+  "maps": {
+    "teams": 20,
+    "cycle": true
+  },
+  "seeds": 33,
+  "round_lengths": [
+    50,
+    300,
+    1800
+  ],
+  "auction_modes": [
+    "SEQUENTIAL",
+    "ZONE_PARALLEL"
+  ]
+}

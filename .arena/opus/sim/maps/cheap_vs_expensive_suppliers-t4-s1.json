@@ -1,0 +1,131 @@
+{
+  "name": "cheap_vs_expensive_suppliers-t4-s1",
+  "stores": [
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 1",
+      "shelfCapacity": 360
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 2",
+      "shelfCapacity": 360
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 3",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 4",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 5",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 6",
+      "shelfCapacity": 360
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 7",
+      "shelfCapacity": 260
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 8",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 9",
+      "shelfCapacity": 320
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 10",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 11",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Outpost 12",
+      "shelfCapacity": 260
+    }
+  ],
+  "zones": [
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Zone 1",
+      "stores": [
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 3",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 2",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 9",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 8"
+      ],
+      "population": 320
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Zone 2",
+      "stores": [
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 3",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 5",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 7",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 12"
+      ],
+      "population": 260
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Zone 3",
+      "stores": [
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 10",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 2",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 6",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 1"
+      ],
+      "population": 360
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Zone 4",
+      "stores": [
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 10",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 11",
+        "cheap_vs_expensive_suppliers-t4-s1 Outpost 4"
+      ],
+      "population": 400
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Drill 1",
+      "pricePerUnit": 28,
+      "capacityPerTick": 380
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Drill 2",
+      "pricePerUnit": 16,
+      "capacityPerTick": 337
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Drill 3",
+      "pricePerUnit": 19,
+      "capacityPerTick": 347
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Drill 4",
+      "pricePerUnit": 21,
+      "capacityPerTick": 357
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Drill 5",
+      "pricePerUnit": 31,
+      "capacityPerTick": 395
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Drill 6",
+      "pricePerUnit": 22,
+      "capacityPerTick": 358
+    },
+    {
+      "name": "cheap_vs_expensive_suppliers-t4-s1 Drill 7",
+      "pricePerUnit": 17,
+      "capacityPerTick": 340
+    }
+  ]
+}
