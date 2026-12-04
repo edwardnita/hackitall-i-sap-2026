@@ -68,3 +68,13 @@ for name in (
 for version in sorted(Path(__file__).with_name("versions").glob("ours_v[0-9]*.py")):
     REGISTRY[version.stem] = import_module(f".versions.{version.stem}", __name__).Ours
 REGISTRY["ours_atlas2"] = import_module(".ours_atlas2", __name__).Policy
+
+# Bots written by independent teams (sim/policies/team_*.py). A broken file must never break this
+# package: long runs import it at every chunk. Failures are kept in TEAM_ERRORS instead of raised.
+TEAM_ERRORS = {}
+for _team in sorted(Path(__file__).parent.glob("team_*.py")):
+    try:
+        REGISTRY[_team.stem] = import_module(f".{_team.stem}", __name__).Policy
+    except (Exception, SystemExit):  # noqa: BLE001
+        import traceback
+        TEAM_ERRORS[_team.stem] = traceback.format_exc()
