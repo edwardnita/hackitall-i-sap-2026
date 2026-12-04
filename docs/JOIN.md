@@ -60,7 +60,9 @@ If it says **Giving up**, send the owner a photo of the window.
 
 ## Remove everything afterwards
 
-Delete the folder `hackitall-i-sap-2026` in your home folder. That is all the script leaves, apart from `uv`.
+**Keep the folder until the owner says the results are collected.** The detailed results of every match stay on your computer, in `data/` inside it, and are gathered after the night (they can take a few GB; the script stops writing them if the disk gets close to full).
+
+After that, delete the folder `hackitall-i-sap-2026` in your home folder. That is all the script leaves, apart from `uv`.
 
 `uv` can stay. To remove it (only if this script installed it), these are uv's own uninstall steps:
 

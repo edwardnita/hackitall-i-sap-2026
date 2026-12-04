@@ -8,3 +8,5 @@ logs/
 data/atlas-in/
 data/atlas-pc/
 data/atlas-t*/
+# the full row of every match stays on each machine and is collected after the night, never through git
+data/atlas*-full/
