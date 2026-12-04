@@ -84,9 +84,9 @@ def parameters(key, index, cell, layout, seat, count, refine=None, profile=None)
                           pulse=(index%3==0 or z==3))
         if profile=="cashflow":
             lo,hi=((.0001,.02),(.08,.27),(.40,.73),(.8,1.))[a]
-            values.update(cash=1. if a==3 and index%2==0 else draw((key,"funded auction"),salt_i,lo,hi),
-                          order_scale=(.25,.78,1.,1.5)[d],hold=(.18,.55,4.,8.)[d]/max(1,count),
-                          pulse_days=(0,1,1,2)[z],cycle=(5,7,9)[index%3],price=(.85,.70,.54,.02)[z],
+            values.update(cash=1. if a==3 and (layout=="uniform" or index%2==0) else draw((key,"funded auction"),salt_i,lo,hi),
+                          order_scale=(.25,.78,1.,2.)[d],hold=(.18,.55,4.,8.)[d]/max(1,count),
+                          pulse_days=(0,1,1,2)[z],cycle=7 if layout=="uniform" else (5,7,9)[index%3],price=(.85,.70,.54,.02)[z],
                           premium=0,term_share=1,drills="cheap",lots="best",bid="late",
                           movement="pulse" if z else "adaptive",opening_shield=True)
         if layout=="mixed":

@@ -211,7 +211,7 @@ class Pool:
                 if m:
                     try:
                         stat=path.stat()
-                        signature=(stat.st_size,stat.st_mtime_ns)
+                        signature=(stat.st_size,stat.st_mtime_ns,stat.st_ino)
                         if self.plan_files.get(path)!=signature:
                             p=bounded_json(path,PLAN_LIMIT)
                             if isinstance(p,dict):
@@ -237,7 +237,7 @@ class Pool:
                 status=bounded_json(d/"status.json",64000)
                 if isinstance(status,dict):
                     identity=status.get("machine")
-            except (OSError,ValueError,TypeError):
+            except (OSError,ValueError,TypeError,RecursionError):
                 pass
             # glob streams the directory. Resume where the scan yielded, so a
             # damaged mirror cannot permanently starve later result shards.

@@ -28,7 +28,7 @@ def heartbeat_rates(dirs,now=None):
             rate=float(s["matches_per_second"])
             if -30<=now-stamp<=600 and 0<=rate<=10000:
                 rates[s["machine"]]=rate
-        except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError):
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError):
             continue
     return rates
 

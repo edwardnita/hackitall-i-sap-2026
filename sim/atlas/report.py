@@ -7,7 +7,7 @@ from .analysis import (choose, contest_regret, conditional_trials, fit_value, gu
                        region, series, sid, stratum_key, surviving, worth)
 from .cases import FLAGS,HIDDEN,MAP_AXES,ROOT,FIXED,FAMILIES,cached_map
 from .design import wire
-from .genome import BLOCKS,OPTIONS,RANGES,CENTER
+from .genome import BLOCKS,OPTIONS,RANGES,CENTER,numeric_decisions
 from .match import METRICS
 from .pressure import PARAMS,CATEGORIES,PROFILES,parameters
 from .storage import Pool,folders
@@ -94,8 +94,44 @@ def case_coverage(rows):
                 p_bins[k][tag]+=counts[cid]
     for k,(lo,hi,lg) in PARAMS.items():
         yield "pressure "+k,f"{lo}–{hi} "+("geometric" if lg else "linear"),"4"+(" + halves of "+",".join(sorted(levels[k])) if levels[k] else ""),"/".join(str(p_bins[k][n]) for n in range(4))
-    for k,options in dict(CATEGORIES,basis=("cash","value"),wanted=(0,1,2),profile=PROFILES).items():
+    for k,options in dict(CATEGORIES|{"movement":(*CATEGORIES["movement"],"pulse","adaptive")},basis=("cash","value"),wanted=(0,1,2),profile=PROFILES).items():
         yield "pressure "+k,", ".join(map(str,options)),len(options),tally(p_bins[k])
+
+def gene_coverage(rows):
+    from ..run_match import stable_seed
+    values=defaultdict(Counter)
+    halves=Counter()
+    for r in rows:
+        c=r["case"]
+        if c.get("refine") and c["field"]=="pressure":
+            key,j,n=c["refine"]
+            halves["rival "+key,j*2+c["index"]%2,2*n]+=1
+        spec=r["spec"]
+        if "genes" not in spec:
+            continue
+        genes=spec["genes"]
+        fine=spec.get("fine",{})
+        nums=numeric_decisions(genes,fine,stable_seed("private decisions",c["seed"],1))
+        for k,v in nums.items():
+            if k=="premium" and genes.get("offer")!="premium":
+                continue
+            if k in ("price_premium","undercut") and genes.get("price")!=("premium" if k=="price_premium" else k):
+                continue
+            values[k][v]+=1
+        for key,pair in fine.items():
+            if key.startswith("band_"):
+                halves["our "+key[5:],*pair]+=1
+    for k,(lo,hi) in RANGES.items():
+        n=4 if k in ("premium","undercut","price_premium") else 3
+        yield "our "+k,f"{lo}–{hi}",n,bins(values[k],lo,hi,n,k in ("volume","cover","reserve"))
+    for (name,j,n),count in sorted(halves.items()):
+        source,key=name.split()
+        lo,hi=(RANGES[key] if source=="our" else PARAMS[key][:2])
+        geometric=key in ("volume","cover","reserve") if source=="our" else PARAMS[key][2]
+        def edge(i):
+            return lo*(hi/lo)**(i/n) if geometric else lo+(hi-lo)*i/n
+        yield name+" refined",f"{edge(j):.6g}–{edge(j+1):.6g}",f"{j+1} of {n}",count
+
 
 def intervention_rules(rows):
     """Compare two policies on the same case, differing in exactly one switch."""
@@ -256,6 +292,7 @@ def write_report(dirs,in_dir,destination=None):
     table(lines,"Design breadth",("Stage","Design","Distinct observed","Full design size"),taxa)
     table(lines,"Case and pressure coverage",("Dimension","Range or categories","Steps","Matches per step"),
           case_coverage(all_rows))
+    table(lines,"Genome ranges and refined intervals",("Dimension","Range","Steps","Matches per step"),gene_coverage(all_rows))
     lines+=["","Numeric case bins run from low to high. Mixed fields can count in several parameter bins. "
             "Map presets contribute their family counts. Event ordering inside each game is sampled."]
     counter=Counter(tuple(r["case"]["cell"]) for r in rows if r["case"]["field"]=="pressure")
