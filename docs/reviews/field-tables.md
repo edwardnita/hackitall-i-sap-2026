@@ -1,6 +1,6 @@
 # Field study
 
-As of 2026-12-05T00:39+02:00, plan 2 has 4,936 matches and 705 paired cases completed. Filled quotas account for 705 of 1,320 planned cases.
+As of 2026-12-05T01:09+02:00, plan 2 has 4,936 matches and 705 paired cases completed. Filled quotas account for 705 of 1,320 planned cases.
 
 The plan uses 7 challengers, 6 rival mixes and 36 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
 
