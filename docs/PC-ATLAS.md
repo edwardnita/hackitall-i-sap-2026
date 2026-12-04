@@ -28,4 +28,6 @@ Heat: ten hours at full load with the lid closed is harder on a laptop than with
 
 ## Results
 
-They stay in `data/atlas-pc/` on the PC. The server collects them and pools them with its own run.
+Every five minutes the PC publishes only the contents of `data/atlas-pc/` to the GitHub branch `machine/pc`. This includes results, plans and progress. Files over 45 MB and files that look like they contain credentials stay local.
+
+The server reads the PC’s copy in `data/atlas-in/pc/`. The PC receives the server’s plans and results in `data/atlas-in/server/`. The starter tries one final sync when the run ends. If Git needs sign-in, the PC keeps computing and saves its results locally.

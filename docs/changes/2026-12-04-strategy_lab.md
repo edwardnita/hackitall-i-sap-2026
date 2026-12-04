@@ -18,3 +18,4 @@ The contest is decided by rules that can be simulated exactly, so the strategy i
 ## Notes
 The live bot is not written yet; it waits for the strategy to be approved. The kit's demo keys are read at run time and are not in this repo. `logs/` stays on the server.
 - Windows PC as a second machine for the atlas: `pc-atlas.bat` waits for the go-ahead file `pc-atlas.ready`, which `tools/pc_ready_job.sh` publishes after checking the atlas in the PC's conditions; `tools/announce.py` sends the owner a phone notification through F.L.I.K. from unattended jobs.
+- Several machines, one atlas run: the server leads and publishes each stage's plan, helpers take the work from the other end, results travel on `machine/<name>` branches (`tools/atlas_sync.py`, brief `docs/briefs/atlas-sync.md`), and the progress page lists the machines.

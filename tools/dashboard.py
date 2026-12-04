@@ -3,8 +3,9 @@
 Run once: python3 tools/dashboard.py   (the timer spice-dash runs it every minute)
 Reads only local files: the pipeline state, the lab and save logs, the gauntlet result files.
 """
-import glob, json, os, re, subprocess, time
-from datetime import datetime
+import glob, json, math, os, re, subprocess, time
+from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -207,6 +208,37 @@ def steps():
     return out, night_on, lab_on
 
 
+def atlas_machines():
+    now = datetime.now(timezone.utc)
+    rows = []
+    statuses = [Path("data/atlas/status.json"), *sorted(Path("data/atlas-in").glob("*/status.json"))]
+    for path in statuses:
+        try:
+            status = json.loads(path.read_text(encoding="utf-8"))
+            updated = datetime.fromisoformat(status["updated"])
+            if updated.tzinfo is None:
+                updated = updated.replace(tzinfo=timezone.utc)
+            age = max(0, int((now - updated).total_seconds()))
+            rate = float(status["matches_per_second"])
+            if not math.isfinite(rate):
+                continue
+            rows.append({
+                "machine": str(status["machine"]), "role": str(status["role"]),
+                "stage": str(status["stage"]), "plan": status.get("plan"),
+                "workers": int(status["workers"]), "matches": int(status["matches"]),
+                "matches_per_second": round(rate, 2), "age_seconds": age, "alive": age < 900,
+                "units_done_here": int(status["units_done_here"]), "units_done_all": int(status["units_done_all"]),
+            })
+        except (OSError, KeyError, TypeError, ValueError, OverflowError):
+            continue  # a local status may be in the middle of a write
+    current = next((r for r in rows if r["role"] == "leader"), rows[0] if rows else {})
+    for row in rows:
+        row["share_percent"] = None
+        if row["stage"] == current["stage"] and row["plan"] == current["plan"] and row["units_done_all"] > 0:
+            row["share_percent"] = round(100 * row["units_done_here"] / row["units_done_all"])
+    return rows
+
+
 def main():
     plan, night_on, lab_on = steps()
     events = [l for l in (read("logs/lab.status").splitlines()[-4:] + read(f"{NIGHT}/status").splitlines()[-12:])]
@@ -225,6 +257,13 @@ def main():
         },
         "saves": read("logs/save.status").splitlines()[-3:],
     }
+    data.update(machines=[], sync_status="")
+    try:
+        lines = read("logs/sync.status").splitlines()
+        data["sync_status"] = lines[-1] if lines else ""
+        data["machines"] = atlas_machines()
+    except Exception:
+        pass  # transport or atlas data must never interrupt the progress page
     tmp = "logs/dashboard.json.tmp"
     with open(tmp, "w") as f:
         json.dump(data, f)

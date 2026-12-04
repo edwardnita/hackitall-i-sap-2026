@@ -20,6 +20,11 @@
   .given .dot { background:var(--bad); }
   .waiting { color:var(--dim); }
   .says { white-space:pre-wrap; font-size:13px; color:var(--dim); margin:6px 0 2px 19px; border-left:2px solid var(--run); padding-left:8px; }
+  #machines .step { align-items:flex-start; padding:8px 0; overflow-wrap:anywhere; }
+  #machines .dot { margin-top:7px; }
+  #machines .step:first-child { padding-top:0; }
+  #machines .step:last-child { padding-bottom:0; }
+  #sync-status { overflow-wrap:anywhere; }
   table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
   th, td { text-align:right; padding:4px 5px; border-bottom:1px solid var(--line); }
   th:first-child, td:first-child { text-align:left; }
@@ -34,6 +39,12 @@
 <main>
   <h1>Spice Rush lab</h1>
   <div class="sub" id="head">Loading…</div>
+
+  <section id="machine-section" hidden>
+    <h2>Machines</h2>
+    <div class="card" id="machines"></div>
+    <div class="sub" id="sync-status"></div>
+  </section>
 
   <h2>What is running</h2>
   <div class="card" id="plan"></div>
@@ -61,6 +72,23 @@ function render(d) {
   $('head').textContent = `Updated ${d.updated} · pipeline ${d.pipeline} · Codex weekly limit used ${d.codex_limit}%`
     + (d.opus.round_done ? ' · Opus round finished' : '')
     + (d.opus.api_dissection ? ` · API dissection written ${d.opus.api_dissection}` : '');
+
+  const machines = d.machines ?? [];
+  $('machine-section').hidden = !machines.length;
+  $('machines').innerHTML = machines.map((m) => {
+    const name = m.machine === 'pc' ? 'Windows PC' : m.machine === 'server' ? 'Server' : m.machine;
+    const minutes = Math.floor(m.age_seconds / 60);
+    const age = minutes === 1 ? '1 minute' : `${minutes} minutes`;
+    const heard = m.alive ? (minutes ? `heard from ${age} ago` : 'heard from just now') : `not heard from for ${age}`;
+    const rate = Number(m.matches_per_second).toLocaleString('en', { maximumFractionDigits: 2 });
+    const share = m.share_percent == null ? 'stage share unavailable' : `played ${m.share_percent}% of this stage`;
+    return `<div class="step ${m.alive ? 'done' : 'given'}"><span class="dot"></span><div>
+      <b>${esc(name)}</b> <span class="sub">· ${esc(m.role)} · stage ${esc(m.stage)}</span>
+      <div>${m.workers} ${m.workers === 1 ? 'process' : 'processes'}, ${rate} ${m.matches_per_second === 1 ? 'match' : 'matches'} a second, ${share}.</div>
+      <div class="sub">${Number(m.matches).toLocaleString('en')} matches · <span class="${m.alive ? '' : 'down'}">${heard}</span></div>
+    </div></div>`;
+  }).join('');
+  $('sync-status').textContent = d.sync_status || '';
 
   $('plan').innerHTML = d.plan.map((s) => {
     const cls = s.state === 'given up' ? 'given' : s.state;
