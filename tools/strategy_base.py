@@ -8,8 +8,10 @@ invade rows, the genomes and cases of the plan files. Plays nothing, no AI, no g
 
 How a switch is judged: every genome is compared with the v2 house policy on the same case (paired), then
 one regression over all switches at once gives each value's own effect, so a switch does not get the credit
-of the values it travelled with. Errors are clustered by generation (the cases of one generation are shared
-by its genomes). Each effect is shown as "effect ± two standard errors" with its number of matches.
+of the values it travelled with. The reference of a switch is the value the search used most; v2's own
+matches enter as exact zeros, so the gain of the search is shared out among the switches. Errors are
+clustered by generation (the cases of one generation are shared by its genomes). Each effect is shown as
+"effect ± two standard errors" with its number of matches.
 
 The page keeps a hand-written reading above the marker line; everything below it is rewritten on each run.
 """
@@ -29,7 +31,7 @@ os.environ.setdefault("SPICE_NO_KIT", "1")
 
 from sim.atlas2.cases import FIELD_TYPES, make_case, pressure_cell  # noqa: E402
 from sim.atlas2.coverage import met_cell  # noqa: E402
-from sim.atlas2.genome import SWITCHES, clean, genome_id, v2_genes  # noqa: E402
+from sim.atlas2.genome import SWITCHES, clean, edge_genes, genome_id, v2_genes  # noqa: E402
 
 PAGE = ROOT / "docs/reviews/strategy-base.md"
 MARK = "<!-- Everything below this line is rewritten by tools/strategy_base.py. Write above it. -->"
@@ -38,7 +40,7 @@ LEVEL = ("low", "medium", "high", "extreme")
 Row = namedtuple("Row", "fo k s c sc nw o sp r rk cu p sr h")
 
 # Values that switch a feature off or mean "no limit": their own bin, apart from the range next to them.
-EXACT = {"twin_discount": 0, "cash_reserve": 0, "end_stop": 0, "price_mult": 1.0, "cap1": 100000, "cap2": 100000}
+EXACT = {"cash_reserve": 0, "end_stop": 0, "price_mult": 1.0, "cap1": 100000, "cap2": 100000}
 CAP_EDGES = [0, 15000, 30000, 60000, 70000, 80000, 90000, 100000]
 MIN_BIN = 300        # matches a value needs before it can be called the best
 MIN_CELL = 150       # matches a value needs inside one situation
@@ -80,13 +82,21 @@ def bin_of(name, value):
 
 FEATURES = [("1", None)]          # (switch, bin) of every regression column; column 0 is the constant
 COLUMN = {}
-for _name in SWITCHES:
-    _labels, _ref = bins(_name)
-    for _i in range(len(_labels)):
-        if _i != _ref:
-            COLUMN[(_name, _i)] = len(FEATURES)
-            FEATURES.append((_name, _i))
-P = len(FEATURES)
+REF = {}                          # switch -> the bin the search used most: the reference of every fit
+TIED = {}                         # (switch, bin) -> number of its block: values the same genomes carried together
+
+
+def set_reference(matches):
+    """matches: {(switch, bin): matches played with it}. The most used bin of a switch gets no column."""
+    del FEATURES[1:]
+    COLUMN.clear()
+    for name in SWITCHES:
+        labels, v2 = bins(name)
+        REF[name] = max(range(len(labels)), key=lambda b: (matches.get((name, b), 0), b == v2))
+        for i in range(len(labels)):
+            if i != REF[name]:
+                COLUMN[(name, i)] = len(FEATURES)
+                FEATURES.append((name, i))
 
 
 def active(genes):
@@ -280,15 +290,17 @@ class Fit:
             for i in range(5):
                 t[i] += v[i]
             clusters[cluster].append((s, v))
-        self.n = sum(v[0] for v in per.values())
-        self.rows, self.genomes = [0] * P, [0] * P
+        P = len(FEATURES)
+        self.n = sum(v[0] for s, v in per.items() if s != V2)
+        self.n_v2 = per[V2][0] if V2 in per else 0
+        self.rows = [0] * P
         a = [[0.] * P for _ in range(P)]
         xty = [[0.] * P for _ in range(4)]
         for s, v in per.items():
             cols, n = act[s], v[0]
             for i in cols:
-                self.rows[i] += n
-                self.genomes[i] += 1
+                if s != V2:
+                    self.rows[i] += n
                 ai = a[i]
                 for j in cols:
                     ai[j] += n
@@ -315,7 +327,8 @@ class Fit:
             self.se[k] = [math.sqrt(x) for x in var]
 
     def effect(self, name, b, k=0):
-        """(effect, standard error, matches) of bin b of a switch against the v2 bin; the v2 bin is (0, 0, n)."""
+        """(effect, standard error, matches) of bin b of a switch against the search's value, which is (0, 0, n).
+        Matches are those of genomes other than v2 itself."""
         col = COLUMN.get((name, b))
         if col is None:
             others = sum(self.rows[COLUMN[(name, i)]] for i in range(len(bins(name)[0])) if (name, i) in COLUMN)
@@ -327,6 +340,8 @@ def tag(effect, se, fits_split, name, b):
     """sure / likely / weak / none for one global effect, with the two halves of the data as a check."""
     if not se:
         return "-"
+    if (name, b) in TIED:
+        return "tied"
     t = abs(effect) / se
     signs = []
     for f in fits_split:
@@ -344,13 +359,24 @@ def tag(effect, se, fits_split, name, b):
 
 def analyse(D):
     """All fits: the whole data, the two halves (…8zkx and the rest), and one per situation."""
+    D.genes[V2] = clean(v2_genes())
     race = [r for r in D.rows if r.k == "race" and r.s != V2 and r.s in D.genes and (r.fo, r.c) in D.ref]
-    act = {s: active(D.genes[s]) for s in {r.s for r in race}}
+    used, holders = Counter(), defaultdict(dict)
+    for s, n in Counter(r.s for r in race).items():
+        for name in SWITCHES:
+            key = (name, bin_of(name, D.genes[s][name]))
+            used[key] += n
+            holders[key][s] = n
+    set_reference(used)
+    find_tied(D, used, holders)
+    act = {s: active(D.genes[s]) for s in {r.s for r in race} | {V2}}
+    cases = {(r.fo, r.c) for r in race}
     groups = defaultdict(lambda: defaultdict(lambda: [0, 0., 0., 0., 0.]))
     big = max(range(len(D.folders)), key=lambda i: D.counts[i]["race"])
     D.big = big
-    for r in race:
-        d = paired(r, D.ref[(r.fo, r.c)])
+    own = [r for r in D.rows if r.k == "race" and r.s == V2 and (r.fo, r.c) in cases]
+    for r in race + own:
+        d = paired(r, D.ref[(r.fo, r.c)]) if r.s != V2 else (0., 0., 0, 0)
         key = ((r.fo, D.gen.get((r.fo, r.c), 0)), r.s)
         keys = [("all", "all"), ("half", "big" if r.fo == big else "rest")]
         keys += list(row_features(D, r).items())
@@ -360,9 +386,10 @@ def analyse(D):
             for i in range(4):
                 v[i + 1] += d[i]
     D.race = race
+    D.compared = 0
     D.fits = {}
     for g, entries in groups.items():
-        n = sum(v[0] for v in entries.values())
+        n = sum(v[0] for (_, s), v in entries.items() if s != V2)
         if n < 1500 and g[0] not in ("all", "half"):
             continue
         D.fits[g] = Fit(entries, act, errors=(0, 1, 2, 3) if g == ("all", "all") else (0,))
@@ -375,21 +402,52 @@ def analyse(D):
         D.dims[dim].sort(key=lambda x: (LEVEL.index(x) if x in LEVEL else 9, x))
 
 
+def find_tied(D, used, holders):
+    """Values that the same genomes carried together (85% of their matches shared with three or more other
+    values): the regression cannot tell them apart, so they are judged as one block."""
+    TIED.clear()
+    keys = [k for k in holders if k[1] != REF[k[0]] and used[k] >= 100]
+    mates = defaultdict(list)
+    for i, k in enumerate(keys):
+        for j in keys[i + 1:]:
+            if j[0] == k[0]:
+                continue
+            both = sum(n for s, n in holders[k].items() if s in holders[j])
+            if both >= .85 * max(used[k], used[j]):
+                mates[k].append(j)
+                mates[j].append(k)
+    D.blocks = []
+    for k in keys:
+        if k in TIED or len(mates[k]) < 3:
+            continue
+        block, todo = set(), [k]
+        while todo:
+            x = todo.pop()
+            if x not in block and len(mates[x]) >= 3:
+                block.add(x)
+                todo += mates[x]
+        for x in block:
+            TIED[x] = len(D.blocks)
+        count = Counter(s for x in block for s in holders[x])
+        D.blocks.append((sorted(block, key=lambda x: list(SWITCHES).index(x[0])),
+                         {s for s, c in count.items() if 2 * c >= len(block)}))
+
+
 def choice(D, name):
-    """The value the whole data backs: the best bin if it beats the v2 bin by 2.5 standard errors, else v2's."""
+    """The value the whole data backs: the search's, unless another beats it by 2.5 standard errors."""
     fit = D.fits[("all", "all")]
-    labels, ref = bins(name)
+    labels, ref = bins(name)[0], REF[name]
     best, top = ref, 0.
     for b in range(len(labels)):
         e, se, n = fit.effect(name, b)
-        if b != ref and n >= MIN_BIN and se and e / se >= 2.5 and e > top:
+        if b != ref and (name, b) not in TIED and n >= MIN_BIN and se and e / se >= 2.5 and e > top:
             best, top = b, e
     return best
 
 
 def exceptions(D, name):
     """Situations where another value beats the chosen one clearly: candidates for an if-rule."""
-    labels, ref = bins(name)
+    labels = bins(name)[0]
     best = choice(D, name)
     out = []
     for (dim, level), fit in D.fits.items():
@@ -399,11 +457,12 @@ def exceptions(D, name):
         if n0 < MIN_CELL:
             continue
         for b in range(len(labels)):
-            if b == best:
+            if b == best or (name, b) in TIED:
                 continue
             e, s, n = fit.effect(name, b)
             if n < MIN_CELL:
                 continue
+            D.compared += 1
             gap, se = e - e0, math.sqrt(s * s + s0 * s0)
             if se and gap > .04 and gap / se >= 3:
                 out.append((gap / se, dim, level, labels[b], gap, se, n, n0))
@@ -428,7 +487,7 @@ def sec_read(D):
                  f'{total["err"]:,}'])
     lines += table(["machine", "search matches", "auction-only runs", "final matches", "invasion matches", "crashed"], rows)
     lines += [f"Genomes with known switches: {len(D.genes):,}. Search matches paired with v2 on the same case: "
-              f"{len(D.race):,}. Regression columns: {P - 1} values of {len(SWITCHES)} switches. "
+              f"{len(D.race):,}. Regression columns: {len(FEATURES) - 1} values of {len(SWITCHES)} switches. "
               "Score = net worth over the best rival (cut at 2), minus 1 without an outpost; "
               "\"net worth\" columns are the difference to v2's net worth on the same case, cut at ±100%.", ""]
     return lines
@@ -466,79 +525,152 @@ def sec_plateau(D):
     return lines
 
 
+def value_text(name):
+    v = SWITCHES[name][4]
+    return f"{v:g}" if SWITCHES[name][1] == "num" else str(v)
+
+
 def sec_switches(D):
     fit = D.fits[("all", "all")]
-    lines = ["## Every switch, against the v2 value", "",
-             f"One regression over {fit.n:,} paired search matches. \"Best value\" is the bin with the largest "
-             f"proven gain (2.5 standard errors or more, {MIN_BIN} matches or more); where none is proven the v2 "
-             "value stays. Tags: sure = 4 standard errors and the same sign on the largest machine and on the "
-             "rest; likely = 2.5 and no contradiction; weak = 1.5; flat = no effect larger than 0.03 either way. "
-             "\"If-rule\" counts the situations where another value beats the best one by 3 standard errors "
-             "and 0.04 (see the next table).", ""]
-    rows = []
-    for name, spec in SWITCHES.items():
-        labels, ref = bins(name)
-        best = choice(D, name)
-        e, se, n = fit.effect(name, best)
-        e1, s1, _ = fit.effect(name, best, 1)
-        e2, s2, _ = fit.effect(name, best, 2)
-        ex = exceptions(D, name)
-        strong = sum(1 for x in ex if x[0] >= 4)
-        verdict = "fixed setting" if not ex else f"if-rule candidate ({strong} strong, {len(ex) - strong} weak)"
-        if best == ref:
-            worst = min((fit.effect(name, b) + (b,) for b in range(len(labels)) if b != ref),
-                        key=lambda x: x[0] / x[1] if x[1] else 0)
-            note = (f"no proven gain; worst value {labels[worst[3]]}: {pm(worst[0], worst[1])} "
-                    f"({worst[2]:,}; {tag(worst[0], worst[1], D.split, name, worst[3])})")
-            rows.append([name, f"{spec[4]:g}" if spec[1] == "num" else spec[4], "keep v2's", note, "-", "-", verdict])
-        else:
-            rows.append([name, f"{spec[4]:g}" if spec[1] == "num" else spec[4], labels[best],
-                         f"{pm(e, se)} ({n:,}; {tag(e, se, D.split, name, best)})", pm(e1, s1, pct=True),
-                         f"{100 * e2:+.1f} points ± {200 * s2:.1f}", verdict])
-    lines += table(["switch", "v2 value", "best value", "score effect (matches; tag)", "net worth effect",
-                    "matches without an outpost", "fixed or if-rule"], rows)
-    lines += ["### Where another value wins: if-rule candidates", "",
-              "Each line: in this situation, this value beats the globally best value of the switch. "
-              "About 6,000 such comparisons were made, so several 3-standard-error lines are expected by chance "
-              "alone: weak = 3 to 4 standard errors, likely = 4 or more. None is \"sure\" before a targeted run.", ""]
+    ex = {name: exceptions(D, name) for name in SWITCHES}
+    c, cs = fit.beta[0][0], fit.se[0][0]
+    c1, c1s = fit.beta[1][0], fit.se[1][0]
+    lines = ["## Every switch: the search's value against v2's", "",
+             f"One regression over {fit.n:,} paired search matches, plus v2's own {fit.n_v2:,} matches as exact "
+             "zeros. The reference of each switch is the value the search used most (\"search's value\"). A genome "
+             f"with the search's value in every switch is predicted {pm(c, cs)} in score and "
+             f"{pm(c1, c1s, pct=True)} in net worth above v2. \"Going back to v2's value\" is that switch's part "
+             "of the gain: negative = v2's value is worse. Tags: sure = 4 standard errors and the same sign on "
+             "the largest machine and on the rest; likely = 2.5 and no contradiction; weak = 1.5; flat = no "
+             "effect larger than 0.03 either way; unclear = too wide to say; tied = the value was only tried "
+             "together with other unusual values (see the blocks under the last table). Matches count genomes "
+             "other than v2 itself.", ""]
     rows = []
     for name in SWITCHES:
-        labels, _ = bins(name)
-        for t, dim, level, label, gap, se, n, n0 in exceptions(D, name)[:6]:
+        labels, v2 = bins(name)
+        ref, best = REF[name], choice(D, name)
+        strong = sum(1 for x in ex[name] if x[0] >= 4)
+        verdict = "fixed setting" if not ex[name] else f"if-rule candidate ({strong} likely, {len(ex[name]) - strong} weak)"
+        if v2 == ref:
+            back, nw, use = "same value", "-", "v2's value"
+        else:
+            e, se, n = fit.effect(name, v2)
+            e1, s1, _ = fit.effect(name, v2, 1)
+            t = tag(e, se, D.split, name, v2)
+            back, nw = f"{pm(e, se)} ({n:,}; {t})", pm(e1, s1, pct=True)
+            use = "search's value" if se and e / se <= -2.5 else "v2's value" if se and e / se >= 2.5 else \
+                "either (flat)" if t == "flat" else "not proven either way"
+        if best not in (ref, v2):
+            e, se, n = fit.effect(name, best)
+            use = f"{labels[best]}: {pm(e, se)} over the search's ({n:,}; {tag(e, se, D.split, name, best)})"
+        rows.append([name, value_text(name), labels[ref], back, nw, use, verdict])
+    lines += table(["switch", "v2 value", "search's value", "going back to v2's value: score (matches; tag)",
+                    "net worth", "value to use", "fixed or if-rule"], rows)
+    chance = D.compared * .00135
+    lines += ["### Where another value wins: if-rule candidates", "",
+              "Each line: in this situation, this value beats the value to use overall, by 3 standard errors and "
+              f"0.04 or more, with {MIN_CELL} matches or more on each side. {D.compared:,} such comparisons were "
+              f"made, so about {chance:.0f} lines are expected by chance alone: weak = 3 to 4 standard errors, "
+              "likely = 4 or more. None is \"sure\" before a targeted run.", ""]
+    rows = []
+    for name in SWITCHES:
+        labels = bins(name)[0]
+        for t, dim, level, label, gap, se, n, n0 in ex[name][:6]:
             rows.append([name, labels[choice(D, name)], f"{dim}: {level}", label, pm(gap, se), f"{n:,} / {n0:,}",
                          "likely" if t >= 4 else "weak"])
     rows.sort(key=lambda r: (r[6] != "likely", r[0]))
-    lines += table(["switch", "best value overall", "situation", "better value there", "gain there",
-                    "matches (that value / best value)", "tag"], rows) if rows else ["None found.", ""]
+    lines += table(["switch", "value overall", "situation", "better value there", "gain there",
+                    "matches (that value / overall value)", "tag"], rows) if rows else ["None found.", ""]
     lines += ["### All values of all switches", "",
-              "Effect against the v2 value's bin, whole data. Bins with fewer than 100 matches are left out.", ""]
+              "Effect against the search's value, whole data. Values with fewer than 100 matches are left out.", ""]
     rows = []
     for name in SWITCHES:
-        labels, ref = bins(name)
+        labels, v2 = bins(name)
         for b, label in enumerate(labels):
             e, se, n = fit.effect(name, b)
-            if b == ref:
-                rows.append([name, label + " (v2)", f"{n:,}", "reference", "reference", "reference", "-"])
+            mark = (" (search)" if b == REF[name] else "") + (" (v2)" if b == v2 else "")
+            if b == REF[name]:
+                rows.append([name, label + mark, f"{n:,}", "reference", "reference", "reference", "-"])
                 continue
-            if n < 100:
+            if n < 100 and b != v2:
                 continue
             e1, s1, _ = fit.effect(name, b, 1)
             e2, s2, _ = fit.effect(name, b, 2)
-            rows.append([name, label, f"{n:,}", pm(e, se), pm(e1, s1, pct=True),
+            rows.append([name, label + mark, f"{n:,}", pm(e, se), pm(e1, s1, pct=True),
                          f"{100 * e2:+.1f} ± {200 * s2:.1f}", tag(e, se, D.split, name, b)])
     lines += table(["switch", "value", "matches", "score", "net worth", "no-outpost points", "tag"], rows)
+    for block, genomes in D.blocks:
+        d = [paired(r, D.ref[(r.fo, r.c)]) for r in D.race if r.s in genomes]
+        lines += [f"Tied block of {len(block)} values, carried together by {len(genomes):,} genomes "
+                  f"({len(d):,} matches): as a whole score {pm(*mean_se([x[0] for x in d]))}, net worth "
+                  f"{pm(*mean_se([x[1] for x in d]), pct=True)} against v2. Their separate lines above only split "
+                  "this one number and must not be read one by one. Values: "
+                  + "; ".join(f"{n} {bins(n)[0][b]}" for n, b in block) + ".", ""]
+    return lines
+
+
+def sec_direct(D):
+    """Comparisons that need no regression: one genome against another on the same cases."""
+    lines = ["## Direct tests", "",
+             "Two genomes on the same cases, nothing else changed: the cleanest evidence on this page.", ""]
+    edge = genome_id(edge_genes())
+    rows = []
+    acc = defaultdict(lambda: ([], []))
+    for r in D.rows:
+        if r.s == edge and r.k in ("race", "final") and (r.fo, r.c) in D.ref:
+            d = paired(r, D.ref[(r.fo, r.c)])
+            for key in ("all", (D.cases.get(r.c) or {}).get("field", "?")):
+                acc[key][0].append(d[0])
+                acc[key][1].append(d[1])
+    for key in ["all"] + [t for t, _ in FIELD_TYPES]:
+        if len(acc[key][0]) >= 20:
+            rows.append([key, f"{len(acc[key][0]):,}", pm(*mean_se(acc[key][0])), pm(*mean_se(acc[key][1]), pct=True)])
+    if rows:
+        lines += [f"v2 with three changes (`{edge}`: second_quantile 0.9, twin_discount 1.0, ladder 1) against v2:", ""]
+        lines += table(["field", "matches", "score", "net worth"], rows)
+    ids = {n: s for s, n in D.names.items()}
+    base = ids.get("consensus")
+    by = defaultdict(dict)
+    for r in D.rows:
+        if r.k == "final":
+            by[(r.fo, r.c)][r.s] = r
+    rows = []
+    for name, s in sorted(ids.items()):
+        if not name.startswith("consensus, ") or not base:
+            continue
+        acc = defaultdict(lambda: ([], [], Counter(), Counter()))
+        for (fo, c), got in by.items():
+            if base in got and s in got:
+                a, b = got[s], got[base]
+                for key in ("all", (D.cases.get(c) or {}).get("field", "?")):
+                    v = acc[key]
+                    v[0].append(a.sc - b.sc)
+                    v[1].append(max(-1., min(1., a.nw / b.nw - 1.)) if b.nw > 0 else 0.)
+                    v[2][min(2, a.o)] += 1
+                    v[3][min(2, b.o)] += 1
+        for key, v in sorted(acc.items(), key=lambda kv: (kv[0] != "all", kv[0])):
+            if len(v[0]) >= 20:
+                rows.append([name.replace("consensus, ", ""), key, f"{len(v[0]):,}", pm(*mean_se(v[0])),
+                             pm(*mean_se(v[1]), pct=True), share(v[2], (0, 1, 2)), share(v[3], (0, 1, 2))])
+    if rows:
+        lines += ["The consensus genome with one switch changed, against the consensus itself (final-stage cases; "
+                  "a field type that is missing is not played by the final stage):", ""]
+        lines += table(["changed switch", "field", "cases", "score", "net worth", "changed: 0 / 1 / 2 outposts",
+                        "consensus: 0 / 1 / 2"], rows)
     return lines
 
 
 def matrix(D, name, dims, title=None):
-    """One switch's values (rows) by the levels of some situations (columns): score effect against v2's value."""
-    labels, ref = bins(name)
+    """One switch's values (rows) by the levels of some situations (columns): score effect against the search's."""
+    labels, v2 = bins(name)
+    ref = REF[name]
     cols = [("all", "all")] + [(d, lv) for d in dims for lv in D.dims.get(d, [])]
     head = [name] + ["all" if c[0] == "all" else c[1] for c in cols]
     rows = []
     for b, label in enumerate(labels):
+        label += (" (search)" if b == ref else "") + (" (v2)" if b == v2 else "")
         if b == ref:
-            rows.append([label + " (v2)"] + ["0"] * len(cols))
+            rows.append([label] + ["0"] * len(cols))
             continue
         cells = []
         for c in cols:
@@ -547,7 +679,7 @@ def matrix(D, name, dims, title=None):
                 cells.append("·")
             else:
                 text = f"{e:+.3f}"
-                cells.append(f"**{text}**" if se and abs(e) / se >= 3 else text)
+                cells.append("tied" if (name, b) in TIED else f"**{text}**" if se and abs(e) / se >= 3 else text)
         if any(c != "·" for c in cells):
             rows.append([label] + cells)
     rows.append(["matches"] + [f"{D.fits[c].n:,}" for c in cols])
@@ -633,10 +765,11 @@ def sec_auction(D):
 
     lines += ["### What the second outpost is worth", ""]
     fit = D.fits[("all", "all")]
-    e, se, n = fit.effect("outposts", 0)
-    e1, s1, _ = fit.effect("outposts", 0, 1)
+    one = SWITCHES["outposts"][2].index(1)
+    e, se, n = fit.effect("outposts", one)
+    e1, s1, _ = fit.effect("outposts", one, 1)
     lines += [f"Asking for one outpost instead of two (switch `outposts` = 1): score {pm(e, se)}, net worth "
-              f"{pm(e1, s1, pct=True)} ({n:,} matches; {tag(e, se, D.split, 'outposts', 0)}).", ""]
+              f"{pm(e1, s1, pct=True)} ({n:,} matches; {tag(e, se, D.split, 'outposts', one)}).", ""]
     per = defaultdict(lambda: ([], [], [], []))
     for r in D.rows:
         if r.k in ("race", "final") and r.s in D.genes and r.o in (1, 2):
@@ -668,8 +801,8 @@ def sec_auction(D):
     lines += ["### The bid caps", ""]
     for name in ("cap1", "cap2"):
         lines += matrix(D, name, ["field", "auction heat met"],
-                        f"`{name}` ({'first' if name == 'cap1' else 'second'} outpost): score effect against no cap "
-                        f"(exactly 100,000). Bold = 3 standard errors; · = under {MIN_CELL} matches.")
+                        f"`{name}` ({'first' if name == 'cap1' else 'second'} outpost): score effect against the "
+                        f"search's value. Bold = 3 standard errors; · = under {MIN_CELL} matches.")
     acc = defaultdict(lambda: [Counter(), []])
     edges_ = [0, 60000, 70000, 80000, 90000, 100000]
     for r in D.rows:
@@ -707,8 +840,9 @@ def sec_lab(D):
     sweeps = defaultdict(dict)
     for fi, c, which, cap, o, sp, cu, heat in D.lab:
         sweeps[(fi, c, which)][cap] = (o, sp, cu, heat)
-    need = defaultdict(lambda: defaultdict(list))
+    levels = (30000, 60000, 75000, 95000)
     full = defaultdict(Counter)
+    cost = defaultdict(lambda: [0, 0, 0, 0, [], []])   # sweeps, nothing changed, fewer outposts, kept 95%, kept, saved
     saving = defaultdict(list)
     for (fi, c, which), pts in sweeps.items():
         if 100000 not in pts or len(pts) < 20:
@@ -717,39 +851,51 @@ def sec_lab(D):
         f = D.cases.get(c) or {}
         heat_label = "lots under 1,000" if heat < 1000 else "1,000 to 10,000" if heat < 10000 else \
             "10,000 to 30,000" if heat < 30000 else "over 30,000"
-        keys = [("all", "all"), ("field", f.get("field", "?")), ("lot seconds", f.get("lot seconds", "?")),
-                ("auction heat met", heat_label)]
-        target = 1 if which == "cap1" else 2
+        keys = [("all", "all"), ("field", f.get("field", "?")), ("auction heat met", heat_label)]
         if which == "cap1":
             for k in keys:
                 full[k][min(2, o_full)] += 1
-        if o_full >= target:
-            caps = [cap for cap, v in pts.items() if v[0] >= target]
-            for k in keys:
-                need[(which, k[0])][k[1]].append(min(caps))
+        if o_full and cu_full > 0:
+            for level in levels:
+                at = max((cap for cap in pts if cap <= level), default=None)
+                if at is None or level - at > 1000:
+                    continue
+                o, sp, cu, _ = pts[at]
+                for k in keys:
+                    a = cost[(which, k, level)]
+                    a[0] += 1
+                    a[1] += (o, sp, cu) == (o_full, sp_full, cu_full)
+                    a[2] += o < o_full
+                    a[3] += o >= o_full and cu >= .95 * cu_full
+                    a[4].append(cu / cu_full)
+                    a[5].append(sp_full - sp)
         same = [v[1] for cap, v in pts.items() if v[0] >= o_full and v[2] >= .95 * cu_full]
         if same and o_full:
             saving[which].append(sp_full - min(same))
     lines = ["### What the auction-only runs add", "",
              f"{len(D.lab):,} auction-only runs in {len(sweeps):,} sweeps: the search leader's bot with one cap "
-             "moved from 0 to 100,000 (the other cap open), on its own Sunday-shaped cases. They show the cap "
-             "needed, not the net worth. With every cap open the leader ended with:", ""]
-    rows = [[k[0], k[1], f"{sum(c.values()):,}", share(c, (0, 1, 2))] for k, c in sorted(
-        full.items(), key=lambda kv: (kv[0][0] != "all", kv[0]))]
+             "moved from 0 to 100,000 (the other cap open), on its own Sunday-shaped cases. They show outposts, "
+             "price paid and customers at the sites won, not the net worth. With every cap open the leader "
+             "ended with:", ""]
+    order = lambda k: (k[0] != "all", k[0], LEVEL.index(k[1]) if k[1] in LEVEL else 9, k[1])
+    rows = [[k[0], k[1], f"{sum(c.values()):,}", share(c, (0, 1, 2))] for k, c in sorted(full.items(), key=lambda kv: order(kv[0]))]
     lines += table(["situation", "level", "sweeps", "0 / 1 / 2 outposts"], rows)
-    for which, what in (("cap1", "the first outpost"), ("cap2", "the second outpost")):
-        rows = []
-        for dim in ("all", "field", "lot seconds", "auction heat met"):
-            for level, v in sorted(need[(which, dim)].items()):
-                if len(v) < 20:
+    lines += ["What a cap would have cost on the same auction, against the open cap. \"Kept\" = the same number "
+              "of outposts and at least 95% of the customers at our sites. A cheap leftover lot can replace a "
+              "lost site, so \"fewer outposts\" alone understates the cost: read the customers.", ""]
+    rows = []
+    for which in ("cap1", "cap2"):
+        for k in sorted({key[1] for key in cost if key[0] == which}, key=order):
+            for level in levels:
+                a = cost.get((which, k, level))
+                if not a or a[0] < 20:
                     continue
-                rows.append([dim, level, f"{len(v):,}", f"{quantile(v, .5):,}", f"{quantile(v, .9):,}",
-                             f"{quantile(v, .99):,}", f"{max(v):,}", f"{100 * sum(x > 60000 for x in v) / len(v):.1f}%",
-                             f"{100 * sum(x > 75000 for x in v) / len(v):.1f}%",
-                             f"{100 * sum(x > 95000 for x in v) / len(v):.1f}%"])
-        lines += [f"Smallest `{which}` that still wins {what} (sweeps where the open cap wins it):", ""]
-        lines += table(["situation", "level", "sweeps", "median", "9 in 10 below", "99 in 100 below", "largest",
-                        "need over 60,000", "over 75,000", "over 95,000"], rows)
+                n = a[0]
+                rows.append([which, f"{k[0]}: {k[1]}" if k[0] != "all" else "all", f"{level:,}", f"{n:,}",
+                             f"{100 * a[1] / n:.0f}%", f"{100 * a[2] / n:.0f}%", f"{100 * a[3] / n:.0f}%",
+                             f"{100 * quantile(a[4], .1):.0f}%", f"{sum(a[5]) / n:+,.0f}"])
+    lines += table(["cap", "situation", "cap at", "sweeps", "changed nothing", "fewer outposts", "kept",
+                    "customers kept, worst 1 in 10", "credits saved, mean"], rows)
     rows = []
     for which in ("cap1", "cap2"):
         v = saving.get(which, [])
@@ -765,7 +911,7 @@ def sec_lab(D):
 
 def sec_contracts(D):
     lines = ["## Contracts, stock and selling", "",
-             "Score effect of each value against the v2 value, by what the round length was and what we knew of "
+             "Score effect of each value against the search's value, by what the round length was and what we knew of "
              f"it. Bold = 3 standard errors; · = under {MIN_CELL} matches. \"told 500, false\" = we were told 500 "
              "and the round had another length.", ""]
     dims = ["round length", "what we know of the length", "longest contract"]
@@ -819,9 +965,14 @@ def sec_final(D):
     final = [r for r in D.rows if r.k == "final"]
     lines = ["## The final stage so far", "",
              f"Early numbers: {len(final):,} final matches when this was written; the stage runs until Saturday "
-             "morning and the order below can still change. Every strategy plays the same cases; the difference "
-             "is to the v2 genome on the same case.", ""]
-    per = defaultdict(lambda: ([], [], Counter(), []))
+             "morning and the order below can still change. Every strategy plays the same cases; both differences "
+             "are on the same case, to the v2 genome and to the consensus genome.", ""]
+    fields = Counter((D.cases.get(c) or {}).get("field", "?") for c in {(r.fo, r.c): r.c for r in final}.values())
+    lines += ["Final cases by field: " + ", ".join(f"{k} {v:,}" for k, v in sorted(fields.items(), key=lambda kv: -kv[1]))
+              + ". A field type missing here is not tested by the final stage at all.", ""]
+    base = {n: s for s, n in D.names.items()}.get("consensus")
+    cons = {(r.fo, r.c): r for r in final if r.s == base}
+    per = defaultdict(lambda: ([], [], Counter(), [], []))
     for r in final:
         ref = D.ref.get((r.fo, r.c))
         a = per[r.s]
@@ -830,46 +981,33 @@ def sec_final(D):
         a[3].append(r.rk)
         if ref is not None:
             a[0].append(r.sc - ref.sc)
+        if (r.fo, r.c) in cons:
+            a[4].append(r.sc - cons[(r.fo, r.c)].sc)
     rows = []
-    for s, (d, sc, o, rk) in sorted(per.items(), key=lambda kv: -mean_se(kv[1][0])[0] if kv[1][0] else 9):
+    for s, (d, sc, o, rk, dc) in sorted(per.items(), key=lambda kv: -mean_se(kv[1][0])[0] if kv[1][0] else 9):
         m, se = mean_se(d)
         name = D.names.get(s) or (s[2:] + " (fixed policy)" if s.startswith("f:") else "?")
         rows.append([name, f"`{s}`", f"{len(sc):,}", f"{mean_se(sc)[0]:.3f}", pm(m, se) if s != V2 else "reference",
-                     f"{m - 2 * se:+.3f}" if s != V2 else "-", share(o, (0, 1, 2)), f"{mean_se(rk)[0]:.1f}"])
-    lines += table(["strategy", "id", "matches", "mean score", "against v2", "at least", "0 / 1 / 2 outposts",
-                    "mean rank"], rows)
-    ids = {n: s for s, n in D.names.items()}
-    a, b = ids.get("consensus"), ids.get("consensus, no cap")
-    if a and b:
-        by = defaultdict(dict)
-        for r in final:
-            if r.s in (a, b):
-                by[(r.fo, r.c)][r.s] = r
-        acc = defaultdict(lambda: ([], Counter(), Counter()))
-        for (fo, c), pair in by.items():
-            if len(pair) == 2:
-                for key in ("all", (D.cases.get(c) or {}).get("field", "?")):
-                    acc[key][0].append(pair[a].sc - pair[b].sc)
-                    acc[key][1][min(2, pair[a].o)] += 1
-                    acc[key][2][min(2, pair[b].o)] += 1
-        rows = [[key, f"{len(v[0]):,}", pm(*mean_se(v[0])), share(v[1], (0, 1, 2)), share(v[2], (0, 1, 2))]
-                for key, v in sorted(acc.items(), key=lambda kv: (kv[0] != "all", kv[0])) if len(v[0]) >= 8]
-        lines += ["The cap test: the consensus with its cap against the same genome without a cap, same cases.", ""]
-        lines += table(["field", "cases", "capped minus uncapped (score)", "capped: 0 / 1 / 2", "uncapped: 0 / 1 / 2"], rows)
-    inv = defaultdict(lambda: ([], Counter(), []))
+                     pm(*mean_se(dc)) if s != base and dc else "reference" if s == base else "-",
+                     share(o, (0, 1, 2)), f"{mean_se(rk)[0]:.1f}"])
+    lines += table(["strategy", "id", "matches", "mean score", "against v2", "against the consensus",
+                    "0 / 1 / 2 outposts", "mean rank"], rows)
+    inv = defaultdict(lambda: ([], Counter(), [], []))
     for r in D.rows:
         if r.k == "invade":
             a = inv[(r.s, r.h)]
             a[0].append(r.r)
             a[1][min(2, r.o)] += 1
             a[2].append(r.rk)
+            a[3].append(r.sp)
     if inv:
         label = lambda s: D.names.get(s) or (s[2:] if s.startswith("f:") else s)
         rows = [[label(s), label(h), f"{len(v[0]):,}", f"{mean_se(v[0])[0]:.2f}", share(v[1], (0, 1, 2)),
-                 f"{mean_se(v[2])[0]:.1f}"] for (s, h), v in sorted(inv.items(), key=lambda kv: (label(kv[0][1]), label(kv[0][0])))]
+                 f"{mean_se(v[2])[0]:.1f}", f"{quantile(v[3], .5):,}"] for (s, h), v in sorted(inv.items(), key=lambda kv: (label(kv[0][1]), label(kv[0][0])))]
         lines += [f"Invasion: one copy of a strategy among 19 copies of another ({sum(len(v[0]) for v in inv.values()):,} "
                   "matches so far, a handful per pair: weak). Ratio = its net worth over the best of the 19.", ""]
-        lines += table(["the one", "the 19", "matches", "ratio", "0 / 1 / 2 outposts", "mean rank"], rows)
+        lines += table(["the one", "the 19", "matches", "ratio", "0 / 1 / 2 outposts", "mean rank",
+                        "auction spend, median"], rows)
     return lines
 
 
@@ -889,8 +1027,14 @@ def sec_gaps(D):
     name = lambda c: f"auction {LEVEL[c[0]]}, drills {LEVEL[c[1]]}, prices {LEVEL[c[2]]}"
     lines += [f"- Pressure actually met, 64 combinations of auction, drill and price pressure: "
               f"{64 - len(never)} met by some strategy, {64 - len(thin)} met 30 times or more by the best group.",
-              "- Never met by anyone: " + ("; ".join(name(c) for c in never) or "none") + ".",
-              "- Met fewer than 30 times by the best group: " + ("; ".join(f"{name(c)} ({met_best[c]})" for c in thin if c not in never) or "none") + "."]
+              f"- Never met by anyone ({len(never)}): " + ("; ".join(name(c) for c in never) or "none") + "."]
+    by_level = Counter()
+    for c in thin:
+        for i, what in enumerate(("auction", "drills", "prices")):
+            by_level[f"{what} {LEVEL[c[i]]}"] += 1
+    lines += [f"- Met fewer than 30 times by the best group: {len(thin)} combinations; how many of them hold each "
+              "level (16 = every combination with that level is thin): "
+              + ", ".join(f"{k} {v}" for k, v in sorted(by_level.items(), key=lambda kv: -kv[1])) + "."]
     for dim in ("field", "map settings", "slice", "round length", "what we know of the length", "lot seconds",
                 "longest contract", "starting cash", "map type", "auction heat met", "free drill capacity met",
                 "cheapest rival next door"):
@@ -910,7 +1054,7 @@ def build():
     best_group(D)
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = [MARK, "", f"Tables written {stamp} by `python3 tools/strategy_base.py`.", ""]
-    for section in (sec_read, sec_plateau, sec_switches, sec_auction, sec_contracts, sec_worst, sec_final, sec_gaps):
+    for section in (sec_read, sec_plateau, sec_switches, sec_direct, sec_auction, sec_contracts, sec_worst, sec_final, sec_gaps):
         lines += section(D)
     return "\n".join(lines) + "\n"
 
