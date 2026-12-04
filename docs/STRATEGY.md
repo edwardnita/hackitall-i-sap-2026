@@ -13,7 +13,7 @@ Every endpoint, field, error and limit is listed in `API-AND-DATA.md`.
 - Auction lot: "probably 10 seconds, do not rely on it" (the code's default; the bot reads it from `auctionSettings` before the auction). 40 lots of 10 seconds is almost 7 minutes of auction.
 - Players will **not** see rivals' prices or stock, only the rating; the setting that would allow it stays off. Only the readings that work with every flag off count (below, "Readable with every flag off").
 
-**Announced API change, 4 Dec evening:** `/game/state` will list, for every zone, the ids of its outposts: `zones[].storeIds`, a list of numbers that match `stores[].id`. Not in the kit yet (checked 4 Dec 20:30), so the exact shape is confirmed on the first call on Sunday.
+**Announced API change, 4 Dec evening:** `/game/state` will list, for every zone, the ids of its outposts: `zones[].storeIds`, a list of numbers that match `stores[].id`. Published in the kit on 4 Dec (commit `82f6e7e`, one file changed) and read from the code: every zone of the current map carries `storeIds`, the ids of all outposts standing in it, sold or not, in any phase; an outpost that stands in several zones is listed in each. Three things to respect when reading it: the list has no promised order; the answer follows the map of the selected game, and with no game selected the server answers with its Default map, so the map is stored under `mapId` and read again when `mapId` or the round changes; a zone list that is empty or names an id missing from `stores[].id` counts as "not there" and the fallbacks apply.
 - What it gives: the whole map (which outposts share which zone) from the first call, already in the lobby and on any map. Until now that was only certain lot by lot, from `zoneNames` when a lot opened, unless `/game/map` happened to serve the map.
 - Every team gets it. Expect rivals to value outposts better and the best outposts (alone in a zone, large population) to cost more.
 - Measured the same evening (`tools/storeids_impact.py`, 60 Sunday-shaped train matches played in four worlds, our current bot): when every bot knows the map we end at 4.65 M net worth on average and win 75% of the matches; when we do not know it, 2.9 M and 43%, whether the rivals know it or not; when only we know it, 5.14 M and 82%. So knowing the map is worth about 1.7 M to our bot, and rivals knowing it too costs us about 0.5 M. The change removes the larger risk. Limits: the rivals are our own models, and our bot's play without a map was never tuned.
@@ -201,7 +201,7 @@ Rival types the bot must be measured against, on several maps and round lengths:
 
 Before the auction
 - Read map, drills, auction settings. Build the map from `zones[].storeIds` in `/game/state` in the lobby; check it against `zoneNames` at every OPEN. Without the field, fall back to `/game/map`, then to lot by lot.
-- Before round 1 on Sunday: one call in the lobby to see that `storeIds` is there and matches `stores[].id`.
+- Before every round: read `/game/state` again once the round's game is selected; keep the map only if `mapId` is the round's and every id in `storeIds` is in `stores[].id`. A map read earlier in the lobby can be the server's Default map.
 - Value each outpost: population of its zones × expected share × profit per customer × expected ticks.
 
 Auction
