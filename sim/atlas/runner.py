@@ -10,10 +10,10 @@ import socket
 import time
 
 from .cases import ROOT
-from .design import digest,seed
+from .design import digest,seed,wire
 from .match import simulate
 from .plans import SHARES,make_context,make_plan
-from .storage import (BOOT,Journal,Pool,NewFormat,atomic,bounded_json,extra_case,filename,folders,free_full)
+from .storage import (BOOT,PLAN_LIMIT,Journal,Pool,NewFormat,atomic,bounded_json,extra_case,filename,folders,free_full)
 
 def utc():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -62,10 +62,10 @@ class Runner:
         self.full_ok=free_full(self.full.path)
         self.here=Counter()
         self.order={}
-        self.allow=set()
         self.started=utc()
         self.baseline=max(.05,.28*args.workers)
         self.orders_played=Counter()
+        self.orders_seen={}
         self.stage_seconds=Counter()
         self.tlast=self.start
 
@@ -74,7 +74,7 @@ class Runner:
 
     def sync(self):
         dirs=self.dirs()
-        self.pool.discover(dirs if self.args.helper else [self.data],check_format=self.args.helper)
+        self.pool.discover(dirs if self.args.helper else [self.data],check_format=self.args.helper,seconds=1)
         self.pool.scan(dirs)
         return dirs
 
@@ -125,7 +125,36 @@ class Runner:
         stage="ABCDE"[p["stage"]-1] if p and p["stage"] else "waiting"
         total=len(p["units"]) if p else 0
         pid=p["id"] if p else ""
-        cover=f"{stage} {len(done)}/{total} planned units with ≥1 match"
+        stage_plans=[q for q in self.pool.plans.values() if p and q["stage"]==p["stage"]]
+        reached=sum(len(self.pool.done(q)) for q in stage_plans)
+        planned=sum(len(q["units"]) for q in stage_plans)
+        # Count each case once within its published plan, including helper completions.
+        requested,realized,families,marks,refinements=set(),set(),set(),set(),set()
+        from .analysis import region
+        for q in stage_plans:
+            units_seen=self.pool.done(q)
+            stamp=(len(units_seen),len(self.pool.conflicts))
+            if q["id"] not in self.orders_seen or self.orders_seen[q["id"]][0]!=stamp:
+                summaries=[set() for _ in range(5)]
+                for u in units_seen:
+                    si,ci,auction=q["units"][u]
+                    c=q["cases"][ci]
+                    summaries[2].add(c["family"])
+                    summaries[3].add(c["mark"])
+                    if c.get("refine"):
+                        summaries[4].add(tuple(c["refine"]))
+                    summaries[4].update((k,*v) for k,v in q["specs"][si].get("fine",{}).items() if k.startswith("band_"))
+                    if c["field"]=="pressure":
+                        summaries[0].add(tuple(c["cell"]))
+                        if not auction:
+                            row=self.pool.winner((q["id"],u))
+                            summaries[1].add(region({"case":c,"m":row[-1]}))
+                self.orders_seen[q["id"]]=(stamp,summaries)
+            for total_set,part in zip((requested,realized,families,marks,refinements),self.orders_seen[q["id"]][1]):
+                total_set.update(part)
+        cover=(f"{stage} {reached}/{planned} planned units ≥1; {len(families)}/13 map families, "
+               f"{len(marks)}/2 settings; pressure {len(requested)}/64 requested, "
+               f"{len(realized)}/64 measured; {len(refinements)} refinements")
         stats=dict(machine=self.machine,role=self.role,workers=self.args.workers,stage=stage,
                    units_done_here=sum(self.machine in self.pool.rows[pid,u] for u in done),
                    units_done_all=len(done),units_total=total,matches=sum(self.here.values()),
@@ -148,6 +177,10 @@ class Runner:
             self.started=saved["started"]
             if saved["complete"]:
                 return 0
+        # On restart, finish reading our own durable state before scheduling.
+        # Mirrored input keeps its per-batch deadline.
+        self.pool.discover([self.data])
+        self.pool.scan([self.data],seconds=float("inf"))
         self.sync()
         for (pid,u),copies in self.pool.rows.items():
             if self.machine in copies:
@@ -203,13 +236,19 @@ class Runner:
                     seconds/=max(1,4-ext%4)
                 # Bounded commitments keep the entire unclaimed tail affordable by the leader.
                 count=int(min(seconds*self.baseline*.65, min(seconds,600 if budget>=3600 else 45)*(self.baseline+others)*.8)*factor)
-                count=max(1,min(16000 if factor>1 else 6000,count))
+                count=max(1,min(32000,count))
                 if count>=stages:
                     count=count//stages*stages
                 if stage==4 and not existing and not ext:
                     # Nineteen full-snapshot policies can be far slower than the screen fields.
                     count=min(count,max(stages,int(max(0,remaining-guard)*.10*self.baseline)))
-                p=make_plan(stage,ext,count,self.key,self.machine,ctx,prior,rows,prior[-1]["id"] if prior else None)
+                while True:
+                    p=make_plan(stage,ext,count,self.key,self.machine,ctx,prior,rows,prior[-1]["id"] if prior else None)
+                    if max(len(p["specs"]),len(p["cases"]))<=10000 and len(wire(p))+1<=PLAN_LIMIT:
+                        break
+                    if count==1:
+                        raise ValueError("one plan unit exceeds the interchange limit")
+                    count=max(1,count//2)
                 atomic(self.data/"plan"/filename(p),p)
                 self.pool.origins[p["id"]].add(self.data)
                 prior.append(p)

@@ -18,6 +18,8 @@ def main(argv=None):
     run.add_argument("--machine", default=None)
     run.add_argument("--start-method", default="spawn", help=argparse.SUPPRESS)
     run.add_argument("--quiet", action="store_true")
+    run.add_argument("--stop-after", type=float, default=None,
+                     help="end this invocation after so many hours; the plan still spans --hours (the server unit)")
     rep = sub.add_parser("report", help="pool every folder, write the tables and champion.json")
     rep.add_argument("--data-dir", action="append", default=None,
                      help="folders to pool (default data/atlas2 and every folder in data/atlas2-in/)")
@@ -34,7 +36,8 @@ def main(argv=None):
         if data_dir == (ROOT / "data" / "atlas2").resolve() and (ROOT / "logs").is_dir():
             status_log = ROOT / "logs" / "atlas2.status"
         runner = Runner(data_dir, max(1, args.workers), seed, machine, hours=args.hours, matches=args.matches,
-                        start_method=args.start_method, status_log=status_log, quiet=args.quiet)
+                        start_method=args.start_method, status_log=status_log, quiet=args.quiet,
+                        stop_after=args.stop_after)
         runner.run()
         return 0
     from .report import report

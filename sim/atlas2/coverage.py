@@ -53,7 +53,7 @@ def load_plans(folders):
 
 def table(rows, genomes, ranges):
     """[(dimension, covered, total, note)]"""
-    games = [r for r in rows if r["k"] != "lab"]
+    games = [r for r in rows if r["k"] in ("race", "final", "invade")]
     labs = [r for r in rows if r["k"] == "lab"]
     out = []
     by_field = Counter(r["f"] for r in games)
@@ -112,4 +112,4 @@ def line(tab, matches):
 
 def coverage_line(folder, rows):
     genomes, ranges = load_plans([folder])
-    return line(table(rows, genomes, ranges), sum(1 for r in rows if r["k"] != "lab"))
+    return line(table(rows, genomes, ranges), sum(1 for r in rows if r["k"] in ("race", "final", "invade")))

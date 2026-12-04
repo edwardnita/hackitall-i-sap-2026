@@ -10,10 +10,11 @@ import time
 from .analysis import sid, ratio
 from .cases import FIXED, FLAGS, HIDDEN, MAP_AXES, LAYOUTS, FAMILIES, case
 from .design import digest,wire
-from .genome import OPTIONS,RANGES
+from .genome import BLOCKS,CENTER,OPTIONS,RANGES
+from .conditions import valid_rule
 from .match import METRICS,decode_scores
 from .plans import FORMAT, CENTER_SPEC
-from .pressure import PARAMS
+from .pressure import PARAMS,PROFILES
 
 ROTATE = 3_900_000
 PLAN_LIMIT = 12_000_000
@@ -48,7 +49,9 @@ def folders(roots,in_dir):
 def valid_spec(s):
     if set(s)=={"fixed"}:
         return s["fixed"] in FIXED
-    if not set(s)<={"genes","fine"} or "genes" not in s:
+    if not set(s)<={"genes","fine","rules"} or "genes" not in s:
+        return False
+    if len(s.get("rules",[]))>1 or not all(valid_rule(r,OPTIONS) for r in s.get("rules",[])):
         return False
     if not all(k in OPTIONS and v in OPTIONS[k] for k,v in s["genes"].items()):
         return False
@@ -63,8 +66,12 @@ def valid_spec(s):
 
 def valid_case(c):
     settings=c["settings"]
-    if set(c)-{"seed","map_seed","teams","family","params","shape","settings","mark","seat","field",
-              "index","cell","layout","rivals","refine","pressure_seed","auction_grid","profile"}:
+    if set(c)-{"seed","roster_seed","map_seed","teams","family","params","shape","settings","mark","seat","field",
+              "absent","index","cell","layout","rivals","refine","pressure_seed","auction_grid","profile"}:
+        return False
+    if type(c.get("absent",0))!=int or c.get("absent",0) not in (0,1,2):
+        return False
+    if c.get("profile") not in (None,*PROFILES):
         return False
     if "pressure_seed" in c and (type(c["pressure_seed"]) not in (str,int) or len(str(c["pressure_seed"]))>128):
         return False
@@ -83,10 +90,12 @@ def valid_case(c):
         return False
     if set(settings)!=set((*HIDDEN,*FLAGS,"auctionRoundDurationSeconds","auctionStrategy","playingTicks")):
         return False
-    if not (settings["playingTicks"] in (50,300,400,500,600,1800) and settings["auctionStrategy"] in ("SEQUENTIAL","ZONE_PARALLEL")
-            and settings["auctionRoundDurationSeconds"] in (3,4,5)):
+    if not (settings["playingTicks"] in (50,300,400,500,600,700,1800) and settings["auctionStrategy"] in ("SEQUENTIAL","ZONE_PARALLEL")
+            and settings["auctionRoundDurationSeconds"] in (3,5,10)):
         return False
     if not all(type(settings[k]) is bool for k in FLAGS):
+        return False
+    if c["mark"]=="known" and any(settings[k] for k in FLAGS):
         return False
     for k,(lo,hi) in HIDDEN.items():
         if type(settings[k]) not in (int,float) or not lo<=settings[k]<=hi:
@@ -106,7 +115,7 @@ def valid_case(c):
     if c["field"] in ("invasion","population"):
         if not 1<=len(c["rivals"])<=19 or not all(valid_spec(s) for s in c["rivals"]):
             return False
-    return all(type(c[k])==int and 0<=c[k]<2**63 for k in ("map_seed","index","seed"))
+    return all(type(c[k])==int and 0<=c[k]<2**63 for k in ("map_seed","index","seed","roster_seed"))
 
 def valid_plan(p):
     if p.get("format")!=FORMAT:
@@ -160,6 +169,7 @@ class Pool:
         self.conflicts=set()
         self.replicas=0
         self.extra_cases={}
+        self._done=defaultdict(set)
         self._indexes={}
         self._resolved={}
         self.origins=defaultdict(set)
@@ -168,33 +178,37 @@ class Pool:
         self._discovery={}
         self.plans[BOOT["id"]]=BOOT
 
-    def discover(self,dirs,*,check_format=False):
+    def discover(self, dirs, *, check_format=False, seconds=None):
+        deadline = time.monotonic()+seconds if seconds is not None else float("inf")
         for d in dirs:
             folder=d/"plan"
             if folder.is_symlink() or not folder.is_dir():
                 continue
-            for path in folder.glob("stage-*.json"):
+            # Keep our position even in a mirror containing many broken files.
+            # Exhausting the iterator rescans on the next batch for new plans.
+            iterator=self._discovery.setdefault(folder,folder.glob("stage-*.json"))
+            for path in iterator:
                 m=PLAN_NAME.fullmatch(path.name)
-                if not m:
-                    continue
-                try:
-                    stat=path.stat()
-                    signature=(stat.st_size,stat.st_mtime_ns)
-                    if self.plan_files.get(path)==signature:
-                        continue
-                    p=bounded_json(path,PLAN_LIMIT)
-                    if not isinstance(p,dict):
-                        continue
-                    if check_format and type(p.get("format")) is int and p["format"]!=FORMAT:
-                        raise NewFormat()
-                    if valid_plan(p) and (p["stage"],p["ext"])==(int(m[1]),int(m[2] or 0)):
-                        self.plans[p["id"]]=p
-                        self.origins[p["id"]].add(d.resolve())
-                        for pending_path in self.pending.pop(p["id"],()):
-                            self.files.pop(pending_path,None)
-                    self.plan_files[path]=signature
-                except (ValueError,TypeError,KeyError,OSError,RecursionError,AttributeError,OverflowError):
-                    continue
+                if m:
+                    try:
+                        stat=path.stat()
+                        signature=(stat.st_size,stat.st_mtime_ns)
+                        if self.plan_files.get(path)!=signature:
+                            p=bounded_json(path,PLAN_LIMIT)
+                            if isinstance(p,dict):
+                                if check_format and type(p.get("format")) is int and p["format"]!=FORMAT:
+                                    raise NewFormat()
+                                if valid_plan(p) and (p["stage"],p["ext"])==(int(m[1]),int(m[2] or 0)):
+                                    self.plans[p["id"]]=p
+                                    self.origins[p["id"]].add(d.resolve())
+                                    for pending_path in self.pending.pop(p["id"],()):
+                                        self.files.pop(pending_path,None)
+                            self.plan_files[path]=signature
+                    except (ValueError,TypeError,KeyError,OSError,RecursionError,AttributeError,OverflowError):
+                        pass
+                if time.monotonic()>=deadline:
+                    return
+            self._discovery.pop(folder,None)
 
     def scan(self,dirs,*,seconds=2):
         end=time.monotonic()+seconds
@@ -206,7 +220,11 @@ class Pool:
                     identity=status.get("machine")
             except (OSError,ValueError,TypeError):
                 pass
-            for path in sorted(d.glob("rows-????????.jsonl")):
+            # glob streams the directory. Resume where the scan yielded, so a
+            # damaged mirror cannot permanently starve later result shards.
+            key=("rows",d)
+            iterator=self._discovery.setdefault(key,d.glob("rows-????????.jsonl"))
+            for path in iterator:
                 if time.monotonic()>end:
                     return False
                 try:
@@ -252,12 +270,15 @@ class Pool:
                     self.files[path]=(token,offset)
                 except OSError:
                     continue
+            self._discovery.pop(key,None)
         return True
 
     def accept(self,row):
         plan,u,machine,si,ci,packed,m=row
         p=self.plans.get(plan)
         if not p or not isinstance(machine,str) or not 1<=len(machine)<=128:
+            return
+        if type(si)!=int or type(ci)!=int:
             return
         if type(u)==int:
             if not 0<=u<len(p["units"]) or p["units"][u][:2]!=[si,ci]:
@@ -280,7 +301,10 @@ class Pool:
         if not (isinstance(packed,str) and len(packed)<=405 and type(m)==list and len(m) in ((len(METRICS),len(METRICS)+7) if auction else (len(METRICS),))
                 and all(type(v)==int and -1<=v<=10**12 for v in m)):
             return
-        scores=decode_scores(packed)
+        try:
+            scores=decode_scores(packed)
+        except (ValueError,TypeError,OverflowError):
+            return
         if len(scores)!=(0 if auction else c["teams"]):
             return
         old=self.rows[plan,u]
@@ -288,6 +312,7 @@ class Pool:
             return
         disputed=any(value[3:]!=row[3:] for value in old.values())
         old[machine]=row
+        previous_bad=set(self.bad) if disputed or (plan,u) in self.conflicts else self.bad
         if disputed or (plan,u) in self.conflicts:
             self.conflicts.add((plan,u))
             # A later leader replay can clear the helper which agreed with it.
@@ -300,6 +325,16 @@ class Pool:
                 else:
                     truth=copies[leader][3:]
                     self.bad.update(m for m,r in copies.items() if m!=leader and r[3:]!=truth)
+        if previous_bad!=self.bad:
+            self._done.clear()
+            for k in self.rows:
+                if type(k[1])==int and self.winner(k):
+                    self._done[k[0]].add(k[1])
+        elif type(u)==int:
+            if self.winner((plan,u)):
+                self._done[plan].add(u)
+            else:
+                self._done[plan].discard(u)
 
     def winner(self,k):
         copies=self.rows[k]
@@ -309,7 +344,7 @@ class Pool:
         return next((copies[m] for m in sorted(copies) if m not in self.bad),None)
 
     def done(self,p):
-        return {u for u in range(len(p["units"])) if (p["id"],u) in self.rows and self.winner((p["id"],u))}
+        return self._done[p["id"]]
 
     def resolved(self,allowed=None):
         out=[]
@@ -334,11 +369,19 @@ class Pool:
             out.append(dict(plan=pid,unit=u,machine=machine,stage=p["stage"],kind=p["kind"],case=c,spec=spec,s=ids[si],
                             cid=cids[ci] if ci>=0 else digest(c)[:16],scores=scores,ratio=ratio(scores) if scores else 0,
                             m=m,auction=not scores,extra=ci<0))
+            if p["stage"]==2 and scores and "genes" in spec:
+                anchor=p["context"]["base"]["genes"]
+                diff={axis for axis,v in (CENTER|spec["genes"]).items() if v!=anchor.get(axis,CENTER[axis])}
+                if spec.get("fine"):
+                    diff.add("first_cap")
+                out[-1]["blocks"]=[block for block,axes in BLOCKS.items() if diff<=axes.keys()]
             self._resolved[k]=(r,out[-1])
-        return out
+        return sorted(out,key=lambda r:(r["plan"],type(r["unit"]) is str,r["unit"]))
 
 def extra_case(token,index,p):
-    return case(token,index//len(p["specs"]),("mixed","blind","weak","pressure")[(index//len(p["specs"]))%4])
+    panel=index//len(p["specs"])
+    fields=("pressure","mixed","pressure","blind","pressure","weak","pressure","hostile") if p["stage"]==4 else ("mixed","blind","weak","pressure")
+    return case(token,panel,fields[panel%len(fields)])
 
 # The initial survivor is part of the interchange format. A helper can play
 # reproducible extra cases before the first leader plan is copied.

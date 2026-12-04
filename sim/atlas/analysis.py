@@ -26,11 +26,23 @@ def interval(samples):
         return float("inf")
     return max(.015,1.96*stdev(samples)/math.sqrt(len(samples)))
 
-def series(samples):
+def series_field(c):
+    # The same economic rival occupies a seat across a three-map competition.
+    field=c.get("field")
+    if field in ("population","invasion"):
+        return field,tuple(sid(s) for s in c["rivals"])
+    if field=="pressure":
+        # Scripts are randomly sampled inside a cell. These competitions
+        # describe a pressure regime rather than a fixed rival roster.
+        return field,tuple(c["cell"]),c["layout"],c.get("profile"),c.get("absent",0)
+    return field,c.get("roster_seed"),c.get("absent",0)
+
+
+def series(samples, *, normalized=False):
     """Stable anonymous seat across three distinct maps. Never mix team counts."""
     by_size = defaultdict(dict)
     for r in samples:
-        by_size[len(r["scores"])].setdefault(r["case"]["map_seed"],r)
+        by_size[len(r["scores"]),series_field(r["case"])].setdefault(r["case"]["map_seed"],r)
     ranks = []
     for group in by_size.values():
         rows = sorted(group.values(),key=lambda r:seed("competition",r["case"]["map_seed"]))
@@ -40,10 +52,13 @@ def series(samples):
         for i in range(len(rows)):
             triple = [rows[(i+j)%len(rows)]["scores"] for j in range(3)]
             result = [(any(v<0 for v in seat),-sum(map(worth,seat))) for seat in zip(*triple)]
-            ranks.append(1+sum(s<result[0] for s in result[1:]))
+            beaten_by=sum(s<result[0] for s in result[1:])
+            ranks.append(beaten_by/max(1,len(result)-1) if normalized else 1+beaten_by)
     return ranks
 
 def metrics(rows):
+    if rows and "cid" in rows[0]:
+        rows=list({r["cid"]:r for r in rows}.values())
     ratios = sorted(r["ratio"] for r in rows)
     ranks = series(rows)
     return dict(n=len(rows),dnq=sum(r["scores"][0]<0 for r in rows),mean=mean(ratios),
@@ -124,15 +139,17 @@ def surviving(rows):
 
 def features(m,c):
     return [1.,m[9],m[10]/500,m[11]/1000,m[12]/10000,(c["settings"]["startingBalance"]-m[8])/100000,
-            m[4]/10,m[10]/500*(c["settings"]["startingBalance"]-m[8])/100000]
+            m[4]/10,m[10]/500*(c["settings"]["startingBalance"]-m[8])/100000,
+            m[18]/max(1,m[12]),m[19]/25]
 
 def fit_value(rows):
+    rows=list({(r["s"],r["cid"]):r for r in rows}.values())
     train,test = [],[]
     for r in rows:
         c = r["case"]
         sample = features(r["m"],c),worth(r["scores"][0])/1e6
         (test if c["map_seed"]%5==0 else train).append(sample)
-    n = 8
+    n = 10
     if len(train)<n or not test:
         return None
     normal = [[sum(x[i]*x[j] for x,_ in train)+(.1 if i==j else 0) for j in range(n)]
@@ -149,9 +166,147 @@ def fit_value(rows):
     avg = mean(y for _,y in test)
     total = sum((y-avg)**2 for _,y in test)
     return dict(beta=beta,train=len(train),test=len(test),mae=mean(map(abs,errors))*1e6,
+                train_maps=len({r["case"]["map_seed"] for r in rows if r["case"]["map_seed"]%5}),
+                test_maps=len({r["case"]["map_seed"] for r in rows if r["case"]["map_seed"]%5==0}),
                 r2=1-sum(e*e for e in errors)/total if total else None)
 
 def predict(model,m,c):
     if not model:
         return None
     return sum(a*b for a,b in zip(model["beta"],features(m,c)))*1e6
+
+def conditional_trials(rows):
+    observed={(r["cid"],r["s"]):r for r in rows if r["stage"]==5 and not r["extra"]}
+    samples=defaultdict(list)
+    for (cid,key),r in observed.items():
+        spec=r["spec"]
+        if not spec.get("rules"):
+            continue
+        rule=spec["rules"][0]
+        base={k:v for k,v in spec.items() if k!="rules"}
+        alternate=base|{"genes":base["genes"]|{rule["key"]:rule["option"]}}
+        alternate["genes"]={k:v for k,v in alternate["genes"].items() if v!=CENTER[k]}
+        controls=[observed.get((cid,sid(s))) for s in (base,alternate)]
+        if not all(controls):
+            continue
+        if r["case"]["mark"]!="known":
+            continue
+        def quality(v):
+            return v["ratio"] if v["scores"][0]>=0 else -1
+        samples[key].append((r,*(quality(r)-quality(b) for b in controls)))
+    result=[]
+    for k,records in sorted(samples.items()):
+        r=records[0][0]
+        left=[x[1] for x in records]
+        right=[x[2] for x in records]
+        result.append((k,r["spec"]["rules"][0],len(left),mean(left),mean(right),
+                       mean(left)>interval(left) and mean(right)>interval(right)))
+    return result
+
+
+def choose(rows):
+    rows=[r for r in rows if not r["case"]["settings"]["publicStoreVisibility"]]
+    failures={r["s"] for r in rows if r["scores"][0]<0 or worth(r["scores"][0])==0}
+    support={region(r) for r in rows if r["case"]["field"]!="pressure" and r["case"]["mark"]=="known"}
+    eligible=[r for r in rows if r["stage"]==4] or rows
+    groups=defaultdict(lambda:defaultdict(dict))
+    guard_groups=defaultdict(lambda:defaultdict(dict))
+    control_regions={r["cid"]:region(r) for r in rows if r["spec"]=={"genes":{}} and r["case"]["field"]=="pressure"}
+    for r in eligible:
+        c=r["case"]
+        if c["field"]=="pressure":
+            # Conditioning each challenger on its OWN purchases selects on
+            # the outcome. Anchor a comparison to the centre on the same case.
+            cell=control_regions.get(r["cid"])
+            if cell not in support:
+                continue
+            field="pressure "+str(cell)
+        else:
+            field=c["field"]
+        target=groups if c["mark"]=="known" else guard_groups
+        target[field][r["s"]][r["cid"]]=r["ratio"]
+    by=defaultdict(list)
+    for cohort,is_guard in ((groups,False),(guard_groups,True)):
+        for field,items in cohort.items():
+            for s,data in items.items():
+                regret=0
+                paired=False
+                for other,control in items.items():
+                    if other==s:
+                        continue
+                    shared=data.keys() & control.keys()
+                    if not shared:
+                        continue
+                    paired=True
+                    diff=[control[k]-data[k] for k in shared]
+                    regret=max(regret,mean(diff))
+                    # An alternate's clear half-point advantage across at least
+                    # three varied maps constitutes a measured guard collapse.
+                    if is_guard and mean(diff)-interval(diff)>.5:
+                        failures.add(s)
+                if paired and not is_guard:
+                    by[s].append((field,regret,mean(data.values())))
+    # Admit comparable field support before applying the contest ordering.
+    clean=[s for s in by if s not in failures]
+    coverage=max((len(by[s]) for s in clean),default=0)
+    order=sorted(by,key=lambda s:(s in failures,len(by[s])<coverage,max(v[1] for v in by[s]),-mean(v[2] for v in by[s]),s))
+    marks=defaultdict(set)
+    maps=defaultdict(set)
+    for r in rows:
+        marks[r["s"]].add(r["case"]["mark"])
+        if r["case"]["mark"]=="known":
+            maps[r["s"]].add(r["case"]["map_seed"])
+    best=next((s for s in order if s in clean and len(maps[s])>=3 and len(marks[s])==2
+               and len(by[s])==coverage),None)
+    return best,order,by,failures
+
+def contest_regret(rows, failures):
+    """Compare three-map ranks only for a pair that faced identical cases."""
+    groups=defaultdict(lambda:defaultdict(dict))
+    guard_seen={r["s"] for r in rows if r["case"]["mark"]=="varied"
+                and not r["case"]["settings"]["publicStoreVisibility"]}
+    population=[r for r in rows if r["stage"]==4]
+    support={region(r) for r in population if r["case"]["field"]!="pressure" and r["case"]["mark"]=="known"}
+    controls={r["cid"]:region(r) for r in population if r["spec"]=={"genes":{}}}
+    for r in population:
+        c=r["case"]
+        if c["mark"]!="known":
+            continue
+        if c["field"]=="pressure":
+            cell=controls.get(r["cid"])
+            if cell not in support:
+                continue
+            field="pressure "+str(cell)
+        else:
+            field=c["field"]
+        groups[field][r["s"]][r["cid"]]=r
+    outcomes=defaultdict(dict)
+    for field,items in groups.items():
+        names=sorted(items)
+        for i,k in enumerate(names):
+            left=items[k]
+            for other in names[i+1:]:
+                right=items[other]
+                shared=sorted(left.keys() & right.keys())
+                if len(shared)<3:
+                    continue
+                a=series([left[c] for c in shared],normalized=True)
+                b=series([right[c] for c in shared],normalized=True)
+                if not a:
+                    continue
+                difference=mean(a)-mean(b)
+                for strategy,delta,values in ((k,difference,a),(other,-difference,b)):
+                    record=outcomes[strategy].setdefault(field,[0,0,[]])
+                    record[0]=max(record[0],delta)
+                    record[1]=max(record[1],len(values))
+                    record[2].append(mean(values))
+    candidates=[k for k,fields in outcomes.items() if k not in failures and k in guard_seen
+                and {"mixed","blind","weak"}<=fields.keys()]
+    if not candidates:
+        return None,outcomes
+    max_fields=max(len(outcomes[k]) for k in candidates)
+    comparable=[k for k in candidates if len(outcomes[k])==max_fields]
+    return min(comparable,key=lambda k:(max(x[0] for x in outcomes[k].values()),
+                                        mean(mean(x[2]) for x in outcomes[k].values()),k)),outcomes
+
+

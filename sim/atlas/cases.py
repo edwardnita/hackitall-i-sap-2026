@@ -24,7 +24,26 @@ FIXED = {name: {"policy":name} for name in sorted(REGISTRY) if name not in ("gen
 for entry in ATTACKERS:
     if isinstance(entry, dict):
         FIXED[entry["policy"]+"@manifest"] = entry
-REGISTRY.update(gene=GeneBot, pressure=PressureBot)
+# The other atlas may load a machine-local champion. Only immutable policies
+# belong in distributed plans.
+FIXED.pop("ours_atlas2", None)
+
+
+class Disconnected:
+    compact_trade = compact_auction = event_only = True
+    tick_zero = False
+
+    def reset(self, view):
+        pass
+
+    def on_auction(self, view):
+        return None
+
+    def on_tick(self, view):
+        return ()
+
+
+REGISTRY.update(gene=GeneBot, pressure=PressureBot, disconnected=Disconnected)
 MAP_AXES = dict(outposts_per_team=(1.1,3.8), people_per_team=(130,720), outposts_per_zone=(2,10),
                 two_zone_share=(0,.88), population_spread=(0,.88), supplier_count=(1,14),
                 capacity_multiplier=(.25,3), base_price=(9,48), supplier_price_spread=(0,.86),
@@ -49,17 +68,19 @@ def case(key, i, field="pressure", *, sunday=False):
         return draw((key,label),index,*bounds,integer=label in INTEGERS)
     robust = not sunday and stratum((key,"shape"),i,12)==0
     teams = pick("teams",(8,12,20)) if robust else 20
-    ticks = pick("robust_ticks",(50,300,1800)) if robust else pick("ticks",(400,600,500,500,500,500,500,500))
+    ticks = pick("robust_ticks",(50,300,1800)) if robust else pick("ticks",(300,400,600,700,500,500,500,500))
     mode = pick("mode",("SEQUENTIAL","ZONE_PARALLEL")) if robust else "SEQUENTIAL"
     varied = stratum((key,"hidden"),i,4)==0
     settings = {k:DEFAULTS[k] for k in (*HIDDEN,*FLAGS)}
-    settings.update(playingTicks=ticks,auctionStrategy=mode,auctionRoundDurationSeconds=pick("lot",(3,4,5)),
+    settings.update(playingTicks=ticks,auctionStrategy=mode,auctionRoundDurationSeconds=pick("lot",(3,5,10,10)),
                     demandPerCustomer=pick("demand",(1.5,1.66)),maxContractDurationFraction=pick("fraction",(.1,.5)))
     if varied:
         for k,r in HIDDEN.items():
             settings[k] = numeric(k,r,i//4)
-        for k in FLAGS:
-            settings[k] = pick(k,(False,True),i//4)
+        if stratum((key,"visibility experiment"),i//4,10)==0:
+            # At least one flag in a diagnostic field. Known fields stay dark.
+            mask=1+stratum((key,"visibility mask"),i//40,2**len(FLAGS)-1)
+            settings.update({k:bool(mask & (1<<j)) for j,k in enumerate(FLAGS)})
     if i%2:
         family = "sampled"
         params = {k:numeric(k,r,i//2) for k,r in MAP_AXES.items()}
@@ -69,11 +90,15 @@ def case(key, i, field="pressure", *, sunday=False):
         family = pick("family",tuple(sorted(FAMILIES)),i//2)
         params = {}
     if not robust or not params:
-        params["outposts_per_team"] = 1.9 if not robust else pick("outposts",(1.25,2.,3.))
+        params["outposts_per_team"] = (1.9 if stratum((key,"short auction"),i,8)==0 else 2.) if not robust else pick("outposts",(1.25,2.,3.))
     cell = stratum((key,"pressure cell"),i,64)
-    return dict(seed=seed(key,i,"play")%2**32,map_seed=seed(key,i,"map")%2**32,teams=teams,
+    # Three consecutive maps within a twelve-case background panel share the
+    # same rival roster. Map, simulation order and private decisions still vary.
+    roster_seed=seed(key,field,"roster",i//12)%2**32
+    return dict(pressure_seed=seed(key,"pressure design"),roster_seed=roster_seed,seed=seed(key,i,"play")%2**32,map_seed=seed(key,i,"map")%2**32,teams=teams,
                 family=family,params=params,shape="robustness" if robust else "sunday",
                 settings=settings,mark="varied" if varied else "known",seat=pick("seat",("first","seeded","last")),
+                absent=pick("disconnected",(0,0,0,0,1,2),i//12) if field not in ("invasion","population") else 0,
                 field=field,index=i,cell=[cell//16,cell//4%4,cell%4],layout=pick("layout",LAYOUTS))
 
 
@@ -87,7 +112,7 @@ def cached_map(family, map_seed, teams, params):
 def entry(spec, game_seed, seat):
     if "fixed" in spec:
         return FIXED[spec["fixed"]]
-    return dict(policy="gene",params=dict(genes=spec.get("genes",{}),fine=spec.get("fine",{}),
+    return dict(policy="gene",params=dict(genes=spec.get("genes",{}),fine=spec.get("fine",{}),rules=spec.get("rules",[]),
                                           seed=stable_seed("private decisions",game_seed,seat)))
 
 
@@ -95,15 +120,21 @@ def field_for_case(c, strategy):
     n, game_seed = c["teams"],c["seed"]
     x = entry(strategy,game_seed,1)
     if c["field"] in ("weak","mixed","blind","hostile","mirror"):
-        return field_for(c,x,["ours","rival_best","blind_opus","ours_v2"],ATTACKERS,MIXED)
+        field = field_for(c|{"seed":c["roster_seed"]},x,["ours","rival_best","blind_opus","ours_v2"],ATTACKERS,MIXED)
+        return disconnect(c,field)
     rivals = []
     for seat in range(2,n+1):
         if c["field"]=="pressure":
-            p = parameters(c.get("pressure_seed",game_seed),c["index"],c["cell"],c["layout"],seat-2,n-1,c.get("refine"))
+            p = parameters(c.get("pressure_seed",game_seed),c["index"],c["cell"],c["layout"],seat-2,n-1,c.get("refine"),c.get("profile"))
             if "auction_grid" in c:
-                p.update(cash=c["auction_grid"]/100,basis="cash")
+                p.update(cash=c["auction_grid"]/100,basis="cash",grid_cap=True)
             rivals.append(dict(policy="pressure",params=dict(params=p)))
         else:
             specs = c["rivals"]
             rivals.append(entry(specs[(seat-2)%len(specs)],game_seed,seat))
-    return [(s,v["policy"],v.get("params",{})) for s,v in enumerate([x,*rivals],1)]
+    return disconnect(c,[(s,v["policy"],v.get("params",{})) for s,v in enumerate([x,*rivals],1)])
+
+
+def disconnect(c,field):
+    seats=sorted(range(2,c["teams"]+1),key=lambda s:seed(c["roster_seed"],s,"absent"))[:c.get("absent",0)]
+    return [(s,"disconnected",{}) if s in seats else (s,name,p) for s,name,p in field]

@@ -4,6 +4,7 @@ from ..policies.common import Model, order, quote, rounded
 from .design import draw, seed, stratum
 
 LEVELS = ("low","medium","high","extreme")
+PROFILES = ("independent","sustained","squeeze","merchant")
 PARAMS = {
     "cash": (.015,1.,False), "multiple": (.001,1.,True), "capacity": (.001,1.,True),
     "premium": (0.,1.5,False), "price": (.01,1.,False), "demand": (.05,12.,True),
@@ -15,8 +16,10 @@ CATEGORIES = dict(lots=("early","best","late","hot","random"), bid=("high","step
                   shelf=("full","intermittent"), cancel=(False,True))
 
 
-def parameters(key, index, cell, layout, seat, count, refine=None):
+def parameters(key, index, cell, layout, seat, count, refine=None, profile=None):
     a,d,z = cell
+    if layout=="uniform":
+        seat=0
     salt = (key,index,0 if layout=="uniform" else seat)
     values = {}
     for k,(lo,hi,log) in PARAMS.items():
@@ -27,10 +30,6 @@ def parameters(key, index, cell, layout, seat, count, refine=None):
         if k=="price":
             level = 3-level
         band,steps = level,4
-        if refine and k==refine[0]:
-            parent,depth = refine[1],refine[2] if len(refine)>2 else 4
-            if level==4*parent//depth:
-                band,steps = parent*2+index%2,2*depth
         values[k] = draw((key,k),seed(*salt),lo,hi,steps=steps,band=band,log=log)
     for k,options in CATEGORIES.items():
         values[k] = options[stratum((key,k),index if layout=="uniform" else index+seat,len(options))]
@@ -44,6 +43,47 @@ def parameters(key, index, cell, layout, seat, count, refine=None):
     values["shock"] = seed(*salt,"shock")%1000
     values["shield"] = z==0 and index%3==1
     values["drain"] = z==3 and index%3==0
+    # High spending can coexist with full shelves only if rivals can finance
+    # their next deliveries. Stratify capital-efficient fields alongside the
+    # independently jittered interventions above.
+    profile=profile or PROFILES[stratum((key,"funding"),index,len(PROFILES))]
+    values["profile"]=profile
+    if profile!="independent":
+        salt_i=seed(*salt,"funded")
+        values.update(wanted=2, basis="cash", lots="early",bid="high",
+                      cash=draw((key,"funded cap"),salt_i,0,1,steps=4,band=a),
+                      drills="spread",when="open",shelf="full",cancel=True,focus=values["focus"],
+                      premium=draw((key,"premium"),salt_i,0,.14),
+                      free_share=1,hold=(0,.45,.95,2.5)[d]/max(1,count),demand=12,
+                      price=(.92,.74,.53,.27)[z],movement="fixed",
+                      shield=z==0,drain=False)
+        if profile=="squeeze":
+            # A small price ladder funds long reservations while the remaining
+            # houses can sell below cost. Extreme drill-only cases front-load cash.
+            values["hold"] *= 1.8
+            values["price"] = (.85,.72,.56,.42)[z] if seat%4 else values["price"]
+            if d==3 and a==0:
+                values.update(cash=.001,premium=0)
+        if profile=="merchant":
+            # A brief synchronized shield makes a high mean quote compatible
+            # with a well-funded drill book. Other ticks sell profitable volume.
+            values.update(hold=(.08,.38,.80,1.8)[d]/max(1,count),premium=0,
+                          price=(.65,.78,.57,.30)[z],shield=False,drills="spread")
+        if layout=="mixed":
+            values["hold"] *= (.3,1.,1.7)[seat%3]
+        if layout=="concentrated":
+            values["drills"]="busy"
+    if refine:
+        axis,parent,steps=refine
+        low,high,geometric=PARAMS[axis]
+        v=draw((key,axis,"refinement"),seed(*salt),low,high,log=geometric,
+               band=parent*2+index%2,steps=steps*2)
+        values[axis]=v
+        if axis=="capacity":
+            values["hold"]=v
+        if axis=="term_share":
+            values["use_term"]=True
+    values["capacity"]=values["hold"]
     return values
 
 
@@ -87,7 +127,10 @@ class PressureBot(Model):
             return 0
         if p["lots"]=="best" and self.h<.65 and self.value(s)[0]<self.cash*2:
             return 0
-        return self.cash*p["cash"] if p["basis"]=="cash" else self.value(s)[0]*p["multiple"]
+        if p["basis"]=="cash":
+            wallet=self.au["startingBalance"] if p.get("grid_cap") else self.cash
+            return wallet*p["cash"]
+        return self.value(s)[0]*p["multiple"]
 
     def proposal(self,s,rid,high,cap,ask,remaining,opening):
         mode = self.p["bid"]
@@ -125,7 +168,13 @@ class PressureBot(Model):
             sid,stock = s["storeId"],s["usedShelfSpace"]
             # The reference-to-cost interval plus the sub-cost part is scale independent.
             price = self.cost*.05 + (self.R-self.cost*.05)*p["price"]
-            if p.get("shield") and (stock==0 or p["shelf"]=="intermittent"):
+            funded=p.get("profile","independent")!="independent"
+            incoming=sum(c["quantityPerTick"] for c in live if c["storeId"]==sid and c["status"]=="ACTIVE")
+            if funded and p["price"]>=.7 and stock+incoming==0:
+                price=1000000
+            if p.get("shield") and (not (stock+incoming) or p["shelf"]=="intermittent"):
+                price=1000000
+            if p["profile"]=="merchant" and (tick%47==0 and p["price"]==.65):
                 price=1000000
             if p["drain"]:
                 price = 1
@@ -161,10 +210,16 @@ class PressureBot(Model):
                     or (p["shelf"]=="intermittent" and tick%40>=18)):
                 continue
             duration = max(2,min(self.limit,rounded(self.limit*p["term_share"])))
+            if funded and not p.get("use_term"):
+                # A three-tick line can start on a small post-auction wallet. Later
+                # receipts finance capacity for longer, higher-volume contracts.
+                duration=max(2,min(self.limit,3+cash//max(1,4*self.cost*sum(self.shelf.values())//self.M),24))
             if p["shelf"]=="intermittent":
                 duration=max(2,min(duration,19-tick%40))
             demand = sum(self.population[z]/max(1,len(self.members[z])) for z in self.zones[s["storeName"]])*self.demand
             target = min(self.capacity*p["hold"]/len(stores),demand*p["demand"])
+            if funded and not cash:
+                continue
             need = max(0,ceil(target)-active.get(sid,0))
             if not need:
                 continue
@@ -183,6 +238,15 @@ class PressureBot(Model):
                     continue
                 offer = max(drill["pricePerUnit"],rounded(drill["pricePerUnit"]*(1+p["premium"])))
                 q = min(need, cash//(duration*offer), ceil(spare*p["free_share"]))
+                if funded and tick and stock<s["shelfCapacity"]//2:
+                    # Cover a full-service profitable quote before hoarding the residual.
+                    # Never require a new line to fit as a single large reservation.
+                    first=max(1,q//3)
+                    if q>2 and p["profile"]=="squeeze":
+                        actions.append(order(sid,drill["id"],first,duration,offer))
+                        cash-=first*duration*offer
+                        need-=first
+                        q-=first
                 if q>0:
                     actions.append(order(sid,drill["id"],q,duration,offer))
                     cash -= q*duration*offer

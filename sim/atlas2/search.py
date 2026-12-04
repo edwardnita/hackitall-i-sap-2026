@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FORMAT = 1
 ROTATE = 3_500_000
 MIN_FREE = 5 * 1024 ** 3
+GAMES = ("race", "final", "invade")
 FIXED = ["ours_v2", "edge_portfolio", "edge_selective_twin_ladder", "edge_refinance_portfolio",
          "blind_astra", "blind_opus", "blind_sol", "rival_best"]
 SCALES = {
@@ -243,7 +244,7 @@ def centred(rows):
 # ----------------------------------------------------------------------------------- runner --
 class Runner:
     def __init__(self, data_dir, workers, case_seed, machine, hours=None, matches=None, start_method="spawn",
-                 status_log=None, quiet=False):
+                 status_log=None, quiet=False, stop_after=None):
         self.dir = Path(data_dir)
         self.full_dir = self.dir.with_name(self.dir.name + "-full")
         self.workers = workers
@@ -270,6 +271,7 @@ class Runner:
         self.elapsed0 = state["elapsed"]
         self.hours = hours
         self.match_budget = matches
+        self.stop_after = stop_after  # hours this invocation may run; the plan still spans --hours
         # A run's planned length: what was used before plus what this invocation may use.
         self.total = (self.elapsed0 + hours * 3600) if hours is not None else None
         self.rows = Rows(self.dir / "rows", machine)
@@ -297,7 +299,10 @@ class Runner:
         return self.elapsed() / max(1., self.total)
 
     def out_of_budget(self):
-        return self.used() >= 1.
+        return self.used() >= 1. or self.session_over()
+
+    def session_over(self):
+        return self.stop_after is not None and time.time() - self.session_start >= self.stop_after * 3600
 
     # --- pool ---------------------------------------------------------------------------------
     def open_pool(self):
@@ -325,15 +330,28 @@ class Runner:
         self.open_pool()
         pending = set()
         queue = list(todo)
+        pending_units = {}
         while queue or pending:
             while queue and len(pending) < self.workers * 2 and not self.out_of_budget():
                 unit = queue.pop(0)
-                pending.add(self.pool.submit(play_unit, unit))
+                future = self.pool.submit(play_unit, unit)
+                pending.add(future)
+                pending_units[future] = unit
             if not pending:
                 break
             finished, pending = wait(pending, return_when=FIRST_COMPLETED)
             for future in finished:
-                compact, full = future.result()
+                unit = pending_units.pop(future)
+                try:
+                    compact, full = future.result()
+                except (ValueError, KeyError, IndexError, TypeError, AttributeError, ZeroDivisionError,
+                        RuntimeError, AssertionError) as err:
+                    # A crash in one match must not stop the night: record it (reported), go on.
+                    from .match import strategy_id
+                    compact = dict(u=unit["id"], k="err", s=strategy_id(unit["strategy"]), c=unit["case"]["id"],
+                                   f=unit["case"]["field"], kn=int(unit["case"]["known"]),
+                                   e=f"{type(err).__name__}: {err}"[:200])
+                    full = compact
                 compact["m"] = self.machine
                 self.rows.append(compact)
                 if self.full_on:
@@ -343,8 +361,8 @@ class Runner:
                         self.full.append(full | {"m": self.machine})
                 self.done[compact["u"]] = compact
                 self.played_now += 1
-                self.recent.append((time.time(), 1 if compact["k"] != "lab" else .15))
-                if time.time() - self.last_status > 20:
+                self.recent.append((time.time(), 1 if compact["k"] in GAMES else .15))
+                if time.time() - self.last_status > 60:
                     self.write_status()
             if self.match_budget is not None and self.out_of_budget():
                 queue.clear()
@@ -372,7 +390,8 @@ class Runner:
     def write_status(self):
         self.last_status = time.time()
         self.save_state()
-        status = dict(machine=self.machine, workers=self.workers, matches=sum(1 for r in self.done.values() if r["k"] != "lab"),
+        status = dict(machine=self.machine, workers=self.workers, matches=sum(1 for r in self.done.values() if r["k"] in GAMES),
+                      errors=sum(1 for r in self.done.values() if r["k"] == "err"),
                       auction_only=sum(1 for r in self.done.values() if r["k"] == "lab"),
                       matches_per_second=round(self.speed(), 3),
                       updated=time.strftime("%Y-%m-%dT%H:%M:%S%z"), phase=self.phase,
@@ -540,7 +559,7 @@ class Runner:
             return False
         fine = []
         for which in ("cap1", "cap2"):
-            got = [self.done[u["id"]] for u in coarse if u["lab"][0] == which]
+            got = [self.done[u["id"]] for u in coarse if u["lab"][0] == which and self.done[u["id"]]["k"] == "lab"]
             got.sort(key=lambda r: r["lab"][1])
             for a, b in zip(got, got[1:]):
                 if (a["o"], round(a["cu"]), a["sp"] > 0) != (b["o"], round(b["cu"]), b["sp"] > 0):
@@ -629,7 +648,7 @@ class Runner:
                     break
                 if k % 3 == 0:
                     lab += 1
-            self.phase = "finished" if self.out_of_budget() else "stopped"
+            self.phase = "finished" if self.used() >= 1. else "paused" if self.session_over() else "stopped"
         finally:
             self.write_status()
             self.close()

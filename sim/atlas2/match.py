@@ -23,8 +23,20 @@ GENE = "atlas2_gene"
 PRESSURE = "atlas2_pressure"
 
 
+class Absent(REGISTRY["idle"]):
+    """A team that never connected: no bid, no order, no price."""
+    style = "absent"
+
+    def bid(self, a, remaining, opening):
+        return None
+
+    def on_tick(self, v):
+        return ()
+
+
 def register():
     REGISTRY.setdefault(GENE, GeneBot)
+    REGISTRY.setdefault("atlas2_absent", Absent)
     if PRESSURE not in REGISTRY:
         from .pressure import PressureBot
         REGISTRY[PRESSURE] = PressureBot
@@ -113,6 +125,7 @@ class Meter:
         population = sum(p for p, _, _, _ in e.markets) or 1
         self.supply_ratio = total_cap / (population * e.cfg["demandPerCustomer"])
         self.cap_total = total_cap
+        self.sr = total_cap / (population * 1.5)  # what a player computes (map_observables)
         self.free0 = None
         self.free_sum = self.free_n = 0
         self.price_sum = self.price_n = 0
@@ -181,6 +194,7 @@ def play_unit(unit):
     team = meter.team
     compact = dict(u=unit["id"], k=unit["kind"], s=sid, c=case["id"], f=case["field"], kn=int(case["known"]))
     compact["fa"] = case["map"]["family"]
+    compact["ls"] = case["settings"]["auctionRoundDurationSeconds"]
     if case.get("cell"):
         a, d, o = case["cell"]
         compact["cl"] = a * 16 + d * 4 + o
@@ -201,7 +215,7 @@ def play_unit(unit):
     ratio = min(2., worth / best["net_worth"]) if best["net_worth"] > 0 else (2. if worth > 0 else 1.)
     compact.update(nw=worth, br=best["net_worth"], rk=me["rank"], o=me["outposts_won"], sp=me["auction_spend"],
                    r=round(ratio, 4), cu=round(meter.site_customers, 1), sh=meter.site_shelf,
-                   cash=e.cfg["startingBalance"] - me["auction_spend"], p=meter.pressure())
+                   cash=e.cfg["startingBalance"] - me["auction_spend"], p=meter.pressure(), sr=round(meter.sr, 3))
     full = dict(compact, case=case_summary(case), strategy=unit["strategy"], pressure_keys=PRESSURE_KEYS,
                 supply_ratio=round(meter.supply_ratio, 4), teams=rows)
     return compact, full

@@ -59,7 +59,7 @@ def game_map(filename):
     return data, freeze(dict(outline=outline, stores=stores, zones=zones))
 
 
-def auction(e, bots, geometry, seed, history=None, *, shared_snapshots=False):
+def auction(e, bots, geometry, seed, history=None, *, shared_snapshots=False, timeline=None):
     """Call on changed SSE snapshots and deterministic local deadline/cooldown timers."""
     cursor = [[0, 0] for _ in bots]
     builtins = [getattr(b, "compact_auction", type(b) in BUILTIN_TYPES) for b in bots]
@@ -82,6 +82,8 @@ def auction(e, bots, geometry, seed, history=None, *, shared_snapshots=False):
         rid += len(batch)
         for i, s in zip(rids, batch):
             e.open_round(i, s, start + duration)
+            if timeline is not None:
+                timeline.append([start,"open",i,s])
         # Ownership, cash and topology do not change between opens and settlement.
         market = [dict(me=dict(teamName=e.names[t], displayName=e.names[t], balance=e.balance[t])) for t in range(len(bots))]
         stores = freeze([dict(name=s["name"], id=s["id"], owner=e.owner_name(i)) for i, s in enumerate(e.stores)])
@@ -118,12 +120,17 @@ def auction(e, bots, geometry, seed, history=None, *, shared_snapshots=False):
                         callback = getattr(b, "on_bid_result", None)
                         if callback:
                             callback(a["roundId"], amount, status)
+                        if timeline is not None and status==200:
+                            timeline.append([e.now,"bid",a["roundId"],t,amount])
                         changed |= status == 200
         e.now = start + math.ceil(duration / poll) * poll
         if history is not None:
             history.append([dict(round=rid, store=e.rounds[rid][0], bids=list(e.bids[rid]))
                             for rid in rids])
-        e.close_batch()
+        closed=e.close_batch()
+        if timeline is not None:
+            for event in closed:
+                timeline.append([e.now,"close",event["roundId"],event["winOutcome"]])
         price_awards(e, bots, batch, cursor)
 
 
@@ -305,7 +312,7 @@ def time_decisions(bot):
     return timings
 
 
-def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=True, trace=False, map_data=None, meter=None, auction_only=False, shared_snapshots=False):
+def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=True, horizon_prior=None, trace=False, map_data=None, meter=None, auction_only=False, shared_snapshots=False):
     rng = random.Random(stable_seed("seating", seed if roster_seed is None else roster_seed))
     field = list(field)
     rng.shuffle(field)
@@ -317,15 +324,16 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
         model = isinstance(factory, type) and issubclass(factory, Model)
         args = {"seed": stable_seed("private decisions", seed, seat)} if model else {}
         parameters = inspect.signature(factory).parameters
+        horizon = settings["playingTicks"] if horizon_prior is None else horizon_prior
         if announced:
             if model or "ticks" in parameters:
-                args["ticks"] = settings["playingTicks"]
+                args["ticks"] = horizon
             elif "playing_ticks" in parameters:
-                args["playing_ticks"] = settings["playingTicks"]
+                args["playing_ticks"] = horizon
         if uses_ours_adapter(policy):
             tuning = dict(params.get("params", params))
             if announced:
-                tuning["playing_ticks"] = settings["playingTicks"]
+                tuning["playing_ticks"] = horizon
             args["params"] = tuning
             bots.append(factory(**args))
         else:
@@ -337,11 +345,13 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
     e = Engine(gm, settings, names, seed)
     e.map_geometry = geometry
     auctions = [] if trace or meter is not None else None
-    auction(e, bots, geometry, seed, auctions, shared_snapshots=shared_snapshots)
+    timeline=[] if auction_only and meter is not None else None
+    auction(e, bots, geometry, seed, auctions, shared_snapshots=shared_snapshots,timeline=timeline)
     auction_spend = [e.cfg["startingBalance"] - b for b in e.balance]
     e.start_play()
     if meter is not None:
         meter.start(e, names.index("House 01"), auctions)
+        meter.timeline=timeline
     if auction_only:
         return []
     pinned = set()
@@ -371,20 +381,22 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
                     inbox["contractError"] = body
             observers[t] = receive
     history = []
-    active = [t for t in e.order if e.owned[t] or full_view[t]]
+    active = [t for t in e.order if e.owned[t] or full_view[t] or (meter is not None and t==meter.team)]
     while True:
         feed.sync(e)
         if e.phase == "FINISHED":
             break
         for t in active:
+            if meter is not None and t==meter.team:
+                meter.arrival_id = e.next_contract
+                if not e.owned[t] and not full_view[t]:
+                    continue
             if not e.tick and not getattr(bots[t], "tick_zero", False):
                 continue
             v = view(e, t, None, feed.cursor, detached=not shared_snapshots) if full_view[t] else feed.team[t]
             if receipts[t]:
                 v = ChainMap(receipts[t].copy(), v)
                 receipts[t].clear()
-            if meter is not None and t == meter.team:
-                meter.arrival_id = e.next_contract
             actions = bots[t].on_tick(v)
             if actions:
                 apply_actions(e, t, actions, observers[t])

@@ -50,7 +50,7 @@ def proposals(rows,mode):
                 continue
             if r["cid"] not in params_cache:
                 params_cache[r["cid"]]=parameters(c.get("pressure_seed",c["seed"]),c["index"],c["cell"],
-                                                  c["layout"],0,c["teams"]-1,c.get("refine"))
+                                                  c["layout"],0,c["teams"]-1,c.get("refine"),c.get("profile"))
             params=params_cache[r["cid"]]
             for k,(lo,hi,lg) in PARAMS.items():
                 refine=c.get("refine")
@@ -67,8 +67,8 @@ def proposals(rows,mode):
                     continue
                 if k in ("premium","undercut","price_premium") and g.get("offer" if k=="premium" else "price")!=("premium" if k!="undercut" else k):
                     continue
-                steps=spec.get("fine",{}).get("band_"+k,[0,3])[1]
-                i=band_of(v,*RANGES[k],steps,k in ("cover","reserve"))
+                steps=spec.get("fine",{}).get("band_"+k,[0,4 if k in ("premium","undercut","price_premium") else 3])[1]
+                i=band_of(v,*RANGES[k],steps,k in ("cover","reserve","volume"))
                 # Hold the decision context fixed while comparing levels of k.
                 arm=tuple(sorted((key,val) for key,val in g.items() if key!=k))
                 samples[k,steps][i][arm][r["cid"]]=r["ratio"]

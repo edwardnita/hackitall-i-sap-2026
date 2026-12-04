@@ -3,13 +3,13 @@ from collections import Counter, defaultdict
 from itertools import product
 from math import log, sqrt
 from statistics import mean
-from .analysis import (fit_value, guard, interval, metrics, predict, rank_candidates,
-                       region, sid, stratum_key, surviving, worth)
-from .cases import FLAGS,HIDDEN,MAP_AXES,ROOT,FIXED,cached_map
+from .analysis import (choose, contest_regret, conditional_trials, fit_value, guard, interval, metrics, predict, rank_candidates,
+                       region, series, sid, stratum_key, surviving, worth)
+from .cases import FLAGS,HIDDEN,MAP_AXES,ROOT,FIXED,FAMILIES,cached_map
 from .design import wire
 from .genome import BLOCKS,OPTIONS,RANGES,CENTER
 from .match import METRICS
-from .pressure import PARAMS,CATEGORIES,parameters
+from .pressure import PARAMS,CATEGORIES,PROFILES,parameters
 from .storage import Pool,folders
 
 def table(lines,heading,cols,data):
@@ -47,12 +47,16 @@ def case_coverage(rows):
             if pred(c):
                 v[fn(c)]+=counts[k]
         return v
-    for k in ("family","shape","teams","mark","field","seat","layout"):
-        v=values(lambda c:c[k],lambda c:k!="layout" or c["field"]=="pressure")
-        yield k,", ".join(map(str,sorted(v,key=str))),len(v),tally(v)
-    for k in ("playingTicks","auctionStrategy","auctionRoundDurationSeconds",*FLAGS):
-        v=values(lambda c:c["settings"][k])
-        yield k,", ".join(map(str,sorted(v,key=str))),len(v),tally(v)
+    categories=dict(family=(*sorted(FAMILIES),"sampled"), shape=("sunday","robustness"),teams=(8,12,20),
+                    absent=(0,1,2), mark=("known","varied"),seat=("first","seeded","last"),
+                    field=("mixed","blind","weak","hostile","invasion","population","pressure"),
+                    layout=("uniform","mixed","concentrated"))
+    settings=dict(playingTicks=(50,300,400,500,600,700,1800),auctionStrategy=("SEQUENTIAL","ZONE_PARALLEL"),
+                  auctionRoundDurationSeconds=(3,5,10),**{k:(False,True) for k in FLAGS})
+    for k,options in (categories|settings).items():
+        v=values(lambda c:c["settings"][k] if k in settings else c[k],
+                 lambda c:k!="layout" or c["field"]=="pressure")
+        yield k,", ".join(map(str,options)),len(options)," / ".join(str(v[n]) for n in options)
     for k,(lo,hi) in HIDDEN.items():
         v=values(lambda c:c["settings"][k],lambda c:c["mark"]=="varied")
         normals=values(lambda c:c["settings"][k],lambda c:c["mark"]=="known")
@@ -73,7 +77,7 @@ def case_coverage(rows):
             continue
         visited=defaultdict(set)
         for seat in range(c["teams"]-1):
-            p=parameters(c.get("pressure_seed",c["seed"]),c["index"],c["cell"],c["layout"],seat,c["teams"]-1,c.get("refine"))
+            p=parameters(c.get("pressure_seed",c["seed"]),c["index"],c["cell"],c["layout"],seat,c["teams"]-1,c.get("refine"),c.get("profile"))
             if "auction_grid" in c:
                 p["cash"]=c["auction_grid"]/100
                 p["basis"]="cash"
@@ -81,7 +85,7 @@ def case_coverage(rows):
                 v=p[k]
                 t=log(max(lo,v)/lo)/log(hi/lo) if lg else (v-lo)/(hi-lo)
                 visited[k].add(min(3,max(0,int(4*t))))
-            for k in (*CATEGORIES,"basis","wanted"):
+            for k in (*CATEGORIES,"basis","wanted","profile"):
                 visited[k].add(str(p[k]))
         if c.get("refine"):
             levels[c["refine"][0]].add(str(c["refine"][1]))
@@ -90,7 +94,7 @@ def case_coverage(rows):
                 p_bins[k][tag]+=counts[cid]
     for k,(lo,hi,lg) in PARAMS.items():
         yield "pressure "+k,f"{lo}–{hi} "+("geometric" if lg else "linear"),"4"+(" + halves of "+",".join(sorted(levels[k])) if levels[k] else ""),"/".join(str(p_bins[k][n]) for n in range(4))
-    for k,options in dict(CATEGORIES,basis=("cash","value"),wanted=(0,1,2)).items():
+    for k,options in dict(CATEGORIES,basis=("cash","value"),wanted=(0,1,2),profile=PROFILES).items():
         yield "pressure "+k,", ".join(map(str,options)),len(options),tally(p_bins[k])
 
 def intervention_rules(rows):
@@ -171,46 +175,6 @@ def population(rows):
         shares={x:v/total for x,v in step.items()}
     return values,mixes,sorted(shares.items(),key=lambda a:-a[1]),len(complete)
 
-def choose(rows):
-    failures={r["s"] for r in rows if r["scores"][0]<0 or worth(r["scores"][0])==0}
-    support={region(r) for r in rows if r["case"]["field"]!="pressure" and r["case"]["mark"]=="known"}
-    eligible=[r for r in rows if r["stage"]==4 and not r["extra"]] or rows
-    groups=defaultdict(lambda:defaultdict(dict))
-    guard_groups=defaultdict(lambda:defaultdict(dict))
-    for r in eligible:
-        c=r["case"]
-        if c["field"]=="pressure" and region(r) not in support:
-            continue
-        target=groups if c["mark"]=="known" else guard_groups
-        target[stratum_key(r)][r["s"]][r["cid"]]=r["ratio"]
-    by=defaultdict(list)
-    for cohort,is_guard in ((groups,False),(guard_groups,True)):
-        for field,items in cohort.items():
-            for s,data in items.items():
-                regret=0
-                paired=False
-                for other,control in items.items():
-                    if other==s:
-                        continue
-                    shared=data.keys() & control.keys()
-                    if not shared:
-                        continue
-                    paired=True
-                    diff=[control[k]-data[k] for k in shared]
-                    regret=max(regret,mean(diff))
-                    # An alternate's clear half-point advantage across at least
-                    # three varied maps constitutes a measured guard collapse.
-                    if is_guard and mean(diff)-interval(diff)>.5:
-                        failures.add(s)
-                if paired and not is_guard:
-                    by[s].append((field,regret,mean(data.values())))
-    # Admit comparable field support before applying the contest ordering.
-    clean=[s for s in by if s not in failures]
-    coverage=max((len(by[s]) for s in clean),default=0)
-    order=sorted(by,key=lambda s:(s in failures,len(by[s])<coverage,max(v[1] for v in by[s]),-mean(v[2] for v in by[s]),s))
-    best=next((s for s in order if s in clean),None)
-    return best,order,by,failures
-
 def write_report(dirs,in_dir,destination=None):
     pool=Pool()
     sources=folders(dirs,in_dir)
@@ -219,14 +183,23 @@ def write_report(dirs,in_dir,destination=None):
     all_rows=pool.resolved()
     rows=[r for r in all_rows if not r["auction"]]
     auction=[r for r in all_rows if r["auction"]]
-    chosen,ranking,regrets,failures=choose(rows)
+    ratio_leader,ranking,regrets,failures=choose(rows)
+    chosen,contests=contest_regret(rows,failures)
+    rules=conditional_trials(rows)
+    if chosen:
+        strategies={r["s"]:r["spec"] for r in rows}
+        verified=[(min(a,b),k) for k,rule,n,a,b,promote in rules if promote and k not in failures
+                  and sid({axis:v for axis,v in strategies[k].items() if axis!="rules"})==chosen]
+        if verified:
+            chosen=max(verified)[1]
     machines=Counter(r["machine"] for r in all_rows)
     dup=sum(len(v)-1 for v in pool.rows.values())
     lines=["# Strategy atlas tables","",f"{len(rows):,} full matches and {len(auction):,} auction-only matches. "
            f"{sum(r['extra'] for r in all_rows):,} extras. {dup:,} duplicate submissions. "
            f"{len(pool.conflicts)} disagreements. Quarantined machines: {', '.join(sorted(pool.bad)) or 'none'}.",
-           "",f"Provisional known-case choice: **{chosen or 'no eligible strategy'}**. "
+           "",f"Three-round choice: **{chosen or 'insufficient comparable competitions'}**. Paired ratio leader: **{ratio_leader or 'insufficient evidence'}**. "
            "Coverage, paired regret and competition sample sizes below determine how much weight to give it."]
+    lines.extend(["",f"The shared request bucket refused {sum(r['m'][17] for r in all_rows):,} focal-team operations across these units."])
     table(lines,"Pooled contributions",("Machine","Distinct units credited"),sorted(machines.items()))
     if pool.conflicts:
         table(lines,"Conflicting submissions",("Plan","Unit","Machines"),
@@ -243,6 +216,28 @@ def write_report(dirs,in_dir,destination=None):
     opts=surviving(rows)
     table(lines,"Surviving screen options",("Block","Switch","Options retained"),
           [(b,k,", ".join(opts[k])) for b,keys in BLOCKS.items() for k in keys])
+    from .plans import screens
+    from math import prod
+    taxa=[]
+    for p in sorted(for_stage.get(1,[]),key=lambda p:p["ext"])[:1]:
+        expected=len(screens(p["key"]))
+        encountered={r["s"] for r in rows if r["stage"]==1}
+        taxa.append(("A","single and within-block pair genomes",len(encountered),expected))
+    for p in sorted(for_stage.get(2,[]),key=lambda p:p["ext"])[:1]:
+        for block,axes in BLOCKS.items():
+            total=prod(len(p["context"]["options"].get(k,OPTIONS[k])) for k in axes)
+            base=p["context"]["base"]["genes"]
+            seen={tuple(r["spec"]["genes"].get(k,CENTER[k]) for k in axes) for r in rows
+                  if r["kind"]=="factorial" and "genes" in r["spec"] and
+                  all(r["spec"]["genes"].get(k,CENTER[k])==base.get(k,CENTER[k]) for k in OPTIONS if k not in axes)}
+            taxa.append(("B",block+" factorial",len(seen),total))
+    for p in sorted(for_stage.get(3,[]),key=lambda p:p["ext"])[:1]:
+        taxa.append(("C","crossed settings",len({r["s"] for r in rows if r["stage"]==3}),prod(map(len,p["context"]["blocks"].values()))))
+    for p in sorted(for_stage.get(4,[]),key=lambda p:p["ext"])[:1]:
+        n=len(set(FIXED)|{sid(s) for s in p["context"]["finalists"]})
+        pairs={(r["s"],sid(r["case"]["rivals"][0])) for r in rows if r["case"]["field"]=="invasion"}
+        taxa.append(("D","ordered pairs incl. fixed controls",len(pairs),n*n))
+    table(lines,"Design breadth",("Stage","Design","Distinct observed","Full design size"),taxa)
     table(lines,"Case and pressure coverage",("Dimension","Range or categories","Steps","Matches per step"),
           case_coverage(all_rows))
     lines+=["","Numeric case bins run from low to high. Mixed fields can count in several parameter bins. "
@@ -261,15 +256,17 @@ def write_report(dirs,in_dir,destination=None):
             if m==mark:
                 buckets[axis,value].append((s,metrics(records)))
         for (axis,value),strategies in sorted(buckets.items()):
-            for s,x in sorted(strategies,key=lambda a:(a[1]["dnq"]>0,-a[1]["mean"],a[0]))[:10]:
+            for s,x in sorted(strategies,key=lambda a:(a[1]["dnq"]>0,-a[1]["mean"],a[0])):
                 data.append((axis,value,s,x["n"],pct(x["dnq"]/x["n"]),x["triples"],decimal(x["rank"],2),
                              pct(x["top3"]),pct(x["top7"]),decimal(x["mean"]),decimal(x["p10"])))
         table(lines,mark.capitalize()+" settings",("Split","Value","Strategy","Rounds","DNQ","Triples","Rank","Top 3","Top 7","Mean / best","P10 / best"),data)
     lines+=["","Three-round competitions sum net worth by anonymous seat and classify any missed outpost below every clean team. "
-            "Overlapping triples use distinct maps of the same team count. A dash means fewer than three maps. Ratios are capped at two."]
+            "Triples keep team count and rival roster fixed. Pressure triples share a target cell and layout. Overlapping triples are dependent. A dash means fewer than three comparable maps. Ratios are capped at two."]
     table(lines,"Worst-field regret",("Strategy","Known field types","Worst paired regret","Mean field ratio","Any DNQ or ruin"),
           [(s,len(regrets[s]),decimal(max(v[1] for v in regrets[s])),decimal(mean(v[2] for v in regrets[s])),s in failures)
            for s in ranking])
+    table(lines,"Three-round worst-field regret",("Strategy","Known field","Largest paired rank loss / (teams − 1)","Largest paired triple count","DNQ, ruin or varied collapse"),
+          [(k,field,decimal(x[0]),x[1],k in failures) for k,fields in sorted(contests.items()) for field,x in sorted(fields.items())])
     regions=defaultdict(lambda:defaultdict(list))
     for r in rows:
         if r["case"]["field"]=="pressure":
@@ -291,10 +288,10 @@ def write_report(dirs,in_dir,destination=None):
     model=fit_value(rows)
     lines+=["","## Auction value model",""]
     if model:
-        lines+=[f"Ridge fit on {model['train']} rounds. Held-out map seeds: {model['test']} rounds, mean absolute error "
+        lines+=[f"Ridge fit on {model['train']} rounds across {model['train_maps']} maps. On {model['test']} rounds across {model['test_maps']} held-out maps, mean absolute error "
                 f"{model['mae']:,.0f} credits, R² {decimal(model['r2'])}.",
                 "", "Weights in millions of credits for intercept, sites, customers/500, shelf/1000, capacity/10000, cash/100000, "
-                "neighbours/10 and customers × cash: "+", ".join(decimal(v) for v in model["beta"])+"."]
+                "neighbours/10, customers × cash, cheapest-drill capacity share and cheapest list/25: "+", ".join(decimal(v) for v in model["beta"])+"."]
     else:
         lines+=["Insufficient independent training and evaluation maps."]
     candidates=defaultdict(list)
@@ -304,6 +301,7 @@ def write_report(dirs,in_dir,destination=None):
     table(lines,"Auction cap trials",("Strategy","First cap/cash","Second cap/cash","Value cutoff","Deadline guard (ms)","Paired predicted hindsight loss"),
           [(s,sp["fine"].get("first_cap"),sp["fine"].get("second_cap"),sp["fine"].get("site_quantile"),sp["fine"].get("bid_guard_ms"),
             round(mean(losses))) for s,sp,losses in auction_losses(candidates,specs)])
+    best_prediction={cid:max(x for x,_ in contenders) for cid,contenders in candidates.items()}
     cap_samples=defaultdict(list)
     for r in auction:
         if len(r["m"])==len(METRICS)+7:
@@ -312,7 +310,7 @@ def write_report(dirs,in_dir,destination=None):
             contenders=candidates.get(r["cid"],[])
             if not contenders:
                 continue
-            best=max(v for v,_ in contenders)
+            best=best_prediction[r["cid"]]
             value=predict(model,r["m"],r["case"])
             key=(left,seekers,prior,cash,people,owned)
             f=r["spec"].get("fine",{})
@@ -330,7 +328,10 @@ def write_report(dirs,in_dir,destination=None):
           sensitivity(rows))
     table(lines,"Calibrating the pressure fields",("Resident strategy","Uniform-resident matches","Measured cells","Reached by pressure fields"),
           calibration(rows))
-    table(lines,"Observable switch rules",("Condition","Switch","Option","Pairs","Mean ratio gain","95% half-width"),intervention_rules(rows))
+    table(lines,"Observable switch rules",("Rule strategy","If observed during play","Use option","Known triplets","Gain vs base","Gain vs always on","Both gains exceed noise"),
+          [(k,f"{rule['when']} ≥ {rule['threshold']}",f"{rule['key']} = {rule['option']}",n,decimal(a),decimal(b),passed)
+           for k,rule,n,a,b,passed in rules])
+    table(lines,"Paired constant-option contrasts",("Condition","Switch","Option","Pairs","Mean ratio gain","95% half-width"),intervention_rules(rows))
     table(lines,"Strategy lookup",("ID","Fixed policy or non-default genes"),[(s,wire(specs[s])) for s in sorted(specs)])
     path=destination or ROOT/"docs/reviews/atlas-tables.md"
     path.write_text("\n".join(lines)+"\n",encoding="utf-8")
@@ -350,10 +351,30 @@ def auction_losses(cases,specs):
 
 def sensitivity(rows):
     groups=defaultdict(lambda:defaultdict(dict))
+    observed={}
     for r in rows:
         c=r["case"]
         if r["stage"] not in (3,4,5):
             continue
+        if r["cid"] not in observed:
+            gm=cached_map(c["family"],c["map_seed"],c["teams"],wire(c["params"]))[0]
+            zones=gm["zones"]
+            n=len(gm["stores"])
+            pop=sum(z["population"] for z in zones)
+            prices=[d["pricePerUnit"] for d in gm["suppliers"]]
+            observed[r["cid"]]={
+                "total outposts":n,
+                "outposts in multiple zones":sum(len(z["stores"]) for z in zones)-n,
+                "shelf per customer":sum(s["shelfCapacity"] for s in gm["stores"])/pop,
+                "drill capacity / demand":r["m"][12]/(pop*c["settings"]["demandPerCustomer"]),
+                "highest / lowest list price":max(prices)/min(prices)}
+        for name,value in observed[r["cid"]].items():
+            edges={"total outposts":(38,40,41),"outposts in multiple zones":(4,12,24),
+                   "shelf per customer":(1,2,4),"drill capacity / demand":(.5,1,2),
+                   "highest / lowest list price":(1.25,1.75,3)}[name]
+            lower=max((n for n in edges if n<=value),default=0)
+            upper=next((str(n) for n in edges if n>value),"∞")
+            groups[f"measured map {name} ({c['mark']})",f"[{lower}, {upper})"][r["s"]][r["cid"]]=r["ratio"]
         if c["mark"]=="varied":
             for k,(lo,hi) in HIDDEN.items():
                 cut=(lo+hi)/2

@@ -10,7 +10,10 @@ import json
 from ..mapgen import FAMILIES, Settings
 
 KNOWN_SHARE = .75
-TICKS = [(500, .8), (400, .1), (600, .1)]
+# Mentors, 4 Dec: "probably around 500 ticks, do not rely on it"; lots "probably 10 s"; exactly 40 outposts.
+TICKS = [(500, .5), (300, .125), (400, .125), (600, .125), (700, .125)]
+LOT_SECONDS = [(10, .5), (3, .25), (5, .25)]
+NO_SHOW = .25  # share of fields with one or two rivals that never connect (never bid)
 FIELD_TYPES = [("mixed", .22), ("blind", .14), ("weak", .1), ("mirror", .14), ("hostile", .1), ("pressure", .3)]
 BLIND = ["blind_astra", "blind_sol", "blind_opus"]
 STRONG = ["ours_v2", "edge_portfolio", "edge_selective_twin_ladder", "rival_best"]
@@ -166,8 +169,8 @@ def map_spec(d, robustness):
             shelf_scale=round(base.shelf_scale * d.log(.6, 1.6), 4),
         )
     teams = d.choice([8, 12]) if robustness else 20
-    if not robustness:
-        params["outposts_per_team"] = 38 / 20
+    if not robustness:  # Sunday: exactly 40 outposts (one case in eight at 38)
+        params["outposts_per_team"] = 38 / 20 if d.u() < 1 / 8 else 40 / 20
     return dict(family=family, seed=d.int(1, 10 ** 6), teams=teams, params=params)
 
 
@@ -183,9 +186,10 @@ def settings_spec(d, known):
                  fulfillmentRewardScale=round(d.uniform(.01, .04), 4),
                  stockoutPenaltyScale=round(d.uniform(.02, .1), 4),
                  fulfillmentTarget=round(d.uniform(.6, .95), 3))
-        for flag in VISIBILITY:
-            if d.u() < .3:
-                s[flag] = True
+        if d.u() < .1:  # rivals' prices and stock stay hidden on Sunday; flags on in a small part only
+            for flag in VISIBILITY:
+                if d.u() < .5:
+                    s[flag] = True
     return s
 
 
@@ -205,8 +209,8 @@ def make_case(case_seed, stream, index, *, field=None, cell=None, known=None, su
         ticks = d.weighted(TICKS)
         mode = "SEQUENTIAL"
         s["auctionMaxStoresPerTeam"] = 2
-    s.update(playingTicks=ticks, auctionStrategy=mode, auctionRoundDurationSeconds=d.choice([3, 4, 5]))
-    horizon = d.weighted([("announced", .5), ("told500", .3), ("inferred", .2)])
+    s.update(playingTicks=ticks, auctionStrategy=mode, auctionRoundDurationSeconds=d.weighted(LOT_SECONDS))
+    horizon = d.weighted([("announced", .25), ("told500", .35), ("inferred", .4)])
     pin = d.weighted([("seeded", .7), ("first", .15), ("last", .15)])
     composition = None
     if field == "pressure":
@@ -214,6 +218,9 @@ def make_case(case_seed, stream, index, *, field=None, cell=None, known=None, su
             cell = pressure_cell(stable(case_seed, stream) % 64 + index)
         composition = d.choice(["uniform", "mixed", "concentrated"])
     field_rivals = rivals(d, field, m["teams"], cell, composition)
+    if d.u() < NO_SHOW:
+        for i in d.sample(range(len(field_rivals)), d.int(1, 2)):
+            field_rivals[i] = ("atlas2_absent", {})
     case = dict(stream=stream, index=index, known=bool(known), slice="robustness" if robustness else "sunday",
                 field=field, cell=list(cell) if cell else None, composition=composition, map=m, settings=s,
                 horizon=horizon, pin=pin, rivals=field_rivals, seed=stable("atlas2-match", case_seed, stream, index))

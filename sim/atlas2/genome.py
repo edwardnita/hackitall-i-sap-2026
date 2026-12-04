@@ -188,7 +188,6 @@ class GeneBot(Ours):
             return bid
         high = lot["currentHighBid"]
         if timing == "snipe" and now + self.settings["bidCooldownMs"] + guard < deadline:
-            self.pending_units.pop(rid, None)
             return None
         # Twin discount: a contested site whose economic twin is still to be auctioned.
         if g["twin_discount"] > 0 and not self.urgent and len(rounds) == 1 and high:
@@ -201,7 +200,6 @@ class GeneBot(Ours):
         cap = g["cap1"] if self.owned_count == 0 else g["cap2"]
         amount = min(amount, int(cap))
         if amount <= high or amount < self.settings["minBid"]:
-            self.pending_units.pop(rid, None)
             return None
         return rid, amount
 

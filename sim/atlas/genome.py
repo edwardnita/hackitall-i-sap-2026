@@ -3,6 +3,7 @@ from collections import Counter
 from functools import lru_cache
 from math import ceil
 from .design import draw
+from .conditions import Readings,valid_rule,AUCTION_AXES
 from ..policies import REGISTRY, INITIAL_EDGES, FOLLOWUP_EDGES
 from ..policies.versions.ours_v2 import Ours, nearest, willing
 
@@ -11,7 +12,7 @@ BLOCKS = {
     "auction": dict(auction_model=ANCHORS, sites=("portfolio","one","two","cheap_second"),
                     value=("margin","share","population","none"), first_cap=("capital","low","medium","high"),
                     second_cap=("capital","low","medium","high"), lots=("selective","early","surplus","late"),
-                    bid=("counter","open_cap","steps","late","jump"), insurance=("normal","off","early"),
+                    bid=("counter","open_cap","steps","late","jump","clock"), insurance=("normal","off","early"),
                     capped_leader=("ignore","pass","project_parallel"), parallel=("reserve","live_only","fallback"),
                     second_cutoff=("ordinary","selective","strict")),
     "opening": dict(start=("zero","first","delayed"),prepay=("adaptive","low","medium","high"), term=("adaptive","short","first_delivery","middle","longest"),
@@ -19,12 +20,13 @@ BLOCKS = {
     "supply": dict(trade_model=ANCHORS, cover=("normal","low","medium","high"),
                    lines=("adaptive","long","overlap","rolling"), reserve=("all","low","medium","high"),
                    miss=("cancel","wait","expiry"), blocked=("alternative","wait","queue"),
+                   drill_read=("usage","public_links","queue_depth"),
                    volume=("demand","low","medium","high"), free_share=("available","low","medium","high"),
                    contract_split=("off","release","likely_release"), id_gap=("off","priority")),
     "retail": dict(price=("adaptive","midpoint","clear","average","undercut","premium"),
                    plateau=("off","on"), rating=("adaptive","none","first50","first100","fulfil"),
                    movement=("steady","slide","pulse","saw","end_dump"),
-                   empty_step=("off","harvest")),
+                   neighbor_read=("quotes","stocked","receipts"),empty_step=("off","harvest")),
     "end": dict(tail=("refund","ordinary","payback","sell_down"), horizon=("told","short","long","infer")),
 }
 EDGE_BLOCK = {
@@ -144,6 +146,8 @@ class Decisions:
                     or (g["lots"] in ("selective","surplus") and value < self.alternative))):
                 continue
             mode = g["bid"]
+            if mode=="clock":
+                mode="open_cap" if self.settings["roundDurationSeconds"]<=5 else "jump"
             if (mode == "open_cap" and not opening) or (mode == "late" and not late):
                 continue
             if mode in ("jump","counter") and not opening and not late and not urgent:
@@ -162,11 +166,15 @@ class Decisions:
         actual, target, shield = super()._retail(sid,pools,zones,available,cost,remaining,tick,prices)
         g,r = self.g,self.reservation
         rivals = [i for z in zones for i in self.peers[z] if self.owners[i] != self.name]
+        if g["neighbor_read"]=="stocked" and self.visible_stock is not None:
+            rivals=[i for i in rivals if self.visible_stock.get(i,0)>0]
+        if g["neighbor_read"]=="receipts" and self.paying is not None:
+            rivals=[i for i in rivals if i in self.paying]
         visible = [prices[i] for i in rivals if 0 < prices.get(i,0) < r]
         average = sum(visible)/len(visible) if visible else self.effective.get(sid,(r+cost)/2)
         method = g["price"]
-        if method != "adaptive" or g["rating"] != "adaptive":
-            target = {"adaptive":(r+cost)/2,"midpoint":(r+cost)/2,"clear":r*(1-available/max(1,sum(pools))),
+        if method != "adaptive" or g["rating"] != "adaptive" or (g["neighbor_read"]!="quotes" and visible):
+            target = {"adaptive":average if g["neighbor_read"]!="quotes" and visible else (r+cost)/2,"midpoint":(r+cost)/2,"clear":r*(1-available/max(1,sum(pools))),
                       "average":average,"undercut":average*(1-self.number["undercut"]),
                       "premium":(r+cost)/2*(1+self.number["price_premium"])}[method]
             if ((g["rating"]=="first50" and tick<50) or (g["rating"]=="first100" and tick<100)) and self.wallet > cost*sum(pools):
@@ -211,7 +219,7 @@ class Decisions:
             quantity=max(0,quantity-sum(c["quantityPerTick"] for c in contracts
                                         if c["storeId"]==sid and c["status"]=="QUEUED"
                                         and (g["miss"]=="wait" or tick<c["endTick"]-1)))
-        if not manual and all(g[k]==CENTER[k] for k in ("route","offer","blocked","tail","contract_split","id_gap","free_share")):
+        if not manual and all(g[k]==CENTER[k] for k in ("route","offer","blocked","tail","contract_split","id_gap","free_share","drill_read")):
             return super()._order(sid,quantity,target,tick,remaining,budget,free,contracts,actions)
         if remaining<2 or self.limit<2:
             return 0
@@ -222,10 +230,14 @@ class Decisions:
         duration = min(term,self.limit,remaining + int(g["tail"] in ("refund","sell_down") and remaining<term))
         spent = 0
         drills = self.drills[:1] if g["route"]=="single" or g["blocked"] in ("queue","wait") else self.drills
+        if g["drill_read"]=="public_links" and self.link_pressure:
+            drills=sorted(drills,key=lambda d:(self.link_pressure[d["id"]],d["pricePerUnit"],d["id"]))
+        elif g["drill_read"]=="queue_depth" and any("queuedQuantity" in d for d in drills):
+            drills=sorted(drills,key=lambda d:(d.get("queuedQuantity",0)>free[d["id"]],d["pricePerUnit"],d["id"]))
         for drill in drills:
             key,c = drill["id"],drill["pricePerUnit"]
             room = ceil(free[key]*self.number.get("free_share",1))
-            if g["blocked"]=="queue" or (g["contract_split"]!="off" and self.releases.get(key)==tick+1):
+            if g["blocked"]=="queue" or (g["contract_split"]!="off" and self.releases.get(key)==tick):
                 room = drill["capacityPerTick"]
             extra = {"risk":int(room<quantity or tick==0),"list":0,"plus_one":1,
                      "premium":max(1,nearest(c*self.number["premium"]))}[g["offer"]]
@@ -249,6 +261,23 @@ class Decisions:
         self.wallet = v["me"]["balance"]
         g,t = self.g,v["tick"]
         live = v["contracts"]["contracts"]
+        self.visible_stock=self.paying=None
+        if g["neighbor_read"]=="stocked":
+            details=[r for r in v["storeDetails"] if r["owner"]!=self.name and "inventory" in r]
+            if details:
+                self.visible_stock={r["id"]:sum(i["quantity"] for i in r["inventory"]) for r in details}
+        elif g["neighbor_read"]=="receipts" and (v.get("storeRevenueVisible") or v.get("storeRevenueSummaryVisible")):
+            self.paying=set()
+            for r in v["stores"]:
+                data=r.get("financials") or {}
+                revenue=data.get("totalRevenue")
+                if data.get("recentRevenue",0)>0 or (revenue is not None and revenue>self.last_revenue.get(r["id"],revenue)):
+                    self.paying.add(r["id"])
+                if revenue is not None:
+                    self.last_revenue[r["id"]]=revenue
+        self.link_pressure=Counter()
+        if g["drill_read"]=="public_links" and v.get("supplierAssociationsVisible"):
+            self.link_pressure.update(link["supplierId"] for link in v.get("supplierLinks",()) if link["teamName"]!=self.name)
         if g["id_gap"]=="priority":
             self.gap_in_frame = 0
             for c in sorted(live,key=lambda c:c["contractId"]):
@@ -337,7 +366,10 @@ def variant(edges):
 class GeneBot:
     tick_zero = True
 
-    def __init__(self,genes=None,ticks=500,seed=0,fine=None):
+    def __init__(self,genes=None,ticks=500,seed=0,fine=None,rules=None):
+        self.rules=rules or []
+        if len(self.rules)>1 or not all(valid_rule(r,OPTIONS) for r in self.rules):
+            raise ValueError("unknown conditional treatment")
         self.fine = fine or {}
         self.g = CENTER | (genes or {})
         if any(k not in OPTIONS or val not in OPTIONS[k] for k,val in self.g.items()):
@@ -363,26 +395,34 @@ class GeneBot:
         ours.empty,ours.releases,ours.wallet_before,ours.used_before,ours.last_debits = set(),{},{},{},[]
         ours.last_id = ours.gap = 0
         ours.inferred_orders = {}
+        ours.last_revenue = {}
         def component(model):
             if model=="ours":
                 return ours
             if model=="reference":
                 return REGISTRY[model]()
             return REGISTRY[model](ticks=horizon or 500,seed=self.seed)
+        rule_key=self.rules[0]["key"] if self.rules else None
         self.custom = ours
         self.native_auction = component(g["auction_model"])
         self.trade = self.native_auction if g["trade_model"]==g["auction_model"] else component(g["trade_model"])
         modified = lambda block,ignore: any(g[k]!=CENTER[k] for k in BLOCKS[block] if k!=ignore)
-        self.auction_override = g["auction_model"]!="ours" and (modified("auction","auction_model") or self.fine)
+        self.auction_override = g["auction_model"]!="ours" and (modified("auction","auction_model") or self.fine or rule_key in AUCTION_AXES)
         self.auction = ours if self.auction_override else self.native_auction
         self.open_override = modified("opening",None)
         self.order_override = modified("supply","trade_model") or g["tail"]!=CENTER["tail"]
         self.price_override = modified("retail",None) or g["tail"]=="sell_down"
-        self.hybrid = self.trade is not ours and (self.open_override or self.order_override or self.price_override)
+        self.hybrid = self.trade is not ours and (self.open_override or self.order_override or self.price_override or bool(self.rules))
         for bot in dict.fromkeys((self.native_auction,self.auction,self.trade,ours)):
             bot.reset(v)
+        ours._horizon(v,0)
         ours.zone_counts = Counter(z for zones in ours.members.values() for z in zones)
         ours.forecast = self.native_auction if self.auction_override else None
+        if self.rules:
+            r=self.rules[0]
+            self.readings=Readings(v,ours)
+            alternate=g|{r["key"]:r["option"]}
+            self.treatments=[(g,numbers),(alternate,numeric_decisions(alternate,self.fine,self.seed))]
         self.timers = getattr(self.auction,"timers",())
         self.event_only = getattr(self.auction,"event_only",False)
         self.shield_at_award = getattr(self.trade,"shield_at_award",False)
@@ -391,14 +431,30 @@ class GeneBot:
     def compact_auction(self):
         # The tournament asks before reset.
         g=self.g
-        return g["auction_model"]!="ours" and not self.fine and all(
+        return g["auction_model"]!="ours" and not self.fine and not self.rules and all(
             g[k]==CENTER[k] for k in BLOCKS["auction"] if k!="auction_model")
 
     @property
     def compact_trade(self):
-        return self.g["trade_model"]!="ours" and not self.hybrid
+        return self.g["trade_model"]!="ours" and not self.hybrid and not self.rules
+
+    def select_rule(self,v,auction):
+        r=self.rules[0]
+        if (r["key"] in AUCTION_AXES)!=auction:
+            return False
+        readings=self.readings.auction(v) if auction else self.readings.trading(v,self.custom)
+        active=readings.get(r["when"],float("-inf"))>=r["threshold"]
+        g,nums=self.treatments[active]
+        self.custom.g,self.custom.number=g,nums
+        if r["key"]=="cover":
+            self.custom.p["buffer_ticks"]=nums.get("cover",.65)
+        return active
 
     def on_auction(self,v):
+        if self.rules:
+            # Collect closing-price history even for rules used only after the auction.
+            self.readings.auction(v)
+            self.select_rule(v,True)
         if self.auction_override and hasattr(self.native_auction,"prepare"):
             self.native_auction.prepare(v,v.get("auctions") or [v["auction"]])
         return self.auction.on_auction(v)
@@ -425,12 +481,16 @@ class GeneBot:
             from collections import ChainMap
             v = ChainMap({"contractError":self.receipt},v)
             self.receipt = None
+        active=self.select_rule(v,False) if self.rules else False
         native=self.trade.on_tick(v) if v["tick"] or getattr(self.trade,"tick_zero",False) else ()
         if not self.hybrid:
             return native
         ordering=self.order_override or (self.open_override and not v["tick"])
+        key=self.rules[0]["key"] if active else None
+        ordering |= key in BLOCKS["supply"] or key in BLOCKS["end"] or (not v["tick"] and key in BLOCKS["opening"])
+        pricing=self.price_override or key in BLOCKS["retail"] or key=="tail"
         def custom_action(a):
-            return self.price_override if a["type"]=="price" else ordering
+            return pricing if a["type"]=="price" else ordering
         def combined():
             yield from self.selected_actions(native,lambda a:not custom_action(a))
             yield from self.selected_actions(self.custom.on_tick(v),custom_action)

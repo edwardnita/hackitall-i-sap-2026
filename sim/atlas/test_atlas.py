@@ -10,10 +10,10 @@ from ..engine import Engine
 from ..mapgen import generate,load_kit_default
 from ..run_match import view
 from .analysis import metrics,series,sid,surviving
-from .cases import case,field_for_case,FIXED
+from .cases import case,field_for_case,FIXED,FLAGS
 from .design import wire
 from .genome import GeneBot,OPTIONS
-from .match import simulate,encode_scores,decode_scores
+from .match import simulate,encode_scores,decode_scores,METRICS
 from .plans import CENTER_SPEC,make_plan,make_context,screens,factorial
 from .runner import ordered_units
 from .storage import Pool,Journal,ROTATE,NewFormat,atomic,filename,valid_plan
@@ -37,7 +37,25 @@ class AtlasTests(unittest.TestCase):
         for r in c:
             self.assertEqual(r,case("field",r["index"]))
             if r["shape"]=="sunday":
-                self.assertEqual((r["teams"],r["params"]["outposts_per_team"]),(20,1.9))
+                self.assertEqual(r["teams"],20)
+                self.assertIn(r["params"]["outposts_per_team"],(1.9,2.0))
+
+    def test_mentor_settings(self):
+        from collections import Counter
+        cases=[case("sunday",i,sunday=True) for i in range(400)]
+        self.assertEqual(Counter(c["params"]["outposts_per_team"] for c in cases),{2.:350,1.9:50})
+        self.assertEqual(Counter(c["settings"]["playingTicks"] for c in cases),
+                         {300:50,400:50,500:200,600:50,700:50})
+        self.assertEqual(Counter(c["settings"]["auctionRoundDurationSeconds"] for c in cases),{3:100,5:100,10:200})
+        visible=[c for c in cases if any(c["settings"][k] for k in FLAGS)]
+        self.assertEqual(len(visible),10)
+        self.assertTrue(all(c["mark"]=="varied" for c in visible))
+        c=next(c for c in cases if c["absent"]==2)
+        for field in ("weak","pressure"):
+            seats=field_for_case(c|{"field":field},CENTER_SPEC)
+            self.assertEqual(sum(name=="disconnected" for _,name,_ in seats),2)
+            self.assertEqual(seats[0][0],1)
+        self.assertEqual(case("sunday",0,"invasion")["absent"],0)
 
     def test_cross_platform_case(self):
         c=little_case(9)
@@ -56,6 +74,36 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(full["cash"],auction["cash"])
         self.assertEqual(full["auction"],auction["auction"])
         self.assertTrue(auction["events"])
+
+    def test_hidden_finish_and_auction_transcript(self):
+        c=little_case(11)
+        c["field"]="pressure"
+        alternate=c|{"settings":c["settings"]|{"playingTicks":700}}
+        a=simulate(CENTER_SPEC,c,True)[1]
+        b=simulate(CENTER_SPEC,alternate,True)[1]
+        self.assertEqual(a["timeline"],b["timeline"])
+        self.assertEqual(len(a["teams"]),c["teams"])
+        self.assertEqual(len(a["auction"]),sum(x[1]=="close" for x in a["timeline"]))
+        self.assertEqual(sum(r["balance"] for r in a["teams"])+sum(lot[2] for lot in a["auction"]),
+                         c["teams"]*c["settings"]["startingBalance"])
+
+    def test_spawn_upgrade_exit_and_partial_rows(self):
+        import subprocess
+        import sys
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            atomic(root/"incoming/leader/plan/stage-1.json",{"format":999})
+            rc=subprocess.run([sys.executable,"-m","sim.atlas","run","--helper","--hours",".001","--workers","1",
+                               "--data-dir",str(root/"helper"),"--in-dir",str(root/"incoming"),
+                               "--start-method","spawn"],env=os.environ|{"SPICE_NO_KIT":"1"},timeout=10)
+            self.assertEqual(rc.returncode,75)
+        pool=Pool()
+        p=self.plan()
+        pool.plans[p["id"]]=p
+        si,ci,_=p["units"][0]
+        for packed in ("","iz!","izzzz","x"):
+            pool.accept([p["id"],0,"mirror",si,ci,packed,[0]*len(METRICS)])
+        self.assertFalse(pool.done(p))
 
     def test_genome_options(self):
         for k,options in OPTIONS.items():
@@ -98,12 +146,12 @@ class AtlasTests(unittest.TestCase):
         pool.plans[p["id"]]=p
         s,c,_=p["units"][0]
         v=encode_scores([123]*p["cases"][c]["teams"])
-        r=[p["id"],0,"helper",s,c,v,[0]*17]
+        r=[p["id"],0,"helper",s,c,v,[0]*len(METRICS)]
         pool.accept(r)
         pool.accept(r[:2]+["leader"]+r[3:])
         self.assertEqual(len(pool.resolved()),1)
         self.assertEqual(pool.resolved()[0]["machine"],"leader")
-        pool.accept(r[:2]+["bad"]+r[3:-1]+[[1]*17])
+        pool.accept(r[:2]+["bad"]+r[3:-1]+[[1]*len(METRICS)])
         self.assertEqual(pool.bad,{"bad"})
         pool.accept(r[:1]+[9999]+r[2:])
         self.assertEqual(pool.done(p),{0})
@@ -114,7 +162,7 @@ class AtlasTests(unittest.TestCase):
             d=Path(tmp)
             atomic(d/"plan"/filename(p),p)
             s,c,_=p["units"][0]
-            r=[p["id"],0,"leader",s,c,encode_scores([4]*p["cases"][c]["teams"]),[0]*17]
+            r=[p["id"],0,"leader",s,c,encode_scores([4]*p["cases"][c]["teams"]),[0]*len(METRICS)]
             f=d/"rows-00000000.jsonl"
             line=wire(r)
             f.write_text(line[:-3],encoding="utf-8")

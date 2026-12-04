@@ -134,6 +134,7 @@ class Engine:
         self._queued = []
         self.count = [0] * m
         self.live_count = [0] * m
+        self.shared_limit_refusals = [0] * len(teams)
         self.next_contract = 1
         self.expired = [[] for _ in teams]
         self.cancelled = [[] for _ in teams]
@@ -252,6 +253,8 @@ class Engine:
             tokens = min(burst, tokens + max(0, self.now - last) * rate / 1000)
             self.buckets[key] = (tokens - (tokens >= 1), self.now)
             if tokens < 1:
+                if key == -1:
+                    self.shared_limit_refusals[t] += 1
                 return error(429, "Too many requests; retry shortly", "REQUEST_LIMIT")
 
     def action(self, t, method, path, body=None, now_ms=None):

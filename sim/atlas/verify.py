@@ -16,6 +16,7 @@ from .genome import ANCHORS,OPTIONS,anchor
 from .match import simulate,decode_scores,METRICS
 from .plans import CENTER_SPEC,gene
 from .storage import Journal,free_full
+from .pressure import PROFILES
 from ..tournament import play
 
 def random_gene(key,i):
@@ -32,10 +33,11 @@ def proof_jobs(kind):
         c=case("calibration",0,"invasion",sunday=True)
         for rival in [*({"fixed":k} for k in FIXED),*(random_gene("envelope",i) for i in range(12))]:
             yield CENTER_SPEC,c|{"rivals":[rival]}
-        for i in range(64*3):
-            cell=stratum("calibration-cells",i,64)
+        for i in range(64*3*len(PROFILES)):
+            cell=stratum("calibration-cells",i%192,64)
             yield CENTER_SPEC,c|dict(field="pressure",cell=[cell//16,cell//4%4,cell%4],
-                                     layout=("uniform","mixed","concentrated")[i//64],index=i,pressure_seed="envelope")
+                                     layout=("uniform","mixed","concentrated")[i//64%3],index=i%192,pressure_seed="envelope",
+                                     profile=PROFILES[i//192])
     elif kind=="parity":
         for i in range(50):
             c=case("parity",i,("mixed","blind","weak")[i%3],sunday=True)
@@ -47,10 +49,11 @@ def job(task):
         f=field_for_case(c,s)
         order=c["seat"] if c["seat"]=="seeded" else c["seat"]+":"+f[0][1]
         m=cached_map(c["family"],c["map_seed"],c["teams"],wire(c["params"]))
-        original=play(f,"atlas",c["settings"],c["seed"],order,map_data=m)
+        original=play(f,"atlas",c["settings"],c["seed"],order,map_data=m,horizon_prior=500)
     compact,full=simulate(s,c)
     if kind=="parity":
         expected=sorted((r["team"],r["net_worth"]) for r in original)
+        full["baseline_scores"]=expected
         assert expected==[(r["team"],r["net_worth"]) for r in full["teams"]]
     return compact,full
 
@@ -70,6 +73,16 @@ def run_proof(kind,destination):
             compact.append([pid,i,"build",i,i,*r])
     duration=time.monotonic()-started
     result=dict(kind=kind,units=len(jobs),seconds=duration,rate=len(jobs)/duration)
+    if kind=="anchors":
+        scores=defaultdict(list)
+        journal=(json.loads(line) for path in sorted(compact.path.glob("rows-*.jsonl"))
+                 for line in path.read_text(encoding="utf-8").splitlines())
+        for name,fixed,gene_row in ((name,next(journal),next(journal)) for _ in range(20) for name in ANCHORS):
+            f,g=decode_scores(fixed[-2]),decode_scores(gene_row[-2])
+            scores[name].append((abs(f[0]+int(f[0]<0)),abs(g[0]+int(g[0]<0)),f==g))
+        result["anchors"]={name:dict(fixed=mean(r[0] for r in pairs),gene=mean(r[1] for r in pairs),
+                                          identical=sum(r[2] for r in pairs),pairs=len(pairs))
+                           for name,pairs in scores.items()}
     if kind=="envelope":
         data=[json.loads(line) for p in sorted(compact.path.glob("rows-*.jsonl")) for line in p.read_text(encoding="utf-8").splitlines()]
         press=[r[-1] for (_,c),r in zip(jobs,data) if c["field"]=="pressure"]
@@ -87,12 +100,48 @@ def run_proof(kind,destination):
     (destination/"measurement.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     print(kind,len(jobs),round(duration,2),round(result["rate"],3),flush=True)
 
+def map_proof(destination):
+    """Check individual generated maps against the fixture invariants."""
+    from ..mapgen import Settings,FAMILIES
+    families=Counter()
+    shapes=Counter()
+    recorded=set()
+    for i in range(4096):
+        c=case("build-map-census",i)
+        gm=cached_map(c["family"],c["map_seed"],c["teams"],wire(c["params"]))[0]
+        settings=FAMILIES.get(c["family"],{})|c["params"]
+        sites=gm["stores"]
+        zones=gm["zones"]
+        drills=gm["suppliers"]
+        for records in (sites,zones,drills):
+            names=[r["name"] for r in records]
+            assert len(set(names))==len(names) and all(0<len(n)<=100 for n in names)
+        names={r["name"] for r in sites}
+        degrees=Counter(s for z in zones for s in z["stores"])
+        minimum=3 if not settings.get("allow_duopoly",True) else 1 if settings.get("allow_monopoly") else 2
+        assert set(degrees)==names and set(degrees.values())<={1,2}
+        assert all(len(set(z["stores"]))==len(z["stores"])>=minimum and z["population"]>0 for z in zones)
+        assert all(r["shelfCapacity"]>0 for r in sites)
+        assert all(d["pricePerUnit"]>0 and d["capacityPerTick"]>0 for d in drills)
+        assert sum(z["population"] for z in zones)==c["teams"]*settings.get("people_per_team",335)
+        if c["shape"]=="sunday":
+            assert len(sites) in (38,40)
+        shapes[c["shape"],len(sites)]+=1
+        families[c["family"]]+=1
+        recorded.add(c["map_seed"])
+    result=dict(maps=len(recorded),families=families,shapes={str(k):n for k,n in sorted(shapes.items())})
+    destination.write_text(wire(result)+"\n",encoding="utf-8")
+    print("Validated",len(recorded),"distinct map seeds",flush=True)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind",choices=("anchors","parity","envelope","profile"))
+    parser.add_argument("kind",choices=("anchors","parity","envelope","profile","maps"))
     parser.add_argument("destination",type=Path)
     args=parser.parse_args()
-    if args.kind=="profile":
+    if args.kind=="maps":
+        map_proof(args.destination)
+    elif args.kind=="profile":
         p=cProfile.Profile()
         p.runcall(simulate,CENTER_SPEC,case(8248,0,"mixed",sunday=True))
         with args.destination.open("w",encoding="utf-8") as f:
