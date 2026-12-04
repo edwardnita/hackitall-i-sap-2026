@@ -28,7 +28,7 @@ class Policy(Generalist):
                 continue
             duration = min(remaining, self.limit, 19)
             offer = drill["pricePerUnit"] + 4
-            if duration < 2 or offer >= self.reserve_price * .6:
+            if duration < 2 or offer > 1_000_000 or offer >= self.reserve_price * .6:
                 continue
             quantity = min(released, free[key], cash // max(1, offer * duration * 4))
             if quantity < 6:

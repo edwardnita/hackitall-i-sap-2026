@@ -3,6 +3,9 @@ from pathlib import Path
 import os
 
 KIT = Path(os.environ.get("SPICERUSH_KIT", Path(__file__).resolve().parents[2] / "SpiceRush"))
+if "SPICERUSH_KIT" not in os.environ and not KIT.exists():
+    # A copy nested inside the repo (for example .arena/<name>) finds the kit next to the repo.
+    KIT = next((d / "SpiceRush" for d in Path(__file__).resolve().parents if (d / "SpiceRush").is_dir()), KIT)
 
 
 def load_map(directory=None):

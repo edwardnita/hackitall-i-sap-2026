@@ -43,6 +43,7 @@ for name in (
     "anti_dump",
     "anti_rating",
     "anti_price_signal",
+    "anti_demand_band",
     "anti_tail",
 ):
     REGISTRY[name] = import_module(f".{name}", __name__).Policy

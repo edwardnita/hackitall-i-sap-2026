@@ -1,10 +1,10 @@
 """Buy reputation immediately before the defender switches to margin pricing."""
 
-from .anti_dump import Policy as Dump
 from .common import rounded
+from .rival_best import Policy as Generalist
 
 
-class Policy(Dump):
+class Policy(Generalist):
     def _price_override(self, sid, tick, available, curve, actual, target, remaining):
         if not 30 <= remaining <= 88 or not self._shared(sid):
             return actual, target, False

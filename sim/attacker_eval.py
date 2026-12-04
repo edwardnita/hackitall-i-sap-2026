@@ -12,18 +12,20 @@ import random
 import time
 
 from .gauntlet import BLIND, EXPERIMENTS, HOSTILE, arguments, job, rotated
-from .tournament import play, roster
+from .tournament import REGISTRY, play, roster
 
-ATTACKS = (
-    "anti_auction_cap", "anti_second_bait", "anti_qualification", "anti_parallel_fallback",
-    "anti_capacity", "anti_queue", "anti_renewal", "anti_dump", "anti_rating",
-    "anti_price_signal", "anti_tail",
-)
+ATTACKS = tuple(name for name in REGISTRY if name.startswith("anti_"))
+EARLY_PARAMS = {"auction": "portfolio", "supply": "staged", "rating": True, "insure": False}
 
 ABLATIONS = {
     "broad_auction": {"auction": "broad"},
     "short_supply": {"supply": "short"},
     "no_rating": {"rating": False},
+    "selective_auction": {"auction": "selective"},
+    "relative_rating": {"rating": "relative"},
+    "frontloaded_rating": {"rating": "frontload"},
+    "selective_and_frontloaded": {"auction": "selective", "rating": "frontload"},
+    "loss_leader_pulses": {"rating": "pulse"},
 }
 
 
@@ -53,10 +55,10 @@ def original_field(spec, cell, challenger):
     return (roster({"field": [challenger, *rivals]}, seed, ""), *args[1:])
 
 
-def measurements(cell, args, replacements, policy, copies):
+def measurements(cell, args, replacements, policy, copies, tuning):
     field, *match = args
     names = {f"House {seat:02}" for seat in replacements}
-    field = [(seat, policy, {}) if seat in replacements else (seat, base, params)
+    field = [(seat, policy, tuning) if seat in replacements else (seat, base, params)
              for seat, base, params in field]
     rows = play(field, *match, announced=cell["announced"])
     by_name = {r["team"]: r for r in rows}
@@ -73,12 +75,17 @@ def run_task(task):
     cell, args, policy, settings = task
     if isinstance(settings, dict):
         field, *match = args
-        changed = [(seat, name, settings if seat == 1 else params) for seat, name, params in field]
+        changed = [(seat, name, EARLY_PARAMS | settings if seat == 1 else params)
+                   for seat, name, params in field]
         return job((cell, (changed, *match))) | {"variant": policy}
-    copies = settings
+    copies, control = settings
     possible = [seat for seat, name, _ in args[0] if seat != 1 and not name.startswith("ours_v")]
     random.Random(cell["seed"]).shuffle(possible)
-    return measurements(cell, args, possible[:copies], policy, copies)
+    if policy == "anti_parallel_fallback" and control and cell["mode"] == "SEQUENTIAL":
+        # This policy calls the control auction verbatim on singleton lots,
+        # and inherits every trading decision unchanged.
+        return {"id": cell["id"], "policy": policy, "copies": copies, "same_as_control": True}
+    return measurements(cell, args, possible[:copies], policy, copies, control if policy == "rival_best" else {})
 
 
 def main():
@@ -89,20 +96,29 @@ def main():
     parser.add_argument("--copies", type=int, default=1, choices=(1, 3))
     parser.add_argument("--policy", choices=ATTACKS, action="append")
     parser.add_argument("--ablations", action="store_true")
-    parser.add_argument("--sunday-only", action="store_true")
+    parser.add_argument("--control-only", action="store_true")
+    parser.add_argument("--early-control", action="store_true")
+    slices = parser.add_mutually_exclusive_group()
+    slices.add_argument("--sunday-only", action="store_true")
+    slices.add_argument("--robustness-only", action="store_true")
     args = parser.parse_args()
-    if args.ablations and (args.policy or args.copies != 1):
+    if args.ablations and (args.policy or args.copies != 1 or args.control_only or args.robustness_only):
         parser.error("--ablations has its own challenger policies")
+    if args.control_only and args.policy:
+        parser.error("--control-only excludes treatments")
     spec = json.loads(args.spec.read_text())
     cells = sample(spec["cells"], args.offset)
     if args.ablations or args.sunday_only:
         cells = [c for c in cells if c["slice"] == "sunday"]
+    elif args.robustness_only:
+        cells = [c for c in cells if c["slice"] == "robustness"]
     if args.ablations:
         variants = ABLATIONS
         challenger = "rival_best"
     else:
-        selected = args.policy or ATTACKS
-        variants = dict.fromkeys(("rival_best", *selected), args.copies)
+        selected = () if args.control_only else args.policy or ATTACKS
+        tuning = EARLY_PARAMS if args.early_control else {}
+        variants = dict.fromkeys(("rival_best", *selected), (args.copies, tuning))
         challenger = "ours_v2"
     tasks = [(cell, original_field(spec, cell, challenger), name, setting)
              for cell in cells for name, setting in variants.items()]

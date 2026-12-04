@@ -14,15 +14,15 @@ class Policy(Generalist):
         key = d["id"]
         actions = []
         duration = min(2, self.limit)
+        offer = d["pricePerUnit"] + 5
         for c in view["contracts"]["contracts"]:
             if (c["supplierId"] == key and c["durationTicks"] == 2
-                    and c["offeredPrice"] == d["pricePerUnit"] + 5 and c["status"] == "ACTIVE"):
+                    and c["offeredPrice"] == offer and c["status"] == "ACTIVE"):
                 actions.append(dict(type="cancel", contractId=c["contractId"]))
                 free[key] += c["quantityPerTick"]
         # Alternate the contested windows to let cheaper rival plans re-enter.
-        if duration < 2 or remaining < 2 or tick - self.order_tick < 3:
+        if duration < 2 or remaining < 2 or tick - self.order_tick < 3 or offer > 1_000_000:
             return actions, cash
-        offer = d["pricePerUnit"] + 5
         lot = free[key]
         qty = min(lot, cash * (75 if tick < 2 else 32) // (100 * offer * duration))
         if qty < max(4, d["capacityPerTick"] // 20):

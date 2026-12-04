@@ -1,10 +1,10 @@
 """Alternate scarce high-price sales and cheap full service in overlapping zones."""
 
-from .anti_dump import Policy as Dump
 from .common import rounded
+from .rival_best import Policy as Generalist
 
 
-class Policy(Dump):
+class Policy(Generalist):
     def _price_override(self, sid, tick, available, curve, actual, target, remaining):
         if not self._shared(sid) or remaining <= 45 or tick < 3 or not available:
             return actual, target, False

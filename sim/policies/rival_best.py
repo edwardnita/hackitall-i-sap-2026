@@ -8,16 +8,32 @@ from zlib import crc32
 from .common import demand_curve, order, quote, rounded
 
 
+class LargePriceCurve:
+    """Evaluate demand at candidate prices without allocating a dense price grid."""
+
+    def __init__(self, parts, reservation):
+        self.parts = parts
+        self.reservation = reservation
+
+    def __len__(self):
+        return min(1_000_000, ceil(self.reservation)) + 1
+
+    def __getitem__(self, price):
+        fraction = max(0., 1 - price / self.reservation)
+        return sum(rounded(pool * fraction) for pool in self.parts)
+
+
 class Policy:
     tick_zero = True
     timers = (900, 325)
     shield_at_award = True
 
-    def __init__(self, ticks=None, auction="portfolio", supply="staged", rating=True):
+    def __init__(self, ticks=None, auction="portfolio", supply="staged", rating=True, insure=False):
         self.announced_ticks = ticks
         self.auction_style = auction
         self.supply_style = supply
         self.invest = rating
+        self.insure = insure
 
     def reset(self, view):
         self.name = view["me"]["teamName"]
@@ -111,25 +127,35 @@ class Policy:
         owned = len(self.own)
         if owned >= self.slots or lot["currentLeader"] == self.name:
             return None
-        if lot["roundId"] not in self.batch_bids and owned + len(self.batch_bids) >= self.slots:
-            return None
         first = owned == 0
         # The number of credible later alternatives determines when an award is worth a slot.
         qualify = first and left <= max(4, ceil(1.35 * self.at_risk))
         force = first and left <= max(2, self.at_risk)
+        insurance = (self.insure and self.slots == 1 and qualify and len(rounds) > 1
+                     and not any(item["currentLeader"] == self.name for item in rounds))
+        if (lot["roundId"] not in self.batch_bids and owned + len(self.batch_bids) >= self.slots
+                and not insurance):
+            return None
         broad = self.auction_style == "broad"
-        acceptable = max(1, ceil(left * (.48 if broad else .30 if owned else .23)))
-        if left <= 8 or qualify:
+        selective = self.auction_style == "selective"
+        fraction = .48 if broad else .20 if selective else .30 if owned else .23
+        acceptable = max(1, ceil(left * fraction))
+        if left <= (5 if selective else 8) or qualify:
             acceptable = left
         if daily < self.site_order[acceptable - 1]:
             return None
         if not daily and not first:
             return None
         cost = self.minimum + 2
-        reserve = min(self.cash * .55, ceil((self.opening_flow + flow) * cost * 4))
+        reserve = min(self.cash * .55, ceil((self.opening_flow + flow) * cost * (3 if selective else 4)))
         capital = self.cash - reserve
         if first and self.slots > 1 and not qualify:
-            capital = min(capital, self.cash * (.44 if broad else .65))
+            if selective:
+                premier = daily >= self.site_order[min(2, len(self.site_order) - 1)]
+                fraction = .76 if premier else .52
+            else:
+                fraction = .44 if broad else .65
+            capital = min(capital, self.cash * fraction)
         if force:
             capital = max(capital, self.cash * (.98 if left > len(rounds) else 1))
         value = daily * max(0, self.horizon - 2)
@@ -147,7 +173,8 @@ class Policy:
             return None
         else:
             bid = ceiling if high or force else ask
-        return (daily - bid / max(1, self.horizon), crc32((self.name + name).encode()), bid)
+        priority = daily / ask if insurance else daily - bid / max(1, self.horizon)
+        return (priority, crc32((self.name + name).encode()), bid)
 
     def _record_auction(self, rounds):
         for lot in rounds:
@@ -329,9 +356,14 @@ class Policy:
             service = fill * (.02 if fill >= 0 else .05)
             # Other shops share their own price effect. Shrink the effect as the quote
             # moves away from a real competitive price, and stop paying beyond the cap.
-            drift = service + .035 * (1 - price / max(.48 * r, anchor))
+            comparison = 1 - price / max(.48 * r, anchor)
+            drift = service + .035 * comparison
             contribution = (price - cost) * sold
             merit = contribution + value * max(.5 - rating, min(5 - rating, drift))
+            if self.invest == "relative" and value:
+                # Even at our cap, a markdown can prevent a paying peer from
+                # gaining customers through its own price-driven rating drift.
+                merit += value * .022 * comparison
             best = max(best, (merit, price))
         return best[1] if best[0] > -float("inf") else 1_000_000
 
@@ -344,7 +376,7 @@ class Policy:
         stress = queued + qty > free or free < drill["capacityPerTick"] * .20
         first = self.drills[0]["id"] == key
         premium = (3 if first else 1) if tick <= 2 else int(first or stress)
-        return listed + min(7, premium + self.misses[key])
+        return min(1_000_000, listed + min(7, premium + self.misses[key]))
 
     def _supply_target(self, shop, curve, peak, buffer, tick):
         return min(shop["shelfCapacity"], curve[min(len(curve) - 1, peak)] + buffer)
@@ -365,7 +397,7 @@ class Policy:
         options = []
         for drill in drills:
             key = drill["id"]
-            if free[key] <= 0:
+            if free[key] <= 0 or drill["pricePerUnit"] > 1_000_000:
                 continue
             offer = self._supply_offer(drill, free[key], min(free[key], quantity), tick)
             options.append((offer, -free[key], key))
@@ -392,7 +424,23 @@ class Policy:
         return cash
 
     def _price_override(self, sid, tick, available, curve, actual, target, remaining):
+        if (self.invest == "pulse" and 2 <= tick <= 150 and remaining > 41 and tick % 7 in (2, 3)
+                and available >= max(1, curve[1] * .33) and self._shared(sid)):
+            return 1, target, False
+        if self.invest == "frontload" and tick <= 195 and remaining > 45 and self.ratings[sid] < 4.97:
+            paying_peer = any(self.play_owners[other] != self.name and
+                              self.recent_revenue.get(self.play_owners[other], 0) > 0
+                              for z in self.play_members[sid] for other in self.zone_shops[z])
+            if paying_peer:
+                markdown = min(len(curve) - 1, max(self.minimum + 3, rounded(.48 * self.reserve_price)))
+                if available < curve[markdown] * .92:
+                    return actual, min(target, markdown + 2), False
+                return min(actual, markdown), min(target, markdown), False
         return actual, target, False
+
+    def _shared(self, sid):
+        return any(self.play_owners[other] != self.name
+                   for z in self.play_members[sid] for other in self.zone_shops[z])
 
     def _extra_orders(self, view, drills, free, cash, shops, tick, remaining):
         return [], cash
@@ -448,9 +496,8 @@ class Policy:
                 if self.visible.get(sid) != 1_000_000:
                     actions.append(quote(sid, 1_000_000))
                 continue
-            # Cap the search grid for very large list prices. The kit's standard
-            # economy uses small integer prices.
-            curve = demand_curve(parts, min(self.reserve_price, 512.))
+            curve = (demand_curve(parts, self.reserve_price) if self.reserve_price <= 512
+                     else LargePriceCurve(parts, self.reserve_price))
             lines = [c for c in active[sid] if c["contractId"] not in cancelled] if cancelled else active[sid]
             incoming = sum(c["quantityPerTick"] for c in lines)
             following = sum(c["quantityPerTick"] for c in lines if c["endTick"] > tick + 1)

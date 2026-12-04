@@ -213,3 +213,88 @@ python3 -m sim.gauntlet sim/experiments/gauntlet_train.json --workers 8 --challe
 ~~~
 
 A second timing check replayed decoded public/private player snapshots in fresh policy-only processes, with normal garbage collection. All 8,483 decisions exactly matched the recorded actions across seven of the slowest traced cells. Maximum decision CPU was 1.515 ms, and the slowest cell's P99 CPU was 0.648 ms. Maximum wall time was 10.641 ms. The CPU measurements met the 2 ms target on these samples; scheduler latency can exceed it. Network delay was outside both measurements.
+
+## Attacker, cycle 1
+
+### Generalist scoreboard
+
+`rival_best` forecasts outpost margin and the cash required to start a portfolio. It buys short opening supply, uses public reservation pressure to choose premiums, then finances longer replenishment from receipts. Retail quotes trade off immediate contribution against the value of more customers from a rating increase. Hidden-economy estimates narrow a grid of demand and elasticity settings using uncensored own sales. The attacker policies use legal bids, supplier contracts and prices on their own stores.
+
+The full challenger run used the same original rosters and all 1,800 fixed train cells as the frozen `ours_v2` scoreboard. The two policies qualified in every Sunday round. `rival_best` had a DNQ in robustness cell 983, a 50-tick parallel auction with a one-store cap. Its overall mean ratio and lower tail improved. Its Sunday win rate was 4.8 percentage points lower, and its Sunday mean net worth was 62,397 credits lower. The strongest Sunday results for the rival were in mixed and weak fields. The scoreboard of capped ratios and the mean of unbounded credit totals can move in different directions. [Rival scoreboard](../../logs/attacker-cycle1/gauntlet-rival-best.md), [rival rows](../../logs/attacker-cycle1/gauntlet-rival-best.jsonl), [v2 rows](../../data/tournaments/gauntlet_train/sunday-exp2.jsonl).
+
+| Slice | Rounds | DNQ v2 → rival | Mean / best v2 → rival | P10 / best v2 → rival | Wins v2 → rival | Rival net worth minus v2 |
+|---|---:|---:|---:|---:|---:|---:|
+| All | 1,800 | 0 → 1 | 1.4778 → 1.4988 | 0.6841 → 0.7384 | 78.4% → 77.6% | −188,755 |
+| Sunday | 1,260 | 0 → 0 | 1.6263 → 1.6025 | 1.0082 → 0.9436 | 90.4% → 85.6% | −62,397 |
+| Sunday blind | 252 | 0 → 0 | 1.6584 → 1.6061 | 1.0143 → 0.9080 | 91.3% → 82.5% | −270,024 |
+| Sunday hostile | 252 | 0 → 0 | 1.7782 → 1.7646 | 1.2238 → 1.1360 | 96.4% → 96.0% | −84,178 |
+| Sunday mirror | 252 | 0 → 0 | 1.2112 → 1.1253 | 0.8751 → 0.7390 | 73.0% → 57.9% | −176,765 |
+| Sunday mixed | 252 | 0 → 0 | 1.7243 → 1.7373 | 1.1180 → 1.1205 | 95.2% → 96.4% | +20,693 |
+| Sunday weak | 252 | 0 → 0 | 1.7596 → 1.7790 | 1.1841 → 1.1972 | 96.0% → 95.2% | +198,292 |
+| Robustness | 540 | 0 → 1 | 1.1311 → 1.2570 | 0.1067 → 0.4308 | 50.4% → 58.7% | −483,591 |
+
+### What the generalist choices were worth
+
+The challenger ablations used the 60 Sunday train seeds from the attack screen, with the original gauntlet rosters and no additional rival seat. Credit deltas are changes from the first `rival_best` build. Auction and rating changes interact through purchased sites, supply and customer share.
+
+| Challenger change | Mean net-worth change | Mean / best | Win rate |
+|---|---:|---:|---:|
+| Initial generalist | 0 | 1.5740 | 81.7% |
+| Short eight-tick contracts and a flat list-plus-one offer | −668,800 | 1.4302 | 71.7% |
+| Broader lot selection with a smaller first-site bid ceiling | −403,324 | 1.4757 | 76.7% |
+| Ignore future rating when pricing | −291,103 | 1.4965 | 80.0% |
+| Credit the effect of a markdown on competing ratings | +116,941 | 1.5936 | 86.7% |
+| Use one-credit pulses in shared zones | +115,893 | 1.6493 | 88.3% |
+| Front-load funded rating markdowns | +139,183 | 1.6106 | 88.3% |
+| Bid on fewer lots, pay more for premier sites and reserve a three-tick opener | +263,808 | 1.5825 | 86.7% |
+| Combine selective acquisition and front-loaded markdowns | +465,450 | 1.6231 | 88.3% |
+
+The combination added 538,030 credits versus v2 on these 60 seeds, across all five Sunday fields. The pulse policy had the higher ratio on this sample. The combination earned 349,557 more credits on average, which matters when three rounds' net worth is summed. [Ablation rows](../../logs/attacker-cycle1/ablations.jsonl).
+
+### Paired attacks
+
+Each Sunday field contributes one fixed train seed per map profile, for 60 pairs. Twenty additional robustness seeds emphasize scarce lots, parallel auctions and hidden economy settings. In each pair, the same anonymous rival seat plays `rival_best` in the control and the indicated attack in the treatment. The defender, other seats, game seed and settings stay fixed. All five visibility flags use the kit defaults in this schedule. Prices and shelf stock are hidden from rivals. The strongest neutral score is the highest net worth among unchanged third parties in each run, so a change can reflect a different neutral leader. Positive defender loss means the attack hurt v2. Positive attacker and neutral changes mean those teams gained credits. The last column counts Sunday pairs where at least one unchanged third-party seat gained credits.
+
+| Policy and rule | Sunday v2 loss | Sunday attacker Δ | Sunday best neutral Δ | Largest pooled field loss | Attacker Δ there | Best neutral Δ there | Any Sunday neutral gained |
+|---|---:|---:|---:|---|---:|---:|---:|
+| `anti_auction_cap`. Recognize the 11-credit opener or late jump and bid one above the predicted ceiling. | +53,082 (1.27%) | +13,806 | −6,999 | Sunday mirror, +125,634 (4.25%, 12 pairs) | −69,626 | −43,448 | 8/60 |
+| `anti_second_bait`. Raise the ask just below a qualified defender's second-site ceiling. | +37,098 (0.89%) | −25,465 | −32,934 | Sunday blind, +188,007 (5.07%, 12 pairs) | −65,993 | +48,004 | 13/60 |
+| `anti_qualification`. Save a second slot and buy late while teams still need their first award. | −92,919 (-2.22%) | −511,569 | +84,075 | Sunday hostile, +1,317 (0.03%, 12 pairs) | −457,001 | +69,920 | 60/60 |
+| `anti_parallel_fallback`. Keep live fallback bids across parallel lots after being displaced. | 0 (0.00%) | 0 | 0 | Robustness mirror, +2,387,810 (24.56%, 4 pairs) | +4,033,577 | −3,639,110 | 0/60 |
+| `anti_capacity`. Spend spare opening cash and later receipts on above-list capacity locks. | +119,435 (2.85%) | −3,672,402 | −36,523 | Robustness, +446,189 (8.75%, 20 pairs) | −1,606,090 | −88,564 | 60/60 |
+| `anti_queue`. Bid list plus five for short cheap-drill reservations and cancel live blockers to repeat the race. | +289,229 (6.90%) | −1,353,878 | −79,321 | Parallel robustness, +387,834 (6.20%, 10 pairs) | −1,024,064 | −180,280 | 56/60 |
+| `anti_renewal`. Bid above list on newly released capacity before a replacement activates. | +18,074 (0.43%) | −2,140,024 | −43,688 | Robustness, +777,075 (15.24%, 20 pairs) | −540,827 | −87,986 | 52/60 |
+| `anti_dump`. Sell at one credit in short pulses while the defender is still buying rating. | +200,796 (4.79%) | +84,048 | −29,023 | Parallel robustness, +314,689 (5.03%, 10 pairs) | +57,639 | −64,913 | 55/60 |
+| `anti_rating`. Fund an early markdown against a paying rival when stock covers at least 92% of demand at that price. | +55,557 (1.33%) | +132,103 | −29,551 | Robustness, +232,082 (4.55%, 20 pairs) | −36,444 | −14,803 | 59/60 |
+| `anti_price_signal`. Alternate low and high prices so the inferred last-tick mean is a poor next-tick anchor. | +80,878 (1.93%) | −1,025,508 | −1,884 | Robustness, +640,567 (12.56%, 20 pairs) | −1,541,568 | +2,846 | 60/60 |
+| `anti_demand_band`. Keep a steady selling price to compress the price range available for the defender's demand fit. | +21,917 (0.52%) | −115,284 | −18,446 | Robustness, +157,576 (3.09%, 20 pairs) | −47,560 | +56,870 | 58/60 |
+| `anti_tail`. Markdown from roughly 88 to 30 ticks left to build rating through the defender's harvest transition. | +7,387 (0.18%) | −191,425 | −3,571 | Sunday blind, +17,866 (0.48%, 12 pairs) | −157,156 | −2,216 | 30/60 |
+
+The single-attacker run executed 970 matches on eight workers. The other 70 comparisons cover sequential cells where the parallel fallback policy makes the same decisions as its control. Sunday controls awarded an average of 35.1 of 38 outposts. The late-lot qualification attack improved v2's Sunday mean by 92,919 credits. Parallel fallback gave v2 a DNQ in cell 660 and removed one in cell 411. In cell 660, the attacker gained 531,845 credits, the best neutral gained 2,488,127, and v2 lost 10,483,543. Across the four robustness mirror pairs, the best neutral lost credits on average. [Paired rows](../../logs/attacker-cycle1/paired-single.jsonl).
+
+Robustness cell 798 is a 1,800-tick game with higher demand and elasticity than Sunday. It accounts for 15,074,879 of the 15,541,500 total credits lost to renewal contests across the 20 robustness pairs. Dropping that one cell leaves an average loss of 24,559. The same cell accounts for 9,303,508 credits of the price-signal loss. In that run, the attacker gained 7,862,651 and v2 sold 501,633 fewer units. Without cell 798, the price-signal attack still cost v2 an average of 184,623 across the other 19 robustness seeds.
+
+The defender's duration probe reads its own validation response. The Java service computes the returned duration limit from the game's length and configured fraction before checking cash or contract counts. A rival can change when a delivery arrives, which may change the price samples the defender gets. A rival cannot change the probe's validation result by bidding, selling or reserving supply. The defender can improve its horizon estimate by treating the returned limit as a range and updating it from elapsed play. The fixed train schedule uses the default visibility flags, so these results measure hidden rival prices and inventories.
+
+The hostile manifest lists the ten attacks whose paired mean loss cleared 3% in at least one reported field or robustness slice, plus `rival_best`. This includes the parallel fallback attack because of its robustness mirror result. The tail markdown and late-lot qualification experiments remain callable in the registry. [Hostile manifest](../../sim/experiments/attackers.json).
+
+### Sunday holdout and three copies
+
+The one-copy and three-copy trials used the same 60 held-out Sunday cells. In the three-copy trial, three separate teams independently ran the same attack. The control for that trial placed the first build of `rival_best` in all three measured seats. The attacker change in the table is per team. All 60 defenders qualified in both controls and every treatment. [One-copy rows](../../logs/attacker-cycle1/holdout-single.jsonl), [three-copy rows](../../logs/attacker-cycle1/holdout-triples.jsonl).
+
+| Attack | Copies | v2 mean loss | Attacker Δ each | Best neutral Δ | Any neutral gained |
+|---|---:|---:|---:|---:|---:|
+| `anti_auction_cap` | 1 | 44,956 (1.01%) | −49,037 | −299 | 12/60 |
+| `anti_rating` | 1 | 112,855 (2.53%) | +77,941 | −42,417 | 56/60 |
+| `anti_dump` | 1 | 212,082 (4.75%) | −29,843 | −67,560 | 54/60 |
+| `anti_queue` | 1 | 346,192 (7.75%) | −1,540,787 | −95,354 | 58/60 |
+| `anti_dump` | 3 | 839,271 (21.63%) | −69,164 | −129,790 | 53/60 |
+| `anti_queue` | 3 | 397,352 (10.24%) | −1,750,402 | −82,742 | 58/60 |
+
+One dump attacker gained 84,048 per round on train and lost 29,843 on holdout. Both splits showed a defender loss of about 200,000 credits. Three dump attackers took 1,148,199 credits from v2 per round in the holdout mixed field, a 29.66% loss. A queue attacker paid more than a million credits per round for the damage it caused in either split.
+
+### Defender weaknesses ranked for Sunday
+
+1. **One cheap quote can drive the retail response for several ticks.** One-credit pulses cost v2 212,082 credits per holdout round. Three attackers raised the loss to 839,271. Make each stocked tick choose between a profitable selling quote and a temporary shield using the current shelf and contribution margin. Give inferred weighted prices an uncertainty range and require sustained evidence for a multi-tick response.
+2. **The supplier plan exposes its activation and renewal timing.** A single queue attacker cost v2 346,192 per holdout round, and three cost it 397,352. Sustained capacity locks cost 253,595 in the weak Sunday train field. Stagger long reservations and carry enough stock across expiry to tolerate a missed activation. Reprice the next offer after a loss and compare waiting with cancellation, including its penalty and the expected margin from an alternate drill.
+3. **Fixed auction thresholds expose the value of the next award.** A second-site bait cost v2 188,007 per round in the blind Sunday train field. Forecasting the ceiling and bidding above it cost 162,206 in the blind Sunday holdout field. Make the second-site limit depend on credible alternate lots and an opening budget through the next renewal. Use an earlier competitive bid on a priority site and retain a cheaper fallback whenever qualification hinges on a parallel batch.
