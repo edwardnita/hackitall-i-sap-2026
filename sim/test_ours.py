@@ -141,7 +141,8 @@ def play(case, clock=perf_counter_ns):
                         continue
                     status, reply = e.action(t, "POST", "/auction/bid", dict(roundId=lot["roundId"], amount=bid))
                     if not t:
-                        assert bid % bot.p["round_number_base"] and status != 429, (case[:6], bid, reply)
+                        # Exact legal ceilings and a forced minimum can be round numbers.
+                        assert status != 429, (case[:6], bid, reply)
                         assert status == 200 or reply.get("code") == "BID_TOO_LOW", reply
                     receipt = getattr(bots[t], "on_bid_result", None)
                     if receipt:
@@ -298,6 +299,37 @@ class PolicyChecks(unittest.TestCase):
         r = run_match(game_map, dict(playingTicks=1, auctionRoundDurationSeconds=1),
                       [Ours(), Ceiling()], pin_first=1)
         self.assertEqual(next(row for row in r["standings"] if row["teamId"] == 1)["classificationStatus"], "DNQ")
+
+    def test_outbid_in_last_parallel_batch(self):
+        board = dict(
+            stores=[dict(name=name, shelfCapacity=100) for name in ("North", "South")],
+            zones=[dict(name="Z", population=100, stores=["North", "South"])],
+            suppliers=[dict(name="P", capacityPerTick=100, pricePerUnit=10)],
+        )
+        engine = Engine(board, {"auctionMaxStoresPerTeam": 1}, ["Us", "Rival"])
+        cursor = [[0, 0], [0, 0]]
+        bot = Ours()
+        bot.reset(view(engine, 0, None, cursor))
+        engine.start_auction()
+        for rid in (1, 2):
+            engine.open_round(rid, rid - 1, 3000)
+
+        def bid():
+            rounds = [engine.auction_event(rid) for rid in (1, 2)]
+            for lot in rounds:
+                amount = bot.on_auction(view(engine, 0, lot, cursor, rounds))
+                if amount is not None:
+                    request = {"roundId": lot["roundId"], "amount": amount}
+                    self.assertEqual(engine.action(0, "POST", "/auction/bid", request)[0], 200)
+                    return lot["roundId"]
+
+        first = bid()
+        self.assertIn(first, (1, 2))
+        engine.now += 500
+        self.assertEqual(engine.action(1, "POST", "/auction/bid", {"roundId": first, "amount": 50000})[0], 200)
+        self.assertEqual(bid(), 3 - first)
+        engine.close_batch()
+        self.assertEqual(len(engine.owned[0]), 1)
 
     def test_public_duration_error(self):
         p = Ours()

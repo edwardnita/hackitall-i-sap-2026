@@ -147,3 +147,9 @@ The independent frozen-v0 registration reproduced all 1,800 train rows exactly a
 - A queued order that never activates is lost in full. FALLBACK and NO_WINNER lots: the named leader is not the owner.
 - Not to be used as tactics: contract-id gaps, watching games we are not in.
 `docs/API-AND-DATA.md` and `docs/STRATEGY.md` carry the corrections.
+
+## Strategist note, 4 Dec 14:15: owner's answers
+
+- All 20 teams play in one game per round, no groups. One key per team.
+- Every reading a player key gives about rivals may be used as a tactic. This replaces the last line of the 14:10 note: contract-id gaps are allowed (count of all rivals' orders between two of ours, queued ones included).
+- Hidden economy settings: start from the values in the code, correct them from what the bot observes in the round.

@@ -178,7 +178,7 @@ Token buckets with continuous refill, start full, no boundary reset. [config/Req
 | Item | Visibility | Where |
 |---|---|---|
 | Team names, display names, connected (LOBBY) | public | `/game/state`. Before publish: every registered team. `connected` = open stream |
-| How many contracts all rivals submitted (queued ones included) | computable | contract ids are one counter for the whole server: the gap between two of our ids. Auction round ids too: the first lot id shows how many lots the server ran before. Passive reading only; reported to the organisers (see `api-dissection.md`, section 10) |
+| How many contracts all rivals submitted (queued ones included) | computable | contract ids are one counter for the whole server: the gap between two of our ids. Auction round ids too: the first lot id shows how many lots the server ran before. Usable as a tactic (owner's decision, 4 Dec) |
 | A rival's contract: units, supplier, price, length | computable | leaderboard Δ + `usedCapacity` Δ, section 8 |
 | A rival's empty shelf and fulfilment rate | computable | rating step per tick, section 8 |
 | Score, balance, total revenue | scoped competitors | `/leaderboard`, connect snapshot and regular post-shopping `tick` |

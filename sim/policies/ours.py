@@ -247,7 +247,10 @@ class Ours:
             else:
                 bid = min(legal, max(ask, p["opening_bid"]))
             if bid % p["round_number_base"] == 0 and not last_chance:
-                bid += 1 if bid < legal else -1 if bid > ask else 0
+                if bid < legal:
+                    bid += 1
+                elif bid > ask:
+                    bid -= 1
             if bid < ask or (not first and bid >= value):
                 continue
             tie = crc32((self.name + lot["storeName"]).encode())

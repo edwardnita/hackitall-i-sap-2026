@@ -12,7 +12,9 @@ Every endpoint, field, error and limit is listed in `API-AND-DATA.md`.
 - **The auction is sequential: one outpost at a time, a few seconds each**, 2–3 minutes in total (so about 3–5 seconds per outpost; with the 500 ms bid cooldown that is 6–10 bid attempts per outpost at most).
 - **Three independent rounds on three different maps.** Every round starts again with a lobby, 100,000 credits, a new auction and new contracts. Only the team key stays. The net worth of the three rounds is added up.
 - The server is reached over the internet: one URL and one key per team. Expect real network delay (measure it on Sunday before the first round).
-- Still unknown: what a player can see about rivals (read the visibility flags from the API at run time), the hidden economy settings, the maps.
+- **All 20 teams play in the same game** in every round, no groups (owner, 4 Dec). Plan for one key per team: a second key is only likely if the first breaks, so no separate dashboard stream.
+- **Everything a player key can read or work out about rivals may be used as a tactic** (owner's decision, 4 Dec), the gaps in contract ids included. The hidden economy settings: use the values found in the code as the starting point and correct them from what the bot observes in the round.
+- Still unknown: what a player can see about rivals (read the visibility flags from the API at run time), whether the hidden economy settings differ from the kit's, the maps.
 
 ## What decides the standings
 
@@ -118,7 +120,7 @@ Rules for the live bot:
 - A queued order that never activates is lost in full (45,068 in the test). Check the private `contracts` frame every tick.
 - On a lot that closes as FALLBACK or NO_WINNER the named leader is not the owner; read the owner.
 - Record every frame with its arrival time to a file (about 4 reads per tick on top of the stream). It is also pitch material.
-- Not used as a tactic: the gaps in contract ids (they count all teams' orders) and watching games we are not in. Both are in the report's list for the organisers.
+- The gaps in contract ids count every order the other teams placed between two of ours, queued ones included. Owner's decision (4 Dec): use it, like every other reading. Limits stay as before: our own key only, normal player endpoints, no flooding.
 
 ## Round length changes everything
 
