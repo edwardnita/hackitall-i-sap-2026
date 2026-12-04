@@ -1,0 +1,366 @@
+{
+ "challenger": "ours",
+ "copies": 4,
+ "cells": 40,
+ "seconds": 186,
+ "worlds": {
+  "normal": {
+   "matches": 40,
+   "ours": {
+    "net_worth": 4434964,
+    "rank": 1.88,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 38689,
+    "units_sold": 212621,
+    "sold_nothing": 0,
+    "rating": 4.68
+   },
+   "copies": null,
+   "table": {
+    "net_worth": 952553,
+    "rank": 10.43,
+    "outposts": 1.73,
+    "no_outpost": 0.065,
+    "price_per_outpost": 24387,
+    "units_sold": 47744,
+    "sold_nothing": 46,
+    "rating": 2.38
+   },
+   "ratio_mean": 1.496,
+   "ratio_p10": 0.683,
+   "top3": 0.825,
+   "top7": 0.975,
+   "first": 0.775,
+   "next_to_a_copy": null,
+   "best_of_the_copies": null
+  },
+  "copies": {
+   "matches": 40,
+   "ours": {
+    "net_worth": 2968997,
+    "rank": 3.9,
+    "outposts": 1.88,
+    "no_outpost": 0,
+    "price_per_outpost": 39304,
+    "units_sold": 178873,
+    "sold_nothing": 0,
+    "rating": 4.6
+   },
+   "copies": {
+    "net_worth": 2871530,
+    "rank": 4.4,
+    "outposts": 1.82,
+    "no_outpost": 0,
+    "price_per_outpost": 41091,
+    "units_sold": 173388,
+    "sold_nothing": 0,
+    "rating": 4.62
+   },
+   "table": {
+    "net_worth": 1191373,
+    "rank": 10.45,
+    "outposts": 1.72,
+    "no_outpost": 0.056,
+    "price_per_outpost": 28451,
+    "units_sold": 68564,
+    "sold_nothing": 33,
+    "rating": 2.76
+   },
+   "ratio_mean": 0.773,
+   "ratio_p10": 0.405,
+   "top3": 0.5,
+   "top7": 0.9,
+   "first": 0.2,
+   "next_to_a_copy": 0.85,
+   "best_of_the_copies": 0.275
+  }
+ },
+ "fields": {
+  "normal/blind": {
+   "matches": 10,
+   "ours": {
+    "net_worth": 4020738,
+    "rank": 1,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 34011,
+    "units_sold": 187454,
+    "sold_nothing": 0,
+    "rating": 4.95
+   },
+   "copies": null,
+   "table": {
+    "net_worth": 796186,
+    "rank": 10.5,
+    "outposts": 1.83,
+    "no_outpost": 0.03,
+    "price_per_outpost": 23679,
+    "units_sold": 33418,
+    "sold_nothing": 0,
+    "rating": 3.16
+   },
+   "ratio_mean": 1.808,
+   "ratio_p10": 1.147,
+   "top3": 1,
+   "top7": 1,
+   "first": 1,
+   "next_to_a_copy": null,
+   "best_of_the_copies": null
+  },
+  "normal/mixed": {
+   "matches": 10,
+   "ours": {
+    "net_worth": 5557042,
+    "rank": 1,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 40663,
+    "units_sold": 272679,
+    "sold_nothing": 0,
+    "rating": 4.68
+   },
+   "copies": null,
+   "table": {
+    "net_worth": 1109164,
+    "rank": 10.45,
+    "outposts": 1.65,
+    "no_outpost": 0.1,
+    "price_per_outpost": 25171,
+    "units_sold": 49482,
+    "sold_nothing": 13,
+    "rating": 2.27
+   },
+   "ratio_mean": 1.649,
+   "ratio_p10": 1.007,
+   "top3": 1,
+   "top7": 1,
+   "first": 1,
+   "next_to_a_copy": null,
+   "best_of_the_copies": null
+  },
+  "normal/weak": {
+   "matches": 10,
+   "ours": {
+    "net_worth": 5827397,
+    "rank": 1,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 41559,
+    "units_sold": 248331,
+    "sold_nothing": 0,
+    "rating": 4.47
+   },
+   "copies": null,
+   "table": {
+    "net_worth": 736958,
+    "rank": 10.27,
+    "outposts": 1.59,
+    "no_outpost": 0.13,
+    "price_per_outpost": 16506,
+    "units_sold": 32663,
+    "sold_nothing": 27,
+    "rating": 1.39
+   },
+   "ratio_mean": 1.821,
+   "ratio_p10": 1.202,
+   "top3": 1,
+   "top7": 1,
+   "first": 1,
+   "next_to_a_copy": null,
+   "best_of_the_copies": null
+  },
+  "normal/hostile": {
+   "matches": 10,
+   "ours": {
+    "net_worth": 2334680,
+    "rank": 4.5,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 38522,
+    "units_sold": 142021,
+    "sold_nothing": 0,
+    "rating": 4.64
+   },
+   "copies": null,
+   "table": {
+    "net_worth": 1167903,
+    "rank": 10.5,
+    "outposts": 1.84,
+    "no_outpost": 0,
+    "price_per_outpost": 31183,
+    "units_sold": 75413,
+    "sold_nothing": 6,
+    "rating": 2.57
+   },
+   "ratio_mean": 0.704,
+   "ratio_p10": 0.262,
+   "top3": 0.3,
+   "top7": 0.9,
+   "first": 0.1,
+   "next_to_a_copy": null,
+   "best_of_the_copies": null
+  },
+  "copies/blind": {
+   "matches": 10,
+   "ours": {
+    "net_worth": 2500018,
+    "rank": 3.7,
+    "outposts": 1.8,
+    "no_outpost": 0,
+    "price_per_outpost": 39467,
+    "units_sold": 133168,
+    "sold_nothing": 0,
+    "rating": 4.9
+   },
+   "copies": {
+    "net_worth": 2639581,
+    "rank": 3.08,
+    "outposts": 1.85,
+    "no_outpost": 0,
+    "price_per_outpost": 41265,
+    "units_sold": 163165,
+    "sold_nothing": 0,
+    "rating": 4.89
+   },
+   "table": {
+    "net_worth": 1033166,
+    "rank": 10.5,
+    "outposts": 1.83,
+    "no_outpost": 0.025,
+    "price_per_outpost": 27732,
+    "units_sold": 54191,
+    "sold_nothing": 0,
+    "rating": 3.33
+   },
+   "ratio_mean": 0.818,
+   "ratio_p10": 0.377,
+   "top3": 0.4,
+   "top7": 0.9,
+   "first": 0.2,
+   "next_to_a_copy": 0.7,
+   "best_of_the_copies": 0.2
+  },
+  "copies/mixed": {
+   "matches": 10,
+   "ours": {
+    "net_worth": 3709331,
+    "rank": 2.2,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 36357,
+    "units_sold": 230799,
+    "sold_nothing": 0,
+    "rating": 4.69
+   },
+   "copies": {
+    "net_worth": 3395449,
+    "rank": 3.27,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 37794,
+    "units_sold": 208868,
+    "sold_nothing": 0,
+    "rating": 4.63
+   },
+   "table": {
+    "net_worth": 1292177,
+    "rank": 10.45,
+    "outposts": 1.69,
+    "no_outpost": 0.09,
+    "price_per_outpost": 28418,
+    "units_sold": 72690,
+    "sold_nothing": 10,
+    "rating": 2.61
+   },
+   "ratio_mean": 0.902,
+   "ratio_p10": 0.558,
+   "top3": 0.8,
+   "top7": 1,
+   "first": 0.3,
+   "next_to_a_copy": 1,
+   "best_of_the_copies": 0.3
+  },
+  "copies/weak": {
+   "matches": 10,
+   "ours": {
+    "net_worth": 3801816,
+    "rank": 2.9,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 39479,
+    "units_sold": 216193,
+    "sold_nothing": 0,
+    "rating": 4.66
+   },
+   "copies": {
+    "net_worth": 3854939,
+    "rank": 3.25,
+    "outposts": 2,
+    "no_outpost": 0,
+    "price_per_outpost": 40023,
+    "units_sold": 211242,
+    "sold_nothing": 0,
+    "rating": 4.48
+   },
+   "table": {
+    "net_worth": 1250986,
+    "rank": 10.34,
+    "outposts": 1.67,
+    "no_outpost": 0.11,
+    "price_per_outpost": 22450,
+    "units_sold": 65919,
+    "sold_nothing": 18,
+    "rating": 2.1
+   },
+   "ratio_mean": 0.787,
+   "ratio_p10": 0.358,
+   "top3": 0.6,
+   "top7": 1,
+   "first": 0.3,
+   "next_to_a_copy": 1,
+   "best_of_the_copies": 0.3
+  },
+  "copies/hostile": {
+   "matches": 10,
+   "ours": {
+    "net_worth": 1864823,
+    "rank": 6.8,
+    "outposts": 1.7,
+    "no_outpost": 0,
+    "price_per_outpost": 42391,
+    "units_sold": 135331,
+    "sold_nothing": 0,
+    "rating": 4.15
+   },
+   "copies": {
+    "net_worth": 1596153,
+    "rank": 8,
+    "outposts": 1.45,
+    "no_outpost": 0,
+    "price_per_outpost": 46890,
+    "units_sold": 110278,
+    "sold_nothing": 0,
+    "rating": 4.48
+   },
+   "table": {
+    "net_worth": 1189163,
+    "rank": 10.5,
+    "outposts": 1.7,
+    "no_outpost": 0,
+    "price_per_outpost": 35152,
+    "units_sold": 81457,
+    "sold_nothing": 5,
+    "rating": 2.93
+   },
+   "ratio_mean": 0.584,
+   "ratio_p10": 0.031,
+   "top3": 0.2,
+   "top7": 0.7,
+   "first": 0,
+   "next_to_a_copy": 0.7,
+   "best_of_the_copies": 0.3
+  }
+ },
+ "slowest_match_seconds": 14.9
+}
