@@ -367,3 +367,18 @@ The comparison uses frozen v2 and the original gauntlet fields for matched contr
 python3 -m sim.attacker_eval --early-control --output logs/attacker-cycle1/replay-single.jsonl
 python3 -m sim.gauntlet sim/experiments/gauntlet_train.json --score-only --output logs/attacker-cycle1/gauntlet-rival-candidate.jsonl
 ~~~
+
+## Duel, round 1
+
+Matched holdout over 1,800 cells per bot. Mean and P10 are the ratio of challenger worth to the best rival’s worth, capped at 2.
+
+| Bot | Sunday no outpost | Sunday mean | Sunday P10 | Sunday win rate | Robustness no outpost | Robustness mean | Robustness P10 | Robustness win rate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| v0 | 0/1,260 | 1.1326 | 0.4372 | 43.1% | 2/540 | 0.9304 | 0.2327 | 33.5% |
+| Astra | 0/1,260 | 1.4262 | 0.7084 | 73.7% | 1/540 | 1.0080 | 0.1152 | 42.0% |
+| Opus | 0/1,260 | 1.4255 | 0.5907 | 73.2% | 2/540 | 1.3218 | 0.6202 | 65.7% |
+
+Astra v2 stays as `ours` on the strength of its Sunday P10. The Sunday mean gap was inside the noise, as was Astra’s 64–56 head-to-head lead on 120 maps. Opus led on robustness scoring and missed two outposts, against one for Astra. Cell 1173 is the shared DNQ to replay. [Duel report](duel-report.md)
+
+- Test Opus’s reservation-price correction first on stocked ticks with zero sales. With positive sales, fit demand separately to avoid mistaking low demand for a lower reservation price.
+- Test Opus’s rating-building price floor separately on the mirror and hostile fields, where the pricing rules face sustained competition.

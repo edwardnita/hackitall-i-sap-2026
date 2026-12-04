@@ -26,7 +26,7 @@ if __package__ in (None, ""):
     __package__ = "sim"
 from .engine import Engine, load_map
 from .mapgen import _renderer_data, sunday_map
-from .policies import NAMES, REGISTRY
+from .policies import EDGE_POLICIES, NAMES, REGISTRY
 from .policies.common import Model
 from .run_match import view, apply_actions, competition_standings, price_awards, stable_seed
 
@@ -38,7 +38,7 @@ BUILTIN_TYPES = frozenset(REGISTRY[name] for name in NAMES)
 
 
 def uses_ours_adapter(policy):
-    return policy in ("ours", "ours_opus1") or re.fullmatch(r"ours_v\d+", policy) is not None
+    return policy in EDGE_POLICIES or policy in ("ours", "ours_opus1") or re.fullmatch(r"ours_v\d+", policy) is not None
 
 
 def freeze(obj):
