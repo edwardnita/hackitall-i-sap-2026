@@ -40,7 +40,7 @@ Header: `X-Api-Key: <TEAM_API_KEY>`. Every response carries `X-Request-Id`. A ke
 
 | Method, path | Phase | Returns | Rival content | Status |
 |---|---|---|---|---|
-| GET `/game/state` | any | phase, gameName, mapId, auctionSettings, teamDisplayNames, lobbyTeams (LOBBY), tick, 3 flag booleans, stores[{id, name, rating, owner, pricing, financials}], zones[{id, name, population}] | owners, ratings, display names, connected (LOBBY); pricing/financials only with flags | verified live |
+| GET `/game/state` | any | phase, gameName, mapId, auctionSettings, teamDisplayNames, lobbyTeams (LOBBY), tick, 3 flag booleans, stores[{id, name, rating, owner, pricing, financials}], zones[{id, name, population}] (announced 4 Dec: plus `storeIds`, the ids of the zone's stores) | owners, ratings, display names, connected (LOBBY); pricing/financials only with flags | verified live |
 | GET `/leaderboard` | any | [{teamName, score, balance, totalRevenue}], sorted by score. classificationStatus/dsqReason appear only once FINISHED | every rival's score, cash, revenue | verified live |
 | GET `/suppliers` | any | [{id, name, productCategory, qualityTier, pricePerUnit, capacityPerTick, usedCapacity, activeTeams}] + `queuedQuantity` key if flag | global ACTIVE usage; team names per supplier if flag | verified live |
 | GET `/stores/{id}` | any | id, name, rating, shelfCapacity, owner, financials. Plus inventory and pricing only if own, public flag or Spectator; the keys are absent otherwise | stock and prices with public flag | verified live |

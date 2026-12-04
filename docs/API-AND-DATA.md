@@ -31,7 +31,7 @@ Phases: LOBBY, AUCTION, PLAYING, FINISHED. Every response carries `X-Request-Id`
 - `lobbyTeams` (LOBBY only): `[{name, displayName, connected}]`, Spectator excluded once a game is published. Before publish, `teamDisplayNames` and `lobbyTeams` list every team registered on the server, Spectator included. `connected` means an open stream only; `/teams/me` does not set it (live, 4 Dec)
 - `tick`, `storeRevenueVisible`, `storeRevenueSummaryVisible`, `supplierAssociationsVisible`
 - `stores`: `[{id, name, rating, owner (team name or null), pricing, financials}]`
-- `zones`: `[{id, name, population}]` (no membership here)
+- `zones`: `[{id, name, population}]` (no membership in the kit of 4 Dec). **Announced by the organisers on 4 Dec: each zone will also carry `storeIds`, a list of store ids (long).** That makes membership readable from this one call in any phase. Not in the kit yet; confirm the shape on the first call.
 
 `pricing` is null when hidden. With `publicStoreVisibility` on it is `[]` on every store, unowned ones included, so the flag can be read in LOBBY or AUCTION (live, 4 Dec). The owner and admin can read prices. With `publicStoreVisibility` enabled, every viewer can read them. Spectator also sees them when `spectatorPriceVisibility` is on (default true). `financials` is null when hidden. Otherwise it includes `tick`, plus `totalRevenue` for revenue visibility and `windowTicks`, `recentRevenue`, `previousRevenue` for summary visibility. These flags apply to all stores. [GameController.canReadPrices, StoreFinancialsService.summarize]
 
@@ -43,7 +43,7 @@ At completed tick t, `recentRevenue` sums transaction revenue over (t−5,t] and
 - `zones`: `[{name, population, c, center[lng,lat], radiusMeters}]`
 - `outline`: name, description, bbox, boundary, silhouette, region, scenery (decorative), sceneryThemeOverrides
 - Not included: `generation.json`, YAML, hidden settings. The bundled map has 24 stores and 8 zones. [player-console/assets/*.json]
-- `zones.yaml` defines economic membership. Before auction, cross-match bundled Default assets under `/player/` with live store names, zone names and populations. Uploads can rename entities. Confirm against `zoneNames` at OPEN. [MapConfigLoader, MapUploadService, WebConfig, SimulationEngine]
+- `zones.yaml` defines economic membership. With the announced `zones[].storeIds` in `/game/state` this is the first source; `zoneNames` at OPEN and `zone-stats` confirm it. Without the field: this endpoint when it serves the map, otherwise lot by lot. Cross-matching the bundled Default assets by name is dropped (uploads can rename entities). [MapConfigLoader, MapUploadService, WebConfig, SimulationEngine]
 
 ### GET /stores/{id}  (key)
 Always includes `id`, `name`, `rating`, `shelfCapacity`, `owner` and nullable `financials`. `inventory` contains `[{productCategory, qualityTier, quantity}]` for the owner, Spectator or public store visibility. `pricing` follows the state price permissions, including admin access. Hidden inventory and pricing keys are omitted. Errors: 404 `{"error":"Store not found: id"}` or "...in the selected game map: id". [GameController.store]
@@ -183,7 +183,7 @@ Token buckets with continuous refill, start full, no boundary reset. [config/Req
 | A rival's empty shelf and fulfilment rate | computable | rating step per tick, section 8 |
 | Score, balance, total revenue | scoped competitors | `/leaderboard`, connect snapshot and regular post-shopping `tick` |
 | Store owner and rating | public | `/game/state`, `zone-stats` |
-| Store membership, shelf capacity, coordinates | renderer needs archived geometry | `/game/map` or matched Default assets for geometry. OPEN and regular `zone-stats` confirm membership. `/stores/{id}` gives capacity |
+| Store membership, shelf capacity, coordinates | membership public once `zones[].storeIds` is live; coordinates need archived geometry | `/game/state` `zones[].storeIds` (announced 4 Dec); `/game/map` for geometry. OPEN and regular `zone-stats` confirm membership. `/stores/{id}` gives capacity |
 | Auction leader and high bid | public | `auction` event |
 | Supplier `usedCapacity` (ACTIVE reserved units per tick) | public | `/suppliers` |
 | Rival store revenue (total, last 5, previous 5) | flag only | `playerStoreRevenueVisibility`, `...SummaryVisibility` |
@@ -275,7 +275,7 @@ The table uses ordinary player data. The optional queued total requires `exposeQ
 |---|---|---|
 | Round length T | Oversized duration in PLAYING reveals L = max(1, min(T, floor(T × f))). If f=0.1, L=5 permits 50…59 ticks and L=1 permits 1…19. Without f the error alone gives no exact horizon | from code |
 | Tick interval | Estimate from several regular `tick` arrivals. Lock waits and stream latency affect spacing | measured locally |
-| Store to zone membership | Archived renderer geometry or cross-matched bundled Default assets before auction. Confirm with `zoneNames` at OPEN and `zone-stats` on play ticks | from code |
+| Store to zone membership | `zones[].storeIds` in `/game/state` (announced 4 Dec, not in the kit yet). Fallback: archived renderer geometry, then lot by lot. Confirm with `zoneNames` at OPEN and `zone-stats` on play ticks | announced; fallbacks from code |
 | Our customers and pool | Use population and all participating owners' store ratings in the zone. Round customers, then multiply by known demandPerCustomer and round again | verified |
 | demandPerCustomer, k | Two selling prices constrain intervals in (d,k). The pool is round(customers × d), with customers already rounded. A sellout gives only a lower bound on willing units | from code |
 | Zone average price | With all sales at one price against one qualifying average, set u = (unclamped rating change − known fulfillment term) / γ, γ > 0. Then avg = price / (1 − u) when the denominator is nonzero | verified under these conditions |

@@ -1,0 +1,7 @@
+ours, 60 Sunday-shaped matches per world, same matches in every world
+
+world   | mean / best rival | worst 10% | wins | no outpost | outposts | net worth | better / worse than 'all'
+all     | 1.464 | 0.718 | 75% | 0 | 2.00 | 4,648,665 | +0.000 (0 better, 0 worse)   {'mirror': 1.17, 'blind': 1.778, 'mixed': 1.659, 'weak': 1.957, 'hostile': 0.757}
+none    | 1.078 | 0.394 | 43% | 0 | 1.88 | 2,908,302 | -0.386 (5 better, 38 worse)   {'mirror': 0.578, 'blind': 1.304, 'mixed': 1.503, 'weak': 1.421, 'hostile': 0.585}
+ours    | 1.558 | 0.847 | 82% | 0 | 2.00 | 5,135,625 | +0.094 (27 better, 11 worse)   {'mirror': 1.163, 'blind': 1.792, 'mixed': 1.785, 'weak': 1.936, 'hostile': 1.116}
+rivals  | 1.065 | 0.367 | 43% | 0 | 1.83 | 2,779,396 | -0.400 (5 better, 38 worse)   {'mirror': 0.656, 'blind': 1.305, 'mixed': 1.455, 'weak': 1.387, 'hostile': 0.521}

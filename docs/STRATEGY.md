@@ -13,6 +13,12 @@ Every endpoint, field, error and limit is listed in `API-AND-DATA.md`.
 - Auction lot: "probably 10 seconds, do not rely on it" (the code's default; the bot reads it from `auctionSettings` before the auction). 40 lots of 10 seconds is almost 7 minutes of auction.
 - Players will **not** see rivals' prices or stock, only the rating; the setting that would allow it stays off. Only the readings that work with every flag off count (below, "Readable with every flag off").
 
+**Announced API change, 4 Dec evening:** `/game/state` will list, for every zone, the ids of its outposts: `zones[].storeIds`, a list of numbers that match `stores[].id`. Not in the kit yet (checked 4 Dec 20:30), so the exact shape is confirmed on the first call on Sunday.
+- What it gives: the whole map (which outposts share which zone) from the first call, already in the lobby and on any map. Until now that was only certain lot by lot, from `zoneNames` when a lot opened, unless `/game/map` happened to serve the map.
+- Every team gets it. Expect rivals to value outposts better and the best outposts (alone in a zone, large population) to cost more.
+- Measured the same evening (`tools/storeids_impact.py`, 60 Sunday-shaped train matches played in four worlds, our current bot): when every bot knows the map we end at 4.65 M net worth on average and win 75% of the matches; when we do not know it, 2.9 M and 43%, whether the rivals know it or not; when only we know it, 5.14 M and 82%. So knowing the map is worth about 1.7 M to our bot, and rivals knowing it too costs us about 0.5 M. The change removes the larger risk. Limits: the rivals are our own models, and our bot's play without a map was never tuned.
+- The simulator and both atlases always gave every bot the map before the auction, so their results describe the game as it will now be played. Nothing has to be re-run.
+
 - 20 teams, one bot per team. About 38 outposts on the map, at most 2 per team. So 40 slots for 38 outposts: nearly every outpost will be sold, and if 19 teams take two each, the last team gets none.
 - **About 500 ticks per round** (a round should last about 20 minutes; a playing tick will probably stay 2 seconds). Treat 400–600 as possible. With the kit's 10% rule the longest contract is then about 50 ticks.
 - **The auction is sequential: one outpost at a time, a few seconds each**, 2–3 minutes in total (so about 3–5 seconds per outpost; with the 500 ms bid cooldown that is 6–10 bid attempts per outpost at most).
@@ -77,7 +83,7 @@ Auction:
 - Ownership changes only when the round closes.
 - `/leaderboard` gives cash for the selected game's participants. `/game/state` gives the selected stores' owners.
 - At least max(0, stores − teams × cap) outposts stay vacant. At 20 teams with two slots each, all 24 Default outposts can sell. With 60 outposts at least 20 stay vacant. Late bids and clearing prices depend on earlier awards.
-- `zones.yaml` defines membership. `/game/map` needs archived renderer geometry. Before auction, match bundled Default assets to live store and zone names and populations. Uploads can rename entities. Confirm membership from `zoneNames` at OPEN.
+- Membership (which outposts stand in which zone): read `zones[].storeIds` from `/game/state` (announced 4 Dec, see the top). `zoneNames` at OPEN and `zone-stats` on play ticks confirm it. Only when the field is missing: `/game/map` if it serves the map, otherwise learn it lot by lot. Matching the bundled Default assets by name is dropped: uploads can rename entities.
 
 What the API does not tell us: round length, tick interval, demandPerCustomer, k. Rivals' prices and stock are hidden by default.
 
@@ -194,7 +200,8 @@ Rival types the bot must be measured against, on several maps and round lengths:
 ## Strategy
 
 Before the auction
-- Read map, drills, auction settings. Use `/game/map` zones when present.
+- Read map, drills, auction settings. Build the map from `zones[].storeIds` in `/game/state` in the lobby; check it against `zoneNames` at every OPEN. Without the field, fall back to `/game/map`, then to lot by lot.
+- Before round 1 on Sunday: one call in the lobby to see that `storeIds` is there and matches `stores[].id`.
 - Value each outpost: population of its zones × expected share × profit per customer × expected ticks.
 
 Auction
