@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""A second machine for the strategy atlas: the owner's Windows PC, or any other computer with this repo.
+"""A helper machine for the strategy atlas: any Windows, macOS or Linux computer with a clone of this repo.
 
-Start it at any time (on Windows: double-click pc-atlas.bat). It waits by itself until the server has
-published the atlas (the file pc-atlas.ready at the top of the repo), then computes cases the server does
-not compute (another case seed) into data/atlas-pc/. No AI, no game server, no keys, nothing installed
-besides Python. Safe to close and start again: it carries on where it stopped.
+Start it at any time (join.bat / pc-atlas.bat on Windows, ./join.sh on macOS and Linux; see docs/JOIN.md).
+It waits by itself until the server has published the atlas (the file pc-atlas.ready at the top of the repo),
+then plays matches into data/atlas-pc/ until the hours are used up. No AI, no game server, no keys, nothing
+installed besides Python. Safe to close and start again: it carries on where it stopped.
 
-    python tools/pc_atlas.py [--hours 10] [--workers N] [--case-seed 2] [--data-dir data/atlas-pc]
+    python tools/pc_atlas.py [--hours 10] [--workers N | --gentle] [--machine NAME] [--case-seed S]
 
-While it runs, a companion exchanges results and plans with the server over Git.
+While it runs, a companion (tools/atlas_sync.py) publishes data/atlas-pc/ on the branch machine/<name>
+and copies the other machines' branches into data/atlas-in/. Nothing else leaves the computer.
 """
 import argparse
 from contextlib import contextmanager
+import hashlib
 import json
 import os
+import re
+import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -22,8 +27,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 READY = ROOT / "pc-atlas.ready"
-WAIT_S = 180
+PACE = float(os.environ.get("PC_ATLAS_PACE", 0) or 0)  # tests only: seconds between rounds instead of minutes
+WAIT_S = PACE or 180
+RETRY_S = PACE or 60
+SYNC_EVERY = PACE or 120
 MAX_CRASHES = 12
+DENIED = "ask the owner to add your GitHub account"
+# Windows: children of a --gentle run get "below normal" priority (their own children inherit it).
+GENTLE_FLAGS = 0x00004000 if os.name == "nt" else 0  # BELOW_NORMAL_PRIORITY_CLASS
 
 
 def say(text):
@@ -31,9 +42,23 @@ def say(text):
 
 
 def keep_awake():
-    """Windows: no sleep while this runs (the screen may still turn off). Undone when the program ends."""
+    """No sleep while this runs (the screen may still turn off). Undone when the program ends.
+
+    Windows: SetThreadExecutionState. macOS: caffeinate, which ends with this process. Linux: systemd-inhibit
+    when it exists and is allowed without a password. Returns a child process to stop at the end, or None."""
+    if sys.platform == "darwin":
+        if not shutil.which("caffeinate"):
+            say("Sleep is not blocked (caffeinate is missing): set this Mac not to sleep tonight.")
+            return None
+        try:
+            child = subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())], stdin=subprocess.DEVNULL)
+            say("Sleep is blocked while this runs. On a MacBook keep the lid open: a closed lid still sleeps.")
+            return child
+        except OSError:
+            say("Sleep is not blocked: set this Mac not to sleep tonight.")
+            return None
     if os.name != "nt":
-        return
+        return inhibit_linux()
     try:
         import ctypes
 
@@ -51,6 +76,52 @@ def keep_awake():
             say("      or see docs/PC-ATLAS.md for the two commands that change it.")
     except Exception:
         pass
+    return None
+
+
+def inhibit_linux():
+    """Hold a systemd sleep inhibitor for as long as this process lives (its stdin closes when we end)."""
+    tool = shutil.which("systemd-inhibit")
+    if tool:
+        try:
+            child = subprocess.Popen(
+                [tool, "--what=sleep:idle", "--who=Spice Rush atlas", "--why=playing matches for the team",
+                 "--mode=block", "cat"],
+                stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            time.sleep(1.5)  # refused (no permission, no logind) means it has already ended
+            if child.poll() is None:
+                return child
+        except OSError:
+            pass
+    say("Sleep is not blocked on this computer: set it not to sleep while this runs.")
+    return None
+
+
+def machine_default():
+    """The name tools/atlas_sync.py gives this clone: host name plus an id kept in .git/."""
+    try:
+        r = subprocess.run([sys.executable, str(ROOT / "tools/atlas_sync.py"), "name"], cwd=ROOT,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=60)
+        name = r.stdout.strip()
+        if r.returncode == 0 and re.fullmatch(r"[a-z0-9-]{1,64}", name):
+            return name
+    except Exception:
+        pass
+    return re.sub(r"[^a-z0-9-]+", "-", socket.gethostname().lower()).strip("-")[:24].strip("-") or "helper"
+
+
+def case_seed_for(machine):
+    """Each machine its own set of extra cases: a seed from its name (the server keeps its own)."""
+    return 2 + int(hashlib.sha256(machine.encode("utf-8")).hexdigest()[:8], 16) % 1_000_000
+
+
+def head():
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, encoding="utf-8",
+                              errors="replace", timeout=30, stdin=subprocess.DEVNULL,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
+    except Exception:
+        return ""
 
 
 def pull():
@@ -80,15 +151,15 @@ def ready():
 
 
 @contextmanager
-def sync_companion(data_dir, extra_args):
+def sync_companion(data_dir, machine, extra_args, flags=0):
     # Use the same transport settings when the ready file overrides a default.
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
-    parser.add_argument("--machine", default="pc")
+    parser.add_argument("--machine", default=machine)
     parser.add_argument("--in-dir", default="data/atlas-in")
     parser.add_argument("--data-dir", default=data_dir)
     opts, _ = parser.parse_known_args(extra_args)
     base = [sys.executable, str(ROOT / "tools/atlas_sync.py")]
-    flags = ["--data-dir", opts.data_dir, "--machine", opts.machine, "--in-dir", opts.in_dir]
+    options = ["--data-dir", opts.data_dir, "--machine", opts.machine, "--in-dir", opts.in_dir]
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     stopping = threading.Event()
     lock = threading.Lock()
@@ -97,8 +168,10 @@ def sync_companion(data_dir, extra_args):
 
     def report(line):
         nonlocal warned
-        if not warned and "Git sign-in or write access is needed" in line:
-            say("Git needs sign-in or write access; the results stay on this PC; the server will collect them later.")
+        if not warned and DENIED in line:
+            say("This computer may not publish its results to the team's GitHub repo.")
+            say("Tell the owner: \"please add my GitHub account to the repo\". It keeps computing and follows")
+            say("the team's plans meanwhile; its results stay here and leave with the next try (every 30 minutes).")
             warned = True
 
     def supervise():
@@ -108,8 +181,9 @@ def sync_companion(data_dir, extra_args):
                 with lock:
                     if stopping.is_set():
                         return
-                    child = subprocess.Popen([*base, "loop", *flags, "--stop-on-eof"], cwd=ROOT, env=env,
-                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8")
+                    child = subprocess.Popen([*base, "loop", *options, "--every", str(SYNC_EVERY), "--stop-on-eof"],
+                                             cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                             encoding="utf-8", errors="replace", creationflags=flags)
                 with child:
                     for line in child.stdout:
                         report(line)
@@ -129,8 +203,9 @@ def sync_companion(data_dir, extra_args):
                 child.stdin.close()  # wake the loop and let any in-flight push finish
         worker.join()
         try:
-            final = subprocess.run([*base, "once", *flags], cwd=ROOT, env=env,
-                                   stdout=subprocess.PIPE, encoding="utf-8")
+            say("Sending the last results.")
+            final = subprocess.run([*base, "once", *options], cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                                   encoding="utf-8", errors="replace", creationflags=flags)
             report(final.stdout)
             if final.returncode:
                 say("Final sync was incomplete. The local results are saved. See logs/sync.status.")
@@ -142,15 +217,46 @@ def main():
     cores = os.cpu_count() or 2
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hours", type=float, default=10.0, help="hours of computing in total (default 10)")
-    ap.add_argument("--workers", type=int, default=max(1, cores - 1), help="processes (default: all cores but one)")
-    ap.add_argument("--case-seed", type=int, default=2, help="which set of maps and game seeds (the server uses its own)")
+    ap.add_argument("--workers", type=int, help="processes (default: all cores but one; --gentle: half)")
+    ap.add_argument("--gentle", action="store_true",
+                    help="half the cores at the lowest priority, for a computer that stays in use")
+    ap.add_argument("--machine", help="name of this machine's branch (default: host name plus a short id)")
+    ap.add_argument("--case-seed", type=int, help="which set of extra cases (default: one of its own, from the name)")
     ap.add_argument("--data-dir", default="data/atlas-pc")
     ap.add_argument("--no-pull", action="store_true", help="do not fetch the latest code")
     args = ap.parse_args()
+    if args.workers is None:
+        args.workers = max(1, cores // 2) if args.gentle else max(1, cores - 1)
+    if args.workers < 1:
+        ap.error("--workers must be at least 1")
+    args.flags = 0
+    if args.gentle:
+        if os.name == "nt":
+            args.flags = GENTLE_FLAGS
+        else:
+            try:
+                os.nice(19)  # lowest priority, inherited by every process started from here
+            except OSError:
+                pass
+    if not args.machine:
+        args.machine = machine_default()
+    if args.case_seed is None:
+        args.case_seed = case_seed_for(args.machine)
 
-    keep_awake()
+    awake = keep_awake()
+    try:
+        return helper(args, cores)
+    finally:
+        if awake is not None:
+            if awake.stdin:
+                awake.stdin.close()
+            awake.terminate()
+
+
+def helper(args, cores):
     data = ROOT / args.data_dir
-    say(f"Spice Rush atlas, second machine: {cores} cores here, using {args.workers}.")
+    say(f"Spice Rush atlas, machine {args.machine}: {cores} cores here, using {args.workers}"
+        + (" at low priority." if args.gentle else "."))
 
     told = False
     while True:
@@ -165,8 +271,11 @@ def main():
         time.sleep(WAIT_S)
 
     data.mkdir(parents=True, exist_ok=True)
-    with sync_companion(args.data_dir, go.get("extra_args", [])):
-        return run_atlas(args, data)
+    with sync_companion(args.data_dir, args.machine, go.get("extra_args", []), args.flags):
+        code = run_atlas(args, data)
+    if code == 0:  # only now: the last results have been sent
+        say(f"FINISHED: {args.data_dir} is complete. Thank you! You can close this window.")
+    return code
 
 
 def run_atlas(args, data):
@@ -186,13 +295,13 @@ def run_atlas(args, data):
             "--workers", str(args.workers),
             "--data-dir", args.data_dir,
             "--case-seed", str(args.case_seed),
-            "--machine", "pc",
+            "--machine", args.machine,
             *[str(a) for a in go.get("extra_args", [])],
         ]  # fmt: skip
         say(f"Running: {(budget - spent) / 3600.0:.1f} h left. Progress: logs/atlas.status. Close the window to stop.")
         t0 = time.time()
         try:
-            code = subprocess.call(cmd, cwd=ROOT)
+            code = subprocess.call(cmd, cwd=ROOT, creationflags=args.flags)
         except KeyboardInterrupt:
             code = -1
         took = time.time() - t0
@@ -212,14 +321,17 @@ def run_atlas(args, data):
                 say("This plan needs newer atlas code. Restart with code updates enabled.")
                 return 75
             say("This plan needs newer atlas code. Updating and restarting.")
-            pull()
+            before = head()
+            if not pull() or head() == before:
+                say(f"No newer code on GitHub yet. Trying again in {WAIT_S / 60:.0f} minutes.")
+                time.sleep(WAIT_S)
             continue
         crashes += 1
         say(f"The run stopped with code {code} (time {crashes} of {MAX_CRASHES}).")
         if crashes >= MAX_CRASHES:
-            say("Giving up. Tell F.L.I.K. what the lines above say.")
+            say("Giving up. Send the owner a photo of the lines above.")
             return 1
-        time.sleep(60)
+        time.sleep(RETRY_S)
         if not args.no_pull:
             pull()  # a fix from the server arrives this way
 
@@ -227,9 +339,13 @@ def run_atlas(args, data):
         f"finished {time.strftime('%Y-%m-%d %H:%M:%S')}, {spent / 3600.0:.1f} h on {args.workers} workers, case seed {args.case_seed}\n",
         encoding="utf-8",
     )
-    say(f"FINISHED: {spent / 3600.0:.1f} h computed into {args.data_dir}. Tell F.L.I.K.: \"the PC atlas is done\".")
+    say(f"Done: {spent / 3600.0:.1f} h computed.")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        say("Stopped. Start it again to carry on.")
+        sys.exit(1)

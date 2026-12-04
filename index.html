@@ -22,8 +22,10 @@
   .says { white-space:pre-wrap; font-size:13px; color:var(--dim); margin:6px 0 2px 19px; border-left:2px solid var(--run); padding-left:8px; }
   #machines .step { align-items:flex-start; padding:8px 0; overflow-wrap:anywhere; }
   #machines .dot { margin-top:7px; }
-  #machines .step:first-child { padding-top:0; }
   #machines .step:last-child { padding-bottom:0; }
+  #pool { padding-bottom:8px; border-bottom:1px solid var(--line); }
+  #machines-left { overflow-wrap:anywhere; }
+  #machines-left div { padding-top:6px; }
   #sync-status { overflow-wrap:anywhere; }
   table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
   th, td { text-align:right; padding:4px 5px; border-bottom:1px solid var(--line); }
@@ -42,7 +44,7 @@
 
   <section id="machine-section" hidden>
     <h2>Machines</h2>
-    <div class="card" id="machines"></div>
+    <div class="card"><div id="pool"></div><div id="machines"></div><div class="sub" id="machines-left"></div></div>
     <div class="sub" id="sync-status"></div>
   </section>
 
@@ -75,19 +77,28 @@ function render(d) {
 
   const machines = d.machines ?? [];
   $('machine-section').hidden = !machines.length;
-  $('machines').innerHTML = machines.map((m) => {
-    const name = m.machine === 'pc' ? 'Windows PC' : m.machine === 'server' ? 'Server' : m.machine;
-    const minutes = Math.floor(m.age_seconds / 60);
-    const age = minutes === 1 ? '1 minute' : `${minutes} minutes`;
-    const heard = m.alive ? (minutes ? `heard from ${age} ago` : 'heard from just now') : `not heard from for ${age}`;
-    const rate = Number(m.matches_per_second).toLocaleString('en', { maximumFractionDigits: 2 });
-    const share = m.share_percent == null ? 'stage share unavailable' : `played ${m.share_percent}% of this stage`;
-    return `<div class="step ${m.alive ? 'done' : 'given'}"><span class="dot"></span><div>
-      <b>${esc(name)}</b> <span class="sub">· ${esc(m.role)} · stage ${esc(m.stage)}</span>
-      <div>${m.workers} ${m.workers === 1 ? 'process' : 'processes'}, ${rate} ${m.matches_per_second === 1 ? 'match' : 'matches'} a second, ${share}.</div>
-      <div class="sub">${Number(m.matches).toLocaleString('en')} matches · <span class="${m.alive ? '' : 'down'}">${heard}</span></div>
+  const plural = (n, one, many) => `${Number(n).toLocaleString('en')} ${n === 1 ? one : many}`;
+  const ago = (s) => s < 60 ? 'just now' : s < 5400 ? plural(Math.floor(s / 60), 'minute', 'minutes')
+    : plural(Math.round(s / 3600), 'hour', 'hours');
+  const rate = (x) => Number(x).toLocaleString('en', { maximumFractionDigits: x < 10 ? 1 : 0 });
+  const label = (m) => m.machine === 'server' ? 'Server' : m.machine;
+  const p = d.pool;
+  $('pool').innerHTML = p ? `<b>${plural(p.machines, 'machine', 'machines')} working: ${plural(p.workers, 'process', 'processes')}, `
+    + `${rate(p.matches_per_second)} matches a second${p.machines > 1 ? ' together' : ''}</b>`
+    + (p.times_server && p.machines > 1 ? `<span class="sub"> · ${p.times_server.toLocaleString('en')}× the server alone</span>` : '')
+    : '<span class="sub">No machine heard from in the last 15 minutes.</span>';
+  $('machines').innerHTML = machines.filter((m) => m.alive).map((m) => {
+    const heard = m.age_seconds < 60 ? 'heard from just now' : `heard from ${ago(m.age_seconds)} ago`;
+    const share = m.share_percent == null ? '' : `, played ${m.share_percent}% of this stage`;
+    return `<div class="step done"><span class="dot"></span><div>
+      <b>${esc(label(m))}</b> <span class="sub">· ${esc(m.role)} · stage ${esc(m.stage)}</span>
+      <div>${plural(m.workers, 'process', 'processes')}, ${rate(m.matches_per_second)} matches a second${share}, ${heard}.</div>
+      <div class="sub">${plural(m.matches, 'match', 'matches')} played</div>
     </div></div>`;
   }).join('');
+  $('machines-left').innerHTML = machines.filter((m) => !m.alive).map((m) =>
+    `<div>Left: ${esc(label(m))}, not heard from for ${ago(m.age_seconds)} · ${plural(m.matches, 'match', 'matches')} played</div>`
+  ).join('');
   $('sync-status').textContent = d.sync_status || '';
 
   $('plan').innerHTML = d.plan.map((s) => {

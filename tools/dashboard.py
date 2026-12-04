@@ -38,7 +38,7 @@ def codex_limit():
 
 def read(path, default=""):
     try:
-        with open(path, errors="replace") as f:
+        with open(path, encoding="utf-8", errors="replace") as f:
             return f.read()
     except OSError:
         return default
@@ -209,34 +209,56 @@ def steps():
 
 
 def atlas_machines():
+    """One row per atlas machine: data/atlas/status.json (this server) and data/atlas-in/*/status.json
+    (copies of the other machines' folders, written by their owners: read as bounded JSON text only)."""
     now = datetime.now(timezone.utc)
     rows = []
-    statuses = [Path("data/atlas/status.json"), *sorted(Path("data/atlas-in").glob("*/status.json"))]
-    for path in statuses:
+    sources = [("server", Path("data/atlas/status.json"))]
+    sources += [(p.parent.name, p) for p in sorted(Path("data/atlas-in").glob("*/status.json"))]
+    for name, path in sources[:64]:
         try:
-            status = json.loads(path.read_text(encoding="utf-8"))
-            updated = datetime.fromisoformat(status["updated"])
+            with path.open("rb") as f:
+                raw = f.read(65_537)
+            if len(raw) > 65_536:
+                continue
+            status = json.loads(raw.decode("utf-8"))
+            updated = datetime.fromisoformat(str(status["updated"]))
             if updated.tzinfo is None:
                 updated = updated.replace(tzinfo=timezone.utc)
             age = max(0, int((now - updated).total_seconds()))
             rate = float(status["matches_per_second"])
-            if not math.isfinite(rate):
+            if not math.isfinite(rate) or rate < 0:
                 continue
             rows.append({
-                "machine": str(status["machine"]), "role": str(status["role"]),
-                "stage": str(status["stage"]), "plan": status.get("plan"),
-                "workers": int(status["workers"]), "matches": int(status["matches"]),
+                "machine": name[:64], "role": str(status["role"])[:20],
+                "stage": str(status["stage"])[:20], "plan": str(status.get("plan", ""))[:200],
+                "workers": max(0, int(status["workers"])), "matches": max(0, int(status["matches"])),
                 "matches_per_second": round(rate, 2), "age_seconds": age, "alive": age < 900,
-                "units_done_here": int(status["units_done_here"]), "units_done_all": int(status["units_done_all"]),
+                "units_done_here": max(0, int(status["units_done_here"])),
+                "units_done_all": max(0, int(status["units_done_all"])),
             })
-        except (OSError, KeyError, TypeError, ValueError, OverflowError):
-            continue  # a local status may be in the middle of a write
+        except (OSError, KeyError, TypeError, ValueError, OverflowError, AttributeError):
+            continue  # missing, half-written or not a status file
     current = next((r for r in rows if r["role"] == "leader"), rows[0] if rows else {})
     for row in rows:
         row["share_percent"] = None
-        if row["stage"] == current["stage"] and row["plan"] == current["plan"] and row["units_done_all"] > 0:
-            row["share_percent"] = round(100 * row["units_done_here"] / row["units_done_all"])
+        if row["stage"] == current["stage"] and row["plan"] == current["plan"]:
+            done = max(current["units_done_all"], row["units_done_all"])
+            if done > 0:
+                row["share_percent"] = min(100, round(100 * row["units_done_here"] / done))
+    # the server first, then the busiest; machines not heard from for 15 minutes last
+    rows.sort(key=lambda r: (not r["alive"], r["machine"] != "server", -r["matches"], r["machine"]))
     return rows
+
+
+def pool_total(rows):
+    alive = [r for r in rows if r["alive"]]
+    if not alive:
+        return None
+    rate = sum(r["matches_per_second"] for r in alive)
+    server = next((r["matches_per_second"] for r in alive if r["machine"] == "server"), 0)
+    return {"machines": len(alive), "workers": sum(r["workers"] for r in alive),
+            "matches_per_second": round(rate, 1), "times_server": round(rate / server, 1) if server > 0 else None}
 
 
 def main():
@@ -257,11 +279,12 @@ def main():
         },
         "saves": read("logs/save.status").splitlines()[-3:],
     }
-    data.update(machines=[], sync_status="")
+    data.update(machines=[], pool=None, sync_status="")
     try:
         lines = read("logs/sync.status").splitlines()
-        data["sync_status"] = lines[-1] if lines else ""
+        data["sync_status"] = lines[-1][:400] if lines else ""
         data["machines"] = atlas_machines()
+        data["pool"] = pool_total(data["machines"])
     except Exception:
         pass  # transport or atlas data must never interrupt the progress page
     tmp = "logs/dashboard.json.tmp"

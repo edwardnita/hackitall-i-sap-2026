@@ -1,0 +1,4 @@
+# Line endings for the starters, whatever core.autocrlf says on the machine that clones:
+# shell scripts must stay LF (bash on macOS and Linux), batch files CRLF (cmd.exe on Windows).
+*.sh  text eol=lf
+*.bat text eol=crlf
