@@ -27,12 +27,17 @@ Every decision of the search is a pure function of the rows on disk and plan fil
 
 ## Storage
 
-- Compact row per match in `<dir>/rows/<machine>-NNNN.jsonl` (rotated before 4 MB; these go through git): MEASURED_COMPACT bytes per full match, about 150 bytes per auction-only run.
-- Full row per match in `<dir>-full/rows/` (all 20 teams' results, the case, the strategy, the pressure keys): MEASURED_FULL bytes per match. Stops only when the disk has under 5 GB free (status says so).
+- Compact row per match in `<dir>/rows/<machine>-NNNN.jsonl` (rotated before 4 MB; these go through git): about 280 bytes per full match (measured 277 race, 279 final, 302 invasion), about 210 bytes per auction-only run. A night of about 50,000 units is about 13 MB.
+- Full row per match in `<dir>-full/rows/` (all 20 teams' results, the case, the strategy, the pressure keys): about 12.3 KB per full match (16 KB for an invasion), 1.8 KB per auction-only run; a night is about 0.5 GB. Stops only when the disk has under 5 GB free (status says so).
 
 ## Speed
 
-MEASURED_SPEED
+Measured on the server (8 cores, 4 Dec, shared with the first atlas's build):
+
+- Trial `--hours 0.2 --workers 3`, the whole search in 12 minutes (5 generations, 5 auction labs, final stage with 4 rounds and the invasion table): 356 full matches, 666 auction-only runs, 0 crashed units. That is 0.39 to 0.58 full matches per second on 3 workers, about 0.15 to 0.2 per worker while the machine was busy; an auction-only run takes 0.1 to 0.4 s.
+- 40 train-gauntlet matches of `ours_atlas2` on 3 workers: 68 s with a fixed-policy champion and 51 s with a gene champion (0 DNQ, 0 errors) on a quiet machine, so about 0.26 matches per second per worker.
+- The server unit's first minute with 8 workers on a quiet machine: 2.8 full matches per second (0.35 per worker), 420 MB for the whole unit.
+- **A night on 8 cores** (19:20 to 06:30, 11 hours, 8 workers at 0.15 to 0.35 per second each): about 50,000 to 110,000 full matches plus the auction labs, with 2 workers (a quarter of that) while the first atlas runs. `status.json` gives the real figure.
 
 ## What could make the conclusions wrong
 
