@@ -38,6 +38,17 @@ def keep_awake():
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
     except Exception as err:  # not worth stopping for
         say(f"could not block sleep ({err}): set the PC not to sleep tonight")
+    try:  # a laptop still sleeps when its lid is closed, unless the lid setting says "do nothing"
+        import re
+
+        out = subprocess.run(["powercfg", "/query", "SCHEME_CURRENT", "SUB_BUTTONS", "LIDACTION"],
+                             capture_output=True, text=True, timeout=20).stdout  # fmt: skip
+        values = re.findall(r"0x[0-9a-fA-F]{8}", out)
+        if len(values) >= 2 and int(values[-2], 16) != 0:  # second to last = setting while plugged in
+            say("NOTE: closing the lid will put this PC to sleep and pause the run. Keep the lid open,")
+            say("      or see docs/PC-ATLAS.md for the two commands that change it.")
+    except Exception:
+        pass
 
 
 def pull():
