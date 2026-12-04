@@ -2,7 +2,7 @@
 
 HackItAll SAP 2026, game **The Spice Rush**. The owner's decision (4 Dec, 17:50): two atlases are built tonight by two different AI families, each runs its simulations overnight, and in the morning the strategy each one chose is judged by the same referee. Codex (OpenAI) is building `sim/atlas/` right now from `docs/briefs/atlas-build.md`. **You build the second one, your own design, in `sim/atlas2/`.** It is also the insurance: if the first build fails, yours is the only atlas and gets every machine.
 
-You may start at most **two** sub-agents (owner's limit), and only for parts that are really independent. The server has 8 cores and 7.7 GB of RAM and the other build is using them.
+You may start as many sub-agents as you really need (the owner lifted the limit of two at 18:35), only for parts that are really independent; the limits on test runs below are for all of them together. The server has 8 cores and 7.7 GB of RAM and the other build is using them.
 
 ## What an atlas is
 

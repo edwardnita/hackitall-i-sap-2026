@@ -100,4 +100,5 @@ The owner's Windows 11 PC joins tonight, and possibly a rented server. He wants 
 ## Rules for you
 
 - Stop after about 180 minutes of work (section 6, the pressure space and the auction-only mode were added to the original 100). Tournaments on all 8 cores; nothing else heavy runs at the same time. No game servers. Do not commit. Do not edit `sim/policies/ours.py`, the gauntlet specs, `docs/STRATEGY.md` or `docs/API-AND-DATA.md`. No credentials in any file.
+- The owner allows as many helper agents or parallel sub-tasks as you need (4 Dec, 18:35), as long as heavy runs do not overlap on the 8 cores.
 - Final message: what the long run will compute, the measured speed, and anything that could make its conclusions wrong.
