@@ -6,10 +6,15 @@ callback runs inside a guard: an exception means "no action" on that call and is
 """
 import ast
 from collections import Counter
+from functools import lru_cache
 import hashlib
 import inspect
+from importlib.abc import MetaPathFinder
+from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
+import re
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,26 +43,22 @@ REFLECT = {"getattr", "setattr", "delattr", "hasattr"}
 # A bot is refused after the smoke match when its decisions are this slow or this broken.
 P99_MS = 150.0
 MAX_MS = 2000.0
-SMOKE_WALL_S = 240.0
+SMOKE_WALL_S = 30.0
 ERROR_SHARE = .2
-DEAD_AFTER = 50  # errors in one match after which a bot stays silent for the rest of it
-
-
-def file_hash(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:10]
+CACHE_VERSION = 4
 
 
 def static_check(source):
     """Return a list of reasons the source is refused (empty = accepted)."""
     try:
         tree = ast.parse(source)
-    except (SyntaxError, ValueError) as error:
-        return [f"does not parse: {error}"]
+    except (SyntaxError, ValueError, RecursionError):
+        return ["invalid Python source"]
     bad = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.split(".")[0] not in ALLOWED_IMPORTS:
+                if alias.name not in ALLOWED_IMPORTS or alias.asname in DENIED_NAMES:
                     bad.append(f"import {alias.name}")
         elif isinstance(node, ast.ImportFrom):
             module = node.module or ""
@@ -69,13 +70,14 @@ def static_check(source):
             elif module in ALLOWED_PROJECT:
                 if any(a.name not in ALLOWED_HELPERS for a in node.names):
                     bad.append("import from common beyond the documented helpers")
-            elif module.split(".")[0] not in ALLOWED_IMPORTS:
+            elif module not in ALLOWED_IMPORTS or any(a.name in DENIED_NAMES or a.name == "*" or a.name.startswith("_")
+                                                           for a in node.names):
                 bad.append(f"from {module} import")
         elif isinstance(node, ast.Name):
             if node.id in DENIED_NAMES:
                 bad.append(f"name {node.id}")
         elif isinstance(node, ast.Attribute):
-            if node.attr in DENIED_ATTRS:
+            if node.attr in DENIED_ATTRS or node.attr in DENIED_NAMES:
                 bad.append(f"attribute {node.attr}")
         elif isinstance(node, ast.Call):
             f = node.func
@@ -85,8 +87,6 @@ def static_check(source):
                     bad.append(f"{f.id} with a computed name")
                 elif key.value.startswith("_") and key.value.endswith("__"):
                     bad.append(f"{f.id} on {key.value}")
-        elif isinstance(node, (ast.Global, ast.Nonlocal)):
-            continue
     if not any(isinstance(n, ast.ClassDef) and n.name == "Policy" for n in tree.body):
         bad.append("no class Policy")
     return sorted(set(bad))
@@ -96,10 +96,13 @@ def static_check(source):
 ERRORS = Counter()      # label -> exceptions in the current match
 SLOW = {}               # label -> [calls, total ns, max ns] in the current match
 CURRENT = [None]        # label whose callback is running (who to blame when a match times out)
-LAST_ERROR = {}         # label -> text of the last exception
+SAMPLES = None          # individual callback timings, smoke only
+LAST_ERROR = {}         # label -> type of the last exception
 
 
-def begin_match():
+def begin_match(sample=False):
+    global SAMPLES
+    SAMPLES = [] if sample else None
     ERRORS.clear()
     SLOW.clear()
     LAST_ERROR.clear()
@@ -107,124 +110,115 @@ def begin_match():
 
 
 def _valid(action):
-    if not isinstance(action, dict):
+    if type(action) is not dict:
         return False
     if "method" in action:
-        ok = isinstance(action.get("method"), str) and isinstance(action.get("path"), str)
+        path = action.get("path")
+        ok = type(action.get("method")) is str and type(path) is str and len(path) <= 512
     else:
         kind = action.get("type")
-        ok = kind == "contract" or (kind == "cancel" and "contractId" in action) or (kind == "price" and "storeId" in action)
+        ok = (kind == "contract" or (kind == "cancel" and type(action.get("contractId")) is int)
+              or (kind == "price" and type(action.get("storeId")) is int))
     if not ok:
         return False
     try:
-        json.dumps(action)
-    except (TypeError, ValueError):
+        json.dumps(action, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (TypeError, ValueError, UnicodeError, RecursionError):
         return False
     return True
 
 
 def guard(cls, label):
-    """A subclass of a team's Policy whose callbacks cannot raise into the match."""
-    perf = time.perf_counter_ns
+    """Treat callback exceptions as silence and count them by policy label."""
+    clock = time.perf_counter_ns
 
     def fail(error):
         ERRORS[label] += 1
-        LAST_ERROR[label] = f"{type(error).__name__}: {error}"[:200]
+        LAST_ERROR[label] = type(error).__name__
 
-    def call(self, name, args, default=None):
-        if self._field_dead:
-            return default
-        method = getattr(super(Guarded, self), name, None)
-        if method is None:
-            return default
+    def invoke(method, args=(), consume=None):
         previous, CURRENT[0] = CURRENT[0], label
-        t0 = perf()
+        started = clock() if SAMPLES is not None else None
         try:
-            return method(*args)
-        except Exception as error:  # noqa: BLE001 - a team bot's bug is "no action", not a crashed match
+            result = method(*args)
+            return consume(result) if consume else result
+        except (Exception, SystemExit, KeyboardInterrupt, GeneratorExit) as error:
             fail(error)
-            if ERRORS[label] >= DEAD_AFTER:
-                self._field_dead = True
-            return default
+            return None
         finally:
-            dt = perf() - t0
-            slot = SLOW.get(label)
-            if slot is None:
-                slot = SLOW[label] = [0, 0, 0]
-            slot[0] += 1
-            slot[1] += dt
-            if dt > slot[2]:
-                slot[2] = dt
+            if started is not None:
+                elapsed = clock() - started
+                slot = SLOW.setdefault(label, [0, 0, 0])
+                slot[0] += 1
+                slot[1] += elapsed
+                slot[2] = max(slot[2], elapsed)
+                SAMPLES.append(elapsed)
             CURRENT[0] = previous
 
-    def safe_stream(stream):
-        # A bot that yields dependent requests gets each status back; a bug inside ends its turn.
-        try:
-            action = next(stream)
-            while True:
-                if not _valid(action):
-                    raise ValueError("malformed action")
-                status = yield action
-                previous, CURRENT[0] = CURRENT[0], label
+    def stream_actions(stream):
+        # Generator execution is timed too, including the first yield.
+        def advance(method, *args):
+            def step():
                 try:
-                    action = stream.send(status)
-                finally:
-                    CURRENT[0] = previous
-        except StopIteration:
-            return
-        except Exception as error:  # noqa: BLE001
-            fail(error)
-            return
+                    action = method(*args)
+                except StopIteration:
+                    return None
+                if not _valid(action):
+                    raise ValueError("Malformed action")
+                return action
+            return invoke(step)
 
-    def actions(self, name, view):
-        out = call(self, name, (view,))
-        if not out:
+        action = advance(next, stream)
+        while action is not None:
+            status = yield action
+            action = advance(stream.send, status)
+
+    def validate_actions(out):
+        if out is None:
             return None
-        if hasattr(out, "send"):
-            return safe_stream(out)
-        try:
-            items = list(out)
-        except Exception as error:  # noqa: BLE001
-            fail(error)
-            return None
-        clean = [a for a in items if _valid(a)]
-        if len(clean) != len(items):
-            ERRORS[label] += 1
-            LAST_ERROR[label] = "malformed action"
-        return clean
+        if inspect.isgenerator(out):
+            return stream_actions(out)
+        items = list(out)
+        if not all(map(_valid, items)):
+            raise ValueError("Malformed action")
+        return items
+
+    def validate_bid(amount):
+        if amount is not None and type(amount) is not int:
+            raise ValueError("Bid is not an integer")
+        return amount
 
     class Guarded(cls):
-        field_label = label
-
         def __init__(self, *args, **kwargs):
-            self._field_dead = False
-            try:
-                super().__init__(*args, **kwargs)
-            except Exception as error:  # noqa: BLE001
-                fail(error)
-                self._field_dead = True
+            def construct():
+                super(Guarded, self).__init__(*args, **kwargs)
+                return True
+            self._field_ready = invoke(construct)
 
-        def reset(self, view):
-            return call(self, "reset", (view,))
-
-        def on_auction(self, view):
-            amount = call(self, "on_auction", (view,))
-            if amount is None or isinstance(amount, (int, float, str)):
-                return amount
-            ERRORS[label] += 1
-            LAST_ERROR[label] = "bid is not a number"
+        def _field_call(self, name, args, consume=None):
+            if self._field_ready:
+                def callback():
+                    method = getattr(super(Guarded, self), name, None)
+                    return method(*args) if method is not None else None
+                return invoke(callback, consume=consume)
             return None
 
+        def reset(self, view):
+            self._field_call("reset", (view,))
+
+        def on_auction(self, view):
+            return self._field_call("on_auction", (view,), validate_bid)
+
         def on_tick(self, view):
-            return actions(self, "on_tick", view)
+            return self._field_call("on_tick", (view,), validate_actions)
 
         def on_award(self, view):
-            return actions(self, "on_award", view)
+            return self._field_call("on_award", (view,), validate_actions)
 
     for optional in ("on_bid_result", "on_response"):
         if callable(getattr(cls, optional, None)):
             def hook(self, *args, _name=optional):
-                return call(self, _name, args)
+                return self._field_call(_name, args)
             setattr(Guarded, optional, hook)
     Guarded.__name__ = Guarded.__qualname__ = f"Guarded_{label}"
     try:
@@ -234,117 +228,131 @@ def guard(cls, label):
     return Guarded
 
 
-def install(labels):
-    """Put the guarded copies of these team bots in the registry (worker side)."""
-    from ..policies import REGISTRY
-    for label in labels:
-        if label in REGISTRY and PREFIX + label not in REGISTRY:
-            REGISTRY[PREFIX + label] = guard(REGISTRY[label], label)
+class SkipUnscreenedTeams(MetaPathFinder):
+    """Keep the shared registry's eager discovery from importing team source."""
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.startswith("sim.policies.team_"):
+            raise ModuleNotFoundError(fullname)
 
 
-# ------------------------------------------------------------------------------- smoke match --
-def smoke(label):
-    """One short match with the bot in seat 1. Returns dict(ok, reason, p99_ms, max_ms, errors, seconds)."""
-    from .. import mapgen, tournament
-    from ..policies import REGISTRY, TEAM_ERRORS
-    from . import play
-    if label in TEAM_ERRORS or label not in REGISTRY:
-        return dict(ok=False, reason="does not import: " + TEAM_ERRORS.get(label, "no Policy").strip().splitlines()[-1][:160])
-    install([label])
-    begin_match()
-    play.alarm(SMOKE_WALL_S)
-    t0 = time.time()
+def registry():
+    finder = SkipUnscreenedTeams()
+    sys.meta_path.insert(0, finder)
     try:
-        data = mapgen.generate(4242, 20, family="default_like", outposts_per_team=2)
-        outline, stores, zones = mapgen._renderer_data(data)
-        map_data = data, tournament.freeze(dict(outline=outline, stores=stores, zones=zones))
-        rivals = ["reference"] * 9 + ["ours_v2"] * 5 + ["blind_opus", "blind_astra", "blind_sol", "zone_follower", "late_starter"]
-        field = [(1, PREFIX + label, {})] + [(i + 2, name, {}) for i, name in enumerate(rivals)]
-        settings = dict(playingTicks=300, auctionStrategy="SEQUENTIAL", auctionRoundDurationSeconds=10,
-                        auctionMaxStoresPerTeam=2, startingBalance=100000)
-        rows, extra = tournament.play(field, None, settings, 4242, "seeded", announced=True, trace=True, map_data=map_data)
+        from ..policies import REGISTRY
+        return REGISTRY
+    finally:
+        sys.meta_path.remove(finder)
+
+
+@lru_cache(maxsize=64)
+def compiled(source, path):
+    return compile(source, str(path), "exec")
+
+
+def install(label, source):
+    """Load fresh module state from the admitted bytes, without using a .pyc."""
+    key = f"{PREFIX}{label}"
+    policies = registry()
+    name = f"sim.policies.{label}"
+    path = POLICIES / f"{label}.py"
+    module = module_from_spec(spec_from_file_location(name, path))
+    sys.modules[name] = module
+    try:
+        exec(compiled(source, path), module.__dict__)
+        if not isinstance(module.Policy, type):
+            raise TypeError("Policy must be a class")
+        for callback in ("on_auction", "on_tick"):
+            if not callable(getattr(module.Policy, callback, None)):
+                raise TypeError(f"Missing {callback}")
+        wrapped = guard(module.Policy, label)
+    except (Exception, SystemExit):
+        sys.modules.pop(name, None)
+        raise
+    policies[key] = wrapped
+
+
+def smoke(label, source):
+    """Play one short match and check the guarded bot's own decision times."""
+    from . import play
+    import random
+
+    random.seed(4242)
+    started = time.monotonic()
+    begin_match(sample=True)
+    play.alarm(SMOKE_WALL_S)
+    try:
+        install(label, source)
+        rows = play.smoke_match(label)
     except play.Timeout:
-        return dict(ok=False, reason=f"the smoke match did not finish in {SMOKE_WALL_S:.0f} s", seconds=round(time.time() - t0, 1))
-    except Exception as error:  # noqa: BLE001
-        return dict(ok=False, reason=f"the smoke match crashed: {type(error).__name__}: {error}"[:200])
+        return dict(ok=False, reason=f"smoke match exceeded {SMOKE_WALL_S:.0f} seconds")
+    except (Exception, SystemExit) as error:
+        return dict(ok=False, reason=f"smoke match failed ({type(error).__name__})")
     finally:
         play.alarm(0)
-    seconds = time.time() - t0
-    calls, total, worst = SLOW.get(label, [0, 0, 0])
-    ns = extra["callback_ns"]
-    p99 = max(ns[k]["p99"] for k in ("auction", "tick")) / 1e6
-    worst_ms = max(worst, max(ns[k]["max"] for k in ("auction", "tick"))) / 1e6
+    calls, _, worst = SLOW.get(label, [0, 0, 0])
+    timings = sorted(SAMPLES)
+    p99 = timings[int(.99 * (len(timings) - 1))] / 1e6 if timings else 0
+    worst_ms = worst / 1e6
     errors = ERRORS[label]
     me = next(r for r in rows if r["team"] == "House 01")
-    out = dict(ok=True, reason="", p99_ms=round(p99, 2), max_ms=round(worst_ms, 1), errors=errors, calls=calls,
-               seconds=round(seconds, 1), rank=me["rank"], outposts=me["outposts_won"])
+    out = dict(ok=True, reason="", p99_ms=round(p99, 2), max_ms=round(worst_ms, 1),
+               errors=errors, calls=calls, seconds=round(time.monotonic() - started, 2),
+               rank=me["rank"], outposts=me["outposts_won"])
     if errors and errors >= ERROR_SHARE * max(1, calls):
-        out.update(ok=False, reason=f"raises in {errors} of {calls} calls ({LAST_ERROR.get(label, '')})")
+        out.update(ok=False, reason=f"raises in {errors} of {calls} calls ({LAST_ERROR[label]})")
     elif p99 > P99_MS or worst_ms > MAX_MS:
-        out.update(ok=False, reason=f"too slow per decision: p99 {p99:.0f} ms, worst {worst_ms:.0f} ms")
+        out.update(ok=False, reason=f"too slow per decision (p99 {p99:.0f} ms, worst {worst_ms:.0f} ms)")
     return out
 
 
 def team_files():
-    return {p.stem: p for p in sorted(POLICIES.glob("team_*.py"))}
+    return {p.stem: p for p in sorted(POLICIES.glob("team_*.py"))
+            if re.fullmatch(r"team_[a-z0-9_]+", p.stem)}
 
 
-def admit(cache_path, pool=None, strikes=None, log=print):
-    """Check every team bot on disk. Returns (admitted {label: hash}, rejected {label: reason}).
+def admit(cache_path, run_smokes, strikes=None):
+    """Rescan the disk and cache smoke results by label and source hash."""
+    from .study import load_json, save_json
 
-    Results are remembered per file hash in cache_path, so an unchanged bot is not played again.
-    `pool` is a multiprocessing pool to run the smoke matches in (None: in this process).
-    `strikes` is {label|hash: matches that timed out inside this bot} from earlier rows.
-    """
-    try:
-        cache = json.loads(Path(cache_path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        cache = {}
-    admitted, rejected, todo = {}, {}, []
+    cache = load_json(cache_path, {})
+    if cache.get("version") != CACHE_VERSION:
+        cache = {"version": CACHE_VERSION, "checks": {}}
+    checks = cache["checks"]
+    admitted, rejected, pending, sources = {}, {}, {}, {}
     for label, path in team_files().items():
         try:
-            source = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as error:
-            rejected[label] = f"unreadable: {error}"
+            source = path.read_bytes()
+            decoded = source.decode("utf-8-sig")
+        except (OSError, UnicodeDecodeError):
+            rejected[label] = "unreadable UTF-8 source"
             continue
-        digest = hashlib.sha256(source.encode("utf-8")).hexdigest()[:10]
+        digest = hashlib.sha256(source).hexdigest()
         key = f"{label}|{digest}"
         if (strikes or {}).get(key, 0) >= 3:
             rejected[label] = f"timed out in {strikes[key]} matches"
             continue
-        known = cache.get(key)
-        if known is None:
-            reasons = static_check(source)
-            if reasons:
-                known = cache[key] = dict(ok=False, reason="source check: " + "; ".join(reasons)[:300])
-            else:
-                todo.append((label, digest, key))
-                continue
-        if known["ok"]:
-            admitted[label] = digest
+        sources[label] = (source, digest)
+        if key in checks:
+            continue
+        reasons = static_check(decoded)
+        if reasons:
+            checks[key] = dict(ok=False, reason="source check (" + ", ".join(sorted(set(reasons)))[:220] + ")")
         else:
-            rejected[label] = known["reason"]
-    if todo:
-        if pool is None:
-            results = [smoke(label) for label, _, _ in todo]
+            pending[label] = (label, source)
+    for label, result in run_smokes(pending):
+        digest = sources[label][1]
+        checks[f"{label}|{digest}"] = result
+        outcome = "ok" if result["ok"] else result["reason"]
+        print(f"Admission {label} {digest[:10]}: {outcome}", flush=True)
+    deferred = []
+    for label, (source, digest) in sources.items():
+        result = checks.get(f"{label}|{digest}")
+        if result is None:
+            deferred.append(label)
+        elif result["ok"]:
+            admitted[label] = (source, digest)
         else:
-            pending = [pool.apply_async(smoke, (label,)) for label, _, _ in todo]
-            results = []
-            for (label, _, _), job in zip(todo, pending):
-                try:
-                    results.append(job.get(timeout=SMOKE_WALL_S * 3 + 120))
-                except Exception as error:  # noqa: BLE001 - includes the pool's TimeoutError
-                    results.append(dict(ok=False, reason=f"the smoke match did not return: {type(error).__name__}"))
-        for (label, digest, key), result in zip(todo, results):
-            cache[key] = result
-            if result["ok"]:
-                admitted[label] = digest
-            else:
-                rejected[label] = result["reason"]
-            log(f"admission {label} {digest}: " + ("ok" if result["ok"] else "REFUSED, " + result["reason"])
-                + (f" (p99 {result.get('p99_ms')} ms, {result.get('errors')} errors)" if "p99_ms" in result else ""))
-        tmp = Path(str(cache_path) + ".tmp")
-        tmp.parent.mkdir(parents=True, exist_ok=True)
-        tmp.write_text(json.dumps(cache, indent=1, sort_keys=True), encoding="utf-8")
-        tmp.replace(cache_path)
-    return admitted, rejected
+            rejected[label] = result["reason"]
+    save_json(cache_path, cache)
+    return admitted, rejected, deferred

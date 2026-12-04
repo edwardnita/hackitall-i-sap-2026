@@ -14,3 +14,7 @@ data/atlas2-in/
 data/atlas2-t*/
 # the full row of every match stays on each machine and is collected after the night, never through git
 data/atlas*-full/
+# Field helpers publish their own shards, and the server mirrors them outside main.
+data/field-in/
+data/field-pc/
+.field-write-*.tmp

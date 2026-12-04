@@ -1,1 +1,11 @@
-{"end": "2026-12-05T06:30:00+02:00", "jobs": []}
+{
+  "end": "2026-12-05T06:30:00+02:00",
+  "jobs": [
+    {
+      "module": "sim.field",
+      "args": ["run", "--minutes", "15"],
+      "data_dir": "data/field-pc",
+      "branch": "field/"
+    }
+  ]
+}
