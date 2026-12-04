@@ -1,6 +1,6 @@
 """Build rating with a sustained markdown while the defender is still investing."""
 
-from .rival_best import Policy as Generalist
+from .rival_best import Generalist
 
 
 class Policy(Generalist):

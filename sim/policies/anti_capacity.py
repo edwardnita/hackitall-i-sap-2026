@@ -3,7 +3,7 @@
 from math import ceil
 
 from .common import order
-from .rival_best import Policy as Generalist
+from .rival_best import Generalist
 
 
 class Policy(Generalist):

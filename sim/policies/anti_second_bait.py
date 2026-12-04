@@ -1,7 +1,7 @@
 """Make a previously qualified bidder use its full second-outpost ceiling."""
 
 from .anti_auction_cap import Policy as CapReader
-from .rival_best import Policy as Generalist
+from .rival_best import Generalist
 
 
 class Policy(CapReader):

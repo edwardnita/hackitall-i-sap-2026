@@ -37,6 +37,10 @@ READONLY = MappingProxyType
 BUILTIN_TYPES = frozenset(REGISTRY[name] for name in NAMES)
 
 
+def uses_ours_adapter(policy):
+    return policy in ("ours", "ours_opus1") or re.fullmatch(r"ours_v\d+", policy) is not None
+
+
 def freeze(obj):
     if isinstance(obj, dict):
         return READONLY({k: freeze(v) for k, v in obj.items()})
@@ -318,7 +322,7 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
                 args["ticks"] = settings["playingTicks"]
             elif "playing_ticks" in parameters:
                 args["playing_ticks"] = settings["playingTicks"]
-        if policy == "ours" or re.fullmatch(r"ours_v\d+", policy):
+        if uses_ours_adapter(policy):
             tuning = dict(params.get("params", params))
             if announced:
                 tuning["playing_ticks"] = settings["playingTicks"]
@@ -336,25 +340,28 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
     auction(e, bots, geometry, seed, auctions)
     auction_spend = [e.cfg["startingBalance"] - b for b in e.balance]
     e.start_play()
-    if pin != "seeded":
-        end, policy = pin.split(":", 1)
+    pinned = set()
+    ends = set()
+    for seat_pin in (() if pin == "seeded" else pin.split(",")):
+        end, policy = seat_pin.split(":", 1)
         if end not in ("first", "last"):
             raise ValueError(f"Unknown pin {pin}")
         candidates = [i for i, entry in enumerate(field) if entry[1] == policy]
         if not candidates:
             raise ValueError(f"Pinned policy {policy} has no seat in this field")
         t = min(candidates, key=lambda i: field[i][0])
+        if end in ends or names[t] in pinned:
+            raise ValueError(f"Conflicting pins {pin}")
         e.order.remove(t)
         e.order.insert(0 if end == "first" else len(e.order), t)
-        pinned = names[t]
-    else:
-        pinned = ""
+        ends.add(end)
+        pinned.add(names[t])
     feed = TradingFeed(e)
     full_view = [type(b) not in BUILTIN_TYPES for b in bots]
     observers = [getattr(bot, "on_response", None) for bot in bots]
     receipts = [{} for _ in bots]
     for t, (_, policy, _) in enumerate(field):
-        if policy == "ours" or re.fullmatch(r"ours_v\d+", policy):
+        if uses_ours_adapter(policy):
             def receive(action, status, body, inbox=receipts[t]):
                 if status == 400 and body and "duration must not exceed" in body.get("error", ""):
                     inbox["contractError"] = body
@@ -395,7 +402,7 @@ def play(field, filename, settings, seed, pin, roster_seed=None, *, announced=Tr
         owned = e.owned[t]
         spent = e.cfg["startingBalance"] - auction_spend[t] + e.revenue[t] - e.balance[t]
         rows.append(dict(team=names[t], team_id=e.ids[t], policy=policy, params_id=json.dumps(params, sort_keys=True, separators=(",", ":")),
-            pinned=int(names[t] == pinned), net_worth=r["finalScore"], rank=r["rank"], classification="OK" if owned else "DNQ",
+            pinned=int(names[t] in pinned), net_worth=r["finalScore"], rank=r["rank"], classification="OK" if owned else "DNQ",
             outposts_won=len(owned), auction_spend=auction_spend[t], contract_spend=gross[t], contract_refunds=gross[t] - spent,
             revenue=e.revenue[t], mean_final_rating=round(mean(e.rating[s] for s in owned), 6) if owned else "",
             neighbors=" ".join(sorted({e.names[e.owner[o]] for _, members, _, _ in e.markets

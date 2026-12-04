@@ -1,10 +1,10 @@
 [
   "rival_best",
-  "anti_queue",
-  "anti_dump",
+  {"policy": "anti_queue", "params": {"auction": "selective", "insure": true, "rating": "frontload"}},
+  {"policy": "anti_dump", "params": {"auction": "selective", "insure": true, "frontload": true}},
   "anti_capacity",
   "anti_second_bait",
-  "anti_auction_cap",
+  {"policy": "anti_auction_cap", "params": {"auction": "selective", "insure": true, "rating": "frontload"}},
   "anti_rating",
   "anti_renewal",
   "anti_price_signal",

@@ -2,7 +2,7 @@
 
 from math import floor
 
-from .rival_best import Policy as Generalist
+from .rival_best import Generalist
 
 
 class Policy(Generalist):

@@ -3,7 +3,7 @@
 from collections import Counter
 from math import ceil, floor
 
-from .rival_best import Policy as Generalist
+from .rival_best import Generalist
 
 
 class Policy(Generalist):

@@ -1,7 +1,7 @@
 """Alternate scarce high-price sales and cheap full service in overlapping zones."""
 
 from .common import rounded
-from .rival_best import Policy as Generalist
+from .rival_best import Generalist
 
 
 class Policy(Generalist):

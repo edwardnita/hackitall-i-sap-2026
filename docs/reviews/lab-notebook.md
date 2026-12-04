@@ -251,9 +251,28 @@ The challenger ablations used the 60 Sunday train seeds from the attack screen, 
 
 The combination added 538,030 credits versus v2 on these 60 seeds, across all five Sunday fields. The pulse policy had the higher ratio on this sample. The combination earned 349,557 more credits on average, which matters when three rounds' net worth is summed. [Ablation rows](../../logs/attacker-cycle1/ablations.jsonl).
 
+### Selected generalist
+
+The default `rival_best` now combines selective acquisition, staged replenishment and front-loaded rating investment. In a one-slot parallel auction with qualification at risk, a beaten bid no longer forces the policy to stop bidding on affordable substitutes. The revised build qualified in every train round, including cell 983, where it won one outpost and scored 238,417. Switching off insurance alone caused a DNQ and cost 38,417 credits in that replay. Across all Sunday seeds it earned 636,039 credits more than the first build and 573,643 more than v2, with a higher Sunday mean ratio in all five fields. [Selected scoreboard](../../logs/attacker-cycle1/gauntlet-rival-candidate.md), [selected rows](../../logs/attacker-cycle1/gauntlet-rival-candidate.jsonl).
+
+| Slice | DNQ v2 → revised | Mean / best v2 → revised | P10 / best v2 → revised | Wins v2 → revised | Revised net worth minus v2 | Revised minus initial rival |
+|---|---:|---:|---:|---:|---:|---:|
+| All | 0 → 0 | 1.4778 → 1.5798 | 0.6841 → 0.8314 | 78.4% → 84.2% | +390,408 | +579,163 |
+| Sunday | 0 → 0 | 1.6263 → 1.7119 | 1.0082 → 1.0971 | 90.4% → 94.4% | +573,643 | +636,039 |
+| Sunday blind | 0 → 0 | 1.6584 → 1.7279 | 1.0143 → 1.1136 | 91.3% → 94.0% | +409,668 | +679,692 |
+| Sunday hostile | 0 → 0 | 1.7782 → 1.8335 | 1.2238 → 1.3158 | 96.4% → 99.2% | +532,072 | +616,250 |
+| Sunday mirror | 0 → 0 | 1.2112 → 1.3412 | 0.8751 → 0.9187 | 73.0% → 81.7% | +428,695 | +605,461 |
+| Sunday mixed | 0 → 0 | 1.7243 → 1.8103 | 1.1180 → 1.2796 | 95.2% → 98.8% | +704,779 | +684,086 |
+| Sunday weak | 0 → 0 | 1.7596 → 1.8468 | 1.1841 → 1.3550 | 96.0% → 98.4% | +793,001 | +594,708 |
+| Robustness | 0 → 0 | 1.1311 → 1.2714 | 0.1067 → 0.3894 | 50.4% → 60.2% | −37,141 | +446,450 |
+
+On 60 independently seeded Sunday holdout cells, the selected build averaged 763,155 more credits than v2. Both qualified throughout. The mean ratio rose from 1.6825 to 1.7495 and wins rose from 91.7% to 96.7%. All five fields gained net worth. [Holdout challenger rows](../../logs/attacker-cycle1/holdout-challenger.jsonl).
+
+The simulator ran with eight tournament workers. A separate Opus lab run finished during the first generalist run, so that run's elapsed time includes shared host load. The selected generalist and attack comparisons ran after it finished. Tournament scoring used the simulator's auction clock and seeded action order.
+
 ### Paired attacks
 
-Each Sunday field contributes one fixed train seed per map profile, for 60 pairs. Twenty additional robustness seeds emphasize scarce lots, parallel auctions and hidden economy settings. In each pair, the same anonymous rival seat plays `rival_best` in the control and the indicated attack in the treatment. The defender, other seats, game seed and settings stay fixed. All five visibility flags use the kit defaults in this schedule. Prices and shelf stock are hidden from rivals. The strongest neutral score is the highest net worth among unchanged third parties in each run, so a change can reflect a different neutral leader. Positive defender loss means the attack hurt v2. Positive attacker and neutral changes mean those teams gained credits. The last column counts Sunday pairs where at least one unchanged third-party seat gained credits.
+Each Sunday field contributes one fixed train seed per map profile, for 60 pairs. Twenty additional robustness seeds emphasize scarce lots, parallel auctions and hidden economy settings. In each pair, the same anonymous rival seat plays the first `rival_best` build in the control and the indicated attack in the treatment. The defender, other seats, game seed and settings stay fixed. All five visibility flags use the kit defaults in this schedule. Prices and shelf stock are hidden from rivals. The strongest neutral score is the highest net worth among unchanged third parties in each run, so a change can reflect a different neutral leader. Positive defender loss means the attack hurt v2. Positive attacker and neutral changes mean those teams gained credits. The last column counts Sunday pairs where at least one unchanged third-party seat gained credits.
 
 | Policy and rule | Sunday v2 loss | Sunday attacker Δ | Sunday best neutral Δ | Largest pooled field loss | Attacker Δ there | Best neutral Δ there | Any Sunday neutral gained |
 |---|---:|---:|---:|---|---:|---:|---:|
@@ -293,8 +312,58 @@ The one-copy and three-copy trials used the same 60 held-out Sunday cells. In th
 
 One dump attacker gained 84,048 per round on train and lost 29,843 on holdout. Both splits showed a defender loss of about 200,000 credits. Three dump attackers took 1,148,199 credits from v2 per round in the holdout mixed field, a 29.66% loss. A queue attacker paid more than a million credits per round for the damage it caused in either split.
 
+### Additional robustness and the stronger control
+
+On twenty robustness holdout pairs, the parallel fallback attack gained 566,915 and cost v2 1,372,515 credits per parallel match across ten seeds. The best neutral gained 62,447 and v2 incurred a DNQ in cell 387. Across the twenty-seed robustness sample, capacity locks cost v2 133,295 and oscillating prices cost it 125,881 on average. The steady price band and the renewal contest improved v2's mean in this holdout sample by 41,446 and 29,093 respectively. [Robustness holdout rows](../../logs/attacker-cycle1/holdout-robustness.jsonl).
+
+The following comparison replays the same 80 train control seats with the selected generalist. Each tested attack retains its original auction and trading configuration. This measures the opportunity cost of using that configuration instead of playing the stronger generalist. The stronger control reduced v2's Sunday mean by 196,573 credits and improved the measured opponent's Sunday mean by 353,901. A change to the control's site allocation can affect v2 even where a specific attack is inactive. [Replayed controls](../../logs/attacker-cycle1/promoted-controls.jsonl), [matched outcomes](../../logs/attacker-cycle1/paired-promoted.jsonl).
+
+| Original attack configuration | Sunday v2 loss vs selected control | Sunday attacker Δ | Sunday best neutral Δ | Robustness v2 loss |
+|---|---:|---:|---:|---:|
+| `anti_auction_cap` | −143,491 (-3.59%) | −340,095 | −73,835 | −147,231 |
+| `anti_capacity` | −77,138 (-1.93%) | −4,026,303 | −103,358 | +305,687 |
+| `anti_demand_band` | −174,656 (-4.37%) | −469,184 | −85,281 | +17,074 |
+| `anti_dump` | +4,223 (0.11%) | −269,852 | −95,858 | −1,399,334 |
+| `anti_parallel_fallback` | −196,573 (-4.92%) | −353,900 | −66,836 | −1,345,835 |
+| `anti_price_signal` | −115,695 (-2.90%) | −1,379,408 | −68,720 | +500,065 |
+| `anti_qualification` | −289,493 (-7.25%) | −865,469 | +17,239 | −2,278,151 |
+| `anti_queue` | +92,656 (2.32%) | −1,707,779 | −146,157 | −199,258 |
+| `anti_rating` | −141,016 (-3.53%) | −221,798 | −96,386 | +91,580 |
+| `anti_renewal` | −178,499 (-4.47%) | −2,493,924 | −110,524 | +636,572 |
+| `anti_second_bait` | −159,476 (-3.99%) | −379,366 | −99,769 | −140,502 |
+| `anti_tail` | −189,186 (-4.74%) | −545,326 | −70,406 | −130,392 |
+
+### Attacks on the selected auction and trading plan
+
+Four attacks also ran on the selected generalist's auction, qualification and trading settings. The defender, other seats and 60 Sunday train seeds match the selected control above. The hostile manifest uses these settings for the queue, dump and bid-ceiling attacks. It retains the original second-site bait tested in the blind field. [Treatment rows](../../logs/attacker-cycle1/attacks-on-selected.jsonl).
+
+| Attack added to the selected plan | Sunday v2 loss | Attacker Δ | Best neutral Δ | Largest Sunday field loss |
+|---|---:|---:|---:|---|
+| `anti_queue` | +223,469 (5.60%) | −1,355,626 | −84,153 | Hostile, +259,282 (6.02%) |
+| `anti_dump` | +180,682 (4.52%) | −259,564 | −33,682 | Hostile, +275,499 (6.40%) |
+| `anti_auction_cap` | −33,244 (−0.83%) | +70,107 | −45,351 | Blind, +113,490 (3.20%) |
+| `anti_second_bait` | −70,402 (−1.76%) | +4,033 | +2,977 | Mirror, +73,776 (2.56%) |
+
+### What changed inside paired replays
+
+- The replay of cell 47 reproduced a 938,567-credit loss to one-credit pulses. The defender spent 83 stocked store-ticks at the shield price, up from zero. It also sold 46,367 fewer units. Cell 153 showed 77 stocked shield ticks, again up from zero.
+- In cell 27, short reservations raised the defender's queued cancellation penalty from 52,172 to 679,294. That 627,122 increase explains most of the 863,864-credit loss. In cell 93, the cancellation penalty rose only 8,089, while the defender sold 50,450 fewer units and lost 815,499 credits.
+- Second-site bait redirected v2 from lot 9 to lot 11 in cell 98. It paid 3,679 more at auction and lost 1,083,364 credits of net worth. In cell 42, its second purchase moved from lot 15 to lot 20. It paid 502 more and lost 1,020,373. A change to the allocation of stores can be much more expensive than the bid increase.
+- The true reservation price in robustness cell 798 was 88 with demand of 2 per customer. v2 used its reservation prior of 66 for 763 ticks in the control, 1,072 under a steady price band and 1,502 under oscillating prices. Renewal contests kept the 66 prior throughout all 1,800 ticks and increased its queued cancellation penalties by 754,250 credits. The horizon estimate stayed at 1,800 in all four replays. These are selected examples of slow or missing calibration.
+
+All 22 diagnostic replays matched the corresponding paired defender and attacker net worths. [Diagnostic rows](../../logs/attacker-cycle1/diagnostics.jsonl).
+
 ### Defender weaknesses ranked for Sunday
 
 1. **One cheap quote can drive the retail response for several ticks.** One-credit pulses cost v2 212,082 credits per holdout round. Three attackers raised the loss to 839,271. Make each stocked tick choose between a profitable selling quote and a temporary shield using the current shelf and contribution margin. Give inferred weighted prices an uncertainty range and require sustained evidence for a multi-tick response.
 2. **The supplier plan exposes its activation and renewal timing.** A single queue attacker cost v2 346,192 per holdout round, and three cost it 397,352. Sustained capacity locks cost 253,595 in the weak Sunday train field. Stagger long reservations and carry enough stock across expiry to tolerate a missed activation. Reprice the next offer after a loss and compare waiting with cancellation, including its penalty and the expected margin from an alternate drill.
 3. **Fixed auction thresholds expose the value of the next award.** A second-site bait cost v2 188,007 per round in the blind Sunday train field. Forecasting the ceiling and bidding above it cost 162,206 in the blind Sunday holdout field. Make the second-site limit depend on credible alternate lots and an opening budget through the next renewal. Use an earlier competitive bid on a priority site and retain a cheaper fallback whenever qualification hinges on a parallel batch.
+
+### Reproduction and checks
+
+The comparison uses frozen v2 and the original gauntlet fields for matched controls. To reproduce the first-build attack sample and rescore the selected challenger, use the commands below. The simulation tests verified all 240 map fixtures and passed the eight v2 policy tests. Eight extra smoke matches covered both auction modes with the visibility and queue settings toggled. [Attack runner](../../sim/attacker_eval.py), [smoke and insurance replays](../../logs/attacker-cycle1/final-checks.jsonl).
+
+~~~sh
+python3 -m sim.attacker_eval --early-control --output logs/attacker-cycle1/replay-single.jsonl
+python3 -m sim.gauntlet sim/experiments/gauntlet_train.json --score-only --output logs/attacker-cycle1/gauntlet-rival-candidate.jsonl
+~~~

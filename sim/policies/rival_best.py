@@ -23,7 +23,9 @@ class LargePriceCurve:
         return sum(rounded(pool * fraction) for pool in self.parts)
 
 
-class Policy:
+class Generalist:
+    """Shared trading and auction rules with the first attack control's defaults."""
+
     tick_zero = True
     timers = (900, 325)
     shield_at_award = True
@@ -47,11 +49,9 @@ class Policy:
         self.batch = None
         self.bid_clock = self.last_bid = -float("inf")
         self.pick = None
-        self.lots = {}
         self.horizon = self.announced_ticks or 500
         self.limit = min(self.horizon, max(1, self.horizon // 10))
         self.probe_sent = False
-        self.contract_limit_confirmed = False
         self.drills = tuple(sorted(view["suppliers"], key=lambda d: (d["pricePerUnit"], d["id"])))
         self.minimum = self.drills[0]["pricePerUnit"] if self.drills else 0
         self.mean_cost = sum(d["pricePerUnit"] for d in self.drills) / max(1, len(self.drills))
@@ -96,7 +96,6 @@ class Policy:
     def _prepare_auction(self, view, rounds):
         self.batch = rounds[0]["roundId"]
         self.batch_bids = set()
-        self.lots = {}
         self.cash = view["me"]["balance"]
         self.funds = {x["teamName"]: x["balance"] for x in view["leaderboard"]}
         for lot in rounds:
@@ -223,7 +222,6 @@ class Policy:
             match = re.search(r"duration must not exceed the limit of (\d+) ticks", body.get("error", ""))
             if match:
                 self.limit = int(match[1])
-                self.contract_limit_confirmed = True
                 if self.announced_ticks is None:
                     self.horizon = max(2, 10 * self.limit)
 
@@ -424,10 +422,11 @@ class Policy:
         return cash
 
     def _price_override(self, sid, tick, available, curve, actual, target, remaining):
-        if (self.invest == "pulse" and 2 <= tick <= 150 and remaining > 41 and tick % 7 in (2, 3)
+        if (self.invest in ("pulse", "frontload_pulse") and 2 <= tick <= 150 and remaining > 41 and tick % 7 in (2, 3)
                 and available >= max(1, curve[1] * .33) and self._shared(sid)):
             return 1, target, False
-        if self.invest == "frontload" and tick <= 195 and remaining > 45 and self.ratings[sid] < 4.97:
+        if (self.invest in ("frontload", "frontload_pulse") and tick <= 195
+                and remaining > 45 and self.ratings[sid] < 4.97):
             paying_peer = any(self.play_owners[other] != self.name and
                               self.recent_revenue.get(self.play_owners[other], 0) > 0
                               for z in self.play_members[sid] for other in self.zone_shops[z])
@@ -551,3 +550,10 @@ class Policy:
         self.previous = previous
         self.last_tick = tick
         return actions
+
+
+class Policy(Generalist):
+    """The configuration selected on the full cycle-one gauntlet."""
+
+    def __init__(self, ticks=None, auction="selective", supply="staged", rating="frontload", insure=True):
+        super().__init__(ticks=ticks, auction=auction, supply=supply, rating=rating, insure=insure)

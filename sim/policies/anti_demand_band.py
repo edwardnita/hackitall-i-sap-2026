@@ -1,7 +1,7 @@
 """Keep a steady selling price to compress the defender's calibration range."""
 
 from .common import rounded
-from .rival_best import Policy as Generalist
+from .rival_best import Generalist
 
 
 class Policy(Generalist):

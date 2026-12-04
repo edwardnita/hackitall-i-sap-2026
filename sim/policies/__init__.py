@@ -29,8 +29,10 @@ REGISTRY = {name: import_module(f".{name}", __name__).Policy for name in NAMES}
 # These policies use the complete player API snapshot, unlike the compact rival feed.
 from pathlib import Path
 from .ours import Ours
+from .versions.ours_opus1 import Ours as OpusRoundOne
 
 REGISTRY["ours"] = Ours
+REGISTRY["ours_opus1"] = OpusRoundOne
 for name in (
     "rival_best",
     "anti_auction_cap",

@@ -1,7 +1,7 @@
 """Buy reputation immediately before the defender switches to margin pricing."""
 
 from .common import rounded
-from .rival_best import Policy as Generalist
+from .rival_best import Generalist
 
 
 class Policy(Generalist):
