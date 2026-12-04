@@ -426,11 +426,15 @@ class Policy:
                 free[key] = max(0, free[key] - c["quantityPerTick"])
         for key in list(self.misses):
             if tick - self.last_miss_tick.get(key, tick) > 35:
-                self.misses[key] -= 1
+                if self.misses[key] == 1:
+                    del self.misses[key]
+                else:
+                    self.misses[key] -= 1
                 self.last_miss_tick[key] = tick
         cash = view["me"]["balance"]
         extra, cash = self._extra_orders(view, drills, free, cash, shops, tick, remaining)
         actions.extend(extra)
+        cancelled = {a["contractId"] for a in extra if a["type"] == "cancel"}
         orders = []
         previous = {}
         for shop in shops:
@@ -447,7 +451,7 @@ class Policy:
             # Cap the search grid for very large list prices. The kit's standard
             # economy uses small integer prices.
             curve = demand_curve(parts, min(self.reserve_price, 512.))
-            lines = active[sid]
+            lines = [c for c in active[sid] if c["contractId"] not in cancelled] if cancelled else active[sid]
             incoming = sum(c["quantityPerTick"] for c in lines)
             following = sum(c["quantityPerTick"] for c in lines if c["endTick"] > tick + 1)
             available = min(shelf, shop["usedShelfSpace"] + incoming)
@@ -487,12 +491,12 @@ class Policy:
             if shortage and remaining > 1:
                 ceiling = max(planned, actual if actual < len(curve) else 0)
                 orders.append((sid, shortage, ceiling))
-        original_cash = cash
         total = sum(q for _, q, _ in orders)
         # Each storefront gets starter capital in proportion to its uncovered demand.
         for sid, q, ceiling in orders:
-            budget = min(cash, original_cash * q // total + max(0, cash - original_cash))
+            budget = cash * q // total
             cash -= budget - self._procure(sid, q, ceiling, budget, drills, free, tick, remaining, actions)
+            total -= q
         if not self.probe_sent:
             d = drills[0]
             actions.append(order(shops[0]["storeId"], d["id"], 1, max(1, self.limit + 100_000), d["pricePerUnit"]))

@@ -48,10 +48,17 @@ def field_for(cell, challenger, mirrors, attackers, mixed):
     elif label == "hostile":
         policies = list(HOSTILE)
         for name, factory in REGISTRY.items():
-            if (name.startswith("anti_") or getattr(factory, "hostile", False)) and name not in policies:
+            if getattr(factory, "hostile", False) and name not in policies:
                 policies.append(name)
+        # The manifest selects measured attacks. Keep other registered variants
+        # callable for experiments without changing the defender's field.
+        index = {name: i for i, name in enumerate(policies)}
         for entry in attackers:
-            if entry not in policies:
+            name = entry if isinstance(entry, str) else entry["policy"]
+            if name in index:
+                policies[index[name]] = entry
+            else:
+                index[name] = len(policies)
                 policies.append(entry)
         # All hostile cells have 20 teams. If the manifest eventually exceeds the
         # available seats, rotate it reproducibly and retain a blind opponent.

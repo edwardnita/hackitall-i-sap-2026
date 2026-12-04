@@ -31,6 +31,20 @@ from pathlib import Path
 from .ours import Ours
 
 REGISTRY["ours"] = Ours
-REGISTRY["rival_best"] = import_module(".rival_best", __name__).Policy
+for name in (
+    "rival_best",
+    "anti_auction_cap",
+    "anti_second_bait",
+    "anti_qualification",
+    "anti_parallel_fallback",
+    "anti_capacity",
+    "anti_queue",
+    "anti_renewal",
+    "anti_dump",
+    "anti_rating",
+    "anti_price_signal",
+    "anti_tail",
+):
+    REGISTRY[name] = import_module(f".{name}", __name__).Policy
 for version in sorted(Path(__file__).with_name("versions").glob("ours_v[0-9]*.py")):
     REGISTRY[version.stem] = import_module(f".versions.{version.stem}", __name__).Ours
