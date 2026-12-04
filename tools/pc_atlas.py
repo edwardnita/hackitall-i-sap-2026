@@ -221,6 +221,11 @@ def sync_companion(data_dir, machine, extra_args, flags=0, second=False):
 
 
 def main():
+    if "--field" in sys.argv[1:]:  # work handed out by the server, cycle by cycle (tools/pc_queue.py)
+        import pc_queue
+
+        sys.argv = [sys.argv[0], *[a for a in sys.argv[1:] if a not in ("--field", "--second")]]
+        return pc_queue.main()
     cores = os.cpu_count() or 2
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hours", type=float, default=10.0, help="hours of computing in total (default 10)")
