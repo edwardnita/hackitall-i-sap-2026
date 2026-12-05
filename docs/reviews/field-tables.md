@@ -1,6 +1,6 @@
 # Field study
 
-As of 2026-12-05T23:09+02:00, plan 21 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 23,880 planned cases.
+As of 2026-12-05T23:30+02:00, plan 21 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 23,880 planned cases.
 
 The plan uses 2 challengers, 3 rival mixes and 37 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
 
