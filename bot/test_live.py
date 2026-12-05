@@ -161,6 +161,32 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(bot.state["tick"], -1)
                 self.assertTrue(bot.policy.on_tick(bot.frame(world)))
 
+            bot.saved = {"identity": world.signature,
+                         "state": round_state() | {"phase": "PLAYING", "tick": 0, "bid_after": 123.5},
+                         "policy": encode({"last_tick": 0, "sample": "checkpoint"})}
+            bot.start_game(world)
+            self.assertEqual(bot.state["bid_after"], 123.5)
+            self.assertEqual(bot.policy.sample, "checkpoint")
+
+    async def test_fragmented_parallel_open_extends_policy_cache_without_forgetting_exposure(self):
+        engine = Engine(MAP, {}, ["Us", "Rival"])
+        cursor = [[0, 0], [0, 0]]
+        policy = GeneBot(GENES)
+        policy.reset(view(engine, 0, None, cursor))
+        engine.start_auction()
+        engine.open_round(1, 0, 10000)
+        engine.open_round(2, 1, 10000)
+        a, b = [engine.auction_event(i) for i in (1, 2)]
+        one = view(engine, 0, a, cursor, [a])
+        policy.on_auction(one)
+        exposure = policy.exposure.copy()
+        bot = Bot.__new__(Bot)
+        bot.policy, bot.trace = policy, Mock()
+        both = view(engine, 0, a, cursor, [a, b])
+        bot.extend_auction_cache(both, [a, b])
+        self.assertEqual(set(policy.lot_values), {1, 2})
+        self.assertEqual(policy.exposure, exposure)
+
 
 class TimingTests(unittest.TestCase):
     def test_latency_corrects_timer_and_only_fires_once(self):

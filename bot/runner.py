@@ -120,7 +120,9 @@ class Bot:
         can_resume = (initial.get("identity") == self.identity and isinstance(prior, dict)
                       and self.state.keys() <= prior.keys()
                       and all(isinstance(prior[k], type(self.state[k])) for k in self.state
-                              if self.state[k] is not None)
+                              if self.state[k] is not None and k not in ("bid_after", "write_after"))
+                      and all(type(prior[k]) in (int, float) and math.isfinite(prior[k])
+                              for k in ("bid_after", "write_after"))
                       and prior["phase"] in ("LOBBY", "AUCTION", "PLAYING")
                       and (prior["plan"] is None or isinstance(prior["plan"], dict))
                       and not (state["phase"] == "LOBBY" and prior["phase"] != "LOBBY")
@@ -245,6 +247,24 @@ class Bot:
         observed = min(lot["endsAtEpochMs"] - self.feed.opened[lot["roundId"]] for lot in lots)
         return observed - self.client.clock.offset + self.client.clock.rtt / 2
 
+    def extend_auction_cache(self, frame, lots):
+        # Ours keys its lot-value cache by the deadline and first round ID.
+        # A late OPEN with the same key needs the same batch calculation, with
+        # any bids already sent left in the existing exposure accounting.
+        policy = self.policy
+        first = lots[0]
+        if (getattr(policy, "batch", None) != (first["endsAtEpochMs"], first["roundId"])
+                or not isinstance(getattr(policy, "lot_values", None), dict)):
+            return
+        added = [lot for lot in lots if lot["roundId"] not in policy.lot_values]
+        if not added:
+            return
+        for lot in added:
+            policy.members[lot["storeName"]] = tuple(lot["zoneNames"])
+            policy.auctioned.add(lot["storeName"])
+        self.trace.log("auction_snapshot_extended", roundIds=[lot["roundId"] for lot in added])
+        self.callback("_auction_batch", frame, lots)
+
     async def auction(self, world, frame):
         if not self.feed.live:
             return
@@ -264,6 +284,11 @@ class Bot:
             self.last_lot_poll = first["roundId"]
         if not lots or self.state["plan"] is not None:
             return
+        # Parallel OPENs carry the same deadline, but arrive as separate SSE
+        # records. Collect the burst before giving the policy the batch.
+        quiet_ms = max(25, min(125, self.client.clock.rtt / 3))
+        if epoch_ms() - self.feed.latest_open < quiet_ms:
+            return
         settings = frame["auctionSettings"]
         if len(frame["market"]["stores"]) >= settings["maxStoresPerTeam"]:
             return
@@ -281,6 +306,8 @@ class Bot:
                 self.observe(view)
                 self.auction_clock.retry_at = self.state["bid_after"]
                 continue
+            if lot is first:
+                self.extend_auction_cache(view, lots)
             self.observe(view, "on_auction")
             amount = self.callback("on_auction", view)
             if amount is None:

@@ -29,6 +29,7 @@ class Feed:
         self.lots = {}
         self.closed = deque(maxlen=256)
         self.opened = {}
+        self.latest_open = 0
         self.tick = self.committed = self.final = None
         self.intervals = deque(maxlen=15)
         self.last_contracts = {"contracts": []}
@@ -48,6 +49,7 @@ class Feed:
             self.changed.set()
             self.generation += 1
             self.lots.clear()
+            self.latest_open = 0
             self.tick = self.committed = None
         elif event == "tick":
             number, phase = data["tick"], data["phase"]
@@ -65,6 +67,7 @@ class Feed:
                 raise ValueError("invalid auction payload")
             if lot["status"] == "OPEN":
                 if rid not in self.lots:
+                    self.latest_open = received
                     self.changed.set()
                 self.lots[rid] = lot
                 self.opened.setdefault(rid, received)
