@@ -1,6 +1,6 @@
 # Field study
 
-As of 2026-12-05T20:35+02:00, plan 18 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 12,420 planned cases.
+As of 2026-12-05T21:05+02:00, plan 19 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 17,880 planned cases.
 
 The plan uses 7 challengers, 3 rival mixes and 37 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
 
@@ -152,7 +152,7 @@ Three copy seats use the featured challenger in each replay. Rival identities ar
 | large_tiny_shelf | 72 | 0 | 0 | 0 |
 | bimodal_shelves | 72 | 0 | 0 | 0 |
 | fragmented_supply | 72 | 0 | 0 | 0 |
-| trial_forty | 180 | 0 | 0 | 0 |
+| trial_forty | 2000 | 0 | 0 | 0 |
 
 ### Rival mixes
 
