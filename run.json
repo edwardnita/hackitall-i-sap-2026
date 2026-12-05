@@ -2,10 +2,10 @@
   "version": 15,
   "machine": "vlads-macbook-pro-local-659g",
   "workers": 11,
-  "at": 1796492441.866789,
+  "at": 1796493365.881788,
   "end": "2026-12-05T23:30:00+02:00",
   "state": "running",
-  "chunk_matches": 1467,
+  "chunk_matches": 1452,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -27,7 +27,7 @@
     "team_laur_catan3": "76bee6ca7f4986e6ccadef92268f9ae6ee90553262ee4565323138f183176277",
     "team_laur_catan3_v2": "b7ecb3187d69482324bfbc3af0322d509639f0f12723124327f3d1625d718caf",
     "team_laur_gamble": "a2c4bf93c0b0abcf9f48f36f3b9721f671bdb9aee59f40491b9692626c5c8e25",
-    "team_laur_god": "bc3b732305a3785c3afb1b2ab642598ec186074ae14350369b9e356d8a9b5a4b",
+    "team_laur_god": "96cbdf46e320a3f1ffec842d4311c5e302e1bb1c307283ebf81660136cf39538",
     "team_laur_primu": "bf643c44a29342715bf6dd5b08fe9d9d225071ba34c5b128a261f53a85199611",
     "team_laur_primu_v2": "c63a6a80b335bd3d206fcaa60337f1b6a26a3ea51dd97db646388b9368d25f39",
     "team_laur_v2": "280c7878fd1f3fd04ff1e755c2beae0c8fcdf930f705e85a76719c849e8ec558",
@@ -51,10 +51,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.02,
-  "matches_per_second": 1.634,
-  "chunk_matches_per_second": 1.63,
-  "pooled_cases": 5813,
+  "matches_per_second": 1.621,
+  "chunk_matches_per_second": 1.613,
+  "pooled_cases": 8419,
   "target_cases": 11880,
   "strikes": {},
-  "last_serial": 2525
+  "last_serial": 3013
 }
