@@ -15,17 +15,25 @@ class Policy(Petru5):
 
     def on_auction(self, v):
         bid = super().on_auction(v)
-        if bid is not None or not v.get("auction"):
+        if not v.get("auction"):
             return bid
-        return self._rescue(v)
+        rescue = self._rescue(v, bid)
+        if rescue is None or (bid is not None and bid >= rescue):
+            return bid
+        self.last_offer = v["nowMs"]
+        return rescue
 
-    def _rescue(self, v):
+    def _rescue(self, v, bid):
+        """Petru5 often bids on every late lot but too low; then the net raises its bid instead of waiting
+        for the cooldown (plan 14, high_overlap game 19)."""
         a, lots, now = v["auction"], v["auctions"], v["nowMs"]
         mine = sum(s["owner"] == self.name for s in v["stores"])
-        if mine or self.pending or any(x["currentLeader"] == self.name for x in lots):
+        if mine or any(x["currentLeader"] == self.name for x in lots):
             return None
         remaining = a["endsAtEpochMs"] - now
-        if not 0 < remaining <= self.timers[0] or now - self.last_offer < self.rules["bidCooldownMs"]:
+        if not 0 < remaining <= self.timers[0]:
+            return None
+        if bid is None and now - self.last_offer < self.rules["bidCooldownMs"]:
             return None
         total = len(self.capacity)
         gone = (len(self.finished) + len(lots)) / max(1, total)
@@ -40,8 +48,7 @@ class Policy(Petru5):
         urgency = min(1.0, (gone - self.rescue_after) / (1 - self.rescue_after))
         target = start * self.rescue_floor + urgency * max(0, spare - start * self.rescue_floor)
         high = a["currentHighBid"]
-        bid = min(int(spare), self.rules["maxBid"], max(high + 1, int(target) | 1))
-        if bid <= high or bid < self.rules["minBid"]:
+        amount = min(int(spare), self.rules["maxBid"], max(high + 1, int(target) | 1))
+        if amount <= high or amount < self.rules["minBid"]:
             return None
-        self.last_offer = now
-        return bid
+        return amount
