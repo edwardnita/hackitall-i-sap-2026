@@ -452,7 +452,9 @@ class Policy:
                 if units <= 0:
                     continue
                 runway = budget / max(1, units * offer)
-                term = min(self.max_term, max(3, int(self.duration_scale * sqrt(runway))))
+                # Commit longer to inexpensive supply while cash is scarce.
+                length_factor = max(.6, 2.0 / (1 + (offer - self.unit_cost) / 5))
+                term = min(self.max_term, max(3, int(self.duration_scale * length_factor * sqrt(runway))))
                 quantity = min(units, budget // (term * offer))
                 if quantity <= 0:
                     continue
