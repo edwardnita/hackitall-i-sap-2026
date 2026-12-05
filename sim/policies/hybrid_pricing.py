@@ -64,7 +64,7 @@ def willing(pools, price, reservation):
 
 
 def clamp_rating(rating):
-    return max(LO, min(HI, rating))
+    return LO if rating < LO else HI if rating > HI else rating
 
 
 @lru_cache(maxsize=1024)
@@ -610,11 +610,11 @@ class Policy:
         rival_ratings = [rating[j] for j in rivals]
         rival_zones = [tuple(zone_index[z] for z in self.tz[j] if z in zone_index) for j in rivals]
         baseline_steps = [outside_steps[j] for j in rivals]
-        zone_inputs = [
-            (base[sid, z], others[z],
-             [(rival_index[j], q / sold, p) for j, q, sold, p in fixed[z] if q > 0])
-            for z in zones
-        ]
+        zone_inputs = []
+        for z in zones:
+            exposure = [(rival_index[j], SCALE * q / sold, p) for j, q, sold, p in fixed[z] if q > 0]
+            zone_inputs.append((base[sid, z], others[z],
+                                [(index, share, share * p) for index, share, p in exposure]))
         base_rating = rating[sid]
 
         def future(price, demand_by_zone, demand, sold):
@@ -628,8 +628,9 @@ class Policy:
                     continue
                 average = (value + q * price) / (units + q)
                 step += (q / sold) * (average - price) / average * SCALE
-                for index, share, rival_price in entries:
-                    rival_steps[index] += share * (average - rival_price) / average * SCALE
+                inverse = 1 / average
+                for index, share, weighted_price in entries:
+                    rival_steps[index] += share - weighted_price * inverse
             totals = zone_ratings.copy()
             own_rating = clamp_rating(base_rating + step)
             for zone, _ in customers[sid]:
@@ -637,9 +638,10 @@ class Policy:
             for previous, baseline, drift, affected in zip(
                 rival_ratings, baseline_steps, rival_steps, rival_zones
             ):
-                delta = clamp_rating(previous + baseline + drift) - previous
-                for zone in affected:
-                    totals[zone] += delta
+                delta = clamp_rating(previous + (baseline + drift)) - previous
+                if delta:
+                    for zone in affected:
+                        totals[zone] += delta
             profit = 0.0
             for store in self.mine:
                 new_rating = own_rating if store == sid else rating[store]
@@ -647,9 +649,11 @@ class Policy:
                 profit += self.harvest(reach, self.shelf[store], cost)
             return rho * profit
 
-        # Walk every integer price in the field's normal range. Bound the work
-        # on unusual lists with a grid and a local search around each winner.
-        stride = max(1, ceil((top - lowest + 1) / 256))
+        # A dense overlap multiplies the cost of each candidate. On those maps,
+        # sample the full range and refine both winners using the same score.
+        levels = top - lowest + 1
+        links = sum(len(entries) for _, _, entries in zone_inputs) + sum(map(len, rival_zones))
+        stride = max(1, ceil(levels / 256), ceil(levels * links / 1250))
 
         def score_prices(prices):
             nonlocal wanted, stocked, best_wanted, best_stocked
@@ -675,9 +679,15 @@ class Policy:
 
         score_prices(range(lowest, top + 1, stride))
         if stride > 1:
-            for winner in {wanted, stocked} - {None}:
-                first, last = max(lowest, winner - stride + 1), min(top, winner + stride - 1)
-                score_prices(range(first, last + 1, max(1, ceil((last - first + 1) / 64))))
+            score_prices((top,))
+            nearby = set()
+            for winner in (wanted, stocked):
+                if winner is not None:
+                    first = max(lowest, winner - stride + 1)
+                    last = min(top, winner + stride - 1)
+                    step = max(1, ceil((last - first + 1) / 24))
+                    nearby.update(range(first, last + 1, step))
+            score_prices(price for price in sorted(nearby) if (price - lowest) % stride and price != top)
         return wanted, stocked
 
     def _trading_map(self, view):
@@ -755,14 +765,22 @@ class Policy:
         shield = min(self.p["price_limit"], ceil(reservation) + 1)
 
         # Estimate each rival's sales by zone without access to its stock.
-        qty, sold_all = {}, {}
+        qty, sold_all, rival_zones = {}, {}, {}
         rivals = self.owner.keys() - set(self.mine)
-        for sid in rivals:
+        for sid in self.owner:
+            if sid not in rivals:
+                continue
+            sold = 0
             if self.sell[sid]:
                 fraction = max(0.0, 1 - self.pest[sid] / reservation)
                 for zone in self.tz[sid]:
-                    qty[sid, zone] = nearest(base[sid, zone] * fraction)
-            sold_all[sid] = sum(qty.get((sid, zone), 0) for zone in self.tz[sid])
+                    q = nearest(base[sid, zone] * fraction)
+                    if q:
+                        qty[sid, zone] = q
+                        sold += q
+                        units, value, sellers = rival_zones.get(zone, (0, 0.0, 0))
+                        rival_zones[zone] = (units + q, value + q * self.pest[sid], sellers + 1)
+            sold_all[sid] = sold
 
         actual, target, demand_by_store, my_now = {}, {}, {}, {}
         for sid in sorted(self.mine, key=lambda i: -sum(base[i, z] for z in self.tz[i])):
@@ -786,7 +804,7 @@ class Policy:
                         sellers += 1
                 others[zone], fixed[zone] = (units, value, sellers), rows
 
-            constant_steps = self._outside_steps(zones, fixed, qty, sold_all)
+            constant_steps = self._outside_steps(zones, fixed, qty, sold_all, rival_zones)
             want, now = self.evaluate(sid, rating, base, available[sid], projected[sid],
                                       cost, weight, rho, others, fixed, constant_steps, lowest)
             price = actual[sid] = now if now is not None else shield
@@ -803,7 +821,7 @@ class Policy:
                          dz=demand_by_store)
         return actual, target
 
-    def _outside_steps(self, own_zones, fixed, qty, sold_all):
+    def _outside_steps(self, own_zones, fixed, qty, sold_all, rival_zones):
         """Rating drift from zones that the current shop's price cannot affect."""
         steps = {}
         for rows in fixed.values():
@@ -817,12 +835,7 @@ class Policy:
                 for zone in self.tz[sid]:
                     if zone in own_zones or not (q_zone := qty.get((sid, zone), 0)):
                         continue
-                    units = value = sellers = 0
-                    for other in self.trading[zone]:
-                        if q_other := qty.get((other, zone), 0):
-                            units += q_other
-                            value += q_other * self.pest[other]
-                            sellers += 1
+                    units, value, sellers = rival_zones[zone]
                     if sellers >= 2 and value > 0:
                         average = value / units
                         step += (q_zone / sold_all[sid]) * (average - price) / average * SCALE

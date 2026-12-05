@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from dataclasses import dataclass, replace
 import math
+import re
 from statistics import median
 import sys
 import time
@@ -21,13 +22,27 @@ from .view import LiveView, project
 PHASE_ORDER = ("LOBBY", "AUCTION", "PLAYING", "FINISHED")
 CHECKPOINT_MAX_AGE_MS = 2 * 60 * 60 * 1000
 BID_MARGIN_MS = 48 if sys.platform == "win32" else 8
+CONTRACT_LIMIT_ERROR = re.compile(r"Contract duration must not exceed the limit of ([1-9][0-9]{0,9}) ticks\b")
+
+
+def advertised_contract_limit(state):
+    limit = state.get("maxContractDurationTicks")
+    if type(limit) is int and limit > 0:
+        return limit
+    ticks = state.get("playingTicks")
+    if type(ticks) is not int or ticks < 1:
+        return None
+    fraction = state.get("maxContractDurationFraction")
+    if type(fraction) in (int, float) and math.isfinite(fraction):
+        return max(1, math.floor(ticks * min(1, max(0, fraction))))
+    return ticks  # Even without the fraction, the full game length is an upper bound.
 
 
 @dataclass
 class AuctionClock:
     batch: tuple = ()
     published: tuple = ()
-    slots: tuple = ()
+    slot: float | None = None
     retry_at: float = 0
 
     def due(self, lots, server_now, lead, duration, cooldown, timers, event_only):
@@ -37,22 +52,32 @@ class AuctionClock:
         arrival = server_now + lead
         start = deadline - duration
         if arrival >= deadline or cooldown <= 0 or duration <= 0:
-            return False
-        slots = (max(0, math.floor((arrival - start) / cooldown)),
-                 *(arrival >= deadline - ms for ms in timers if 0 < ms <= duration))
+            return None
+        new_batch = batch != self.batch
+        if new_batch:
+            self.slot = None
+        scheduled = None
+        if not event_only and arrival >= start:
+            slot = start + math.floor((arrival - start) / cooldown) * cooldown
+            slot = max([slot, *(deadline - ms for ms in timers
+                                if 0 < ms <= duration and deadline - ms <= arrival)])
+            if self.slot is None or slot > self.slot:
+                scheduled = self.slot = slot
         retry = self.retry_at and epoch_ms() >= self.retry_at
-        changed = batch != self.batch or published != self.published
-        due = changed or (not event_only and (slots != self.slots or retry))
-        if due:
-            self.batch, self.published, self.slots = batch, published, slots
+        if new_batch or published != self.published or scheduled is not None or (not event_only and retry):
+            self.batch, self.published = batch, published
             if retry:
                 self.retry_at = 0
-        return due
+            # Use the simulator's exact offset after projected arrival crosses it.
+            # Polling jitter must not skip policies' inclusive timer boundaries.
+            return scheduled if scheduled is not None else server_now
+        return None
 
 
 def round_state():
     return dict(phase="LOBBY", tick=-1, awarded=[], lots={}, clearing={}, bids={},
-                bid_after=0, write_after=0, plan=None, inbox={}, marked=None, rest_orders=[], rest_contracts=[])
+                bid_after=0, write_after=0, plan=None, inbox={}, marked=None, rest_orders=[], rest_contracts=[],
+                contract_limit=None)
 
 
 class Bot:
@@ -190,7 +215,9 @@ class Bot:
         self.state = round_state()
         prior = initial.get("state")
         if isinstance(prior, dict):
-            prior = {"rest_contracts": []} | prior
+            prior = {"rest_contracts": [], "contract_limit": None} | prior
+            if type(prior["contract_limit"]) is not int or prior["contract_limit"] < 1:
+                prior["contract_limit"] = None
         can_resume = (initial.get("identity") == self.identity and isinstance(prior, dict)
                       and self.state.keys() <= prior.keys()
                       and all(isinstance(prior[k], type(self.state[k])) for k in self.state
@@ -262,7 +289,7 @@ class Bot:
             self.policy.auctioned.update(s["name"] for s in state["stores"] if s["owner"])
         self.checkpoint_now()
 
-    def frame(self, world, tick_frame=None, *, phase=None, lot=None, lots=None, leaderboard=None):
+    def frame(self, world, tick_frame=None, *, phase=None, lot=None, lots=None, leaderboard=None, now=None):
         state = world.state if phase is None else world.state | {"phase": phase}
         if leaderboard is None:
             leaderboard = tick_frame.leaderboard if tick_frame else world.leaderboard
@@ -275,7 +302,7 @@ class Bot:
         frame = project(state, world.geometry, world.details, world.suppliers, leaderboard, me,
                         tick_frame.market if tick_frame else {"stores": []},
                         tick_frame.contracts if tick_frame else {"contracts": []},
-                        self.client.clock.now(), stats=tick_frame.zones if tick_frame else None,
+                        self.client.clock.now() if now is None else now, stats=tick_frame.zones if tick_frame else None,
                         links=world.links, auction=lot, auctions=lots)
         if self.state["inbox"]:
             data = dict(frame) | self.state["inbox"]
@@ -377,12 +404,14 @@ class Bot:
         wire_lead = self.client.clock.rtt / 2 + BID_MARGIN_MS
         lead = wire_lead + sum(max(samples, default=0) for samples in
                               (self.local_work, self.journal_work, self.snapshot_work))
-        if not self.auction_clock.due(lots, now, lead, duration, cooldown,
-                                      getattr(self.policy, "timers", ()), getattr(self.policy, "event_only", False)):
+        decision_time = self.auction_clock.due(lots, now, lead, duration, cooldown,
+                                               getattr(self.policy, "timers", ()),
+                                               getattr(self.policy, "event_only", False))
+        if decision_time is None:
             return
         for lot in lots:
             work_started = time.perf_counter()
-            view = self.frame(world, lot=lot, lots=lots)
+            view = self.frame(world, lot=lot, lots=lots, now=decision_time)
             if epoch_ms() < self.state["bid_after"]:
                 self.observe(view)
                 self.auction_clock.retry_at = self.state["bid_after"]
@@ -450,20 +479,39 @@ class Bot:
                 and (not self.feed.tick or self.feed.tick.phase != "PLAYING"
                      or self.feed.tick.number <= tick))
 
+    def learn_contract_limit(self, limit):
+        known = self.state["contract_limit"]
+        if limit is not None and (known is None or limit < known):
+            self.state["contract_limit"] = limit
+            self.checkpoint_now()
+
     async def send_action(self, action, observe):
         if action.get("type") == "cancel" and action["contractId"] < 0:
             return 0  # REST-only order estimates have no server contract ID.
         method, path, body = policy_action(action)
+        signing = method == "POST" and path == "/contracts"
+        if signing and isinstance(body, Mapping):
+            limit, duration = self.state["contract_limit"], body.get("durationTicks")
+            if limit is not None and type(duration) is int and duration > limit:
+                body = body | {"durationTicks": limit}
+                action = action | (dict(body=body) if "method" in action else dict(durationTicks=limit))
         reply = await self.client.request(method, path, body)
-        status = reply.status
-        if method == "POST" and path == "/contracts" and (status == 200 or status is None and reply.sent):
+        status, response = reply.status, reply.body
+        duration_rejected = False
+        if signing and status == 400:
+            message = response.get("error") if isinstance(response, Mapping) else response
+            if isinstance(message, str) and (match := CONTRACT_LIMIT_ERROR.search(message)):
+                self.learn_contract_limit(int(match[1]))
+                duration_rejected = True
+                if isinstance(response, str):
+                    response = {"error": message}
+        if signing and (status == 200 or status is None and reply.sent):
             self.state["rest_orders"].append({"tick": self.state["tick"], **body})
         if status is not None and observe:
             if callable(getattr(self.policy, "on_response", None)):
-                self.callback("on_response", action, status, reply.body)
-            elif (status == 400 and isinstance(reply.body, Mapping)
-                  and "duration must not exceed" in reply.body.get("error", "")):
-                self.state["inbox"]["contractError"] = reply.body
+                self.callback("on_response", action, status, response)
+            elif duration_rejected:
+                self.state["inbox"]["contractError"] = response
         if status == 429:
             self.state["write_after"] = max(self.state["write_after"], epoch_ms() + reply.retry_ms(1000))
         if status != 200:
@@ -652,6 +700,8 @@ class Bot:
             if not self.policy_ready:
                 return
         self.state["phase"] = phase
+        if phase != "FINISHED":
+            self.learn_contract_limit(advertised_contract_limit(state))
         if phase == "PLAYING":
             self.last_active_world = world
             await self.trade(world)

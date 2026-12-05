@@ -1,998 +1,558 @@
 {
-  "plan_version": 6,
+  "plan_version": 7,
   "state": "waiting",
-  "matches": 11393,
-  "per_machine": {
-    "desktop-9hu6dh7-awgk": 636,
-    "eduards-work-macbook-air-3exz": 4548,
-    "vlads-macbook-pro-local-659g": 6209
-  },
-  "last_case_ids": {
-    "desktop-9hu6dh7-awgk": 322,
-    "eduards-work-macbook-air-3exz": 2279,
-    "vlads-macbook-pro-local-659g": 3111
-  },
-  "completed_pairs": 5693,
-  "target_pairs": 5940,
-  "target_matches": 11880,
-  "quota_percent": 95.84,
+  "matches": 0,
+  "per_machine": {},
+  "last_case_ids": {},
+  "completed_pairs": 0,
+  "target_pairs": 11880,
+  "target_matches": 47520,
+  "quota_percent": 0.0,
   "cells": {
     "distinct": {
       "default_like": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "scarce_supply": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "abundant_supply": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "few_big_zones": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "many_small_zones": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "high_overlap": {
-        "pairs": 84,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "no_overlap": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "tiny_shelves": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "huge_shelves": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "few_outposts": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "one_supplier": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "dominant_zone": {
-        "pairs": 45,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 3,
-          "eduards-work-macbook-air-3exz": 18,
-          "vlads-macbook-pro-local-659g": 24
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "rich_and_poor": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "three_zones_per_site": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "pure_monopolies": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "twin_outposts": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "crowded_centre": {
-        "pairs": 43,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 3,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 23
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "inverted_shelves": {
-        "pairs": 44,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 3,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 24
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "equal_sites": {
-        "pairs": 42,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 23
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "one_jewel": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "two_jewels": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_crowded_zone": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "extreme_scarcity": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "supply_glut": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "cheap_scarce_supply": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_tight_supplier": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "five_zones": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "thirty_zones": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_shared_market": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "two_shared_markets": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "hub_and_spokes": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "large_tiny_shelf": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "bimodal_shelves": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "fragmented_supply": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       }
     },
     "strongest": {
       "default_like": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "scarce_supply": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "abundant_supply": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "few_big_zones": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "many_small_zones": {
-        "pairs": 87,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 35,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "high_overlap": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 35,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "no_overlap": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "tiny_shelves": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 35,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "huge_shelves": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "few_outposts": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "one_supplier": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "dominant_zone": {
-        "pairs": 44,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 3,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 24
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "rich_and_poor": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "three_zones_per_site": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "pure_monopolies": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "twin_outposts": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "crowded_centre": {
-        "pairs": 43,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 3,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 23
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "inverted_shelves": {
-        "pairs": 44,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 3,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 24
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "equal_sites": {
-        "pairs": 43,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 18,
-          "vlads-macbook-pro-local-659g": 23
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "one_jewel": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "two_jewels": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_crowded_zone": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "extreme_scarcity": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "supply_glut": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "cheap_scarce_supply": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_tight_supplier": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "five_zones": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "thirty_zones": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_shared_market": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "two_shared_markets": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "hub_and_spokes": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "large_tiny_shelf": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "bimodal_shelves": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "fragmented_supply": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       }
     },
     "challenger_copies": {
       "default_like": {
-        "pairs": 84,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "scarce_supply": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "abundant_supply": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "few_big_zones": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "many_small_zones": {
-        "pairs": 84,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "high_overlap": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "no_overlap": {
-        "pairs": 84,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 86,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "tiny_shelves": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "huge_shelves": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "few_outposts": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 4,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 47
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "one_supplier": {
-        "pairs": 85,
-        "quota": 90,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 5,
-          "eduards-work-macbook-air-3exz": 34,
-          "vlads-macbook-pro-local-659g": 46
-        }
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       },
       "dominant_zone": {
-        "pairs": 43,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 3,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 23
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "rich_and_poor": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "three_zones_per_site": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "pure_monopolies": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "twin_outposts": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "crowded_centre": {
-        "pairs": 42,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 23
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "inverted_shelves": {
-        "pairs": 44,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 3,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 24
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "equal_sites": {
-        "pairs": 42,
-        "quota": 45,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 17,
-          "vlads-macbook-pro-local-659g": 23
-        }
+        "pairs": 0,
+        "quota": 90,
+        "machines": {}
       },
       "one_jewel": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "two_jewels": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_crowded_zone": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "extreme_scarcity": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "supply_glut": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "cheap_scarce_supply": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_tight_supplier": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "five_zones": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "thirty_zones": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "one_shared_market": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "two_shared_markets": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "hub_and_spokes": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "large_tiny_shelf": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "bimodal_shelves": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       },
       "fragmented_supply": {
-        "pairs": 35,
-        "quota": 36,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 2,
-          "eduards-work-macbook-air-3exz": 14,
-          "vlads-macbook-pro-local-659g": 19
-        }
+        "pairs": 0,
+        "quota": 72,
+        "machines": {}
       }
     }
   },

@@ -2,43 +2,43 @@
 
 **Keep Proven 2.** Proven 2 wins the duel. Interim results.
 
-As of 2026-12-05T10:10+02:00, 31 complete paired field sets and 31 complete seat-swapped duel sets from 31 attempted. Each set spans three rounds.
+As of 2026-12-05T11:55+02:00, 179 complete paired field sets and 179 complete seat-swapped duel sets from 179 attempted. Each set spans three rounds.
 
 The minimum is 300 complete sets per comparison. The verdict is provisional.
 
-Full Astra beat Proven 2 outright in **3.2%** of seat orders, lost **96.8%** and tied **0.0%**. Its win share with half credit for ties was **3.2%** (95% CI 0.0% to 8.1%). Mean cumulative duel margin was -4.359 [-5.481, -3.355] million credits.
+Full Astra beat Proven 2 outright in **6.4%** of seat orders, lost **93.6%** and tied **0.0%**. Its win share with half credit for ties was **6.4%** (95% CI 3.4% to 10.1%). Mean cumulative duel margin was -4.715 [-5.209, -4.241] million credits.
 
 ## Three-round field results
 
 | Policy | Mean worth (M) | First | Top 7 | Qualified | Rounds without an outpost |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Proven 2 | 8.066 | 48.4% | 87.1% | 100.0% (0 DNQ) | 0/93 |
-| Astra pricing only | 6.538 | 12.9% | 64.5% | 100.0% (0 DNQ) | 0/93 |
-| Full Astra | 3.400 | 0.0% | 32.3% | 90.3% (3 DNQ) | 3/93 |
+| Proven 2 | 9.063 | 46.4% | 84.4% | 100.0% (0 DNQ) | 0/537 |
+| Astra pricing only | 7.340 | 14.5% | 69.3% | 100.0% (0 DNQ) | 0/537 |
+| Full Astra | 3.887 | 2.8% | 31.8% | 92.2% (14 DNQ) | 14/537 |
 
 Effects are paired and shown with 95% intervals. Rate changes are in percentage points.
 
 | Change | Worth (M) | First (pp) | Top 7 (pp) | Qualified (pp) | No-outpost rounds per set |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Pricing only − Proven 2 | -1.527 [-1.774, -1.281] | -35.5 [-51.6, -19.4] | -22.6 [-38.7, -9.7] | +0.0 [+0.0, +0.0] | +0.000 [+0.000, +0.000] |
-| Full − pricing only | -3.138 [-3.955, -2.386] | -12.9 [-25.8, -3.2] | -32.3 [-45.2, -19.4] | -9.7 [-19.4, +0.0] | +0.097 [+0.000, +0.194] |
-| Full − Proven 2 | -4.666 [-5.614, -3.730] | -48.4 [-64.5, -32.3] | -54.8 [-71.0, -38.7] | -9.7 [-19.4, +0.0] | +0.097 [+0.000, +0.194] |
+| Pricing only − Proven 2 | -1.723 [-1.887, -1.561] | -31.8 [-38.5, -25.7] | -15.1 [-20.1, -10.1] | +0.0 [+0.0, +0.0] | +0.000 [+0.000, +0.000] |
+| Full − pricing only | -3.453 [-3.829, -3.084] | -11.7 [-17.3, -6.7] | -37.4 [-44.1, -30.7] | -7.8 [-11.7, -4.5] | +0.078 [+0.045, +0.117] |
+| Full − Proven 2 | -5.176 [-5.647, -4.714] | -43.6 [-50.8, -36.3] | -52.5 [-59.8, -45.3] | -7.8 [-11.7, -4.5] | +0.078 [+0.045, +0.117] |
 
 | Rival mix | Sets | Full − Proven 2 worth (M) | First (pp) | Astra duel share |
 | --- | ---: | ---: | ---: | ---: |
-| Distinct | 11 | -4.019 [-5.016, -3.076] | -45.5 [-72.7, -18.2] | 0.0% |
-| Strongest | 10 | -3.476 [-4.539, -2.278] | -30.0 [-60.0, +0.0] | 5.0% |
-| Copy-heavy | 10 | -6.567 [-9.120, -4.155] | -70.0 [-100.0, -40.0] | 5.0% |
+| Distinct | 60 | -5.450 [-6.191, -4.720] | -60.0 [-73.3, -45.0] | 5.0% |
+| Strongest | 60 | -3.419 [-3.866, -2.986] | -15.0 [-25.0, -6.7] | 8.3% |
+| Copy-heavy | 59 | -6.684 [-7.845, -5.571] | -55.9 [-69.5, -42.4] | 5.9% |
 
 | Map condition | Pricing − Proven 2 (M/round) | Full − Proven 2 (M/round) |
 | --- | ---: | ---: |
-| Crowded Supply | -0.428 [-0.542, -0.309] | -1.281 [-1.591, -0.965] |
-| Shared Zones | -0.511 [-0.658, -0.378] | -1.407 [-1.912, -0.914] |
-| Other Maps | -0.589 [-0.705, -0.478] | -1.977 [-2.570, -1.513] |
+| Crowded Supply | -0.460 [-0.526, -0.394] | -1.632 [-1.835, -1.436] |
+| Shared Zones | -0.608 [-0.697, -0.527] | -1.758 [-2.025, -1.510] |
+| Other Maps | -0.655 [-0.763, -0.561] | -1.786 [-2.071, -1.502] |
 
-Full Astra averaged 0.65 fewer outposts and 22,593 less in auction credits per set versus Proven 2. The pricing contrast holds auction and supply rules fixed. The remaining contrast measures auction and procurement jointly, including their effect on pricing.
+Full Astra averaged 0.87 fewer outposts and 21,713 less in auction credits per set versus Proven 2. The pricing contrast holds auction and supply rules fixed. The remaining contrast measures auction and procurement jointly, including their effect on pricing.
 
-Duel qualification misses were 2/62 for Astra and 0/62 for Proven 2. Outpost-free rounds were 2 and 0 respectively. The replacement gate counts outpost-free rounds across both comparisons.
+Duel qualification misses were 11/358 for Astra and 0/358 for Proven 2. Outpost-free rounds were 11 and 0 respectively. The replacement gate counts outpost-free rounds across both comparisons.
 
 There were 0 run failures and 0 guarded callback errors.
 
