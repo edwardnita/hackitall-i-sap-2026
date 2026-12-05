@@ -1,0 +1,174 @@
+{
+  "version": 4,
+  "checks": {
+    "team_c12|4c699ac2dd934a58d2cff72b6a7cf2d592c8fb3012921e54a6899e3567744b95": {
+      "ok": false,
+      "reason": "source check (import sys, name sys)"
+    },
+    "team_c05|a4a51a6b0186997795829f6258bbf85d0ffe23f4da8be7f9b0a3a18c13efc097": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.09,
+      "max_ms": 0.1,
+      "errors": 0,
+      "calls": 869,
+      "seconds": 0.47,
+      "rank": 7,
+      "outposts": 2
+    },
+    "team_c01|38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.07,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 435,
+      "seconds": 0.48,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_c02|c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.11,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 918,
+      "seconds": 0.51,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_c03|526ed266320005a0886db81e2b30d38619cd05721aed83f71e2e1dda3930dc5a": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.12,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 890,
+      "seconds": 0.54,
+      "rank": 7,
+      "outposts": 2
+    },
+    "team_c04|7fc8ac337dc70df1b1376ed7dc153e16957e5208372ec0e6daf68d96ce36ccf6": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.15,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 435,
+      "seconds": 0.49,
+      "rank": 7,
+      "outposts": 2
+    },
+    "team_c06|c3c50c0c539746afe559081b6d6be4afc0306c0d4c0883b5770416c539fb4259": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.13,
+      "max_ms": 0.1,
+      "errors": 0,
+      "calls": 738,
+      "seconds": 0.5,
+      "rank": 7,
+      "outposts": 2
+    },
+    "team_c08|85d1fe447372cca575c8551a3db8ab161ccbc8a9c375ffe4d160a71e170ede3c": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.16,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 1414,
+      "seconds": 0.51,
+      "rank": 2,
+      "outposts": 2
+    },
+    "team_c09|06c131894776ca3402d3ab4e538777807f8cfeb56f983f2870de9f1320f4c319": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.13,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 392,
+      "seconds": 0.48,
+      "rank": 8,
+      "outposts": 2
+    },
+    "team_c07|80aeb1c5036f02800f911057c7653c3b7ad8269528d5385593729eb9eecd5246": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.78,
+      "max_ms": 2.4,
+      "errors": 0,
+      "calls": 998,
+      "seconds": 0.59,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_c10|1378ab613ac84e24871e72948d309419ebb34cfae3694227834fa4d08450a140": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.22,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 556,
+      "seconds": 0.4,
+      "rank": 7,
+      "outposts": 2
+    },
+    "team_c11|56c5dee48ff22ead6254c88b8f02726a1dcb9e3645cb5b5daa23662b31b7dc15": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.11,
+      "max_ms": 0.1,
+      "errors": 0,
+      "calls": 683,
+      "seconds": 0.39,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_x1|cfb189b90f2109ef919eb4ade67fe862f905b3afa7c5ce01e94220d940c333bb": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.09,
+      "max_ms": 0.1,
+      "errors": 0,
+      "calls": 1065,
+      "seconds": 0.38,
+      "rank": 5,
+      "outposts": 2
+    },
+    "team_x2|65a57035b65307e31a5b93d3786fe71f02bfce80089ad1166d29d6ec75e239fa": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.07,
+      "max_ms": 0.1,
+      "errors": 0,
+      "calls": 1084,
+      "seconds": 0.38,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_x3|d3eb8f39cce74abc2198d49b8f78c286ac571eff2a5261b0c5abc9a5ef6542b1": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.15,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 1129,
+      "seconds": 0.41,
+      "rank": 5,
+      "outposts": 2
+    },
+    "team_x4|e9d2b1e7fe34d4733e47b2d636f6be1a1ba6700f53df0ad23050eca6bb7263bc": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.12,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 1276,
+      "seconds": 0.38,
+      "rank": 6,
+      "outposts": 2
+    }
+  }
+}
