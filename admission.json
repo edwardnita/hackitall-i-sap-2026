@@ -708,6 +708,39 @@
       "seconds": 1.05,
       "rank": 3,
       "outposts": 2
+    },
+    "team_petru5-steroizi-stock|bbb3f005fa03800d7268ad2f912ae09e5fc226e25758499339b5e05f881aa1ad": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.51,
+      "max_ms": 1.1,
+      "errors": 0,
+      "calls": 2058,
+      "seconds": 1.31,
+      "rank": 1,
+      "outposts": 2
+    },
+    "team_petru5-steroizi-renew|c1593421d5510749860399d45361fa56e8ef3da71ac8e01ebec0bd9bbc260699": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.62,
+      "max_ms": 0.9,
+      "errors": 0,
+      "calls": 2910,
+      "seconds": 1.48,
+      "rank": 1,
+      "outposts": 2
+    },
+    "team_petru5-steroizi-tip|ccb764761602cac16cc21ab81afd9ae3cb205e797586286450957bc4a23da827": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.52,
+      "max_ms": 1.0,
+      "errors": 0,
+      "calls": 2036,
+      "seconds": 1.53,
+      "rank": 1,
+      "outposts": 2
     }
   }
 }
