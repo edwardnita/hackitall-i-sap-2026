@@ -862,6 +862,28 @@
       "seconds": 0.45,
       "rank": 1,
       "outposts": 2
+    },
+    "team_petru5-steroizi-rating|d0d6af5ed98b8276459e05a65d96702636a310b0595189efe7ecc5acd0cc839f": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.19,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 2120,
+      "seconds": 0.43,
+      "rank": 1,
+      "outposts": 2
+    },
+    "team_petru5-steroizi-second|d71faae892ecab8179dde5631e64646ab63daee8290909147ce9058d63d2e78a": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.2,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 2058,
+      "seconds": 0.41,
+      "rank": 1,
+      "outposts": 2
     }
   }
 }
