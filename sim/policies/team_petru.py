@@ -1,7 +1,7 @@
 """Petru bids for expected customer traffic while accounting for the standing bid.
 A cheap first outpost leaves cash to contest a stronger second site and fund deliveries.
-Stores price against their shelf stock and build ratings with targeted discounts.
-Short trial orders test supplier access before Petru commits to longer contracts."""
+With spare supply it funds both stores and pays for priority after a supplier queues an order.
+Retail prices follow shelf stock and store ratings as contracts renew."""
 from math import ceil
 from random import Random
 
@@ -31,6 +31,9 @@ class Policy:
                 self.members.setdefault(z, set()).add(site)
         costs = [s["pricePerUnit"] for s in view["suppliers"]]
         self.wholesale = min(costs)
+        capacity = sum(p["capacityPerTick"] for p in view["suppliers"])
+        # Compare listed capacity with the demand pool before price elasticity.
+        self.spare_capacity = capacity > 1.5 * sum(self.pop.values())
         self.reservation = 3 * sum(costs) / len(costs)
         self.batch = None
         self.seen = set()
@@ -41,6 +44,7 @@ class Policy:
         self.pressure = {}
         self.known_suppliers = set()
         self.prices = {}
+        self.rating_windows = {}
         self.jitter = {s: self.rng.uniform(.98, 1.02) for s in self.shelves}
 
     def _value_batch(self, view):
@@ -177,7 +181,11 @@ class Policy:
             for i in range(int(queued), min(len(deliveries), c["endTick"] - tick)):
                 deliveries[i] += c["quantityPerTick"]
 
-        for store in sorted(stores, key=lambda s: -self.site_value.get(s["storeName"], 0)):
+        ranked = sorted(stores, key=lambda s: -self.site_value.get(s["storeName"], 0))
+        for index, store in enumerate(ranked):
+            funds = cash
+            if self.spare_capacity and index + 1 < len(ranked):
+                funds = cash * 3 // 5
             store_id = store["storeId"]
             shelf = store["shelfCapacity"]
             parts = pools.get(store_id)
@@ -190,6 +198,20 @@ class Policy:
             prices = [s["pricePerUnit"] for s in suppliers if free[s["id"]] > 0]
             replacement = (min(prices) if prices else self.wholesale) + 2
             rating_discount = min(.145, max(0, (5.0 - store["rating"]) * .085 + .025))
+            if self.spare_capacity:
+                # A sustained rating loss in a well-supplied zone calls for a
+                # local price cut and enough inventory to serve the extra traffic.
+                rating = store["rating"]
+                last_tick, previous, extra = self.rating_windows.get(store_id, (tick, rating, 0.0))
+                if tick - last_tick >= 12:
+                    slope = (rating - previous) / (tick - last_tick)
+                    if slope < -.0005 and rating < 4.5:
+                        extra = min(0.07, extra + min(.045, -3.2 * slope))
+                    elif slope > .003 or rating >= 4.6:
+                        extra = max(0, extra - .012)
+                    last_tick, previous = tick, rating
+                self.rating_windows[store_id] = (last_tick, previous, extra)
+                rating_discount += extra
             floor_price = (self.reservation + replacement * 1.1) / 2 - rating_discount * self.reservation
             clearing = max(floor_price, self.reservation * (1 - stock / pool))
             center = max(1, min(1000000, rounded(clearing)))
@@ -202,31 +224,43 @@ class Policy:
                 if status == 200:
                     self.prices[store_id] = price
 
+            carry_stock = 0
+            if self.spare_capacity:
+                demand = sum(rounded(part * max(0, 1 - price / self.reservation)) for part in parts)
+                carry_stock = max(0, stock - demand)
             offers = []
             for s in suppliers:
                 sid = s["id"]
                 if free[sid] <= 0 or self.misses.get(sid, 0) > tick:
                     continue
                 crowded = s["capacityPerTick"] < shelf or free[sid] < shelf // 3
-                offer = s["pricePerUnit"] + max(self.pressure.get(sid, 0), 4 if crowded else 1)
+                priority = self.pressure.get(sid, 0)
+                if self.spare_capacity:
+                    age = max(0, tick - self.misses.get(sid, -100))
+                    premium = max(0, priority - age // 10)
+                else:
+                    premium = max(priority, 4 if crowded else 1)
+                offer = s["pricePerUnit"] + premium
                 offers.append((offer, -free[sid], sid))
             for offer, _, sid in sorted(offers):
                 target = min(shelf, max(0, rounded(pool * ((1 - offer * 1.1 / self.reservation) / 2 + rating_discount))))
-                term = min(self.term_limit, max(3, cash // max(1, offer * target * len(stores))))
+                budget = funds if self.spare_capacity else cash // len(stores)
+                term = min(self.term_limit, max(3, budget // max(1, offer * target)))
                 if sid not in self.known_suppliers or self.misses.get(sid, -100) > tick - 3:
                     term = min(term, 5)
                 if term < 2:
                     break
-                carry = max(0, stock - target)
+                carry = carry_stock if self.spare_capacity else max(0, stock - target)
                 # Replenish the first uncovered delivery instead of overlapping
                 # a running contract for its entire remaining life.
                 gap = max(0, target - forecast[1] - carry)
-                qty = min(free[sid], cash // (offer * term), gap)
+                qty = min(free[sid], funds // (offer * term), gap)
                 if qty <= 0 or (qty < target * .06 and forecast[1] > 0):
                     continue
                 status = yield order(store_id, sid, qty, term, offer)
                 if status == 200:
                     cash -= qty * term * offer
+                    funds -= qty * term * offer
                     free[sid] -= qty
                     for i in range(1, term):
                         forecast[i] += qty
