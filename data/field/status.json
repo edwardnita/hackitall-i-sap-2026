@@ -1,17 +1,17 @@
 {
-  "plan_version": 11,
+  "plan_version": 12,
   "state": "running",
-  "matches": 7,
+  "matches": 12,
   "per_machine": {
-    "server": 7
+    "server": 12
   },
   "last_case_ids": {
-    "server": 2
+    "server": 3
   },
-  "completed_pairs": 1,
+  "completed_pairs": 3,
   "target_pairs": 11880,
   "target_matches": 47520,
-  "quota_percent": 0.01,
+  "quota_percent": 0.03,
   "cells": {
     "distinct": {
       "default_like": {
@@ -289,9 +289,11 @@
         "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 0,
+        "pairs": 1,
         "quota": 72,
-        "machines": {}
+        "machines": {
+          "server": 1
+        }
       },
       "inverted_shelves": {
         "pairs": 0,
@@ -339,9 +341,11 @@
         "machines": {}
       },
       "five_zones": {
-        "pairs": 0,
+        "pairs": 1,
         "quota": 72,
-        "machines": {}
+        "machines": {
+          "server": 1
+        }
       },
       "thirty_zones": {
         "pairs": 0,
@@ -589,7 +593,7 @@
     "team_petru": "da64145efd9fb17a1200d15f50f4d009fe120404882badec2e6201433270fd5c",
     "team_petru3": "5689accebb30ed980c1479f7699729265effc1e34323b42f425c1b621d57616a",
     "team_petru4": "5822829bfa484c36bbc73cabbac2ba40e35d79d8a329bdd957b78b3a0f6fdbdc",
-    "team_petru5": "8df59f561e8d233256baf2c52c3e32e74047cd7acd2fda40a220928d4338f93b",
+    "team_petru5": "2f58d14f039482535989f755e223b069c05d69f3250436ed7defeb9e0c7a730a",
     "team_vlad": "142e7f4fb7b6e4051382ad5f5cdcbcbce6970466599472cbc34fdd5b3d6e93b5",
     "team_vlad2": "d3b4160279f9ece0aad7550a71f5b44391e539279c7d2dc8c572d04b0df27db7",
     "team_vlad3": "ef9a8fc4fe17ba482dcb8790a92fbcc57797038db67e41b6395fe1e6d75456f3",
@@ -605,8 +609,8 @@
   },
   "admission_pending": [],
   "decision_errors": {},
-  "matches_per_second": 0.228,
-  "last_chunk_matches": 7,
+  "matches_per_second": 0.247,
+  "last_chunk_matches": 12,
   "last_chunk_failures": 0,
   "site_columns": [
     "zones",

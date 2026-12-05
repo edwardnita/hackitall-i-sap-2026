@@ -1,6 +1,6 @@
 # Field study
 
-As of 2026-12-05T16:37+02:00, plan 11 has 7 matches and 1 paired cases completed. Filled quotas account for 1 of 11,880 planned cases.
+As of 2026-12-05T17:09+02:00, plan 12 has 12 matches and 3 paired cases completed. Filled quotas account for 3 of 11,880 planned cases.
 
 The plan uses 4 challengers, 3 rival mixes and 36 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
 
@@ -12,31 +12,36 @@ The server's latest chunk admitted 36 team bots and rejected 1.
 
 | Slice | Challenger | Matches | Mean rank | First | Top 3 | Top 7 |
 | --- | --- | --- | --- | --- | --- | --- |
-| All | hybrid_pricing | 2 | 1.00 ± 0.00 | 100.0% [34.2%, 100.0%] | 100.0% [34.2%, 100.0%] | 100.0% [34.2%, 100.0%] |
-| All | team_petru4 | 2 | 1.50 ± 0.98 | 50.0% [9.5%, 90.5%] | 100.0% [34.2%, 100.0%] | 100.0% [34.2%, 100.0%] |
-| All | petru4_hybrid | 2 | 1.50 ± 0.98 | 50.0% [9.5%, 90.5%] | 100.0% [34.2%, 100.0%] | 100.0% [34.2%, 100.0%] |
-| All | petru4_safe | 1 | 6.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] |
+| All | hybrid_pricing | 3 | 6.67 ± 9.22 | 33.3% [6.1%, 79.2%] | 66.7% [20.8%, 93.9%] | 66.7% [20.8%, 93.9%] |
+| All | team_petru5 | 3 | 2.33 ± 1.31 | 33.3% [6.1%, 79.2%] | 100.0% [43.8%, 100.0%] | 100.0% [43.8%, 100.0%] |
+| All | team_vlad7 | 3 | 7.67 ± 3.97 | 0.0% [0.0%, 56.2%] | 0.0% [0.0%, 56.2%] | 33.3% [6.1%, 79.2%] |
+| All | team_vlad2 | 3 | 6.67 ± 5.23 | 0.0% [0.0%, 56.2%] | 0.0% [0.0%, 56.2%] | 66.7% [20.8%, 93.9%] |
 
 ## Results by rival mix
 
 | Slice | Challenger | Matches | Mean rank | First | Top 3 | Top 7 |
 | --- | --- | --- | --- | --- | --- | --- |
-| strongest | hybrid_pricing | 2 | 1.00 ± 0.00 | 100.0% [34.2%, 100.0%] | 100.0% [34.2%, 100.0%] | 100.0% [34.2%, 100.0%] |
-| strongest | team_petru4 | 2 | 1.50 ± 0.98 | 50.0% [9.5%, 90.5%] | 100.0% [34.2%, 100.0%] | 100.0% [34.2%, 100.0%] |
-| strongest | petru4_hybrid | 2 | 1.50 ± 0.98 | 50.0% [9.5%, 90.5%] | 100.0% [34.2%, 100.0%] | 100.0% [34.2%, 100.0%] |
-| strongest | petru4_safe | 1 | 6.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] |
+| strongest | hybrid_pricing | 3 | 6.67 ± 9.22 | 33.3% [6.1%, 79.2%] | 66.7% [20.8%, 93.9%] | 66.7% [20.8%, 93.9%] |
+| strongest | team_petru5 | 3 | 2.33 ± 1.31 | 33.3% [6.1%, 79.2%] | 100.0% [43.8%, 100.0%] | 100.0% [43.8%, 100.0%] |
+| strongest | team_vlad7 | 3 | 7.67 ± 3.97 | 0.0% [0.0%, 56.2%] | 0.0% [0.0%, 56.2%] | 33.3% [6.1%, 79.2%] |
+| strongest | team_vlad2 | 3 | 6.67 ± 5.23 | 0.0% [0.0%, 56.2%] | 0.0% [0.0%, 56.2%] | 66.7% [20.8%, 93.9%] |
 
 ## Results by map type
 
 | Slice | Challenger | Matches | Mean rank | First | Top 3 | Top 7 |
 | --- | --- | --- | --- | --- | --- | --- |
 | tiny_shelves | hybrid_pricing | 1 | 1.00 | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
-| tiny_shelves | team_petru4 | 1 | 1.00 | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
-| tiny_shelves | petru4_hybrid | 1 | 1.00 | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
-| tiny_shelves | petru4_safe | 1 | 6.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] |
-| five_zones | hybrid_pricing | 1 | 1.00 | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
-| five_zones | team_petru4 | 1 | 2.00 | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
-| five_zones | petru4_hybrid | 1 | 2.00 | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
+| tiny_shelves | team_petru5 | 1 | 3.00 | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
+| tiny_shelves | team_vlad7 | 1 | 8.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] |
+| tiny_shelves | team_vlad2 | 1 | 4.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] |
+| uneven_shelves | hybrid_pricing | 1 | 3.00 | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
+| uneven_shelves | team_petru5 | 1 | 3.00 | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
+| uneven_shelves | team_vlad7 | 1 | 11.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] |
+| uneven_shelves | team_vlad2 | 1 | 12.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] |
+| five_zones | hybrid_pricing | 1 | 16.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] |
+| five_zones | team_petru5 | 1 | 1.00 | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] | 100.0% [20.7%, 100.0%] |
+| five_zones | team_vlad7 | 1 | 4.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] |
+| five_zones | team_vlad2 | 1 | 4.00 | 0.0% [0.0%, 79.3%] | 0.0% [0.0%, 79.3%] | 100.0% [20.7%, 100.0%] |
 
 ## Differences on the same case
 
@@ -44,12 +49,12 @@ Positive values favor the challenger in the second column. Net-worth change uses
 
 | Compared with | Challenger | Pairs | Net worth Δ | Ranks gained | Net worth spread |
 | --- | --- | --- | --- | --- | --- |
-| hybrid_pricing | team_petru4 | 2 | -1.9% ± 6.2% | -0.50 ± 0.98 | 4.4% |
-| hybrid_pricing | petru4_hybrid | 2 | -1.0% ± 0.0% | -0.50 ± 0.98 | 0.0% |
-| hybrid_pricing | petru4_safe | 1 | -27.1% | -5.00 | — |
-| team_petru4 | petru4_hybrid | 2 | 0.9% ± 6.1% | 0.00 ± 0.00 | 4.4% |
-| team_petru4 | petru4_safe | 1 | -22.1% | -5.00 | — |
-| petru4_hybrid | petru4_safe | 1 | -26.0% | -5.00 | — |
+| hybrid_pricing | team_petru5 | 3 | 20.6% ± 47.8% | 4.33 ± 10.51 | 42.2% |
+| hybrid_pricing | team_vlad7 | 3 | 8.6% ± 48.8% | -1.00 ± 12.75 | 43.2% |
+| hybrid_pricing | team_vlad2 | 3 | 11.1% ± 48.0% | 0.00 ± 12.24 | 42.4% |
+| team_petru5 | team_vlad7 | 3 | -12.3% ± 2.6% | -5.33 ± 2.85 | 2.3% |
+| team_petru5 | team_vlad2 | 3 | -9.8% ± 9.1% | -4.33 ± 4.71 | 8.1% |
+| team_vlad7 | team_vlad2 | 3 | 2.6% ± 6.6% | 1.00 ± 2.99 | 5.9% |
 
 ### Paired against v2 by rival mix
 
@@ -67,16 +72,22 @@ Net-worth ranks are averaged within a match for repeated seats of the same bot. 
 
 | Bot | Mean rank | Matches | Seats | Revisions | Callback errors |
 | --- | --- | --- | --- | --- | --- |
-| team_petru | 4.33 | 4 | 12 | 1 | 0 |
-| team_vlad2 | 5.67 | 3 | 9 | 1 | 0 |
-| team_vlad7 | 7.10 | 7 | 21 | 1 | 0 |
-| team_laur_gamble | 7.14 | 7 | 21 | 1 | 0 |
-| team_petru3 | 8.78 | 3 | 9 | 1 | 0 |
-| team_vlad6 | 11.83 | 4 | 12 | 1 | 0 |
-| team_laur_catan1 | 15.89 | 3 | 9 | 1 | 0 |
-| team_c09 | 16.00 | 4 | 16 | 1 | 0 |
-| team_laur_catan2_v2 | 17.83 | 3 | 12 | 1 | 0 |
-| team_c10 | 18.33 | 4 | 12 | 1 | 0 |
+| team_petru | 2.25 | 4 | 12 | 1 | 0 |
+| team_laur_bait | 5.50 | 4 | 12 | 1 | 0 |
+| team_vlad3 | 5.75 | 4 | 12 | 1 | 0 |
+| team_vlad7 | 6.17 | 8 | 24 | 1 | 0 |
+| team_x2 | 7.58 | 8 | 24 | 1 | 0 |
+| team_x3 | 8.17 | 4 | 12 | 1 | 0 |
+| team_c07 | 8.83 | 4 | 12 | 1 | 0 |
+| team_vlad6 | 8.92 | 4 | 12 | 1 | 0 |
+| team_c04 | 9.67 | 4 | 12 | 1 | 0 |
+| team_x4 | 11.42 | 4 | 12 | 1 | 0 |
+| team_c09 | 13.88 | 4 | 16 | 1 | 0 |
+| team_c05 | 15.00 | 4 | 16 | 1 | 0 |
+| team_laur_catan2 | 15.50 | 4 | 16 | 1 | 0 |
+| team_c01 | 19.00 | 4 | 12 | 1 | 0 |
+| team_laur_catan1_v2 | 19.00 | 4 | 12 | 1 | 0 |
+| team_laur_catan3_v2 | 19.00 | 4 | 12 | 1 | 0 |
 
 ## Where the challengers lose
 
@@ -84,18 +95,27 @@ A loss means a rival finished with more net worth. Tied leaders with different l
 
 | Challenger | Most frequent winning rivals (matches) | Worst deficit | Mix | Map | Winning rival | Match seed |
 | --- | --- | --- | --- | --- | --- | --- |
-| team_petru4 | team_petru3 (1) | -153,102 | strongest | five_zones | team_petru3 | 2547816043610037439 |
-| petru4_hybrid | team_vlad2 (1) | -117,226 | strongest | five_zones | team_vlad2 | 2547816043610037439 |
-| petru4_safe | team_petru (1) | -466,818 | strongest | tiny_shelves | team_petru | 18301129895659378564 |
+| hybrid_pricing | team_petru (1), team_x2 (1) | -861,881 | strongest | five_zones | team_petru | 17009290500612609615 |
+| team_petru5 | team_vlad3 (1), team_laur_bait (1) | -795,069 | strongest | uneven_shelves | team_laur_bait | 7012576733455093560 |
+| team_vlad7 | team_c07 (1), team_petru (1), team_x2 (1) | -694,411 | strongest | uneven_shelves | team_x2 | 7012576733455093560 |
+| team_vlad2 | team_vlad3 (1), team_petru (1), team_laur_bait (1) | -982,454 | strongest | uneven_shelves | team_laur_bait | 7012576733455093560 |
 
 | Challenger | Slice | Outright losses | Most frequent winning rivals |
 | --- | --- | --- | --- |
-| petru4_hybrid | five_zones | 1/1 | team_vlad2 (1) |
-| petru4_hybrid | strongest | 1/2 | team_vlad2 (1) |
-| petru4_safe | tiny_shelves | 1/1 | team_petru (1) |
-| petru4_safe | strongest | 1/1 | team_petru (1) |
-| team_petru4 | five_zones | 1/1 | team_petru3 (1) |
-| team_petru4 | strongest | 1/2 | team_petru3 (1) |
+| hybrid_pricing | five_zones | 1/1 | team_petru (1) |
+| hybrid_pricing | uneven_shelves | 1/1 | team_x2 (1) |
+| hybrid_pricing | strongest | 2/3 | team_petru (1), team_x2 (1) |
+| team_petru5 | tiny_shelves | 1/1 | team_vlad3 (1) |
+| team_petru5 | uneven_shelves | 1/1 | team_laur_bait (1) |
+| team_petru5 | strongest | 2/3 | team_vlad3 (1), team_laur_bait (1) |
+| team_vlad2 | five_zones | 1/1 | team_petru (1) |
+| team_vlad2 | tiny_shelves | 1/1 | team_vlad3 (1) |
+| team_vlad2 | uneven_shelves | 1/1 | team_laur_bait (1) |
+| team_vlad2 | strongest | 3/3 | team_vlad3 (1), team_petru (1), team_laur_bait (1) |
+| team_vlad7 | five_zones | 1/1 | team_petru (1) |
+| team_vlad7 | tiny_shelves | 1/1 | team_c07 (1) |
+| team_vlad7 | uneven_shelves | 1/1 | team_x2 (1) |
+| team_vlad7 | strongest | 3/3 | team_c07 (1), team_petru (1), team_x2 (1) |
 
 ## How much outpost choice matters
 
@@ -107,9 +127,10 @@ Lot order is numbered from the first lot. The adjusted column controls for lobby
 
 | Map | Cases | Lobby ρ | Shared population ρ | Shelf-capped demand ρ | Lot order ρ | Lot order adjusted ρ | Lot order vs price ρ | Holdings R² | Site quality ΔR² | Trading yield ΔR² | Best portfolio wins |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All | 2 | 0.78 ± 0.07 | 0.75 ± 0.00 | 0.77 ± 0.04 | 0.17 ± 0.19 | 0.28 ± 0.14 | -0.53 ± 0.03 | 77.3% ± 7.9% | 77.3% ± 7.9% | 10.2% ± 11.5% | 58.3% ± 81.7% |
-| tiny_shelves | 1 | 0.82 | 0.75 | 0.79 | 0.08 | 0.21 | -0.52 | 81.3% | 81.3% | 4.4% | 100.0% |
-| five_zones | 1 | 0.75 | 0.75 | 0.75 | 0.27 | 0.35 | -0.55 | 73.3% | 73.3% | 16.1% | 16.7% |
+| All | 3 | 0.47 ± 0.43 | 0.46 ± 0.44 | 0.50 ± 0.45 | -0.04 ± 0.21 | -0.09 ± 0.33 | -0.53 ± 0.45 | 37.4% ± 38.1% | 35.4% ± 34.5% | 43.8% ± 23.4% | 19.4% ± 19.6% |
+| tiny_shelves | 1 | 0.50 | 0.48 | 0.60 | -0.14 | -0.33 | -0.76 | 31.4% | 31.4% | 58.2% | 25.0% |
+| uneven_shelves | 1 | 0.08 | 0.07 | 0.06 | -0.16 | -0.15 | -0.07 | 7.1% | 7.1% | 53.2% | 0.0% |
+| five_zones | 1 | 0.84 | 0.84 | 0.84 | 0.18 | 0.23 | -0.77 | 73.7% | 67.6% | 20.1% | 33.3% |
 
 At least 20 eligible cases per map are required for the most-versus-least comparison.
 
@@ -119,7 +140,7 @@ Return is net trading profit minus the auction payment, divided by the payment. 
 
 | Paid / lobby value | Outposts | Median return on auction payment |
 | --- | --- | --- |
-| Below 0.25× | 280 | 1774.7% |
+| Below 0.25× | 476 | 3210.6% |
 | 0.25–0.50× | 0 | — |
 | 0.50–1× | 0 | — |
 | 1–2× | 0 | — |
@@ -127,7 +148,7 @@ Return is net trading profit minus the auction payment, divided by the payment. 
 
 ## Coverage and limits
 
-107 of 108 cells are empty. 108 cells have fewer than 20 complete paired cases. The overnight precision target applies to the pooled challenger comparison, and individual cells are exploratory.
+105 of 108 cells are empty. 108 cells have fewer than 20 complete paired cases. The overnight precision target applies to the pooled challenger comparison, and individual cells are exploratory.
 
 The plan targets roughly a two-percentage-point 95% margin with a paired standard deviation near 0.365. Mean ranks and paired differences use 1.96 standard errors. Finish rates use Wilson 95% intervals. A single observation has no estimated standard error.
 
@@ -155,7 +176,7 @@ Three copy seats use the featured challenger in each replay. Rival identities ar
 | pure_monopolies | 72 | 0 | 0 | 0 |
 | twin_outposts | 72 | 0 | 0 | 0 |
 | crowded_centre | 90 | 0 | 0 | 0 |
-| uneven_shelves | 72 | 0 | 0 | 0 |
+| uneven_shelves | 72 | 0 | 1 | 0 |
 | inverted_shelves | 90 | 0 | 0 | 0 |
 | equal_sites | 90 | 0 | 0 | 0 |
 | one_jewel | 72 | 0 | 0 | 0 |
@@ -165,7 +186,7 @@ Three copy seats use the featured challenger in each replay. Rival identities ar
 | supply_glut | 72 | 0 | 0 | 0 |
 | cheap_scarce_supply | 72 | 0 | 0 | 0 |
 | one_tight_supplier | 72 | 0 | 0 | 0 |
-| five_zones | 72 | 0 | 0 | 0 |
+| five_zones | 72 | 0 | 1 | 0 |
 | thirty_zones | 72 | 0 | 0 | 0 |
 | one_shared_market | 72 | 0 | 0 | 0 |
 | two_shared_markets | 72 | 0 | 0 | 0 |
