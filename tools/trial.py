@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Run our five bots in the organisers' trial game, one key each.
+"""Run our bots in the organisers' trial game, one key each.
 
     ./trial.sh   (Mac/Linux; fetches Python 3.12)   or   python3 tools/trial.py with Python 3.11+
 
 The first time, paste the organisers' message with the keys ("Team A 1  <key>" lines) and press Enter on an
-empty line. The keys are kept in trial-keys.txt (never committed) so a restart needs no paste. Each bot gets a
+empty line. The keys are kept in trial-keys.txt (never committed) so a restart needs no paste; when they stop
+working (or with ./trial.sh newkeys) it asks for the new ones. Each bot gets a
 neutral lobby name, connects before the auction and stays connected between games; a bot that crashes is
 restarted by bot.supervisor. Every frame is recorded under logs/trial/<bot> and pushed every two minutes to the
 branch trial/<computer> (./trial.sh send pushes them now). Ctrl+C stops all of them.
@@ -28,8 +29,8 @@ KEYS = ROOT / "trial-keys.txt"
 URL = os.environ.get("TRIAL_URL", "http://10.200.21.56:8080").rstrip("/")
 # Organisers' key number -> our bot (config/trial/<bot>.toml) and its lobby name.
 BOTS = {1: ("petru", "ph0en1x 1"), 2: ("benchmark", "benchmark_ph0en1x"), 3: ("laur_gamble", "ph0en1x 3"),
-        5: ("laur_catan3", "ph0en1x 5"), 6: ("vlad", "ph0en1x 6")}
-# Keys 4 (Laur Primu) and 7 (Laur) dropped after the first trial game, where they finished 10th and 11th.
+        4: ("laur_catan3", "ph0en1x 4"), 5: ("vlad", "ph0en1x 5")}
+# Game 1 (Team A keys) also ran Laur Primu and Laur, 10th and 11th; from the Team B keys on, five bots on keys 1-5.
 LINE = re.compile(r"Team\s+\S+\s+(\d+)\s+([A-Za-z0-9_-]{20,64})")
 
 
@@ -112,7 +113,20 @@ def main():
         print(f"Server {URL}: health answered {exc.code}; starting anyway.")
     except OSError as exc:
         sys.exit(f"Cannot reach {URL} ({exc}). Join the venue Wi-Fi first.")
+    if sys.argv[1:] == ["newkeys"]:
+        KEYS.unlink(missing_ok=True)
     found = keys()
+    probe = next(iter(found.values()), None)
+    try:
+        if probe:
+            call("GET", "/teams/me", probe)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            print("The saved keys no longer work.")
+            KEYS.unlink(missing_ok=True)
+            found = keys()
+    except OSError:
+        pass
     found = {n: k for n, k in found.items() if n in BOTS}
     missing = sorted(set(BOTS) - set(found))
     if missing:
@@ -124,9 +138,9 @@ def main():
             continue
         try:
             call("PUT", "/teams/me", key, {"displayName": name})
-            print(f"Team A {number}: {bot} as '{name}'")
+            print(f"Key {number}: {bot} as '{name}'")
         except OSError as exc:  # names lock once the auction starts; the bot still plays
-            print(f"Team A {number}: {bot} (name not set: {getattr(exc, 'code', exc)})")
+            print(f"Key {number}: {bot} (name not set: {getattr(exc, 'code', exc)})")
         env = os.environ | {"GAME_URL": URL, "TEAM_API_KEY": key, "PYTHONUNBUFFERED": "1"}
         child = subprocess.Popen([sys.executable, "-m", "bot.supervisor", "--config", f"config/trial/{bot}.toml"],
                                  cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
