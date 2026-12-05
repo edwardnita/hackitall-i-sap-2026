@@ -14,8 +14,10 @@ import tempfile
 import threading
 import time
 from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
 
 from tools.localkit import KIT, Conn, admin_secret, team_keys
+from tools.netem_proxy import Handler, Proxy
 from sim.mapgen import generate, to_zip
 
 
@@ -209,7 +211,7 @@ def checkpoint(folder):
 
 def trace_records(folder):
     return [json.loads(line) for path in sorted(folder.glob("live-*.jsonl"))
-            for line in path.read_text().splitlines()]
+            for line in path.read_bytes().splitlines(keepends=True) if line.endswith(b"\n")]
 
 
 @contextmanager
@@ -303,6 +305,73 @@ def faults(kit, root, map_id):
     print(json.dumps({"scenario": "fault-count", "transportFailures": len(errors)}), flush=True)
 
 
+def stream_outage(kit, root, map_id):
+    folder = root / "stream-outage"
+    refusal = threading.Event()
+    stream_lock = threading.Lock()
+    streams = set()
+
+    class RefusingStream(Handler):
+        def do_GET(self):
+            if self.path != "/stream":
+                return super().do_GET()
+            with stream_lock:
+                refused = refusal.is_set()
+                if not refused:
+                    streams.add(self.connection)
+            if refused:
+                self.send_error(500)
+                return
+            try:
+                return super().do_GET()
+            finally:
+                with stream_lock:
+                    streams.discard(self.connection)
+
+    def disconnect():
+        with stream_lock:
+            refusal.set()
+            for conn in streams:
+                try:
+                    conn.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+
+    with Proxy((HOST, 0), urlsplit(f"http://{HOST}:{kit.port}"), (0, 0), 0, 0, 0) as proxy:
+        proxy.RequestHandlerClass = RefusingStream
+        worker = threading.Thread(target=proxy.serve_forever)
+        worker.start()
+        try:
+            gid = kit.game(map_id, 750, 30, 2)
+            with launcher(kit, folder, 1, port=proxy.server_port) as (bot, _, _):
+                ready(kit, folder)
+                kit.begin(gid)
+                name = next(iter(kit.keys))
+                wait_until(lambda: sum(row["owner"] == name for row in kit.state()["stores"]) == 2,
+                           40, "two auction awards before stream outage")
+                disconnect()
+                wait_until(lambda: checkpoint(folder).get("state", {}).get("tick", -1) >= 8,
+                           50, "trading during stream outage")
+                records = trace_records(folder)
+                start = next(i for i, row in enumerate(records) if row["kind"] == "rest_fallback")
+                assert any(row["kind"] == "response" and row["path"] == "/stream" and row["status"] == 500
+                           for row in records)
+                writes = [row for row in records[start:] if row["kind"] == "response"
+                          and row["method"] != "GET" and row["status"] == 200]
+                assert any(row["path"] == "/contracts" for row in writes), "no successful REST-only orders"
+                refusal.clear()
+                wait_until(lambda: any(row["kind"] == "stream_recovered" for row in trace_records(folder)),
+                           15, "stream recovery")
+                finished(folder, 1)
+                verify_result(kit, gid, folder, "stream-outage")
+                assert bot.wait(timeout=10) == 0
+                print(json.dumps({"scenario": "stream-recovery", "acceptedRestOnlyWrites": len(writes)}), flush=True)
+        finally:
+            disconnect()
+            proxy.shutdown()
+            worker.join()
+
+
 def child_pid(folder, killed):
     paths = sorted(folder.glob("live-*.jsonl"), reverse=True)
     return next((pid for path in paths if (pid := int(path.name.rsplit("-", 2)[1])) not in killed), None)
@@ -389,7 +458,9 @@ def main():
     parser.add_argument("--java", default="java")
     parser.add_argument("--jar", type=Path, default=Path(KIT) / "game-server/target/retail-sim-0.0.1-SNAPSHOT.jar")
     parser.add_argument("--directory", type=Path)
-    parser.add_argument("scenarios", nargs="*", default=["clean", "faults", "restarts", "server_restart"])
+    scenarios = {"clean": clean, "faults": faults, "restarts": restarts, "server_restart": server_restart,
+                 "stream_outage": stream_outage}
+    parser.add_argument("scenarios", nargs="*", default=list(scenarios))
     args = parser.parse_args()
     root = args.directory or Path(tempfile.mkdtemp(prefix="spice-live-e2e-"))
     root.mkdir(exist_ok=True)
@@ -400,8 +471,7 @@ def main():
         map_id = kit.upload()
         with Rivals(kit):
             for name in args.scenarios:
-                {"clean": clean, "faults": faults, "restarts": restarts, "server_restart": server_restart}[name](
-                    kit, root, map_id)
+                scenarios[name](kit, root, map_id)
     finally:
         if kit.process is not None:
             stop(kit.process)

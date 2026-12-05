@@ -156,6 +156,8 @@ class WorldPoll:
         phase, tick = state["phase"], state["tick"]
         if phase not in PHASES or type(tick) is not int or tick < 0:
             raise ValueError("invalid REST phase or tick")
+        if phase in ("LOBBY", "AUCTION"):
+            self.last_private = None
         current = self.feed.committed
         confirmed = (self.feed.live and current and current.number == tick and current.phase == phase)
         playing = phase == "PLAYING"
@@ -202,7 +204,7 @@ class WorldPoll:
         use_stream_scores = confirmed and phase in ("PLAYING", "FINISHED")
         if fallback or (playing and tick and current is not prior_tick):
             # The first state could have reached the server before commit.
-            # Re-read it alongside the other REST endpoints after the SSE batch.
+            # Re-read it with the other endpoints after the SSE or REST barrier.
             paths["/game/state"] = dict
         if not use_stream_scores and not reuse:
             paths["/leaderboard"] = list

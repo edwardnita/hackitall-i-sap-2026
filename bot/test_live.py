@@ -23,7 +23,7 @@ from .state import AlreadyRunning, InstanceLock, Snapshots, Trace, append_journa
 from .view import game_signature, project
 
 
-GENES = json.loads(Path("sim/field/plan.json").read_text())["challengers"]["proven_2"]["genes"]
+GENES = json.loads(Path("sim/rounds/astra_inputs.json").read_text())["proven_2"]["genes"]
 MAP = {
     "stores": [{"name": "North", "shelfCapacity": 50}, {"name": "South", "shelfCapacity": 60}],
     "zones": [{"name": "Central", "population": 100, "stores": ["North", "South"]}],
@@ -99,25 +99,34 @@ class ViewTests(unittest.TestCase):
 
 
 class ConfigTests(unittest.TestCase):
+    def fixture_config(self, folder):
+        fixture = Path(folder) / "challengers.json"
+        fixture.write_text(json.dumps({"challengers": {
+            "genome_fixture": {"genes": GENES},
+            "fixed_fixture": {"fixed": "ours_v2"},
+        }}))
+        original = Path("config/bot.toml").read_text()
+        return original.replace("sim/field/plan.json#proven_2", f"{fixture.as_posix()}#genome_fixture")
+
     def test_fixed_challenger_can_be_selected_by_changing_only_the_genes_line(self):
         env = {"GAME_URL": "http://127.0.0.1:8081", "TEAM_API_KEY": "fake-team-key"}
-        original = Path("config/bot.toml").read_text()
         with tempfile.TemporaryDirectory() as folder, patch("bot.config.environment", return_value=env):
             path = Path(folder) / "bot.toml"
+            original = self.fixture_config(folder)
             path.write_text(original)
             config, _ = load(path)
             self.assertIsInstance(config.policy(), GeneBot)
             self.assertFalse(config.safety_net)
-            fixture = Path(folder) / "challengers.json"
-            fixture.write_text(json.dumps({"challengers": {"fixed_fixture": {"fixed": "ours_v2"}}}))
-            path.write_text(original.replace("sim/field/plan.json#proven_2", f"{fixture.as_posix()}#fixed_fixture"))
+            path.write_text(original.replace("#genome_fixture", "#fixed_fixture"))
             replaced, _ = load(path)
             self.assertEqual(type(replaced.policy()).__module__, "sim.policies.versions.ours_v2")
 
     def test_safety_net_adjusts_second_outpost_genes_without_mutating_the_base(self):
         env = {"GAME_URL": "http://127.0.0.1:8081", "TEAM_API_KEY": "fake-team-key"}
-        with patch("bot.config.environment", return_value=env):
-            config, _ = load(Path("config/bot.toml"))
+        with tempfile.TemporaryDirectory() as folder, patch("bot.config.environment", return_value=env):
+            path = Path(folder) / "bot.toml"
+            path.write_text(self.fixture_config(folder))
+            config, _ = load(path)
         soft = config.policy(second_outpost=True).g
         self.assertLess(soft["second_quantile"], GENES["second_quantile"])
         self.assertGreater(soft["second_value_fraction"], GENES["second_value_fraction"])
@@ -468,6 +477,20 @@ class BidTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(reply.status)
         self.assertTrue(reply.sent)
         self.client.connection.assert_called_once()
+
+    def test_rejected_resend_preserves_ambiguity_of_the_first_attempt(self):
+        stale, fresh = Mock(), Mock()
+        stale.getresponse.side_effect = RemoteDisconnected()
+        response = fresh.getresponse.return_value
+        response.status = 400
+        response.getheaders.return_value = []
+        response.read1.side_effect = [b'{"code":"BID_TOO_LOW"}', b""]
+        self.client.local.conn = stale
+        self.client.connection = Mock(return_value=fresh)
+        reply, _ = self.client.exchange("POST", "/auction/bid", {"roundId": 4, "amount": 20})
+        self.assertIsNone(reply.status)
+        self.assertTrue(reply.sent)
+        self.assertEqual(reply.body["code"], "BID_TOO_LOW")
 
     async def test_bid_uses_its_prewarmed_connection_with_all_read_slots_busy(self):
         client = self.client
