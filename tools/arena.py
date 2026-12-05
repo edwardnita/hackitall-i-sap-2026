@@ -101,6 +101,15 @@ def status(_):
         print(f"  {t['name']:<13} {t['displayName']:<20} {who}")
 
 
+def speed(args):
+    st = call("GET", "/admin/status")
+    gid = st.get("gameId")
+    if gid is None:
+        sys.exit("no game")
+    r = call("POST", f"/admin/game/{gid}/tick-interval", {"tickIntervalMs": args.ms})
+    print(f"game {gid} ({st.get('gameStatus')}): tick interval {r['tickIntervalMs']} ms")
+
+
 def name(args):
     key = demo_keys()[args.team]
     call("PUT", "/teams/me", {"displayName": args.display}, key=key)
@@ -276,6 +285,7 @@ def main():
     h = sub.add_parser("house"); h.add_argument("action", choices=["add", "stop", "list", "sync"])
     h.add_argument("name", nargs="?", default="all"); h.add_argument("--policy"); h.add_argument("--team")
     h.set_defaults(fn=house)
+    sp = sub.add_parser("speed"); sp.add_argument("ms", type=int); sp.set_defaults(fn=speed)
     c = sub.add_parser("cup"); c.set_defaults(fn=cup)
     c.add_argument("--rounds", type=int, default=3); c.add_argument("--tick-ms", type=int, default=1000)
     c.add_argument("--ticks", type=int, default=300); c.add_argument("--lot-s", type=int, default=5); c.add_argument("--balance", type=int, default=100000)

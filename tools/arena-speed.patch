@@ -1,0 +1,102 @@
+--- a/src/main/java/com/hackathon/retail/repository/GameRepository.java
++++ b/src/main/java/com/hackathon/retail/repository/GameRepository.java
+@@ -20,6 +20,10 @@
+     @Query("UPDATE Game g SET g.currentTick = g.currentTick + 1 WHERE g.id = :id")
+     void incrementCurrentTick(@Param("id") Long id);
+ 
++    @Modifying(clearAutomatically = true)
++    @Query("UPDATE Game g SET g.tickIntervalMs = :ms WHERE g.id = :id")
++    void updateTickIntervalMs(@Param("id") Long id, @Param("ms") long ms);
++
+     @Query("SELECT g.currentTick FROM Game g WHERE g.id = :id")
+     long findCurrentTickById(@Param("id") Long id);
+ 
+--- a/src/main/java/com/hackathon/retail/service/GameService.java
++++ b/src/main/java/com/hackathon/retail/service/GameService.java
+@@ -628,6 +628,20 @@
+         DiagnosticLog.committed(log, "game deleted: id={} name={}", gameId, game.getName());
+     }
+ 
++    /** Live speed change: allowed in any non-final state; the scheduler re-reads the interval every tick. */
++    @Transactional
++    public long setTickInterval(Long gameId, long requestedMs) {
++        Game game = gameRepo.findById(gameId)
++                .orElseThrow(() -> new IllegalArgumentException("Game not found: " + gameId));
++        if (game.getStatus() == GameStatus.FINISHED || game.getStatus() == GameStatus.CANCELLED) {
++            throw new IllegalStateException("Game is " + game.getStatus() + "; tick interval cannot be changed");
++        }
++        long ms = Math.max(100, Math.min(5000, requestedMs));
++        gameRepo.updateTickIntervalMs(gameId, ms);
++        DiagnosticLog.committed(log, "game tick interval changed: id={} ms={}", gameId, ms);
++        return ms;
++    }
++
+     @GameMutation
+     @Transactional
+     public void updateDraftGame(Long gameId, GameInitRequest req) {
+--- a/src/main/java/com/hackathon/retail/api/AdminController.java
++++ b/src/main/java/com/hackathon/retail/api/AdminController.java
+@@ -181,6 +181,19 @@
+         return ResponseEntity.ok(gameService.getGameStatus(id));
+     }
+ 
++    @PostMapping("/game/{id}/tick-interval")
++    public ResponseEntity<?> setTickInterval(@PathVariable long id,
++                                             @RequestBody Map<String, Object> body,
++                                             HttpServletRequest req) {
++        validateAdmin(req);
++        Object raw = body == null ? null : body.get("tickIntervalMs");
++        if (!(raw instanceof Number n)) {
++            throw new IllegalArgumentException("tickIntervalMs (number) is required");
++        }
++        long ms = gameService.setTickInterval(id, n.longValue());
++        return ResponseEntity.ok(Map.of("gameId", id, "tickIntervalMs", ms));
++    }
++
+     // --- Legacy endpoints (delegate to active game) ---
+ 
+     @PostMapping("/start-auction")
+--- a/src/main/resources/static/admin/game-management.html
++++ b/src/main/resources/static/admin/game-management.html
+@@ -365,6 +365,15 @@
+ 
+         <p id="game-msg" class="mt-4 text-xs text-amber-400"></p>
+ 
++        <div class="mt-4 flex flex-wrap items-center gap-2">
++          <span class="text-xs text-slate-400">Live speed (tick interval)</span>
++          <button onclick="setSpeed(1000)" class="rounded px-2 py-0.5 text-xs bg-sky-700/60 hover:bg-sky-600/70 text-white">1000 ms</button>
++          <button onclick="setSpeed(500)" class="rounded px-2 py-0.5 text-xs bg-sky-700/60 hover:bg-sky-600/70 text-white">500 ms</button>
++          <button onclick="setSpeed(250)" class="rounded px-2 py-0.5 text-xs bg-sky-700/60 hover:bg-sky-600/70 text-white">250 ms</button>
++          <button onclick="setSpeed(100)" class="rounded px-2 py-0.5 text-xs bg-sky-700/60 hover:bg-sky-600/70 text-white">100 ms</button>
++          <span id="speed-msg" class="text-xs text-slate-400"></span>
++        </div>
++
+         <div class="flex gap-2 mt-5">
+           <button id="game-save-btn" onclick="saveGame()"
+             class="rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-5 py-2 transition-colors">
+@@ -676,6 +685,25 @@
+       rememberGameConfiguration();
+     }
+ 
++    async function setSpeed(ms) {
++      const msg = document.getElementById('speed-msg');
++      const g = allGames.find(x => ['CREATED','AUCTION','PLAYING','DRAFT'].includes(x.status));
++      if (!g) { msg.className = 'text-xs text-red-400'; msg.textContent = 'No active game.'; return; }
++      const res = await fetch(`/admin/game/${g.gameId}/tick-interval`, {
++        method: 'POST',
++        headers: { 'X-Admin-Secret': ADMIN_SECRET(), 'Content-Type': 'application/json' },
++        body: JSON.stringify({ tickIntervalMs: ms })
++      });
++      const d = await res.json().catch(() => ({}));
++      if (res.ok) {
++        msg.className = 'text-xs text-emerald-400';
++        msg.textContent = `Game ${g.gameId}: ${d.tickIntervalMs} ms per tick.`;
++      } else {
++        msg.className = 'text-xs text-red-400';
++        msg.textContent = 'Error: ' + (d.error || d.message || res.statusText);
++      }
++    }
++
+     async function publishGame(id) {
+       const msg = document.getElementById('game-msg');
+       const res = await fetch(`/admin/game/${id}/publish`, {
