@@ -15,7 +15,7 @@ Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.t
 | # | Question | State |
 |---|---|---|
 | 22 | Steroizi vs Safe, Petru5 stock variants | Settled 00:25: Steroizi +20.7 over Safe (1,024 pairs); stock rule +4.3 over plain Petru5 |
-| 23 | Final-bid lead 150/250/300/400/480 ms under network delay | Being wired into the field study |
+| 23 | Final-bid lead 150/250/300/400/480 ms under network delay | Running on the helpers since 00:40 (plan 23, delay model on) |
 | 24 | Steroizi against the tuned game-15 rival replicas, Sunday format | Replicas being tuned |
 | 25 | Steroizi + stock reserve, + cancel-and-replace, + supplier tip | To build |
 | 26 | Second-outpost bid from rivals' free slots and cash; rating value at hubs | To build if time allows |
@@ -27,3 +27,4 @@ Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.t
 
 ## Log
 - 00:25 Plan 22 settled. Lead-time and replica work started.
+- 00:40 plan 23 published: Steroizi with its own timing against fixed final-bid leads 480/400/300/250/150 ms, bid-spike delay model. Replicas tuned (10 of 12 seats within 15%); Steroizi variants stock/renew/tip built (599d6cf), waiting for plan 25.
