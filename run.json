@@ -1,11 +1,11 @@
 {
-  "version": 15,
+  "version": 17,
   "machine": "desktop-grr3jmg-bp8a",
   "workers": 8,
-  "at": 1796494658.1370764,
+  "at": 1796495570.2964325,
   "end": "2026-12-05T23:30:00+02:00",
   "state": "running",
-  "chunk_matches": 389,
+  "chunk_matches": 416,
   "admitted": {
     "team_c01": "f8357cea94015932e7289246d9e3826599170a7d5a653fe07546ee3099bbab15",
     "team_c02": "28f90682f9071567216dfc49e251226bec2c6af9a611a89b1ff2e53581fc78b0",
@@ -34,6 +34,7 @@
     "team_petru": "da172b6193735372e8b04a2bede0dd596d043d361531f3273a32cda4bd480873",
     "team_petru3": "d2bab8a55b0a94504883404b21112afeefb395d942019a7d8d3b21f31a8e9127",
     "team_petru4": "da83542beeac54db0bc92c67b8c3a121ac7186128d99760d0f830679160cfa88",
+    "team_petru5-steroizi": "06afff60804e54cc57dd8fd14bee65c7ecb98f3a79422ae399479b28831e7572",
     "team_petru5": "86adc0206046f6bd98c70ea7e645776e64fd69772cbca8e2b1932abc35a7f2ec",
     "team_vlad": "1012cce48ded4752fb330ca83e9baf5f704a62f2b1fa04d4af13a5759c7c471f",
     "team_vlad2": "e8faa21e817745cfbfbdd2195790e1e1ff39617000ac24f26ab3ee4fa7802dfa",
@@ -51,10 +52,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.02,
-  "matches_per_second": 0.433,
-  "chunk_matches_per_second": 0.432,
-  "pooled_cases": 7770,
+  "matches_per_second": 0.464,
+  "chunk_matches_per_second": 0.462,
+  "pooled_cases": 58,
   "target_cases": 11880,
   "strikes": {},
-  "last_serial": 1005
+  "last_serial": 61
 }
