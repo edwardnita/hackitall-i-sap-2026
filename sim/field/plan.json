@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "seed": "spice-field-2026-12-04",
   "end": "2026-12-05T23:30:00+02:00",
   "target_pairs": 17880,
@@ -75,12 +75,6 @@
     },
     "team_petru5-steroizi": {
       "team": "team_petru5-steroizi"
-    },
-    "team_laur_god": {
-      "team": "team_laur_god"
-    },
-    "team_vlad3": {
-      "team": "team_vlad3"
     },
     "petru5_safe_late": {
       "fixed": "petru5_safe_late"
