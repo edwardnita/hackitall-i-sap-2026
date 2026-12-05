@@ -796,6 +796,17 @@
       "seconds": 0.4,
       "rank": 1,
       "outposts": 2
+    },
+    "team_petru5-auction-timed|6f626382121c3c7d8f184a57f5d28708adf9280346f286d6556c76f83fce7de8": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.12,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 1975,
+      "seconds": 0.41,
+      "rank": 3,
+      "outposts": 2
     }
   }
 }
