@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Play one team bot in a 20-team match and print how it did.
 
-    python3 tools/team_match.py team_<label> [--rivals reference|self|mixed] [--map default|varied]
+    python3 tools/team_match.py team_<label> [--rivals reference|self|mixed|house] [--map default|varied]
                                              [--ticks 500] [--matches 4] [--workers 2] [--seed 1]
                                              [--unannounced]
 
 The team bot takes one seat. The other 19 seats are reference bots, copies of the team bot, or
-nine copies and ten reference bots. `default` is the kit's Default map (24 outposts); `varied`
+nine copies and ten reference bots, or `house`: the team's own best bots (v2, proven_2,
+consensus, atlas2) and the three strongest bots written blind overnight (x3, x2, x4). `default` is the kit's Default map (24 outposts); `varied`
 plays generated maps with 40 outposts, a different one per match. The same --seed replays the
 same maps and seating, so two versions of a bot can be compared match by match.
 """
@@ -24,6 +25,24 @@ sys.path.insert(0, str(ROOT))
 FAMILIES = ("default_like", "high_overlap", "no_overlap", "scarce_supply", "many_small_zones",
             "few_big_zones", "abundant_supply", "cheap_vs_expensive_suppliers")
 TEAMS = 20
+# --rivals house: our current bots and the strongest blind-written ones, 19 seats in all.
+HOUSE = (["ours_v2"] * 3 + ["proven_2"] * 3 + ["consensus"] * 3 + ["ours_atlas2"] * 2
+         + ["team_x3"] * 3 + ["team_x2"] * 3 + ["team_x4"] * 2)
+
+
+def house_entry(name):
+    """(registry name, params) for a house seat; proven_2 and consensus are gene settings from the field plan."""
+    if not name.startswith(("proven_", "consensus", "ours_atlas2")):
+        return name, {}
+    import json
+    from sim.policies import REGISTRY
+    spec = json.loads((ROOT / "sim/field/plan.json").read_text())["challengers"][name]
+    if "champion" in spec:
+        return "ours_atlas2", {"champion": spec["champion"]}
+    if "field_genome" not in REGISTRY:
+        from sim.atlas2.genome import GeneBot
+        REGISTRY["field_genome"] = GeneBot
+    return "field_genome", {"genes": spec["genes"]}
 
 
 def job(task):
@@ -34,9 +53,13 @@ def job(task):
         from sim.tournament import freeze, play
 
         seed = stable_seed("team match", base, index)
-        copies = {"reference": 0, "self": TEAMS - 1, "mixed": (TEAMS - 1) // 2}[rivals]
         field = [(1, label, {})]
-        field += [(seat, label if seat - 2 < copies else "reference", {}) for seat in range(2, TEAMS + 1)]
+        if rivals == "house":
+            field += [(seat, *house_entry(name)) for seat, name in enumerate(HOUSE, 2)]
+        else:
+            copies = {"reference": 0, "self": TEAMS - 1, "mixed": (TEAMS - 1) // 2}[rivals]
+            field += [(seat, label if seat - 2 < copies else "reference", {}) for seat in range(2, TEAMS + 1)]
+        rival_group = "house bots" if rivals == "house" else "reference bots"
         settings = dict(playingTicks=ticks, auctionStrategy="SEQUENTIAL", auctionRoundDurationSeconds=10,
                         auctionMaxStoresPerTeam=2, startingBalance=100000)
         name, map_data = "default", None
@@ -50,10 +73,12 @@ def job(task):
         rows, extra = play(field, "default", settings, seed, "seeded", announced=announced,
                            trace=True, map_data=map_data)
         mine = next(r for r in rows if r["team"] == "House 01")
-        groups = {"copies": [], "reference bots": []}
+        groups = {"copies": [], rival_group: []}
         for r in rows:
             if r is not mine:
-                groups["copies" if r["policy"] == label else "reference bots"].append(r["net_worth"])
+                groups["copies" if r["policy"] == label and rivals != "house" else rival_group].append(r["net_worth"])
+        if rivals == "house":
+            groups["best house bot"] = [max(r["net_worth"] for r in rows if r is not mine)]
         slowest = max(extra["callback_ns"][k]["max"] for k in ("auction", "tick")) / 1e6
         return dict(index=index, map=name, seconds=time.perf_counter() - started, slowest=slowest,
                     groups={k: mean(v) for k, v in groups.items() if v},
@@ -66,7 +91,7 @@ def job(task):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("bot", help="team_<label>, the file name in sim/policies without .py")
-    parser.add_argument("--rivals", choices=("reference", "self", "mixed"), default="reference")
+    parser.add_argument("--rivals", choices=("reference", "self", "mixed", "house"), default="reference")
     parser.add_argument("--map", choices=("default", "varied"), default="default")
     parser.add_argument("--ticks", type=int, default=500)
     parser.add_argument("--matches", type=int, default=4)
@@ -115,7 +140,7 @@ def main():
                 f"  units sold {mean(r['units_sold'] for r in done):>7,.0f}"
                 f"  rating {format(mean(ratings), '.2f') if ratings else '-'}")
         print(line)
-        for group in ("copies", "reference bots"):
+        for group in ("copies", "reference bots", "house bots", "best house bot"):
             values = [r["groups"][group] for r in done if group in r["groups"]]
             if values:
                 print(f"         mean net worth of the {group} in the same matches: {mean(values):,.0f}")
