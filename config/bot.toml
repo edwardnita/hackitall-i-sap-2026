@@ -1,5 +1,6 @@
 [policy]
-class = "sim.policies.hybrid_pricing:Policy"
+# Plan 15 (10,525 paired games): top 3 +5.1 points over Hybrid Pricing, no empty rounds (Hybrid Pricing had 17).
+class = "sim.policies.petru5_safe:Policy"
 
 [play]
 safety_net = false
