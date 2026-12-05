@@ -67,6 +67,7 @@ for name in (
     REGISTRY[name] = import_module(f".{name}", __name__).Policy
 for version in sorted(Path(__file__).with_name("versions").glob("ours_v[0-9]*.py")):
     REGISTRY[version.stem] = import_module(f".versions.{version.stem}", __name__).Ours
+REGISTRY["ours_atlas"] = import_module(".ours_atlas", __name__).make_policy
 REGISTRY["ours_atlas2"] = import_module(".ours_atlas2", __name__).Policy
 
 # Bots written by independent teams (sim/policies/team_*.py). A broken file must never break this

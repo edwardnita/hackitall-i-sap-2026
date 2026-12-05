@@ -24,6 +24,8 @@ FIXED = {name: {"policy":name} for name in sorted(REGISTRY) if name not in ("gen
 for entry in ATTACKERS:
     if isinstance(entry, dict):
         FIXED[entry["policy"]+"@manifest"] = entry
+# Keep the result of this search out of its own fixed comparison catalogue.
+FIXED.pop("ours_atlas", None)
 # The other atlas may load a machine-local champion. Only immutable policies
 # belong in distributed plans.
 FIXED.pop("ours_atlas2", None)

@@ -44,4 +44,11 @@ class MidpointPrice(Base):
         super().__init__(dict(params or {}, build_discount=0.0))
 
 
-VARIANTS = {"ours_v91": CapFractions, "ours_v92": CapTight, "ours_v93": MidpointPrice}
+class PickySites(Base):
+    """team_x2's patience: only bid on a lot that is in the best 10% of the sites still to come."""
+
+    def __init__(self, params=None):
+        super().__init__(dict(params or {}, site_quantile=0.90))
+
+
+VARIANTS = {"ours_v94": PickySites, "ours_v91": CapFractions, "ours_v92": CapTight, "ours_v93": MidpointPrice}

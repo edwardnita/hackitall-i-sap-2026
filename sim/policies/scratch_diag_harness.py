@@ -154,7 +154,7 @@ def make_cases(n, mixes=("distinct", "half_reference", "strongest"), tag="diag")
 def main():
     kind, n, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
     plan = read_plan()
-    cases = make_cases(n, tag="diag-" + kind if kind == "h2h" else "diag-abl")
+    cases = make_cases(n, tag="diag-" + kind if kind == "h2h" else "diag-abl" if kind == "abl" else "diag-copies")
     tasks = []
     if kind == "h2h":
         for c in cases:
@@ -164,12 +164,22 @@ def main():
             labels = FOCAL + rivals
             c = dict(c, hashes={l: c["hashes"][l] for l in set(labels) & c["hashes"].keys()})
             tasks.append(("h2h", c, labels))
+    elif kind == "copies":
+        # Universal-adoption test: all twenty seats run the same bot (seat labels all equal).
+        for c in cases:
+            for v in sys.argv[4].split(","):
+                tasks.append((v, c, [v] * 20))
     else:
         names = sys.argv[4].split(",")
         for c in cases:
             rivals = [("ours_v2" if r == study.MIRROR else r) for r in c["rivals"]]
             for v in ["ours_v2"] + names:
                 tasks.append((v, c, [v] + rivals))
+    try:  # resume: skip (variant, case) pairs already in the output file
+        have = {(json.loads(l)["tag"], json.loads(l)["id"]) for l in open(out)}
+    except OSError:
+        have = set()
+    tasks = [t for t in tasks if (t[0], t[1]["id"]) not in have]
     done = 0
     t0 = time.monotonic()
     with CTX.Pool(2, initializer=init, initargs=(None, plan["challengers"], None)) as pool, open(out, "a") as f:

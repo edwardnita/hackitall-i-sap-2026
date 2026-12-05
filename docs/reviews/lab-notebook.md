@@ -399,3 +399,11 @@ Astra v2 stays as `ours` on the strength of its Sunday P10. The Sunday mean gap 
 - The Sunday benchmark ran 200 full matches in 79.21 seconds with eight workers (2.525 matches/s). On 20 paired maps apiece, the gene settings for `ours`, `blind_astra`, `blind_sol`, `blind_opus` and `reference` reproduced the original final worth of every seat. Players received a 500-tick prior while the actual horizon varied.
 - On one common calibration map, the PressureBot fields reached the measured region and scalar pressure ranges of all 67 fixed policies and 12 sampled genomes. Across calibration, fresh-map surveys and targeted trials, all 64 coarse combinations of closing price, available drill capacity and neighbouring retail price occurred. Reaching a cell establishes feasibility. Estimating payoffs there requires paired repeats. [Build measurements and coverage](atlas-build-report.md)
 - The release proof ran all five stages in 892.6 seconds with 772 full matches and 272 auction-only trials. Only four population-stage comparisons had three distinct maps. Held-out auction-value R² was −0.252 on 25 maps and 0.643 on a separate 31-map split. The run did not establish a contest winner. [Paired results and field regret](atlas-tables.md)
+
+## Atlas, run 1
+
+MacBook 1 completed A–E after resuming the server checkpoint. MacBook 2 added 217,115 distinct units. All 8,650 shared leader/helper units agreed. Across the merged journals, 287,954 full matches and 15,928 auction trials remained after deduplication.
+
+The refinancing portfolio became `ours_atlas`. The registered genes reproduced all 2,880 team scores on the fresh confirmation maps. At the known settings it qualified in 144/144 rounds and finished in the top seven in 48/48 independent three-map contests. Mean rank was 1.25 versus 1.40 for current `ours`. The estimated rank gain was 0.15 ± 0.18 places, and the paired credit gain was 796,493 ± 243,043 per round. No tested extra pressure rule cleared both fixed controls. [Selection, rules, traces and pressure map](atlas-report.md)
+
+On independent team-bot maps the portfolio reached the pitch on 8/12 copy cases against 10/12 for current `ours`. Neither won against the inferred 19-seat optimising mix on 12 fresh maps. The portfolio remains a challenger for defender cycles. [Independent field study](field-tables.md)
