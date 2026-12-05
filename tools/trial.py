@@ -29,7 +29,7 @@ KEYS = ROOT / "trial-keys.txt"
 URL = os.environ.get("TRIAL_URL", "http://10.200.21.56:8080").rstrip("/")
 # Organisers' key number -> our bot (config/trial/<bot>.toml) and its lobby name.
 BOTS = {1: ("petru", "ph0en1x 1"), 2: ("benchmark", "benchmark_ph0en1x"), 3: ("laur_gamble", "ph0en1x 3"),
-        4: ("laur_catan3", "ph0en1x 4"), 5: ("vlad", "ph0en1x 5")}
+        4: ("laur_catan3", "ph0en1x 4"), 5: ("vlad", "ph0en1x 5"), 6: ("vlad7", "ph0en1x 6")}
 # Game 1 (Team A keys) also ran Laur Primu and Laur, 10th and 11th; from the Team B keys on, five bots on keys 1-5.
 LINE = re.compile(r"Team\s+\S+\s+(\d+)\s+([A-Za-z0-9_-]{20,64})")
 
