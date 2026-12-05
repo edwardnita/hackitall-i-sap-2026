@@ -426,8 +426,9 @@ def write_report(data, incoming, output):
              "",
              f"The server's latest chunk admitted {len(status['admitted'])} team bots and rejected "
              f"{len(status['rejected'])}."]
-    champion = plan["challengers"]["ours_atlas2"]["champion"]["strategy_id"]
-    lines.extend(["", f"The Atlas 2 champion is pinned to `{champion}` for this plan."])
+    for name, spec in plan["challengers"].items():
+        if "champion" in spec:
+            lines.extend(["", f"`{name}` is pinned to `{spec['champion']['strategy_id']}` for this plan."])
     if status["rejected"]:
         lines.extend(["", *[f"- **{label}**. {reason}" for label, reason in sorted(status["rejected"].items())]])
     if status["admission_pending"]:

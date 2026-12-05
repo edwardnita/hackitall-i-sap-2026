@@ -12,19 +12,21 @@ active() { systemctl --user is-active --quiet "$1"; }
 now=$(date +%s)
 [ "$now" -ge "$END" ] && { say "past the end time: nothing to do"; exit 0; }
 
-# 0. Saturday: when plan 3 (the morning rematch) is finished, keep its tables and switch to plan 4, the
-#    teammate bot challenge (ours_v2 and proven_2 against every admitted bot until 23:30).
-if [ -f data/field/FINISHED ] && [ -f sim/field/plan-v4.json ] && grep -q '"version": 3' sim/field/plan.json && ! active spice-field; then
-  cp docs/reviews/field-tables.md docs/reviews/field-tables-v3.md
-  mv data/field/FINISHED data/field/FINISHED-v3
-  mv sim/field/plan-v4.json sim/field/plan.json
-  python3 - <<'PY'
-import json
-q = json.load(open("sim/field/queue.json")); q["end"] = "2026-12-05T23:30:00+02:00"
-open("sim/field/queue.json", "w").write(json.dumps(q, indent=2) + "\n")
-PY
-  say "plan 3 finished: switched to plan 4 (bot challenge)"
-  python3 tools/announce.py "Rematch finished: docs/reviews/field-tables-v3.md. Bot challenge field running until 23:30." >/dev/null 2>&1
+# 0. Saturday: when plan 4 (pickier first outpost) has met its quota on any machine, keep its tables and switch
+#    to plan 5, the teammate bot challenge (until 23:30). Quota is read from the merged report, not the server alone.
+if [ -f sim/field/plan-v5.json ] && grep -q '"version": 4' sim/field/plan.json; then
+  python3 tools/atlas_sync.py once --data-dir data/field --branch-prefix field/ --in-dir data/field-in --no-publish >/dev/null 2>&1
+  timeout 300 python3 -m sim.field report >/dev/null 2>&1
+  if python3 -c 'import json,sys; s=json.load(open("data/field/status.json")); sys.exit(0 if s["plan_version"]==4 and s["state"]=="quota_met" else 1)'; then
+    active spice-field && systemctl --user stop spice-field
+    cp docs/reviews/field-tables.md docs/reviews/field-tables-v4.md
+    rm -f data/field/FINISHED
+    mv sim/field/plan-v5.json sim/field/plan.json
+    git add sim/field/plan.json sim/field/plan-v5.json docs/reviews/field-tables-v4.md >/dev/null 2>&1
+    git commit -qm "Field: plan 4 finished, plan 5 (bot challenge) until 23:30" >/dev/null 2>&1 && git push -q >/dev/null 2>&1
+    say "plan 4 finished: switched to plan 5 (bot challenge)"
+    python3 tools/announce.py "Pickier-first-outpost test finished: docs/reviews/field-tables-v4.md. Bot challenge running until 23:30." >/dev/null 2>&1
+  fi
 fi
 
 # 1. The study itself: start it when its unit script is ready and it is not running or finished.
