@@ -354,6 +354,17 @@ class Policy:
                 if limits:
                     self.max_term = max(1, min(self.max_term, limits[-1]))
 
+    def _supplier_offer(self, sid, listed_price, units, available):
+        return listed_price + round(self.supply_premium.get(sid, 0.) * min(1., 3 * units / available))
+
+    def _supplier_rank(self, candidate, gap):
+        _, negative_free, sid, listed = candidate
+        capacity = -negative_free
+        pressure = self.supply_premium.get(sid, 0.)
+        expected = self._supplier_offer(sid, listed, min(gap, capacity), capacity)
+        rank = expected + pressure
+        return rank, negative_free, sid
+
     def on_tick(self, view):
         shops = view["market"]["stores"]
         if not shops:
@@ -463,13 +474,15 @@ class Policy:
                 if (yield quote(key, price)) == 200:
                     self.last_price[key] = price
             gap = max(0, min(s["shelfCapacity"], ceil(optimal_units * self.cover)) - (ready - sale) - deliveries[key][1])
+            if gap and len(supply) > 1:
+                supply.sort(key=lambda candidate: self._supplier_rank(candidate, gap))
             for _, _, sid, listed_price in supply:
                 if not gap:
                     break
                 units = min(free[sid], gap)
                 if units <= 0:
                     continue
-                offer = listed_price + round(self.supply_premium.get(sid, 0.) * min(1., 3 * units / free[sid]))
+                offer = self._supplier_offer(sid, listed_price, units, free[sid])
                 runway = budget / max(1, units * offer)
                 # Commit longer to inexpensive supply while cash is scarce.
                 length_factor = max(.6, 2.0 / (1 + (offer - self.unit_cost) / 5))
