@@ -1,0 +1,29 @@
+# Overnight run, 6 Dec 2026
+
+The coordinator's working state for the night before the contest. Read this first to pick the work up.
+
+## Goal
+Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.toml`).
+
+## How a question is settled
+- One question per field plan, each change as its own variant so the gain can be attributed.
+- Stop at about 1,000 paired games, or as soon as the 95% range of the top-3 difference excludes zero or is tighter than ±3 points. The two fast MacBooks need 20 to 30 minutes for that.
+- A variant replaces the live bot only by rule 4: top-3 range above zero on the strongest and copies mixes, top-2 rate not lower, no more empty rounds, and `bot.test_live` passes. Revert is one line in `config/bot.toml`.
+- If helpers stop sending rows within 20 minutes of a push to main, suspect that push first and revert it.
+
+## Queue
+| # | Question | State |
+|---|---|---|
+| 22 | Steroizi vs Safe, Petru5 stock variants | Settled 00:25: Steroizi +20.7 over Safe (1,024 pairs); stock rule +4.3 over plain Petru5 |
+| 23 | Final-bid lead 150/250/300/400/480 ms under network delay | Being wired into the field study |
+| 24 | Steroizi against the tuned game-15 rival replicas, Sunday format | Replicas being tuned |
+| 25 | Steroizi + stock reserve, + cancel-and-replace, + supplier tip | To build |
+| 26 | Second-outpost bid from rivals' free slots and cash; rating value at hubs | To build if time allows |
+
+## Findings so far
+- Rivals decoded: `docs/RIVALS-GAME15.md`. Speed and lead time: `docs/SPEED-BENCHMARK.md`.
+- A rewrite in another language saves about 0.3 ms against a bid round trip of 173 ms: not worth it.
+- Last auction publish is 250 ms before close. Steroizi bids at 480 ms, so rivals see its final bid.
+
+## Log
+- 00:25 Plan 22 settled. Lead-time and replica work started.
