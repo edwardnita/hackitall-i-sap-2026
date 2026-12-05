@@ -546,7 +546,7 @@ def field_machines():
     sources = [("server", "Server", "data/field/run.json")]
     seen = {}
     for n in (n for n in names if n != "server"):
-        kind = "MacBook" if "macbook" in n.lower() else "Windows PC" if n.lower().startswith("desktop-") else "Computer"
+        kind = "MacBook" if "macboo" in n.lower() else "Windows PC" if n.lower().startswith("desktop-") else "Computer"
         seen[kind] = seen.get(kind, 0) + 1
         sources.append((n, f"{kind} {seen[kind]}", f"data/field-in/{n}/run.json"))
     rows = []
