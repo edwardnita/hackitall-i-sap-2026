@@ -717,7 +717,7 @@ class Bot:
                 except TimeoutError:
                     pass
         finally:
-            self.client.close()
+            self.client.stop_stream.set()
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)

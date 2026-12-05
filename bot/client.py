@@ -341,8 +341,9 @@ class Client:
                 if response.status == 200:
                     self.trace.log("response", id=request_id, method="GET", path="/stream",
                                    status=200, headers=headers)
-                    if conn.sock is not None:
-                        conn.sock.settimeout(20)
+                    # HTTPConnection can detach its socket when the response
+                    # advertises Connection: close, even while SSE still owns it.
+                    self.stream_socket.settimeout(20)
                     self.reconnect_stream.clear()
                     publish("_connect", None)
                     connected_at = time.monotonic()
