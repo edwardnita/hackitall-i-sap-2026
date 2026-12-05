@@ -10,8 +10,9 @@ neutral lobby name, connects before the auction and stays connected between game
 restarted by bot.supervisor. Every frame is recorded under logs/trial/<bot> and pushed every two minutes to the
 branch trial/<computer> (./trial.sh send pushes them now). Ctrl+C stops all of them.
 
-    ./trial.sh decoy   runs only the decoy bot (sim/policies/decoy.py, deliberately modest) on one key, kept in
-                       trial-decoy-key.txt; ./trial.sh decoy newkey asks for a new one. TRIAL_NAME sets its lobby name.
+    ./trial.sh one     runs a single bot on one key (Vlad 1 by default: strong, none of the live bot's strategy), the key
+                       kept in trial-decoy-key.txt; ./trial.sh one newkey asks for a new one. TRIAL_BOT picks another
+                       config/trial/<bot>.toml (e.g. decoy, the deliberately modest one); TRIAL_NAME sets the lobby name.
 """
 import json
 import os
@@ -36,6 +37,7 @@ BOTS = {1: ("petru", "ph0en1x 1"), 2: ("benchmark", "benchmark_ph0en1x"), 3: ("l
 # Game 1 (Team A keys) also ran Laur Primu and Laur, 10th and 11th; from the Team B keys on, five bots on keys 1-5.
 DECOY_KEY = ROOT / "trial-decoy-key.txt"
 DECOY_NAME = os.environ.get("TRIAL_NAME", "ph0en1x")
+SINGLE_BOT = os.environ.get("TRIAL_BOT", "vlad")
 LINE = re.compile(r"Team\s+\S+\s+(\d+)\s+([A-Za-z0-9_-]{20,64})")
 
 
@@ -62,7 +64,7 @@ def decoy_key():
     if not DECOY_KEY.is_file():
         found = None
         while not found:
-            found = re.search(r"[A-Za-z0-9_-]{20,64}", input("Paste the one API key for the decoy and press Enter: "))
+            found = re.search(r"[A-Za-z0-9_-]{20,64}", input("Paste the one API key and press Enter: "))
         DECOY_KEY.write_text(found.group() + "\n", encoding="utf-8")
         try:
             DECOY_KEY.chmod(0o600)
@@ -131,12 +133,12 @@ def main():
         print(f"Server {URL}: health answered {exc.code}; starting anyway.")
     except OSError as exc:
         sys.exit(f"Cannot reach {URL} ({exc}). Join the venue Wi-Fi first.")
-    decoy = sys.argv[1:2] == ["decoy"]
+    decoy = sys.argv[1:2] in (["one"], ["decoy"])
     if sys.argv[1:] == ["newkeys"]:
         KEYS.unlink(missing_ok=True)
-    if sys.argv[1:] == ["decoy", "newkey"]:
+    if decoy and sys.argv[2:] == ["newkey"]:
         DECOY_KEY.unlink(missing_ok=True)
-    bots = {1: ("decoy", DECOY_NAME)} if decoy else BOTS
+    bots = {1: ("decoy" if sys.argv[1] == "decoy" else SINGLE_BOT, DECOY_NAME)} if decoy else BOTS
     load, saved = (lambda: {1: decoy_key()}, DECOY_KEY) if decoy else (keys, KEYS)
     found = load()
     probe = next(iter(found.values()), None)
