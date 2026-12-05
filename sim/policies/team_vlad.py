@@ -8,6 +8,15 @@ import math
 from .common import order, quote, rounded
 
 
+# Survives from one game to the next while the bot process keeps running (the live runner creates a
+# fresh Policy per game in the same process). Nothing is read or written outside memory.
+MEMORY = {}
+
+
+def high_ok(a, amount):
+    return amount > a["currentHighBid"] and amount >= 1
+
+
 class Policy:
     tick_zero = True
     shield_at_award = True
@@ -29,9 +38,18 @@ class Policy:
         self.skip_frac = 0.8          # skip threshold fades linearly once fewer than this share of lots remain
         self.ref_k = 2.0              # reference = the (ref_k * need)-th best lot still to come
         self.snipe = True             # bid only once, in the last timer, at the full ceiling
+        self.n_sup = 2                # suppliers an order may be split across
+        self.open_min = 0             # cash-short: shorten contracts down to this many ticks (0 = off)
+        self.sell_bonus = 0.0         # extra value per unit sold in the price search (volume push)
+        self.sell_fade = 0            # bonus fades to zero over this many ticks (0 = constant)
+        self.bait_frac = 0.0          # early bid on passed lots, as a share of a first-lot ceiling
+        self.bait_q = 0.8             # only bait lots at least this good relative to the reference
+        self.bait_ms = 4500           # bait only while more than this many ms remain
+        self._bonus = 0.0
         self.snipe_ms = 160           # send the sealed bid this long before the deadline...
-        self.snipe_step = 200         # ...and move earlier by this much after each late (409) reply
+        self.snipe_step = 200         # ...and move earlier by this much after each late (expired) bid
         self._sent = {}
+        self.learn = True             # carry the learned bid-latency margin to the next game
         self.rating_h = 80            # ticks over which a rating gain is assumed to pay
 
     # ------------------------------------------------------------------ lobby
@@ -62,6 +80,9 @@ class Policy:
         self.priced = {}
         self.prev = {}              # store id -> (rating, inv, active_q, price, pools)
         self.avg = {}               # store id -> inferred units-weighted local average price
+        self.learned = False
+        if self.learn and MEMORY.get("snipe_ms"):
+            self.snipe_ms = max(self.snipe_ms, int(MEMORY["snipe_ms"]))
 
     # ------------------------------------------------------------------ auction helpers
     def members(self, zone):
@@ -118,6 +139,11 @@ class Policy:
         else:
             fade = min(1.0, len(left) / max(1.0, self.skip_frac * len(self.cap))) if self.skip_frac else 1.0
             if raw_q < self.skip_q * fade:
+                # bait: an early, modest bid makes rivals pay more for a lot we can live with
+                left_ms = a["endsAtEpochMs"] - v["nowMs"]
+                bait = int(self.bait_frac * spendable * self.share_first)
+                if self.bait_frac and raw_q >= self.bait_q and left_ms > self.bait_ms and high_ok(a, bait):
+                    return bait
                 return None
         ceiling = int(min(ceiling, spendable, self.au.get("maxBid", 10**6)))
         high = a["currentHighBid"]
@@ -136,6 +162,12 @@ class Policy:
             inc = max(inc, int((ceiling - high) * self.final_jump))   # last word: jump towards the ceiling
         bid = min(ceiling, max(high + inc, self.au.get("minBid", 1), int(ceiling * 0.25)))
         return int(bid) if bid > high else None
+
+    def remember(self):
+        """Keep the bid-latency margin for the next game (called once, at the first trading tick)."""
+        if self.learn and not self.learned:
+            self.learned = True
+            MEMORY["snipe_ms"] = max(MEMORY.get("snipe_ms", 0), self.snipe_ms)
 
     def on_bid_result(self, rid, amount, status):
         # a 409 on a sealed bid means it reached the server after the deadline (latency or clock skew)
@@ -188,7 +220,7 @@ class Policy:
             dem = self.willing(pools, p)
             w = sum(dem)
             sold = min(stock, w)
-            v = p * sold + carry * (stock - sold)
+            v = p * sold + carry * (stock - sold) + self._bonus * sold
             if rating_val and w:
                 f = sold / w
                 fd = (f - 0.8) * (0.02 if f >= 0.8 else 0.05)
@@ -262,8 +294,10 @@ class Policy:
     def on_tick(self, v):
         if v["phase"] != "PLAYING":
             return []
+        self.remember()
         t = v["tick"]
         remaining = self.T - t
+        self._bonus = self.sell_bonus * (max(0.0, 1 - t / self.sell_fade) if self.sell_fade else 1.0)
         acts = []
         bal = v["me"]["balance"] - 300
         sups = {p["id"]: p for p in v["suppliers"]}
@@ -292,7 +326,9 @@ class Policy:
                         self.zones_of[s["storeId"]] = zs_names + (z["zoneName"],)
         ratings = {s["id"]: s["rating"] for s in v["stores"]}
         dur = max(2, min(self.limit, self.target_dur, remaining))
-        for m in v["market"]["stores"]:
+        mstores = v["market"]["stores"]
+        for si, m in enumerate(mstores):
+            stores_left = len(mstores) - si
             sid = m["storeId"]
             cap = m["shelfCapacity"]
             inv = sum(i["quantity"] for i in m.get("inventory") or [])
@@ -337,7 +373,13 @@ class Policy:
                 self.priced[sid] = price
             if remaining < 3:
                 continue
-            H = min(remaining, dur + 1)
+            dur_s = dur
+            if self.open_min:
+                rate = float(sum(self.willing(pools, plan_price)))
+                if rate > 0:
+                    dcash = int((bal / stores_left) // max(1.0, rate * offer0))
+                    dur_s = max(min(self.open_min, dur), min(dur, dcash))
+            H = min(remaining, dur_s + 1)
             demand = [float(sum(self.willing(pools, plan_price)))] * H
             base = self.pipeline(live, sid, t, H, sups)
             full = [x for x in base]
@@ -346,23 +388,23 @@ class Policy:
                     for k in range(2, min(H, c["endTick"] - t) + 1):
                         full[k - 1] += c["quantityPerTick"] * 0.6
             end_value = float(self.min_list) if remaining <= H else ucost * self.carry_frac
-            q = self.plan_qty(cap, inv, base, full, demand, plan_price, offer0, dur, remaining, end_value)
+            q = self.plan_qty(cap, inv, base, full, demand, plan_price, offer0, dur_s, remaining, end_value)
             if q <= 0 or total_pool <= 0:
                 continue
             left = q
-            for p in ranked[:2]:
+            for p in ranked[:self.n_sup]:
                 room = p["capacityPerTick"] - p["usedCapacity"]
                 take = min(left, max(0, room), p["capacityPerTick"])
                 if take <= 0:
                     continue
                 offer = int(math.ceil(p["pricePerUnit"] + self.premium0 + self.prem.get(p["id"], 0.0)))
-                cost = take * offer * dur
+                cost = take * offer * dur_s
                 if cost > bal:
-                    take = int(bal // max(1, offer * dur))
-                    cost = take * offer * dur
+                    take = int(bal // max(1, offer * dur_s))
+                    cost = take * offer * dur_s
                 if take <= 0:
                     break
-                acts.append(order(sid, p["id"], int(take), int(dur), offer))
+                acts.append(order(sid, p["id"], int(take), int(dur_s), offer))
                 bal -= cost
                 left -= take
                 if left <= 0:

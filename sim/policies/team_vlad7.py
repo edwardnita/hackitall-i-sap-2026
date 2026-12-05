@@ -8,6 +8,11 @@ import math
 from .common import order, quote, rounded
 
 
+# Survives from one game to the next while the bot process keeps running (the live runner creates a
+# fresh Policy per game in the same process). Nothing is read or written outside memory.
+MEMORY = {}
+
+
 def high_ok(a, amount):
     return amount > a["currentHighBid"] and amount >= 1
 
@@ -44,6 +49,7 @@ class Policy:
         self.snipe_ms = 160           # send the sealed bid this long before the deadline...
         self.snipe_step = 200         # ...and move earlier by this much after each late (expired) bid
         self._sent = {}
+        self.learn = True             # carry the learned bid-latency margin to the next game
         self.rating_h = 80            # ticks over which a rating gain is assumed to pay
 
     # ------------------------------------------------------------------ lobby
@@ -74,6 +80,9 @@ class Policy:
         self.priced = {}
         self.prev = {}              # store id -> (rating, inv, active_q, price, pools)
         self.avg = {}               # store id -> inferred units-weighted local average price
+        self.learned = False
+        if self.learn and MEMORY.get("snipe_ms"):
+            self.snipe_ms = max(self.snipe_ms, int(MEMORY["snipe_ms"]))
 
     # ------------------------------------------------------------------ auction helpers
     def members(self, zone):
@@ -153,6 +162,12 @@ class Policy:
             inc = max(inc, int((ceiling - high) * self.final_jump))   # last word: jump towards the ceiling
         bid = min(ceiling, max(high + inc, self.au.get("minBid", 1), int(ceiling * 0.25)))
         return int(bid) if bid > high else None
+
+    def remember(self):
+        """Keep the bid-latency margin for the next game (called once, at the first trading tick)."""
+        if self.learn and not self.learned:
+            self.learned = True
+            MEMORY["snipe_ms"] = max(MEMORY.get("snipe_ms", 0), self.snipe_ms)
 
     def on_bid_result(self, rid, amount, status):
         # a 409 on a sealed bid means it reached the server after the deadline (latency or clock skew)
@@ -279,6 +294,7 @@ class Policy:
     def on_tick(self, v):
         if v["phase"] != "PLAYING":
             return []
+        self.remember()
         t = v["tick"]
         remaining = self.T - t
         self._bonus = self.sell_bonus * (max(0.0, 1 - t / self.sell_fade) if self.sell_fade else 1.0)
