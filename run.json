@@ -1,11 +1,11 @@
 {
-  "version": 22,
+  "version": 23,
   "machine": "eduards-work-macbook-air-3exz",
   "workers": 5,
-  "at": 1796510545.829393,
-  "end": "2026-12-06T08:30:00+02:00",
+  "at": 1796511453.52512,
+  "end": "2026-12-06T20:00:00+02:00",
   "state": "running",
-  "chunk_matches": 894,
+  "chunk_matches": 888,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -37,6 +37,11 @@
     "team_petru5-auction-timed-stock-opening": "2986cd331405735714f05b3cdd93ea4b5694b14ef2ff3c43d3012d287e6022a4",
     "team_petru5-auction-timed-stock": "0fe64069c51d75cd5efbe20a0ae2e8e2719871678d45d2fc7a2d70bf2fa3f515",
     "team_petru5-auction-timed": "6f626382121c3c7d8f184a57f5d28708adf9280346f286d6556c76f83fce7de8",
+    "team_petru5-steroizi-rating": "d0d6af5ed98b8276459e05a65d96702636a310b0595189efe7ecc5acd0cc839f",
+    "team_petru5-steroizi-renew": "8c67934dcc67c43d0d32c2ac0a77cd30396387b22d0fe7d1b6905eebd13721ef",
+    "team_petru5-steroizi-second": "d71faae892ecab8179dde5631e64646ab63daee8290909147ce9058d63d2e78a",
+    "team_petru5-steroizi-stock": "0664fc34eca86e307765f5dda8a0af46eaaa4463053510a3b6d9deaa13029de9",
+    "team_petru5-steroizi-tip": "e34106720ba739d6c6983feead8313a70f63f77f1de51fbde38a2da8e08e7bd6",
     "team_petru5-steroizi": "75327e9871648eae5071a5a46c7f746ae0bebc5c5cef20aa6f365daebb602327",
     "team_petru5": "2f58d14f039482535989f755e223b069c05d69f3250436ed7defeb9e0c7a730a",
     "team_vlad": "142e7f4fb7b6e4051382ad5f5cdcbcbce6970466599472cbc34fdd5b3d6e93b5",
@@ -55,10 +60,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.01,
-  "matches_per_second": 0.997,
-  "chunk_matches_per_second": 0.993,
-  "pooled_cases": 521,
-  "target_cases": 23880,
+  "matches_per_second": 0.991,
+  "chunk_matches_per_second": 0.987,
+  "pooled_cases": 148,
+  "target_cases": 1794,
   "strikes": {},
-  "last_serial": 524
+  "last_serial": 149
 }
