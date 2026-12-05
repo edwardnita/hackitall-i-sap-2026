@@ -36,3 +36,5 @@ for ref in $(git for-each-ref --format='%(refname:strip=3)' 'refs/remotes/origin
   fi
 done
 timeout 120 nice -n 5 python3 tools/bot_scoreboard.py >> "$log" 2>&1 || say "scoreboard failed"
+# Seat new or changed teammate bots in the arena between games (keys stay in data/arena).
+timeout 300 python3 tools/arena.py house sync >> "$log" 2>&1 || say "arena seating failed"

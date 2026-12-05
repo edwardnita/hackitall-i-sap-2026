@@ -43,9 +43,39 @@ def call(method, path, body=None, key=None, raw=None, ctype=None):
         raise SystemExit(f"{method} {path}: HTTP {e.code} {e.read()[:300].decode(errors='replace')}")
 
 
+EXTRA_KEYS = ARENA / "extra-teams.json"   # git-ignored, mode 600; keys are never printed
+
+
 def demo_keys():
     from tools.localkit import team_keys
-    return team_keys()
+    keys = team_keys()
+    if EXTRA_KEYS.exists():
+        keys.update(json.loads(EXTRA_KEYS.read_text()))
+    return keys
+
+
+def seats(args):
+    """Register extra houses until the arena has args.count player seats (20 on Sunday)."""
+    lobby = call("GET", "/admin/lobby")["teams"]
+    players = [t["name"] for t in lobby if t["name"] != "Spectator"]
+    known = demo_keys()
+    missing = [t for t in players if t not in known]
+    if missing:
+        raise SystemExit(f"seats without a saved key: {', '.join(missing)}")
+    names, n = [], len(players)
+    while n + len(names) < args.count:
+        name = f"House {n + len(names) + 1:02}"
+        if name not in players:
+            names.append(name)
+    if not names:
+        print(f"{n} seats already")
+        return
+    created = call("POST", "/admin/teams/named-bulk", {"names": names})
+    extra = json.loads(EXTRA_KEYS.read_text()) if EXTRA_KEYS.exists() else {}
+    extra.update({c["name"]: c["apiKey"] for c in created})
+    EXTRA_KEYS.touch(mode=0o600)
+    EXTRA_KEYS.write_text(json.dumps(extra))
+    print(f"added {len(created)} seats: {', '.join(c['name'] for c in created)}; now {n + len(created)}")
 
 
 def houses():
@@ -77,7 +107,53 @@ def name(args):
     print(f"{args.team} shows as {args.display}")
 
 
+CODE = ARENA / "code"   # detached worktree at origin/main: house bots run teammates' latest pushed code
+
+
+def refresh_code():
+    """Bring the arena's own checkout to origin/main without touching the lab's working tree."""
+    subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT, timeout=120, check=True)
+    if not CODE.exists():
+        subprocess.run(["git", "worktree", "add", "-q", "--detach", str(CODE), "origin/main"], cwd=ROOT, check=True)
+    else:
+        subprocess.run(["git", "checkout", "-q", "-f", "--detach", "origin/main"], cwd=CODE, check=True)
+
+
+TEAMMATE_BOT = re.compile(r"team_(?!c\d+$|x\d+$)[a-z0-9_]{1,30}")
+
+
+def sync(_args):
+    """Seat every teammate bot on origin/main (new or changed) while no game is running."""
+    from hashlib import sha256
+    from sim.field.admit import static_check
+    if call("GET", "/admin/status")["phase"] in ("AUCTION", "PLAYING"):
+        print("a game is running; seating waits for the next sync")
+        return
+    refresh_code()
+    running = houses()
+    for f in sorted((CODE / "sim/policies").glob("team_*.py")):
+        label = f.stem
+        if not TEAMMATE_BOT.fullmatch(label):
+            continue
+        text = f.read_text(encoding="utf-8-sig")
+        digest = sha256(text.encode()).hexdigest()[:16]
+        seat = ARENA / "house" / label / "seat.json"
+        if label in running and seat.exists() and json.loads(seat.read_text()).get("source") == digest:
+            continue
+        reasons = static_check(text)
+        if reasons:
+            print(f"{label}: refused ({'; '.join(reasons)[:200]})")
+            continue
+        try:
+            house(argparse.Namespace(action="add", name=label, policy=f"sim.policies.{label}:Policy", team=None,
+                                     source=digest))
+        except SystemExit as e:
+            print(f"{label}: not seated ({e})")
+
+
 def house(args):
+    if args.action == "sync":
+        return sync(args)
     if args.action == "list":
         for h, team in houses().items():
             print(f"{h:<20} {team}")
@@ -93,6 +169,9 @@ def house(args):
         raise SystemExit("house name: lowercase letters, digits, _")
     lobby = {t["name"]: t for t in call("GET", "/admin/lobby")["teams"]}
     busy = set(houses().values())
+    prior = ARENA / "house" / label / "seat.json"
+    if not args.team and prior.exists():   # a re-seat keeps its seat
+        args.team = json.loads(prior.read_text())["team"]
     team = args.team or next((t for t in demo_keys() if t not in busy and not lobby.get(t, {}).get("connected")), None)
     if not team:
         raise SystemExit("no free seat")
@@ -111,11 +190,11 @@ def house(args):
     (folder / "bot.toml").write_text(f"[policy]\n{policy}\n\n[play]\nsafety_net = false\ngames = 1000\n\n"
                                      f"[network]\ntimeout = 0.85\npoll_interval = 0.15\n\n"
                                      f'[logging]\ndirectory = "{folder / "logs"}"\nrotate_bytes = 33554432\n')
-    (folder / "seat.json").write_text(json.dumps({"team": team}))
+    (folder / "seat.json").write_text(json.dumps({"team": team, "source": getattr(args, "source", None)}))
     subprocess.run(["systemctl", "--user", "stop", f"spice-house-{label}"], stderr=subprocess.DEVNULL)
     subprocess.run(["systemctl", "--user", "reset-failed", f"spice-house-{label}"], stderr=subprocess.DEVNULL)
     subprocess.run(["systemd-run", "--user", "--quiet", "--unit", f"spice-house-{label}", "--nice=5",
-                    f"--working-directory={ROOT}", "-p", "MemoryMax=300M",
+                    f"--working-directory={CODE if CODE.exists() else ROOT}", "-p", "MemoryMax=300M",
                     f"--setenv=GAME_URL={URL}", f"--setenv=TEAM_API_KEY={demo_keys()[team]}",
                     f"--setenv=BOT_LOG_DIR={folder / 'logs'}",
                     "-p", f"StandardOutput=append:{folder / 'console.log'}",
@@ -133,7 +212,7 @@ def upload_map(seed, seats):
     from io import BytesIO
     from sim.mapgen import generate, to_zip
     archive = BytesIO()
-    to_zip(generate(seed, teams=seats), archive)
+    to_zip(generate(seed, teams=seats, outposts_per_team=2), archive)  # Sunday: 40 outposts for 20 houses
     b = "spice-arena-map"
     body = (f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="map.zip"\r\n'
             "Content-Type: application/zip\r\n\r\n").encode() + archive.getvalue() + f"\r\n--{b}--\r\n".encode()
@@ -192,8 +271,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status").set_defaults(fn=status)
+    st = sub.add_parser("seats"); st.add_argument("count", type=int); st.set_defaults(fn=seats)
     n = sub.add_parser("name"); n.add_argument("team"); n.add_argument("display"); n.set_defaults(fn=name)
-    h = sub.add_parser("house"); h.add_argument("action", choices=["add", "stop", "list"])
+    h = sub.add_parser("house"); h.add_argument("action", choices=["add", "stop", "list", "sync"])
     h.add_argument("name", nargs="?", default="all"); h.add_argument("--policy"); h.add_argument("--team")
     h.set_defaults(fn=house)
     c = sub.add_parser("cup"); c.set_defaults(fn=cup)
