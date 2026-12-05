@@ -87,3 +87,5 @@ for _team in sorted(Path(__file__).parent.glob("team_*.py")):
         TEAM_ERRORS[_team.stem] = traceback.format_exc()
 REGISTRY["petru4_hybrid"] = import_module(".petru4_hybrid", __name__).Policy
 REGISTRY["petru4_safe"] = import_module(".petru4_hybrid", __name__).Safe
+for _name in ("any", "half", "open", "bargain"):   # Hybrid Pricing that goes for two outposts
+    REGISTRY[f"hybrid_two_{_name}"] = getattr(import_module(".hybrid_two", __name__), _name.capitalize())

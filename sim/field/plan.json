@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "seed": "spice-field-2026-12-04",
   "end": "2026-12-05T23:30:00+02:00",
   "target_pairs": 11880,
@@ -69,14 +69,17 @@
     "hybrid_pricing": {
       "fixed": "hybrid_pricing"
     },
-    "team_petru5": {
-      "team": "team_petru5"
+    "hybrid_two_any": {
+      "fixed": "hybrid_two_any"
     },
-    "team_vlad7": {
-      "team": "team_vlad7"
+    "hybrid_two_half": {
+      "fixed": "hybrid_two_half"
     },
-    "team_vlad2": {
-      "team": "team_vlad2"
+    "hybrid_two_open": {
+      "fixed": "hybrid_two_open"
+    },
+    "hybrid_two_bargain": {
+      "fixed": "hybrid_two_bargain"
     }
   }
 }
