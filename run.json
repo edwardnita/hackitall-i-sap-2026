@@ -1,11 +1,11 @@
 {
-  "version": 16,
+  "version": 17,
   "machine": "vlads-macbook-pro-local-659g",
   "workers": 11,
-  "at": 1796495205.089691,
+  "at": 1796496139.01266,
   "end": "2026-12-05T23:30:00+02:00",
   "state": "running",
-  "chunk_matches": 1158,
+  "chunk_matches": 1372,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -34,6 +34,7 @@
     "team_petru": "da64145efd9fb17a1200d15f50f4d009fe120404882badec2e6201433270fd5c",
     "team_petru3": "5689accebb30ed980c1479f7699729265effc1e34323b42f425c1b621d57616a",
     "team_petru4": "5822829bfa484c36bbc73cabbac2ba40e35d79d8a329bdd957b78b3a0f6fdbdc",
+    "team_petru5-steroizi": "62e8c56343ae2cfcf71c81d73f626f1e0169489b7a05d6b90a7497bbedca5fd6",
     "team_petru5": "2f58d14f039482535989f755e223b069c05d69f3250436ed7defeb9e0c7a730a",
     "team_vlad": "142e7f4fb7b6e4051382ad5f5cdcbcbce6970466599472cbc34fdd5b3d6e93b5",
     "team_vlad2": "b6876525edc6f6e865178f7789b406307d8bede90e526cebf9bc02492533664f",
@@ -49,12 +50,12 @@
     "team_c12": "source check (import sys, name sys)"
   },
   "admission_pending": [],
-  "chunk_failures": 1073,
-  "chunk_seconds": 900.02,
-  "matches_per_second": 1.291,
-  "chunk_matches_per_second": 1.287,
-  "pooled_cases": 0,
+  "chunk_failures": 0,
+  "chunk_seconds": 900.03,
+  "matches_per_second": 1.531,
+  "chunk_matches_per_second": 1.524,
+  "pooled_cases": 196,
   "target_cases": 11880,
   "strikes": {},
-  "last_serial": 1074
+  "last_serial": 198
 }
