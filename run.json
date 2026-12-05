@@ -2,10 +2,10 @@
   "version": 15,
   "machine": "eduards-work-macbook-air-3exz",
   "workers": 9,
-  "at": 1796489825.895666,
+  "at": 1796490736.694865,
   "end": "2026-12-05T23:30:00+02:00",
   "state": "running",
-  "chunk_matches": 1194,
+  "chunk_matches": 1176,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -37,7 +37,7 @@
     "team_petru5": "2f58d14f039482535989f755e223b069c05d69f3250436ed7defeb9e0c7a730a",
     "team_vlad": "142e7f4fb7b6e4051382ad5f5cdcbcbce6970466599472cbc34fdd5b3d6e93b5",
     "team_vlad2": "b6876525edc6f6e865178f7789b406307d8bede90e526cebf9bc02492533664f",
-    "team_vlad3": "31f6caac4bc453b469981b0c9a644e5b4086e85cb7b2fec8ce724527957abb51",
+    "team_vlad3": "0f1f20f0481471cf693a3ff0aefe7ec9ee183a88a95d7ae8ca7d5be8de315698",
     "team_vlad6": "e8b808ba292a904d5c202abdeec6a58b2ef2f2d7ab8bbff0a4bee5faf41ac9bd",
     "team_vlad7": "530c5bb732722e09a99ff36da67be42f9cf1882a26cf55f61112737470665cc7",
     "team_x1": "cfb189b90f2109ef919eb4ade67fe862f905b3afa7c5ce01e94220d940c333bb",
@@ -51,10 +51,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.01,
-  "matches_per_second": 1.33,
-  "chunk_matches_per_second": 1.327,
-  "pooled_cases": 1226,
+  "matches_per_second": 1.312,
+  "chunk_matches_per_second": 1.307,
+  "pooled_cases": 2661,
   "target_cases": 11880,
   "strikes": {},
-  "last_serial": 1235
+  "last_serial": 1630
 }
