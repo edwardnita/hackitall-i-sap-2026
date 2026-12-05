@@ -492,6 +492,9 @@ class Policy:
                 # Commit longer to inexpensive supply while cash is scarce.
                 length_factor = max(.6, 2.0 / (1 + (offer - self.unit_cost) / 5))
                 term = min(self.max_term, max(3, int(self.duration_scale * length_factor * sqrt(runway))))
+                # Short contracts lose a delivery tick, so thinner margins need a longer term.
+                break_even_term = ceil(offer / max(1., price_goal - offer)) + 1
+                term = min(term, max(break_even_term + 2, int(2 * runway)))
                 quantity = min(units, budget // (term * offer))
                 if quantity <= 0:
                     continue
