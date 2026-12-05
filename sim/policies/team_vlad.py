@@ -1,6 +1,6 @@
 """Team vlad: margin-first trader with an overflow-safe supply planner (tuned by self-play).
 
-Auction: passes lots worse than the ones still to come, bids late up to a cash-aware ceiling.
+Auction: passes lots worse than those still to come; one last-instant bid at a cash-aware ceiling.
 Trading: profit-maximising price search, contracts sized by a forward stock simulation, adaptive
 queue premium, a watchdog that cancels stuck queued contracts, and an endgame sell-down."""
 import math
@@ -28,6 +28,7 @@ class Policy:
         self.skip_q = 1.0             # pass lots worth less than this fraction of the reference lot
         self.skip_frac = 0.8          # skip threshold fades linearly once fewer than this share of lots remain
         self.ref_k = 2.0              # reference = the (ref_k * need)-th best lot still to come
+        self.snipe = True             # bid only once, in the last timer, at the full ceiling
         self.rating_h = 80            # ticks over which a rating gain is assumed to pay
 
     # ------------------------------------------------------------------ lobby
@@ -120,6 +121,10 @@ class Policy:
         if ceiling <= high:
             return None
         left_ms = a["endsAtEpochMs"] - v["nowMs"]
+        if self.snipe:
+            if left_ms > self.timers[-1] + 50:
+                return None
+            return int(ceiling)   # rivals cannot answer: one sealed-style bid at our full value
         if left_ms > self.late_ms and high > 0:
             return None
         inc = max(37, int(high * 0.06))
