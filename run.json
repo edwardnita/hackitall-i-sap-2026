@@ -2,10 +2,10 @@
   "version": 23,
   "machine": "desktop-9hu6dh7-awgk",
   "workers": 4,
-  "at": 1796511132.5165591,
+  "at": 1796512046.0329988,
   "end": "2026-12-06T20:00:00+02:00",
   "state": "running",
-  "chunk_matches": 156,
+  "chunk_matches": 186,
   "admitted": {
     "team_c01": "f8357cea94015932e7289246d9e3826599170a7d5a653fe07546ee3099bbab15",
     "team_c02": "28f90682f9071567216dfc49e251226bec2c6af9a611a89b1ff2e53581fc78b0",
@@ -37,7 +37,9 @@
     "team_petru5-auction-timed-stock-opening": "d9693bb552e8dc972f828a7e010a3ed3b7c582fedf99fd164b398245cbfce717",
     "team_petru5-auction-timed-stock": "759152ee6b55644921a763365f8d4a18dee4f34dc5f3dbc59bbca5523f3968f0",
     "team_petru5-auction-timed": "b4ebd9f7437f3ff1fc22a00e53423a5164ee427e871de3354d381c9cf956e8da",
+    "team_petru5-steroizi-rating": "93aa81303f1920e947a1e96de38e92dd6518335b793a51f47b5a4d80d8a5b2c0",
     "team_petru5-steroizi-renew": "c1593421d5510749860399d45361fa56e8ef3da71ac8e01ebec0bd9bbc260699",
+    "team_petru5-steroizi-second": "c8d67811ed3397f795c158af1df21b741b5f68b86cda89368d82a0b7ff411e0b",
     "team_petru5-steroizi-stock": "bbb3f005fa03800d7268ad2f912ae09e5fc226e25758499339b5e05f881aa1ad",
     "team_petru5-steroizi-tip": "ccb764761602cac16cc21ab81afd9ae3cb205e797586286450957bc4a23da827",
     "team_petru5-steroizi": "ba6301454b207f1b1efe97d1a6c9449617413ac7b12a3a9296f19f90e51444ff",
@@ -58,10 +60,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.02,
-  "matches_per_second": 0.174,
-  "chunk_matches_per_second": 0.173,
-  "pooled_cases": 26,
+  "matches_per_second": 0.207,
+  "chunk_matches_per_second": 0.207,
+  "pooled_cases": 57,
   "target_cases": 1794,
   "strikes": {},
-  "last_serial": 27
+  "last_serial": 59
 }
