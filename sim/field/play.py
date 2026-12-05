@@ -75,6 +75,8 @@ def smoke_match(label):
 def entry(spec):
     if "fixed" in spec:
         return spec["fixed"], {}
+    if "team" in spec:   # a teammate bot as a challenger, from the same guarded copy rivals use
+        return admit.PREFIX + spec["team"], {}
     if "champion" in spec:
         return "ours_atlas2", {"champion": spec["champion"]}
     return "field_genome", {"genes": edge_genes() if spec.get("edge") else spec["genes"]}

@@ -80,6 +80,11 @@ def seed_for(*parts):
     return int.from_bytes(hashlib.sha256(text_json(parts).encode()).digest()[:8], "big")
 
 
+def challenger_teams(plan):
+    """Teammate bots entered as challengers; their module is installed for every case."""
+    return {spec["team"] for spec in plan["challengers"].values() if "team" in spec}
+
+
 def make_case(plan, machine, number, cell, admitted, strongest):
     mix, family = cell
     seed = seed_for(plan["seed"], plan["version"], machine, number, mix, family)
@@ -112,7 +117,8 @@ def make_case(plan, machine, number, cell, admitted, strongest):
         "v": plan["version"], "id": f'{plan["version"]}:{machine}:{number}', "machine": machine,
         "mix": mix, "map": family, "seed": seed, "map_seed": seed_for(seed, "map"),
         "ticks": rng.choice(plan["ticks"]), "lot": rng.choice(plan["lot_seconds"]), "rivals": rivals,
-        "hashes": {label: admitted[label][1] for label in sorted(set(rivals) & admitted.keys())},
+        "hashes": {label: admitted[label][1] for label in sorted((set(rivals) | challenger_teams(plan))
+                                                                  & admitted.keys())},
     }
 
 
