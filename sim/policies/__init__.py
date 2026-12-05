@@ -85,3 +85,5 @@ for _team in sorted(Path(__file__).parent.glob("team_*.py")):
     except (Exception, SystemExit):  # noqa: BLE001
         import traceback
         TEAM_ERRORS[_team.stem] = traceback.format_exc()
+REGISTRY["petru4_hybrid"] = import_module(".petru4_hybrid", __name__).Policy
+REGISTRY["petru4_safe"] = import_module(".petru4_hybrid", __name__).Safe
