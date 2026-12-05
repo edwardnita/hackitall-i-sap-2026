@@ -3,6 +3,7 @@ import asyncio
 from collections import Counter, deque
 from dataclasses import dataclass
 from statistics import median
+import time
 
 from .client import AuthRejected, epoch_ms
 from .view import AUCTION, CONTRACT, PHASES, game_signature, select
@@ -135,6 +136,7 @@ class WorldPoll:
         self.paused_until = 0
         self.tick_prior_ms = None
         self.cold_auction = False
+        self.auction_latency = None
         self.last_private = None
         self.started = epoch_ms()
 
@@ -147,7 +149,19 @@ class WorldPoll:
         return now - received < max(350, tick_ms * 1.5)
 
     async def get(self, path, shape, *, retry=False):
-        reply = await self.client.request("GET", path, retry=retry)
+        latency = self.auction_latency if path == "/game/state" else None
+        lead = latency.close_ms - self.client.clock.now() if latency and latency.close_ms is not None else 0
+        if not latency or not 0 < lead <= latency.window_ms:
+            reply = await self.client.request("GET", path, retry=retry)
+        else:
+            started = time.monotonic()
+            latency.pending_read = (started, lead)
+            try:
+                reply = await self.client.request("GET", path, retry=retry)
+                if reply.status == 200 or reply.timeout_ms is not None:
+                    latency.observe_close(lead, (time.monotonic() - started) * 1000)
+            finally:
+                latency.pending_read = None
         if reply.status == 429 and path != "/admin/supplier-links":
             self.paused_until = max(self.paused_until, epoch_ms() + reply.retry_ms(1000))
         if reply.status != 200 or not isinstance(reply.body, shape):

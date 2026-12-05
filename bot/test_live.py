@@ -16,7 +16,7 @@ from sim.atlas2.genome import GeneBot
 from sim.engine import Engine
 from sim.run_match import view
 
-from .client import AuthGate, AuthRejected, Client, Clock, Reply, epoch_ms
+from .client import AuthGate, AuthRejected, BidLatency, Client, Clock, Reply, epoch_ms
 from .config import load
 from .feed import Feed, World, WorldPoll
 from .runner import CHECKPOINT_MAX_AGE_MS, AuctionClock, Bot, advertised_contract_limit, round_state
@@ -394,6 +394,52 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
 
 
 class TimingTests(unittest.TestCase):
+    def test_close_spike_responds_once_and_decays_on_next_deadline(self):
+        latency = BidLatency()
+        latency.probes.extend([50.] * 200)
+        latency.open_lot(4000, 480, 500)
+        latency.pending_read = (1., 400.)
+        latency.observe_pending(1.02)
+        self.assertEqual(latency.spike_lead, 0)
+        latency.observe_pending(1.25)
+        risky = latency.guarded_lead(65, 4000)
+        self.assertGreater(risky, 400)
+        self.assertIsNone(latency.pending_read)
+        latency.open_lot(4000, 480, 500)
+        self.assertEqual(latency.guarded_lead(65, 4000), risky)
+        latency.open_lot(8000, 480, 500)
+        self.assertLess(latency.guarded_lead(65, 4000), risky)
+        self.assertEqual(BidLatency().spike_lead, 0)
+
+    def test_close_spike_adapts_to_the_current_server(self):
+        for typical, expected in [(40, True), (220, False)]:
+            latency = BidLatency()
+            latency.probes.extend([typical] * 200)
+            latency.open_lot(4000, 480, 500)
+            latency.observe_close(1800, 800)
+            self.assertEqual(latency.spike_lead, 0)
+            latency.observe_close(400, 180)
+            self.assertEqual(latency.spike_lead > 0, expected)
+            latency.observe_close(400, 4000, missed=True)
+            self.assertEqual(latency.guarded_lead(260, 1000), 500)
+
+    def test_bid_percentiles_cold_start_and_timeout(self):
+        latency = BidLatency()
+        latency.probes.extend(range(1, 100))
+        self.assertEqual(latency.freeze(480)["targetLeadMs"], 480)
+        latency.probes.extend(range(100, 201))
+        timing = latency.freeze(480)
+        self.assertEqual(timing["probe"], dict(count=200, provisional=False, p50Ms=100, p90Ms=180, p99Ms=198))
+        self.assertEqual(timing["targetLeadMs"], 213)
+        latency.bids.extend([30, 250])
+        self.assertEqual(latency.freeze(480)["targetLeadMs"], 265)
+        latency.timeout_floor = 850
+        self.assertEqual(latency.freeze(480)["targetLeadMs"], 865)
+        self.assertEqual(latency.freeze(480)["targetLeadMs"], 265)
+        self.assertEqual(timing["targetLeadMs"], 213)
+        latency.probes.extend([1] * 200)
+        self.assertEqual(latency.freeze(480)["probe"]["p99Ms"], 1)
+
     def test_projected_arrival_selects_simulator_offsets_once(self):
         clock = AuctionClock()
         lots = [{"roundId": 3, "endsAtEpochMs": 9000, "currentHighBid": 10, "currentLeader": "Another"}]
@@ -561,6 +607,7 @@ class BidTransportTests(unittest.IsolatedAsyncioTestCase):
         reply, _ = self.client.exchange("POST", "/auction/bid", {})
         self.assertIsNone(reply.status)
         self.assertTrue(reply.sent)
+        self.assertIsNotNone(reply.timeout_ms)
         self.client.connection.assert_called_once()
 
     def test_rejected_resend_preserves_ambiguity_of_the_first_attempt(self):
@@ -576,6 +623,43 @@ class BidTransportTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(reply.status)
         self.assertTrue(reply.sent)
         self.assertEqual(reply.body["code"], "BID_TOO_LOW")
+
+    async def test_probe_respects_rate_limit_and_phase_transition_in_flight(self):
+        bot = Bot.__new__(Bot)
+        bot.bid_latency = BidLatency()
+        bot.probes_closed = False
+        state = {"phase": "LOBBY", "gameName": "Final"}
+        bot.state = state.copy()
+        bot.poll = SimpleNamespace(latest=SimpleNamespace(state=state), paused_until=0)
+        bot.feed = SimpleNamespace(lots={}, tick=None)
+        bot.trace = Mock()
+        request = AsyncMock(return_value=Reply(429, headers={"retry-after": "2"}))
+        bot.client = SimpleNamespace(check_auth=lambda: 0, request=request)
+        await bot.probe_lobby()
+        self.assertGreater(bot.poll.paused_until, epoch_ms() + 1900)
+        await bot.probe_lobby()
+        request.assert_awaited_once_with("GET", "/game/state", bid_lane=True)
+        bot.poll.paused_until = 0
+
+        async def open_lot(*args, **kwargs):
+            bot.feed.lots[1] = {"roundId": 1}
+            return Reply(200, state, rtt_ms=63)
+
+        request.side_effect = open_lot
+        await bot.probe_lobby()
+        await bot.probe_lobby()
+        self.assertTrue(bot.probes_closed)
+        self.assertEqual(request.await_count, 2)
+        self.assertEqual(len(bot.bid_latency.bids), 0)
+
+    def test_worker_deadline_prevents_a_late_scheduled_send(self):
+        conn = Mock()
+        self.client.local.conn = conn
+        with patch("bot.client.time.monotonic", side_effect=[1, 1, 1, 2, 2]), patch("bot.client.time.sleep") as wait:
+            reply, _ = self.client.exchange("POST", "/auction/bid", {}, deadline=1.5, send_at=1.2)
+        wait.assert_called_once()
+        self.assertIsNone(reply.sent_at_ms)
+        conn.request.assert_not_called()
 
     async def test_bid_uses_its_prewarmed_connection_with_all_read_slots_busy(self):
         client = self.client
@@ -595,6 +679,7 @@ class BidTransportTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_never_sent_bid_releases_exposure_and_attempt_can_be_reconsidered(self):
         bot = Bot.__new__(Bot)
+        bot.lot_timing = {}
         bot.state = round_state()
         bot.policy = SimpleNamespace(on_bid_result=Mock())
         bot.trace = Mock()

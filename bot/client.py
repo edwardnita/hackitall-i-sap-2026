@@ -63,12 +63,76 @@ class Clock:
         return epoch_ms() + self.offset
 
 
+class BidLatency:
+    """Bid-lane samples from one game. Update on the event loop."""
+    def __init__(self):
+        self.probes = deque(maxlen=200)
+        self.bids = deque(maxlen=200)
+        self.timeout_floor = 0.
+        self.spike_lead = 0.
+        self.close_ms = None
+        self.window_ms = self.threshold_ms = 0.
+        self.pending_read = None
+
+    @staticmethod
+    def summary(samples):
+        ordered = sorted(samples)
+        size = len(ordered)
+        return dict(count=size, provisional=size < 100, **{
+            f"p{q}Ms": ordered[math.ceil(q * size / 100) - 1] if size else None
+            for q in (50, 90, 99)
+        })
+
+    def freeze(self, fallback):
+        probe, bid = self.summary(self.probes), self.summary(self.bids)
+        estimates = [max(samples) if stats["provisional"] else stats["p99Ms"]
+                     for samples, stats in ((self.probes, probe), (self.bids, bid)) if samples]
+        floor = self.timeout_floor
+        self.timeout_floor = 0.
+        lead = max([floor, *estimates]) + 15
+        if probe["provisional"]:
+            lead = max(lead, fallback)
+        return dict(targetLeadMs=lead, probe=probe, bid=bid, timeoutFloorMs=floor)
+
+    def open_lot(self, close_ms, fallback, cooldown_ms):
+        timing = self.freeze(fallback)
+        probe = timing["probe"]
+        typical = probe["p50Ms"] or fallback
+        tail = probe["p99Ms"] or fallback
+        self.threshold_ms = max(1.4 * tail, 1.5 * typical)
+        self.window_ms = max(2 * cooldown_ms, 2 * tail)
+        if close_ms != self.close_ms:
+            self.spike_lead *= 0.96
+            self.close_ms = close_ms
+        return timing
+
+    def observe_close(self, start_lead, elapsed, missed=False):
+        if 0 < start_lead <= self.window_ms and (missed or elapsed > self.threshold_ms):
+            # Leave enough time for the measured delay or to get ahead of its observed onset.
+            self.spike_lead = max(self.spike_lead, 1.25 * max(start_lead, elapsed))
+
+    def observe_pending(self, now):
+        if self.pending_read is None:
+            return
+        started, lead = self.pending_read
+        if (now - started) * 1000 > self.threshold_ms:
+            self.observe_close(lead, self.threshold_ms + 1)
+            self.pending_read = None  # The completed request supplies the next observation.
+
+    def guarded_lead(self, baseline, duration):
+        return max(baseline, min(duration / 2, self.spike_lead + 15))
+
+
 @dataclass
 class Reply:
     status: int | None
     body: object = None
     headers: dict | None = None
     sent: bool = False  # True once bytes may have reached the server.
+
+    sent_at_ms: float | None = None
+    rtt_ms: float | None = None
+    timeout_ms: float | None = None
 
     def retry_ms(self, fallback):
         if isinstance(self.body, dict) and type(self.body.get("retryAfterMs")) is int:
@@ -173,13 +237,14 @@ class Client:
     def check_auth(self):
         return self.auth.delay()
 
-    def exchange(self, method, path, body, deadline=None):
+    def exchange(self, method, path, body, deadline=None, send_at=None):
         optional = path == "/admin/supplier-links"
         generation = self.auth.begin(optional)
         if generation is None:
             return Reply(None), None
         status, response_headers = None, {}
         possibly_sent = False
+        sent_at = timeout_ms = None
         bid = method == "POST" and path == "/auction/bid"
         try:
             for attempt in range(2 if bid else 1):
@@ -198,10 +263,21 @@ class Client:
                     if body is not None:
                         headers["Content-Type"] = "application/json"
                         payload = json.dumps(body).encode()
+                    if send_at is not None:
+                        # Wait on the warmed bid worker, after connection setup. The event
+                        # loop can oversleep short timers under load. Exclude intentional
+                        # waiting from the request RTT used for the next lot.
+                        remaining = send_at - time.monotonic()
+                        if remaining > 0:
+                            time.sleep(remaining)
+                        start, wall = time.monotonic(), epoch_ms()
                     if deadline is not None and time.monotonic() >= deadline:
                         break
                     self.trace.log("request", id=request_id, method=method, path=path, body=body)
+                    if deadline is not None and time.monotonic() >= deadline:
+                        break
                     sent = True
+                    sent_at = epoch_ms()
                     conn.request(method, path, body=payload, headers=headers)
                     response = conn.getresponse()
                     received = epoch_ms()
@@ -222,13 +298,15 @@ class Client:
                                    body=parsed, headers=response_headers, rttMs=round(rtt, 2))
                     # A rejection of the resend cannot settle the first attempt.
                     if possibly_sent and status != 200:
-                        return Reply(None, parsed, response_headers, sent=True), None
-                    return Reply(status, parsed, response_headers, sent=True), (wall, received, rtt)
+                        return Reply(None, parsed, response_headers, sent=True, sent_at_ms=sent_at), None
+                    return Reply(status, parsed, response_headers, sent=True, sent_at_ms=sent_at, rtt_ms=rtt), (wall, received, rtt)
                 except (OSError, http.client.HTTPException, ValueError) as exc:
                     if conn is not None:
                         conn.close()
                     self.local.conn = None
                     possibly_sent |= sent
+                    if isinstance(exc, TimeoutError):
+                        timeout_ms = (time.monotonic() - start) * 1000
                     self.trace.log("response", id=request_id, method=method, path=path, status=None,
                                    sent=sent, error=str(exc))
                     self.trace.error(path, exc)
@@ -237,12 +315,12 @@ class Client:
                                                     ConnectionAbortedError, BrokenPipeError))):
                         break
             # The status is authoritative even when reading the response body failed.
-            return Reply(status, headers=response_headers, sent=possibly_sent), None
+            return Reply(status, headers=response_headers, sent=possibly_sent, sent_at_ms=sent_at, timeout_ms=timeout_ms), None
         finally:
             if not optional:
                 self.auth.complete(generation, path, status, response_headers)
 
-    async def request(self, method, path, body=None, *, retry=False, deadline=None, bid_lane=False):
+    async def request(self, method, path, body=None, *, retry=False, deadline=None, bid_lane=False, send_at=None):
         if not path.startswith("/") or path.startswith("//") or "\r" in path or "\n" in path:
             raise ValueError("invalid policy action path")
         read = method == "GET"
@@ -263,7 +341,11 @@ class Client:
             except TimeoutError:
                 self.trace.error(path, "HTTP worker unavailable")
                 return Reply(None)
-            exchange = asyncio.get_running_loop().run_in_executor(pool, self.exchange, method, path, body, deadline)
+            started = time.monotonic()
+            args = (method, path, body, deadline)
+            if send_at is not None:
+                args += (send_at,)
+            exchange = asyncio.get_running_loop().run_in_executor(pool, self.exchange, *args)
             exchange.add_done_callback(lambda _: slots.release())
             try:
                 # A mutation needs the worker's actual send disposition. The
@@ -276,7 +358,7 @@ class Client:
                     self.clock.observe(*timing, response.headers, response.body)
             except TimeoutError:
                 self.trace.error(path, "HTTP deadline exceeded")
-                response = Reply(None)
+                response = Reply(None, timeout_ms=(time.monotonic() - started) * 1000)
             self.check_auth()
             if response.status not in (None, 502, 503, 504) or attempt:
                 break

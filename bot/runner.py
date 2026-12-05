@@ -13,7 +13,7 @@ import time
 
 from sim.run_match import policy_action
 
-from .client import AuthRejected, epoch_ms
+from .client import AuthRejected, BidLatency, epoch_ms
 from .feed import Feed, WorldPoll
 from .state import Snapshots, append_journal, decode, read_journal, read_json
 from .view import LiveView, project
@@ -131,6 +131,9 @@ class Bot:
         self.orphan_reported = False
         self.finish_wait_started = None
         self.last_lot_poll = None
+        self.bid_latency = None
+        self.lot_timing = {}
+        self.probes_closed = False
         self.last_active_world = None
 
     def callback(self, name, *args):
@@ -244,6 +247,10 @@ class Bot:
             announced = None
         second = self.config.safety_net and self.memory.get("softSecondOutpost") is True
         self.policy = self.config.policy(announced, second_outpost=second)
+        self.bid_latency = BidLatency() if hasattr(self.policy, "fallback_bid_lead_ms") else None
+        self.poll.auction_latency = self.bid_latency
+        self.lot_timing.clear()
+        self.probes_closed = state["phase"] != "LOBBY"
         self.policy_ready = False
         if can_resume:
             self.state = prior
@@ -289,7 +296,7 @@ class Bot:
             self.policy.auctioned.update(s["name"] for s in state["stores"] if s["owner"])
         self.checkpoint_now()
 
-    def frame(self, world, tick_frame=None, *, phase=None, lot=None, lots=None, leaderboard=None, now=None):
+    def frame(self, world, tick_frame=None, *, phase=None, lot=None, lots=None, leaderboard=None, now=None, live_bid_due=None):
         state = world.state if phase is None else world.state | {"phase": phase}
         if leaderboard is None:
             leaderboard = tick_frame.leaderboard if tick_frame else world.leaderboard
@@ -303,7 +310,7 @@ class Bot:
                         tick_frame.market if tick_frame else {"stores": []},
                         tick_frame.contracts if tick_frame else {"contracts": []},
                         self.client.clock.now() if now is None else now, stats=tick_frame.zones if tick_frame else None,
-                        links=world.links, auction=lot, auctions=lots)
+                        links=world.links, auction=lot, auctions=lots, live_bid_due=live_bid_due)
         if self.state["inbox"]:
             data = dict(frame) | self.state["inbox"]
             frame = LiveView(data, data)
@@ -378,6 +385,16 @@ class Bot:
                       key=lambda lot: lot["roundId"])
         self.settled(lots)
         first = lots[0] if lots else None
+        if self.bid_latency is not None:
+            self.probes_closed = True
+            for lot in lots:
+                rid = lot["roundId"]
+                if rid not in self.lot_timing:
+                    timing = self.bid_latency.open_lot(lot["endsAtEpochMs"], self.policy.fallback_bid_lead_ms(),
+                                                       frame["auctionSettings"]["bidCooldownMs"])
+                    timing["effectiveLeadMs"] = max(timing["targetLeadMs"], self.client.clock.rtt / 2 + BID_MARGIN_MS + 8)
+                    self.lot_timing[rid] = timing
+                    self.trace.log("bid_latency", roundId=rid, **timing)
         if first and first["roundId"] != self.last_lot_poll:
             prices = self.memory.get("outpostClearingPrices", [])
             self.trace.log("auction_calibration", roundId=first["roundId"],
@@ -402,16 +419,32 @@ class Bot:
         if world.sampled + self.client.clock.offset + 10 < min(lot["endsAtEpochMs"] - duration for lot in lots):
             return  # REST still describes the previous lot's owners and cash.
         wire_lead = self.client.clock.rtt / 2 + BID_MARGIN_MS
-        lead = wire_lead + sum(max(samples, default=0) for samples in
-                              (self.local_work, self.journal_work, self.snapshot_work))
-        decision_time = self.auction_clock.due(lots, now, lead, duration, cooldown,
-                                               getattr(self.policy, "timers", ()),
-                                               getattr(self.policy, "event_only", False))
-        if decision_time is None:
-            return
+        work = sum(max(samples, default=0) for samples in
+                   (self.local_work, self.journal_work, self.snapshot_work))
+        if self.bid_latency is None:
+            decision_time = self.auction_clock.due(lots, now, wire_lead + work, duration, cooldown,
+                                                   getattr(self.policy, "timers", ()),
+                                                   getattr(self.policy, "event_only", False))
+            if decision_time is None:
+                return
+        else:
+            decision_time = now
         for lot in lots:
+            timing = self.lot_timing.get(lot["roundId"])
+            due = None
+            if timing is not None:
+                # The last-safe-send guard takes priority on a very fast link.
+                self.bid_latency.observe_pending(time.monotonic())
+                target = self.bid_latency.guarded_lead(timing["effectiveLeadMs"], duration)
+                if target > timing["effectiveLeadMs"]:
+                    self.trace.log("close_spike_lead", roundId=lot["roundId"], previousMs=timing["effectiveLeadMs"],
+                                   effectiveLeadMs=target, thresholdMs=self.bid_latency.threshold_ms)
+                    timing["effectiveLeadMs"] = target
+                due = self.client.clock.now() >= lot["endsAtEpochMs"] - target - work - BID_MARGIN_MS - 8
+                if not due and timing.get("prepared"):
+                    continue
             work_started = time.perf_counter()
-            view = self.frame(world, lot=lot, lots=lots, now=decision_time)
+            view = self.frame(world, lot=lot, lots=lots, now=decision_time, live_bid_due=due)
             if epoch_ms() < self.state["bid_after"]:
                 self.observe(view)
                 self.auction_clock.retry_at = self.state["bid_after"]
@@ -420,6 +453,8 @@ class Bot:
                 self.extend_auction_cache(view, lots)
             self.observe(view, "on_auction")
             amount = self.callback("on_auction", view)
+            if timing is not None:
+                timing["prepared"] = True
             self.local_work.append((time.perf_counter() - work_started) * 1000)
             if amount is None:
                 continue
@@ -431,7 +466,12 @@ class Bot:
     async def bid(self, lot, amount, cooldown, lead):
         rid = lot["roundId"]
         previous = self.state["bids"].get(str(rid), {})
+        timing = self.lot_timing.get(rid)
+        target = timing["effectiveLeadMs"] if timing else None
         if self.client.clock.now() + lead >= lot["endsAtEpochMs"]:
+            if timing:
+                self.trace.log("bid_dispatch", roundId=rid, targetLeadMs=target, actualLeadMs=None,
+                               status=None, missedDeadline=True, reason="last_safe_send")
             self.callback("on_bid_result", rid, amount, 0)
             return
         if previous.get("amount") == amount and previous.get("status") in (None, 200):
@@ -444,11 +484,32 @@ class Bot:
             self.trace.error("bid journal", exc)
         finally:
             self.journal_work.append((time.perf_counter() - started) * 1000)
+        offset = self.client.clock.offset
         self.state["bids"][str(rid)] = {"amount": amount, "status": None}
         self.state["bid_after"] = epoch_ms() + cooldown
-        deadline = time.monotonic() + (lot["endsAtEpochMs"] - self.client.clock.now() - lead) / 1000
+        close_at = time.monotonic() + (lot["endsAtEpochMs"] - epoch_ms() - offset) / 1000
+        deadline = close_at - lead / 1000
+        dispatch = {"send_at": close_at - target / 1000} if timing else {}
         reply = await self.client.request("POST", "/auction/bid", {"roundId": rid, "amount": amount},
-                                          deadline=deadline)
+                                          deadline=deadline, **dispatch)
+        if timing:
+            if reply.rtt_ms is not None:
+                self.bid_latency.bids.append(reply.rtt_ms)
+            if reply.timeout_ms is not None:
+                self.bid_latency.timeout_floor = max(self.bid_latency.timeout_floor, reply.timeout_ms)
+            if reply.sent_at_ms is not None:
+                self.state["bid_after"] = max(self.state["bid_after"], reply.sent_at_ms + cooldown)
+            actual = None if reply.sent_at_ms is None else lot["endsAtEpochMs"] - reply.sent_at_ms - offset
+            late = isinstance(reply.body, dict) and reply.body.get("code") in ("ROUND_EXPIRED", "ROUND_CLOSED", "NO_OPEN_ROUND")
+            elapsed = reply.timeout_ms if reply.timeout_ms is not None else reply.rtt_ms
+            if actual is not None and elapsed is not None:
+                self.bid_latency.observe_close(actual, elapsed, missed=late or reply.timeout_ms is not None)
+            self.trace.log("bid_dispatch", roundId=rid, targetLeadMs=timing["targetLeadMs"],
+                           effectiveLeadMs=target, actualLeadMs=actual, estimatedOffsetMs=offset,
+                           offsetBoundsMs=[x if math.isfinite(x) else None for x in self.client.clock.bounds],
+                           status=reply.status, accepted=reply.status == 200, rttMs=reply.rtt_ms,
+                           timeoutMs=reply.timeout_ms, missedDeadline=bool(late or (not reply.sent and time.monotonic() >= deadline)),
+                           serverError=reply.body.get("error") if isinstance(reply.body, dict) else None)
         if reply.status is None and not reply.sent:
             if previous:
                 self.state["bids"][str(rid)] = previous
@@ -781,7 +842,40 @@ class Bot:
             self.snapshots.close()
 
     async def warm_bid_connection(self):
+        if not hasattr(getattr(self.config, "factory", None), "fallback_bid_lead_ms"):
+            while True:
+                if self.state["phase"] == "LOBBY" and (not self.poll.latest or self.poll.latest.state["phase"] == "LOBBY"):
+                    await self.client.request("GET", "/game/state", bid_lane=True)
+                await asyncio.sleep(4)
+
         while True:
-            if self.state["phase"] == "LOBBY" and (not self.poll.latest or self.poll.latest.state["phase"] == "LOBBY"):
-                await self.client.request("GET", "/game/state", bid_lane=True)
-            await asyncio.sleep(4)
+            interval = await self.probe_lobby()
+            await asyncio.sleep(interval)
+
+    async def probe_lobby(self):
+        latency = self.bid_latency
+        world = self.poll.latest
+        if latency is None or world is None:
+            return .2
+        if self.feed.lots or (self.feed.tick and self.feed.tick.phase == "AUCTION"):
+            self.probes_closed = True
+        if (self.probes_closed or not world.state.get("gameName")
+                or world.state["phase"] != "LOBBY" or self.state["phase"] != "LOBBY"
+                or epoch_ms() < self.poll.paused_until or self.client.check_auth()):
+            return .2
+        reply = await self.client.request("GET", "/game/state", bid_lane=True)
+        if latency is not self.bid_latency:
+            return .2
+        if reply.status == 200 and isinstance(reply.body, dict):
+            if reply.body.get("phase") != "LOBBY":
+                self.probes_closed = True
+            elif reply.rtt_ms is not None and reply.body.get("gameName") == world.state["gameName"]:
+                latency.probes.append(reply.rtt_ms)
+                if len(latency.probes) in (1, 50, 100, 200):
+                    self.trace.log("lobby_latency", **latency.summary(latency.probes))
+        if reply.timeout_ms is not None:
+            latency.timeout_floor = max(latency.timeout_floor, reply.timeout_ms)
+            self.trace.log("probe_timeout", elapsedMs=reply.timeout_ms)
+        if reply.status == 429:
+            self.poll.paused_until = max(self.poll.paused_until, epoch_ms() + reply.retry_ms(1000))
+        return 4 if len(latency.probes) == 200 else .2

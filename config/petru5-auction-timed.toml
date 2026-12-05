@@ -1,0 +1,2 @@
+[policy]
+class = "sim.policies.team_petru5-auction-timed:Policy"

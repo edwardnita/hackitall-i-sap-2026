@@ -69,8 +69,10 @@ def zone_stats(state, geometry=None):
 
 
 def project(state, geometry, details, suppliers, leaderboard, me, market, contracts, now,
-            *, stats=None, links=None, auction=None, auctions=None):
+            *, stats=None, links=None, auction=None, auctions=None, live_bid_due=None):
     common = select(state, STATE)
+    if live_bid_due is not None:
+        common["liveBidDue"] = live_bid_due
     common["zones"] = [select(z, ZONE) for z in state["zones"]]
     common["map"] = map_for_policy(state, geometry)
     if state["phase"] == "LOBBY":
