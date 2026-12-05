@@ -6,6 +6,8 @@ The policy values the first site against alternatives, is more selective about t
 
 The frozen GeneBot uses the catch-up second-site cutoff, twin bid discount, order ladder, refinancing and visibility-gated local receipts. It matched the selected fixed benchmark on **2,880 of 2,880 team scores** in the fresh confirmation. The gauntlet adapter accepts an announced horizon and otherwise starts from 500. No additional Stage E switch passed. [Registered policy](../../sim/policies/ours_atlas.py)
 
+**Gauntlet at cutoff.** The portfolio completed 1528 of the 1,800 holdout cells before the wall-clock cutoff. All 1800 train cells were freshly run for both challengers. The baseline holdout has 0 fresh results. Its earlier full 1,800-cell run used the same policy, schedule and attacker manifest. The official score-only command validated all 1,800 earlier baseline rows against the current schedule. The tables compare only portfolio holdout cells already saved at the cutoff. [Earlier baseline holdout](../../data/tournaments/duel_round1/ours.jsonl) The portfolio stayed fixed throughout. The original CLI raw files provide the complete train record and the cutoff file freezes the exact paired holdout sample. On those paired holdout cells the portfolio missed an outpost in [1173] and the baseline in [1173]. [Complete scoreboard breakdowns](../../data/tournaments/atlas-run1/gauntlet-scoreboards.md) Both missed cell 1173, an eight-team, 50-tick, unannounced parallel auction with a 50,000-credit wallet and a one-outpost cap. On the completed holdout pairs the mean ratio difference was +0.0597 ± 0.0142 across cells, or ±0.0171 with repeated uses of each map grouped together. Unplayed cells can change the overall result.
+
 ## The rules a player can follow
 
 1. **If a lot opens, value the traffic it adds.** Use public zone populations, sold neighbours, shelf size, supplier prices and free supply. Outside a qualification squeeze, compare the first site with the 75th percentile of the remaining sites. Hunting early lots cost 2.46 million credits per round against the centre on 22 paired ordinary cases. A last affordable site outranks a better site that may never open.
@@ -30,7 +32,7 @@ The server stopped in B. Its journal has five more units than its last status li
 | MacBook 2 | 215,256 | 1,859 | 217,115 |
 | **Pool** | **287,954** | **15,928** | **303,882** |
 
-All 31,370 checkpoint units agree with MacBook 1. Its copy holds 86,767 units in total. MacBook 2 submitted 226,224 rows, including 459 repeats within its own files. All 8,650 shared leader/helper units agreed on strategy and case indices, the entire score vector and the pressure readings. MacBook 2 supplied 14,399 additional planned units and 202,716 distinct extra full matches. No separate Windows or rented-server result was present. Stage counts below exclude extras. [Full analysis tables](atlas-tables.md)
+All 31,370 checkpoint units agree with MacBook 1. Its copy holds 86,767 units in total. MacBook 2’s last status was an incomplete Stage E helper, with 3,879 of 4,005 units filled on its active plan. Its journals submitted 226,224 rows, including 459 repeats within its own files. The contribution table counts actual rows across the journals. All 8,650 shared leader/helper units agreed on strategy and case indices, the entire score vector and the pressure readings. MacBook 2 supplied 14,399 additional planned units and 202,716 distinct extra full matches. No separate Windows or rented-server result was present. Stage counts below exclude extras. [Full analysis tables](atlas-tables.md)
 
 | Stage | Planned and completed | Comparison groups with three maps |
 |---|---:|---:|
@@ -100,6 +102,8 @@ Each row contains 36 matches and 12 disjoint finals. Regret is in finishing plac
 The intervals use 1.96 standard errors of paired differences across independent finals. Each three-round average gets one vote. The original atlas uses a minimum 0.015 ratio allowance and treats fewer than three pairs as unresolved. Its overlapping rank triples do not provide independent observations.
 
 The finishing-place comparison is mostly ties. Across the 48 contests, the portfolio finished ahead of current `ours` in 6, tied in 41 and behind in 1. It won outright or shared first in 40 contests. The credit advantage is clearer than the improvement in qualification or podium probability.
+
+All 48 portfolio finals made the top seven. Even treating these contests as independent draws from this particular mix, the exact two-sided 95% interval runs from 92.6% to 100%. Different opponent shares on Sunday would change the target population.
 
 ## Settings and downside
 
@@ -290,6 +294,8 @@ The portfolio reached the capped ratio of 2.000 on all 34 known cases with extre
 In the published common-case table, cell 2/3/1 had a best cohort mean of 0.806 (two candidates, two cases). A different shared case in the same bin gave the centre 2.000 and the portfolio 1.948. Every one of the 64 measured cells had at least one observed strategy averaging 1 or higher on its own sample. Some particular maps defeated every tested challenger. Pooling fields masks those maps, while tiny matched cohorts can overstate how hopeless a region is.
 
 Seven shared cases defeated every tested challenger. All seven had a neighbour at 90% of the reference price or above, or no neighbour. Their auction/drill/retail cells were 1/0/0 (two maps), 1/1/0 (one), 2/0/0 (one) and 2/1/0 (three). Three of those four regions also occurred in ordinary competitive mixes. A team can lose to a rival trading elsewhere even when nothing appears to be undercutting its own shops.
+
+Two genome IDs recur in the pressure comparisons. `g2e4866e15c5a` targets two stores, starts trading at tick one, raises bids in steps and undercuts neighbours. `g54140334f627` values lots by population, takes qualification insurance early and uses a low-volume Opus trading model. Their estimated leads in some rows are based on subsets of three to 39 common cases. [Full strategy definitions](atlas-tables.md#strategy-lookup)
 
 ### Pressure on the fresh known 500-tick maps
 
@@ -522,7 +528,7 @@ The field rows below use all original known settings to retain triples. Within e
 
 ### Which strategies rose to the top within each field?
 
-The preceding tables follow the ten overall finalists across every field. The tables here re-rank the entire catalogue within one field at a time using the published known-setting summaries. They require zero observed missed outposts in that field. Lower three-round rank comes first, with more rank triples, a higher tenth-percentile ratio and a higher mean ratio breaking ties at the reported precision. Hostile and invasion fields lacked triples. Their rows are ordered by mean ratio among strategies with at least three rounds. Different strategies often faced different maps, and repeated triples can share maps. Only the paired regret and independent finals above controlled both problems.
+The preceding tables follow the ten overall finalists across every field. The tables here re-rank the entire catalogue within one field at a time using the published known-setting summaries. They require zero observed missed outposts in that field. Lower three-round rank comes first, with more rank triples, a higher tenth-percentile ratio and a higher mean ratio breaking ties at the reported precision. No strategy with zero observed missed outposts in the published hostile or invasion summaries had a qualifying triple there. Their rows are ordered by mean ratio among strategies with at least three rounds. Different strategies often faced different maps, and repeated triples can share maps. Only the paired regret and independent finals above controlled both problems.
 
 
 <details>
@@ -677,10 +683,28 @@ The preceding tables follow the ten overall finalists across every field. The ta
 
 - **The shortlist.** The five-field candidates `edge_passed_lots` and `anti_dump@manifest` had smaller measured worst regrets (0.066 and 0.079) than the portfolio (0.368 across six fields). They lacked its sixth comparable pressure field. A clean six-field result and a better rank on independent 500-tick finals could change the winner. The original atlas top ten includes `team_c12`, which the overnight field study excluded from its final chunk during its source check.
 
+The owner’s 5 December live rules add three checks before transferring an Atlas rule. Build the map from the current lobby’s zone `storeIds`, with per-lot `zoneNames` as fallback. Measure tick spacing and network delay against each lot’s published deadline. Carry observed closing prices, rival behaviour and standings into the next round. The Atlas simulator supplied public map topology, used a fixed timing model and reset each finalist between maps. Its 500-tick prior and 150 ms guard are benchmark settings. The registered genome currently gets complete membership from the simulator’s public map projection. Without that projection it learns membership lot by lot. A live adapter needs to translate lobby `storeIds` to recognise future twins before the contested lot closes. The kit source exposes those IDs, but the cited API review had not yet verified them on a live response. The experiment did not measure the value of between-round memory. [Owner’s live rules](../STRATEGY.md#rules-for-the-live-bot-owner-5-dec) · [Player-visible map and auction fields](api-dissection.md)
+
+## Gauntlet scoreboards
+
+Each pair is `ours_atlas` / current `ours`.
+
+| Split | Slice | Paired cells | DNQ | Mean / best | P10 / best | Relative worth | Win rate |
+|---|---|---|---|---|---|---|---|
+| Train | all | 1800 | 0 / 0 | 1.3586 / 1.3007 | 0.5383 / 0.5049 | 5.123 / 5.054 | 68.6% / 64.6% |
+| Train | sunday | 1260 | 0 / 0 | 1.5049 / 1.4208 | 0.8134 / 0.7134 | 6.049 / 5.810 | 79.4% / 74.0% |
+| Train | robustness | 540 | 0 / 0 | 1.0171 / 1.0203 | 0.1169 / 0.0898 | 2.963 / 3.290 | 43.5% / 42.6% |
+| Holdout at cutoff | all | 1528 | 1 / 1 | 1.3624 / 1.3026 | 0.5294 / 0.5329 | 5.162 / 5.072 | 69.7% / 64.6% |
+| Holdout at cutoff | sunday | 1072 | 0 / 0 | 1.5040 / 1.4251 | 0.8098 / 0.7117 | 6.105 / 5.878 | 80.2% / 74.0% |
+| Holdout at cutoff | robustness | 456 | 1 / 1 | 1.0294 / 1.0147 | 0.1268 / 0.1086 | 2.946 / 3.179 | 45.0% / 42.5% |
+| Earlier full holdout | current only | 1800 | — / 1 | — / 1.3007 | — / 0.5221 | — / 5.078 | — / 64.2% |
+
+The portfolio completed 1528 of the 1,800 holdout cells before the wall-clock cutoff. All 1800 train cells were freshly run for both challengers. The baseline holdout has 0 fresh results. Its earlier full 1,800-cell run used the same policy, schedule and attacker manifest. The official score-only command validated all 1,800 earlier baseline rows against the current schedule. The tables compare only portfolio holdout cells already saved at the cutoff. [Earlier baseline holdout](../../data/tournaments/duel_round1/ours.jsonl) The portfolio stayed fixed throughout. The original CLI raw files provide the complete train record and the cutoff file freezes the exact paired holdout sample. On those paired holdout cells the portfolio missed an outpost in [1173] and the baseline in [1173]. [Complete scoreboard breakdowns](../../data/tournaments/atlas-run1/gauntlet-scoreboards.md) Both missed cell 1173, an eight-team, 50-tick, unannounced parallel auction with a 50,000-credit wallet and a one-outpost cap. On the completed holdout pairs the mean ratio difference was +0.0597 ± 0.0142 across cells, or ±0.0171 with repeated uses of each map grouped together. Unplayed cells can change the overall result.
+
 ## Evidence and reproduction
 
 The generated atlas tables include every field and map family, the full invasion matrix, the fitted model and the switches behind each genome ID. Physical machine names in the contribution table have been replaced with the owner’s labels. Per-strategy counts include repeated planned measurements. Analytical tables collapse repeated strategy/case pairs. [Atlas tables](atlas-tables.md) · [Supplementary cases, scores and replay measurements](../../data/tournaments/atlas-run1/confirmation.json)
 
 From the repository root, `python3 -m sim.atlas report --data-dir data/atlas --data-dir data/atlas-in/192-168-1-128-8zkx` reads the journals and writes the generated tables. The importer also discovers the helper by default. To reproduce a gauntlet scoreboard from saved rows, run the matching `python3 -m sim.gauntlet sim/experiments/gauntlet_train.json --score-only --output data/tournaments/gauntlet_train/atlas-run1-ours_atlas.jsonl`, changing the split and challenger filename as needed.
 
-The confirmation file retains the map inputs, pressure readings and every seat score for the 500-tick finals and the optimising population. The independent team-bot test includes its 48 replay inputs, source hashes and each focal score summary. Scheduled groups of three have the same roster. A negative stored seat value encodes a missed outpost as minus one minus worth. The fifteen original worst cases carry their plan and unit identifiers for deterministic trace replay. [Train · Atlas](../../data/tournaments/gauntlet_train/atlas-run1-ours_atlas.jsonl) · [Train · current](../../data/tournaments/gauntlet_train/atlas-run1-ours.jsonl) · [Holdout · Atlas](../../data/tournaments/gauntlet_holdout/atlas-run1-ours_atlas.jsonl) · [Holdout · current](../../data/tournaments/gauntlet_holdout/atlas-run1-ours.jsonl)
+The confirmation file retains the map inputs, pressure readings and every seat score for the 500-tick finals and the optimising population. The independent team-bot test includes its 48 replay inputs, source hashes and each focal score summary. The follow-up work comprised 576 matches for the 500-tick finals and gene-equivalence check, 144 independent team-field replays, 48 population matches and 15 worst-case trace replays. Scheduled groups of three have the same roster. A negative stored seat value encodes a missed outpost as minus one minus worth. The fifteen original worst cases carry their plan and unit identifiers for deterministic trace replay. [Train · Atlas](../../data/tournaments/gauntlet_train/atlas-run1-ours_atlas.jsonl) · [Train · current](../../data/tournaments/gauntlet_train/atlas-run1-ours.jsonl) · [Holdout · Atlas](../../data/tournaments/atlas-run1/holdout-atlas-at-cutoff.jsonl) · [Earlier holdout · current](../../data/tournaments/duel_round1/ours.jsonl)

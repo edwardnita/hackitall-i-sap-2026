@@ -406,4 +406,20 @@ MacBook 1 completed A–E after resuming the server checkpoint. MacBook 2 added 
 
 The refinancing portfolio became `ours_atlas`. The registered genes reproduced all 2,880 team scores on the fresh confirmation maps. At the known settings it qualified in 144/144 rounds and finished in the top seven in 48/48 independent three-map contests. Mean rank was 1.25 versus 1.40 for current `ours`. The estimated rank gain was 0.15 ± 0.18 places, and the paired credit gain was 796,493 ± 243,043 per round. No tested extra pressure rule cleared both fixed controls. [Selection, rules, traces and pressure map](atlas-report.md)
 
-On independent team-bot maps the portfolio reached the pitch on 8/12 copy cases against 10/12 for current `ours`. Neither won against the inferred 19-seat optimising mix on 12 fresh maps. The portfolio remains a challenger for defender cycles. [Independent field study](field-tables.md)
+On independent team-bot maps the portfolio reached the pitch on 8/12 copy cases against 10/12 for current `ours`. Neither won against the inferred 19-seat optimising mix on 12 fresh maps. The portfolio is registered for defender cycles. Its fixed timing prior and independent three-map scoring leave venue delay and between-round adaptation untested. [Independent field study](field-tables.md)
+
+### Train and holdout scoreboards
+
+Each pair is `ours_atlas` / current `ours`.
+
+| Split | Slice | Paired cells | DNQ | Mean / best | P10 / best | Relative worth | Win rate |
+|---|---|---|---|---|---|---|---|
+| Train | all | 1800 | 0 / 0 | 1.3586 / 1.3007 | 0.5383 / 0.5049 | 5.123 / 5.054 | 68.6% / 64.6% |
+| Train | sunday | 1260 | 0 / 0 | 1.5049 / 1.4208 | 0.8134 / 0.7134 | 6.049 / 5.810 | 79.4% / 74.0% |
+| Train | robustness | 540 | 0 / 0 | 1.0171 / 1.0203 | 0.1169 / 0.0898 | 2.963 / 3.290 | 43.5% / 42.6% |
+| Holdout at cutoff | all | 1528 | 1 / 1 | 1.3624 / 1.3026 | 0.5294 / 0.5329 | 5.162 / 5.072 | 69.7% / 64.6% |
+| Holdout at cutoff | sunday | 1072 | 0 / 0 | 1.5040 / 1.4251 | 0.8098 / 0.7117 | 6.105 / 5.878 | 80.2% / 74.0% |
+| Holdout at cutoff | robustness | 456 | 1 / 1 | 1.0294 / 1.0147 | 0.1268 / 0.1086 | 2.946 / 3.179 | 45.0% / 42.5% |
+| Earlier full holdout | current only | 1800 | — / 1 | — / 1.3007 | — / 0.5221 | — / 5.078 | — / 64.2% |
+
+The portfolio completed 1528 of the 1,800 holdout cells before the wall-clock cutoff. All 1800 train cells were freshly run for both challengers. The baseline holdout has 0 fresh results. Its earlier full 1,800-cell run used the same policy, schedule and attacker manifest. The official score-only command validated all 1,800 earlier baseline rows against the current schedule. The tables compare only portfolio holdout cells already saved at the cutoff. [Earlier baseline holdout](../../data/tournaments/duel_round1/ours.jsonl) The portfolio stayed fixed throughout. The original CLI raw files provide the complete train record and the cutoff file freezes the exact paired holdout sample. On those paired holdout cells the portfolio missed an outpost in [1173] and the baseline in [1173]. [Complete scoreboard breakdowns](../../data/tournaments/atlas-run1/gauntlet-scoreboards.md) Both missed cell 1173, an eight-team, 50-tick, unannounced parallel auction with a 50,000-credit wallet and a one-outpost cap. On the completed holdout pairs the mean ratio difference was +0.0597 ± 0.0142 across cells, or ±0.0171 with repeated uses of each map grouped together. Unplayed cells can change the overall result.
