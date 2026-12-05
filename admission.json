@@ -664,6 +664,17 @@
       "seconds": 1.02,
       "rank": 4,
       "outposts": 2
+    },
+    "team_laur_god|7f67962a49b94bb897b34093768b2765232c0d0281179532c4457680ac5435cf": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 1.87,
+      "max_ms": 2.3,
+      "errors": 0,
+      "calls": 995,
+      "seconds": 1.45,
+      "rank": 6,
+      "outposts": 2
     }
   }
 }
