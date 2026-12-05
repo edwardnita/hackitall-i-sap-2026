@@ -28,6 +28,12 @@ Every endpoint, field, error and limit is listed in `API-AND-DATA.md`.
 - **Everything a player key can read or work out about rivals may be used as a tactic** (owner's decision, 4 Dec), the gaps in contract ids included. The hidden economy settings: use the values found in the code as the starting point and correct them from what the bot observes in the round.
 - Still unknown: what a player can see about rivals (read the visibility flags from the API at run time), whether the hidden economy settings differ from the kit's, the maps.
 
+## Rules for the live bot (owner, 5 Dec)
+
+1. **No map known in advance.** Everything comes from `/game/state` in the lobby (zones, `storeIds`, populations, suppliers, `auctionSettings`), stored under `mapId` and read again when `mapId` or the round changes. No outpost, zone, id or count is written into the code; missing or odd fields fall back to the per-lot `zoneNames`. Tested so far on 36 kinds of map.
+2. **No timing known in advance.** Round length, tick interval and lot length are measured, never assumed: the bid deadline is each lot's `endsAtEpochMs` minus the measured network delay; the tick interval is the spacing of tick events; the round can end at any tick, so contracts and stock never depend on a guessed end. Tested on rounds of 300 to 800 ticks and lots of 9 to 11 seconds; still to test: ticks faster or slower than 2 s, and network delay.
+3. **Adapt between rounds.** Two layers. Automatic: after each round the bot writes what it saw (price paid for every outpost and when in the auction, who bid late, our rank and net worth, which teams look like copies of us) and the next round starts from that memory with simple if-rules (for example, raise the bid cap for the best outposts when round 1 sold them above it). By hand: `config/strategy.toml` is reread every tick, and two or three ready-made, tested settings (base, against copies, more aggressive) can be switched with one line between rounds, without a restart. Waiting on the organisers: how much time there is between rounds and whether a bot may be changed then.
+
 ## What decides the standings
 
 - Round score is cash + inventory value + refund value of live contracts. The game leaderboard sorts by score.
