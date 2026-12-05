@@ -1,8 +1,8 @@
 # Field study
 
-As of 2026-12-05T21:05+02:00, plan 19 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 17,880 planned cases.
+As of 2026-12-05T21:35+02:00, plan 20 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 17,880 planned cases.
 
-The plan uses 7 challengers, 3 rival mixes and 37 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
+The plan uses 5 challengers, 3 rival mixes and 37 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
 
 The server's latest chunk admitted 0 team bots and rejected 0.
 
@@ -32,24 +32,13 @@ Positive values favor the challenger in the second column. Net-worth change uses
 | --- | --- | --- | --- | --- | --- |
 | hybrid_pricing | petru5_safe | 0 | — | — | — |
 | hybrid_pricing | team_petru5-steroizi | 0 | — | — | — |
-| hybrid_pricing | team_laur_god | 0 | — | — | — |
-| hybrid_pricing | team_vlad3 | 0 | — | — | — |
 | hybrid_pricing | petru5_safe_late | 0 | — | — | — |
 | hybrid_pricing | team_petru5 | 0 | — | — | — |
 | petru5_safe | team_petru5-steroizi | 0 | — | — | — |
-| petru5_safe | team_laur_god | 0 | — | — | — |
-| petru5_safe | team_vlad3 | 0 | — | — | — |
 | petru5_safe | petru5_safe_late | 0 | — | — | — |
 | petru5_safe | team_petru5 | 0 | — | — | — |
-| team_petru5-steroizi | team_laur_god | 0 | — | — | — |
-| team_petru5-steroizi | team_vlad3 | 0 | — | — | — |
 | team_petru5-steroizi | petru5_safe_late | 0 | — | — | — |
 | team_petru5-steroizi | team_petru5 | 0 | — | — | — |
-| team_laur_god | team_vlad3 | 0 | — | — | — |
-| team_laur_god | petru5_safe_late | 0 | — | — | — |
-| team_laur_god | team_petru5 | 0 | — | — | — |
-| team_vlad3 | petru5_safe_late | 0 | — | — | — |
-| team_vlad3 | team_petru5 | 0 | — | — | — |
 | petru5_safe_late | team_petru5 | 0 | — | — | — |
 
 ### Paired against v2 by rival mix
