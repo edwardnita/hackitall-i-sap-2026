@@ -1,7 +1,7 @@
-"""Podium strategy values sites by sellable margin and targets the strongest markets.
-It bids assertively for high-value outposts while retaining cash for early supply.
-Retail prices react to live demand, stock, and reputation rather than a fixed markup.
-Short, capacity-aware contracts keep both shops supplied as the market changes."""
+"""Map-aware podium strategy ranks unowned outposts by their expected full-market demand.
+It reserves its auction slots for the strongest lots, relaxing that cutoff as the map sells.
+After winning, it prices to live demand and stock, then buys supply in affordable chunks.
+Rating and contract feedback keep the shops responsive throughout the round."""
 
 from .common import order, quote, rounded
 
@@ -55,21 +55,16 @@ class Policy:
         owners = {s["name"]: s.get("owner") for s in view.get("stores", ())}
         ratings = {s["name"]: max(0.5, s.get("rating", 3.0)) for s in view.get("stores", ())}
         raw_demand = 0.0
-        own_zones = set()
-        for store in view.get("stores", ()):
-            if store.get("owner") == self.team:
-                own_zones.update(self.zones.get(store["name"], ()))
         for zone in zones:
             pop = self.pop.get(zone, 0)
             sites = self.members.get(zone, {name})
             rivals = [n for n in sites if n != name and owners.get(n)]
             future_sites = max(0, len(sites) - len(rivals) - 1)
-            rating_mass = sum(ratings.get(n, 3.0) for n in rivals) + 3.0 * (1 + 0.48 * future_sites)
+            # With 40 lots for 40 available slots, unowned sites are likely to sell.
+            # Count their expected rating fully instead of treating most as empty.
+            rating_mass = sum(ratings.get(n, 3.0) for n in rivals) + 3.0 * (1 + future_sites)
             share = 3.0 / max(3.0, rating_mass)
-            zone_demand = 1.5 * pop * share
-            if zone in own_zones:
-                zone_demand *= 0.72
-            raw_demand += zone_demand
+            raw_demand += 1.5 * pop * share
         fair_supply = self.supply / max(1, self.teams * self.max_stores)
         quantity_limit = min(max(0, shelf), fair_supply)
         best = 0.0
@@ -97,6 +92,23 @@ class Policy:
         slots = self.max_stores - owned - len(leading)
         if slots <= 0:
             return None
+
+        # Map data is public in the lobby. Save the limited slots for better lots,
+        # then widen the acceptable percentile as the remaining inventory shrinks.
+        owners = {s["name"]: s.get("owner") for s in view.get("stores", ())}
+        live_names = [name for name in self.shelves if not owners.get(name)]
+        if len(live_names) > 4:
+            values = [
+                (self._site_profit(view, name, self.zones.get(name, ()), self.shelves.get(name, 0))[0], name)
+                for name in live_names
+            ]
+            current_value = next((value for value, name in values if name == lot["storeName"]), 0.0)
+            rank = 1 + sum(value > current_value for value, _ in values)
+            progress = 1.0 - len(live_names) / max(1, len(self.shelves))
+            cutoff = (0.05 if slots >= 2 else 0.15) + (0.75 if slots >= 2 else 0.65) * progress
+            if (rank - 1) / max(1, len(live_names)) > cutoff:
+                return None
+
         value, demand = self._site_profit(view, lot["storeName"], zones, lot.get("shelfCapacity", 0))
         if value <= 0 or demand < 2:
             return None
@@ -208,6 +220,10 @@ class Policy:
             return []
         tick = int(view.get("tick", 0))
         stores = list((view.get("market") or {}).get("stores", ()))
+        prior_ratings = {
+            s.get("storeId"): self.ratings.get(s.get("storeId"), s.get("rating", 3.0))
+            for s in stores
+        }
         suppliers = list(view.get("suppliers", ()))
         if not stores or not suppliers:
             return []
@@ -298,4 +314,41 @@ class Policy:
                 cash -= quantity * offer * duration
                 free[supplier["id"]] -= quantity
                 gap -= quantity
+        # If reputation fell, ease the quote upward only enough to avoid
+        # asking for more stock than the store can actually sell.
+        quotes = {a.get("storeId"): a for a in actions if a.get("type") == "price"}
+        for store in stores:
+            sid = store.get("storeId")
+            rating = store.get("rating", 3.0)
+            if rating >= prior_ratings.get(sid, rating) - 0.005 or sid not in self.prices:
+                continue
+            shelf = max(1, store.get("shelfCapacity", 1))
+            inventory = max(0, store.get("usedShelfSpace", 0))
+            active = [
+                c for c in contracts
+                if c.get("storeId") == sid and c.get("status") == "ACTIVE"
+                and c.get("endTick", tick) >= tick + 1
+            ]
+            flow = sum(c.get("quantityPerTick", 0) for c in active)
+            available = min(shelf, inventory + flow)
+            if available <= 0:
+                continue
+            pools = self._pools(view, store)
+            price = self.prices[sid]
+            fill_limit = available / 0.98
+            if self._willing(pools, price) <= fill_limit:
+                continue
+            target = None
+            first = max(int(self.cost) + 1, price + 1)
+            for candidate in range(first, int(self.reservation) + 2):
+                if self._willing(pools, candidate) <= fill_limit:
+                    target = candidate
+                    break
+            new_price = target if target is not None else int(self.reservation) + 1
+            if new_price > price:
+                self.prices[sid] = new_price
+                if sid in quotes:
+                    quotes[sid]["price"] = new_price
+                else:
+                    actions.append(quote(sid, new_price))
         return actions

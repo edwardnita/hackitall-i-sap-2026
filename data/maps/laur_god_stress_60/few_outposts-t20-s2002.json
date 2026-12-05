@@ -1,0 +1,152 @@
+{
+  "name": "few_outposts-t20-s2002",
+  "stores": [
+    {
+      "name": "few_outposts-t20-s2002 Outpost 1",
+      "shelfCapacity": 1500
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 2",
+      "shelfCapacity": 1250
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 3",
+      "shelfCapacity": 1200
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 4",
+      "shelfCapacity": 1490
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 5",
+      "shelfCapacity": 1320
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 6",
+      "shelfCapacity": 1320
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 7",
+      "shelfCapacity": 1200
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 8",
+      "shelfCapacity": 1490
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 9",
+      "shelfCapacity": 1250
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 10",
+      "shelfCapacity": 1500
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 11",
+      "shelfCapacity": 1490
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 12",
+      "shelfCapacity": 1490
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 13",
+      "shelfCapacity": 1320
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 14",
+      "shelfCapacity": 1500
+    },
+    {
+      "name": "few_outposts-t20-s2002 Outpost 15",
+      "shelfCapacity": 1250
+    }
+  ],
+  "zones": [
+    {
+      "name": "few_outposts-t20-s2002 Zone 1",
+      "stores": [
+        "few_outposts-t20-s2002 Outpost 12",
+        "few_outposts-t20-s2002 Outpost 6",
+        "few_outposts-t20-s2002 Outpost 5",
+        "few_outposts-t20-s2002 Outpost 13"
+      ],
+      "population": 1350
+    },
+    {
+      "name": "few_outposts-t20-s2002 Zone 2",
+      "stores": [
+        "few_outposts-t20-s2002 Outpost 9",
+        "few_outposts-t20-s2002 Outpost 2",
+        "few_outposts-t20-s2002 Outpost 15"
+      ],
+      "population": 1180
+    },
+    {
+      "name": "few_outposts-t20-s2002 Zone 3",
+      "stores": [
+        "few_outposts-t20-s2002 Outpost 12",
+        "few_outposts-t20-s2002 Outpost 11",
+        "few_outposts-t20-s2002 Outpost 8",
+        "few_outposts-t20-s2002 Outpost 4"
+      ],
+      "population": 1520
+    },
+    {
+      "name": "few_outposts-t20-s2002 Zone 4",
+      "stores": [
+        "few_outposts-t20-s2002 Outpost 1",
+        "few_outposts-t20-s2002 Outpost 10",
+        "few_outposts-t20-s2002 Outpost 14"
+      ],
+      "population": 1420
+    },
+    {
+      "name": "few_outposts-t20-s2002 Zone 5",
+      "stores": [
+        "few_outposts-t20-s2002 Outpost 1",
+        "few_outposts-t20-s2002 Outpost 9",
+        "few_outposts-t20-s2002 Outpost 3",
+        "few_outposts-t20-s2002 Outpost 7"
+      ],
+      "population": 1230
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "few_outposts-t20-s2002 Drill 1",
+      "pricePerUnit": 21,
+      "capacityPerTick": 1698
+    },
+    {
+      "name": "few_outposts-t20-s2002 Drill 2",
+      "pricePerUnit": 20,
+      "capacityPerTick": 1646
+    },
+    {
+      "name": "few_outposts-t20-s2002 Drill 3",
+      "pricePerUnit": 20,
+      "capacityPerTick": 1600
+    },
+    {
+      "name": "few_outposts-t20-s2002 Drill 4",
+      "pricePerUnit": 19,
+      "capacityPerTick": 1590
+    },
+    {
+      "name": "few_outposts-t20-s2002 Drill 5",
+      "pricePerUnit": 25,
+      "capacityPerTick": 2021
+    },
+    {
+      "name": "few_outposts-t20-s2002 Drill 6",
+      "pricePerUnit": 23,
+      "capacityPerTick": 1862
+    },
+    {
+      "name": "few_outposts-t20-s2002 Drill 7",
+      "pricePerUnit": 26,
+      "capacityPerTick": 2151
+    }
+  ]
+}

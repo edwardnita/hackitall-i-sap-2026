@@ -1,0 +1,324 @@
+{
+  "name": "scarce_supply-t20-s2003-7f77e2df63aa",
+  "stores": [
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 1",
+      "shelfCapacity": 690
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 2",
+      "shelfCapacity": 690
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 3",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 4",
+      "shelfCapacity": 400
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 5",
+      "shelfCapacity": 540
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 6",
+      "shelfCapacity": 690
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 7",
+      "shelfCapacity": 620
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 8",
+      "shelfCapacity": 720
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 9",
+      "shelfCapacity": 540
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 10",
+      "shelfCapacity": 720
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 11",
+      "shelfCapacity": 720
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 12",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 13",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 14",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 15",
+      "shelfCapacity": 540
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 16",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 17",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 18",
+      "shelfCapacity": 620
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 19",
+      "shelfCapacity": 620
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 20",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 21",
+      "shelfCapacity": 400
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 22",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 23",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 24",
+      "shelfCapacity": 720
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 25",
+      "shelfCapacity": 540
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 26",
+      "shelfCapacity": 720
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 27",
+      "shelfCapacity": 620
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 28",
+      "shelfCapacity": 400
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 29",
+      "shelfCapacity": 500
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 30",
+      "shelfCapacity": 720
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 31",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 32",
+      "shelfCapacity": 720
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 33",
+      "shelfCapacity": 500
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 34",
+      "shelfCapacity": 380
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 35",
+      "shelfCapacity": 720
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 36",
+      "shelfCapacity": 690
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 37",
+      "shelfCapacity": 400
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 38",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 39",
+      "shelfCapacity": 610
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Outpost 40",
+      "shelfCapacity": 500
+    }
+  ],
+  "zones": [
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 1",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 8",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 10",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 30",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 32"
+      ],
+      "population": 730
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 2",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 20",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 13",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 38",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 23"
+      ],
+      "population": 660
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 3",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 19",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 11",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 21",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 28"
+      ],
+      "population": 400
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 4",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 19",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 7",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 27",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 18"
+      ],
+      "population": 630
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 5",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 36",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 6",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 1",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 2"
+      ],
+      "population": 700
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 6",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 15",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 3",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 31",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 34"
+      ],
+      "population": 380
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 7",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 15",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 25",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 5",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 9"
+      ],
+      "population": 550
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 8",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 8",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 22",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 17",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 16"
+      ],
+      "population": 380
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 9",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 26",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 11",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 35",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 24"
+      ],
+      "population": 730
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 10",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 26",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 33",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 29",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 40"
+      ],
+      "population": 510
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 11",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 36",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 39",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 12",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 14"
+      ],
+      "population": 620
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Zone 12",
+      "stores": [
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 20",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 7",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 37",
+        "scarce_supply-t20-s2003-7f77e2df63aa Outpost 4"
+      ],
+      "population": 410
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Drill 1",
+      "pricePerUnit": 19,
+      "capacityPerTick": 479
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Drill 2",
+      "pricePerUnit": 24,
+      "capacityPerTick": 603
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Drill 3",
+      "pricePerUnit": 21,
+      "capacityPerTick": 535
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Drill 4",
+      "pricePerUnit": 20,
+      "capacityPerTick": 497
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Drill 5",
+      "pricePerUnit": 23,
+      "capacityPerTick": 590
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Drill 6",
+      "pricePerUnit": 26,
+      "capacityPerTick": 653
+    },
+    {
+      "name": "scarce_supply-t20-s2003-7f77e2df63aa Drill 7",
+      "pricePerUnit": 21,
+      "capacityPerTick": 536
+    }
+  ]
+}
