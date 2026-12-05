@@ -1,25 +1,23 @@
 {
-  "plan_version": 10,
-  "state": "waiting",
-  "matches": 57,
+  "plan_version": 11,
+  "state": "running",
+  "matches": 7,
   "per_machine": {
-    "desktop-9hu6dh7-awgk": 57
+    "server": 7
   },
   "last_case_ids": {
-    "desktop-9hu6dh7-awgk": 21
+    "server": 2
   },
-  "completed_pairs": 19,
+  "completed_pairs": 1,
   "target_pairs": 11880,
-  "target_matches": 35640,
-  "quota_percent": 0.16,
+  "target_matches": 47520,
+  "quota_percent": 0.01,
   "cells": {
     "distinct": {
       "default_like": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "scarce_supply": {
         "pairs": 0,
@@ -67,11 +65,9 @@
         "machines": {}
       },
       "few_outposts": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "one_supplier": {
         "pairs": 0,
@@ -89,11 +85,9 @@
         "machines": {}
       },
       "three_zones_per_site": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "pure_monopolies": {
         "pairs": 0,
@@ -141,11 +135,9 @@
         "machines": {}
       },
       "extreme_scarcity": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "supply_glut": {
         "pairs": 0,
@@ -193,11 +185,9 @@
         "machines": {}
       },
       "bimodal_shelves": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "fragmented_supply": {
         "pairs": 0,
@@ -222,11 +212,9 @@
         "machines": {}
       },
       "few_big_zones": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "many_small_zones": {
         "pairs": 0,
@@ -249,9 +237,11 @@
         "machines": {}
       },
       "tiny_shelves": {
-        "pairs": 0,
+        "pairs": 1,
         "quota": 180,
-        "machines": {}
+        "machines": {
+          "server": 1
+        }
       },
       "huge_shelves": {
         "pairs": 0,
@@ -284,11 +274,9 @@
         "machines": {}
       },
       "pure_monopolies": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "twin_outposts": {
         "pairs": 0,
@@ -301,11 +289,9 @@
         "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "inverted_shelves": {
         "pairs": 0,
@@ -318,11 +304,9 @@
         "machines": {}
       },
       "one_jewel": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "two_jewels": {
         "pairs": 0,
@@ -330,11 +314,9 @@
         "machines": {}
       },
       "one_crowded_zone": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "extreme_scarcity": {
         "pairs": 0,
@@ -347,11 +329,9 @@
         "machines": {}
       },
       "cheap_scarce_supply": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "one_tight_supplier": {
         "pairs": 0,
@@ -394,11 +374,9 @@
         "machines": {}
       },
       "fragmented_supply": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       }
     },
     "challenger_copies": {
@@ -408,25 +386,19 @@
         "machines": {}
       },
       "scarce_supply": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "abundant_supply": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "few_big_zones": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "many_small_zones": {
         "pairs": 0,
@@ -454,11 +426,9 @@
         "machines": {}
       },
       "huge_shelves": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "few_outposts": {
         "pairs": 0,
@@ -501,11 +471,9 @@
         "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "inverted_shelves": {
         "pairs": 0,
@@ -578,11 +546,9 @@
         "machines": {}
       },
       "large_tiny_shelf": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       },
       "bimodal_shelves": {
         "pairs": 0,
@@ -590,20 +556,57 @@
         "machines": {}
       },
       "fragmented_supply": {
-        "pairs": 1,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "desktop-9hu6dh7-awgk": 1
-        }
+        "machines": {}
       }
     }
   },
-  "admitted": {},
-  "rejected": {},
+  "admitted": {
+    "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
+    "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
+    "team_c03": "526ed266320005a0886db81e2b30d38619cd05721aed83f71e2e1dda3930dc5a",
+    "team_c04": "7fc8ac337dc70df1b1376ed7dc153e16957e5208372ec0e6daf68d96ce36ccf6",
+    "team_c05": "a4a51a6b0186997795829f6258bbf85d0ffe23f4da8be7f9b0a3a18c13efc097",
+    "team_c06": "c3c50c0c539746afe559081b6d6be4afc0306c0d4c0883b5770416c539fb4259",
+    "team_c07": "80aeb1c5036f02800f911057c7653c3b7ad8269528d5385593729eb9eecd5246",
+    "team_c08": "85d1fe447372cca575c8551a3db8ab161ccbc8a9c375ffe4d160a71e170ede3c",
+    "team_c09": "06c131894776ca3402d3ab4e538777807f8cfeb56f983f2870de9f1320f4c319",
+    "team_c10": "1378ab613ac84e24871e72948d309419ebb34cfae3694227834fa4d08450a140",
+    "team_c11": "56c5dee48ff22ead6254c88b8f02726a1dcb9e3645cb5b5daa23662b31b7dc15",
+    "team_laur": "55edcfd9a9bf794cc9b9264b6bc3b853bf8878a54ed3c14ad446de303ccd8a8b",
+    "team_laur_bait": "c138fe90b43790b7c6a2281fdbf8e894c478e7fa6c31f4ae9953c871d32fae1d",
+    "team_laur_catan1": "e772ff6eeab6ee773d1ddeedb15ee8ec9b8f194430d8b98401dd0b7f29cdec48",
+    "team_laur_catan1_v2": "d150b048cf5fb1b60c8b717fe81f56bf0e80acb4cbd926cd619e331a1bb34a07",
+    "team_laur_catan2": "02b70d2cfecda819a9d8f558a3448a6fbd46d43562d2d6e43498a0eaa13a5625",
+    "team_laur_catan2_v2": "124c923ea395ddfb31de065440782f1f26ca148d480d298262cf35b495af0346",
+    "team_laur_catan3": "76bee6ca7f4986e6ccadef92268f9ae6ee90553262ee4565323138f183176277",
+    "team_laur_catan3_v2": "b7ecb3187d69482324bfbc3af0322d509639f0f12723124327f3d1625d718caf",
+    "team_laur_gamble": "a2c4bf93c0b0abcf9f48f36f3b9721f671bdb9aee59f40491b9692626c5c8e25",
+    "team_laur_primu": "bf643c44a29342715bf6dd5b08fe9d9d225071ba34c5b128a261f53a85199611",
+    "team_laur_primu_v2": "c63a6a80b335bd3d206fcaa60337f1b6a26a3ea51dd97db646388b9368d25f39",
+    "team_laur_v2": "280c7878fd1f3fd04ff1e755c2beae0c8fcdf930f705e85a76719c849e8ec558",
+    "team_petru": "da64145efd9fb17a1200d15f50f4d009fe120404882badec2e6201433270fd5c",
+    "team_petru3": "5689accebb30ed980c1479f7699729265effc1e34323b42f425c1b621d57616a",
+    "team_petru4": "5822829bfa484c36bbc73cabbac2ba40e35d79d8a329bdd957b78b3a0f6fdbdc",
+    "team_petru5": "8df59f561e8d233256baf2c52c3e32e74047cd7acd2fda40a220928d4338f93b",
+    "team_vlad": "142e7f4fb7b6e4051382ad5f5cdcbcbce6970466599472cbc34fdd5b3d6e93b5",
+    "team_vlad2": "d3b4160279f9ece0aad7550a71f5b44391e539279c7d2dc8c572d04b0df27db7",
+    "team_vlad3": "ef9a8fc4fe17ba482dcb8790a92fbcc57797038db67e41b6395fe1e6d75456f3",
+    "team_vlad6": "88b823c6c0a4a4d0cb44c11ddbcc86bbc3cd07f9b8930ee695436f6a570d0d46",
+    "team_vlad7": "705f4489cea5ecfab820fb806c969c7706ca0aa2e4808509e9097774b807d350",
+    "team_x1": "cfb189b90f2109ef919eb4ade67fe862f905b3afa7c5ce01e94220d940c333bb",
+    "team_x2": "65a57035b65307e31a5b93d3786fe71f02bfce80089ad1166d29d6ec75e239fa",
+    "team_x3": "d3eb8f39cce74abc2198d49b8f78c286ac571eff2a5261b0c5abc9a5ef6542b1",
+    "team_x4": "e9d2b1e7fe34d4733e47b2d636f6be1a1ba6700f53df0ad23050eca6bb7263bc"
+  },
+  "rejected": {
+    "team_c12": "source check (import sys, name sys)"
+  },
   "admission_pending": [],
   "decision_errors": {},
-  "matches_per_second": 0,
-  "last_chunk_matches": 0,
+  "matches_per_second": 0.228,
+  "last_chunk_matches": 7,
   "last_chunk_failures": 0,
   "site_columns": [
     "zones",

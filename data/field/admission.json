@@ -169,6 +169,237 @@
       "seconds": 1.43,
       "rank": 6,
       "outposts": 2
+    },
+    "team_laur|55edcfd9a9bf794cc9b9264b6bc3b853bf8878a54ed3c14ad446de303ccd8a8b": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.26,
+      "max_ms": 0.6,
+      "errors": 0,
+      "calls": 350,
+      "seconds": 0.95,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_bait|c138fe90b43790b7c6a2281fdbf8e894c478e7fa6c31f4ae9953c871d32fae1d": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.26,
+      "max_ms": 0.4,
+      "errors": 0,
+      "calls": 1031,
+      "seconds": 1.04,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_laur_catan1|e772ff6eeab6ee773d1ddeedb15ee8ec9b8f194430d8b98401dd0b7f29cdec48": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.26,
+      "max_ms": 0.8,
+      "errors": 0,
+      "calls": 350,
+      "seconds": 0.93,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_catan1_v2|d150b048cf5fb1b60c8b717fe81f56bf0e80acb4cbd926cd619e331a1bb34a07": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.25,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 490,
+      "seconds": 0.92,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_catan2|02b70d2cfecda819a9d8f558a3448a6fbd46d43562d2d6e43498a0eaa13a5625": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.28,
+      "max_ms": 0.7,
+      "errors": 0,
+      "calls": 357,
+      "seconds": 0.96,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_catan2_v2|124c923ea395ddfb31de065440782f1f26ca148d480d298262cf35b495af0346": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.21,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 477,
+      "seconds": 0.94,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_catan3|76bee6ca7f4986e6ccadef92268f9ae6ee90553262ee4565323138f183176277": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.3,
+      "max_ms": 0.6,
+      "errors": 0,
+      "calls": 348,
+      "seconds": 0.92,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_catan3_v2|b7ecb3187d69482324bfbc3af0322d509639f0f12723124327f3d1625d718caf": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.22,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 633,
+      "seconds": 0.94,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_gamble|a2c4bf93c0b0abcf9f48f36f3b9721f671bdb9aee59f40491b9692626c5c8e25": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.22,
+      "max_ms": 0.5,
+      "errors": 0,
+      "calls": 1040,
+      "seconds": 0.94,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_laur_primu|bf643c44a29342715bf6dd5b08fe9d9d225071ba34c5b128a261f53a85199611": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.26,
+      "max_ms": 0.5,
+      "errors": 0,
+      "calls": 350,
+      "seconds": 0.91,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_primu_v2|c63a6a80b335bd3d206fcaa60337f1b6a26a3ea51dd97db646388b9368d25f39": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.23,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 590,
+      "seconds": 0.94,
+      "rank": 10,
+      "outposts": 2
+    },
+    "team_laur_v2|280c7878fd1f3fd04ff1e755c2beae0c8fcdf930f705e85a76719c849e8ec558": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.24,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 503,
+      "seconds": 0.94,
+      "rank": 9,
+      "outposts": 2
+    },
+    "team_petru|da64145efd9fb17a1200d15f50f4d009fe120404882badec2e6201433270fd5c": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.22,
+      "max_ms": 0.5,
+      "errors": 0,
+      "calls": 1218,
+      "seconds": 0.93,
+      "rank": 2,
+      "outposts": 2
+    },
+    "team_petru3|5689accebb30ed980c1479f7699729265effc1e34323b42f425c1b621d57616a": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.29,
+      "max_ms": 0.4,
+      "errors": 0,
+      "calls": 1284,
+      "seconds": 0.96,
+      "rank": 3,
+      "outposts": 2
+    },
+    "team_petru4|5822829bfa484c36bbc73cabbac2ba40e35d79d8a329bdd957b78b3a0f6fdbdc": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.27,
+      "max_ms": 0.5,
+      "errors": 0,
+      "calls": 1539,
+      "seconds": 0.96,
+      "rank": 3,
+      "outposts": 2
+    },
+    "team_petru5|8df59f561e8d233256baf2c52c3e32e74047cd7acd2fda40a220928d4338f93b": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.3,
+      "max_ms": 0.5,
+      "errors": 0,
+      "calls": 1731,
+      "seconds": 0.95,
+      "rank": 3,
+      "outposts": 2
+    },
+    "team_vlad|142e7f4fb7b6e4051382ad5f5cdcbcbce6970466599472cbc34fdd5b3d6e93b5": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 42.58,
+      "max_ms": 66.1,
+      "errors": 0,
+      "calls": 1134,
+      "seconds": 6.43,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_vlad2|d3b4160279f9ece0aad7550a71f5b44391e539279c7d2dc8c572d04b0df27db7": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 42.91,
+      "max_ms": 62.2,
+      "errors": 0,
+      "calls": 1255,
+      "seconds": 6.57,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_vlad3|ef9a8fc4fe17ba482dcb8790a92fbcc57797038db67e41b6395fe1e6d75456f3": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 2.12,
+      "max_ms": 3.2,
+      "errors": 0,
+      "calls": 1153,
+      "seconds": 1.51,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_vlad6|88b823c6c0a4a4d0cb44c11ddbcc86bbc3cd07f9b8930ee695436f6a570d0d46": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 2.07,
+      "max_ms": 9.1,
+      "errors": 0,
+      "calls": 1062,
+      "seconds": 1.48,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_vlad7|705f4489cea5ecfab820fb806c969c7706ca0aa2e4808509e9097774b807d350": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 1.68,
+      "max_ms": 2.9,
+      "errors": 0,
+      "calls": 1254,
+      "seconds": 1.28,
+      "rank": 6,
+      "outposts": 2
     }
   }
 }
