@@ -28,3 +28,4 @@ Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.t
 ## Log
 - 00:25 Plan 22 settled. Lead-time and replica work started.
 - 00:40 plan 23 published: Steroizi with its own timing against fixed final-bid leads 480/400/300/250/150 ms, bid-spike delay model. Replicas tuned (10 of 12 seats within 15%); Steroizi variants stock/renew/tip built (599d6cf), waiting for plan 25.
+- 01:00 demand check (docs/DEMAND-FIDELITY.md): the simulator's demand rule matches the recorded server game (97.2% of 16,395 sales exact). The price column in `stores_by_tick.csv` is read after shopping, so fit rivals from revenue / units in `db/sales.csv`. No simulator change.

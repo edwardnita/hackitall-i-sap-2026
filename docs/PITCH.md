@@ -22,6 +22,7 @@ We did not guess a strategy. We built a copy of the game, played it more than 30
 | Simulated matches played | 311,000 by 6 Dec 00:45, on six laptops (open: final count) |
 | Map shapes tested | 37 families, including the two real 40-outpost maps from the practice day |
 | Rival seats rebuilt from a recording | 12, ten of them within 15% of their real score |
+| Simulator against the real server | 16,395 recorded sales: 97.2% predicted exactly, 99.9% within one unit |
 | Live bot against our previous one | reaches the top 3 in 44.5% of games against 23.8%, a gain of 20.7 points (range 17.2 to 24.3) over 1,024 paired games |
 | Time to settle a question | about 25 minutes for 1,000 paired games |
 | Bot decision time against network time | 0.27 ms against 173 ms median |
@@ -37,5 +38,5 @@ We did not guess a strategy. We built a copy of the game, played it more than 30
 ## If the jury asks
 
 - **Why not a faster language?** We measured: the bot is 0.2% of the time a bid takes. The network is the rest.
-- **How do you know the simulator is right?** We replayed a recorded game seat by seat and compared scores (open: demand check, tonight).
+- **How do you know the simulator is right?** We checked it against a recorded game on the organisers' server: 16,395 sales, 97.2% predicted to the exact unit, 99.9% within one unit.
 - **What would you do with more time?** Let the bot learn each rival's habits between rounds and adjust its bids to the people actually in the room.
