@@ -8,6 +8,8 @@ Unit: spice-watch.
 import json, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools import arena  # noqa: E402
@@ -25,7 +27,7 @@ button.on{background:#1f6feb;border-color:#1f6feb}
 iframe{flex:1;border:0;width:100%}
 </style></head><body>
 <div id="bar">STEPS<span id="s"></span></div>
-<iframe src="/player/index.html"></iframe>
+<iframe src="player/index.html"></iframe>
 <script>
 const s=document.getElementById('s');
 function mark(ms){document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',+b.dataset.ms===ms))}
@@ -62,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
         return path[len("/watch"):] if path.startswith("/watch") else path
 
     def send(self, code, body, ctype="application/json"):
-        data = body.encode() if isinstance(body, str) else json.dumps(body).encode()
+        data = body if isinstance(body, bytes) else body.encode() if isinstance(body, str) else json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
@@ -70,8 +72,20 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def player(self, p):
+        """The kit's watch page and its static files, re-served so it can sit under the bar: the arena sends
+        X-Frame-Options: DENY, which only matters for framing; everything else passes through."""
+        try:
+            with urlopen(arena.URL + p, timeout=15) as r:
+                body, ctype = r.read(), r.headers.get("Content-Type", "application/octet-stream")
+        except HTTPError as e:
+            return self.send(e.code, {"text": "not found"})
+        self.send(200, body, ctype)
+
     def do_GET(self):
         p = self.route()
+        if p not in ("", "/", "/state"):  # the watch page and its assets (map renderer, scripts)
+            return self.player(self.path[len("/watch"):] if self.path.startswith("/watch") else self.path)
         try:
             if p in ("", "/"):
                 return self.send(200, PAGE, "text/html; charset=utf-8")
