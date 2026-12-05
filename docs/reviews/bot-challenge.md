@@ -1,6 +1,6 @@
 # Bot challenge: scoreboard
 
-Field study plan 5, 3,960 matches of 20 teams, as of 2026-12-05 10:05. Lower rank is better. "Ahead of" is the share of the bot's seats that ended with more net worth than our bot in the same match; "ours" is our bot's own mean rank in those matches. Teammates' bots are `team_m_*`; the others were written blind overnight and are here for reference. How to enter: docs/BOT-CHALLENGE.md.
+Field study plan 5, 3,960 matches of 20 teams, as of 2026-12-05 10:35. Lower rank is better. "Ahead of" is the share of the bot's seats that ended with more net worth than our bot in the same match; "ours" is our bot's own mean rank in those matches. Teammates' bots are `team_m_*`; the others were written blind overnight and are here for reference. How to enter: docs/BOT-CHALLENGE.md.
 
 | Bot | Matches | Mean rank | Top 7 | Ahead of proven_2 | proven_2 rank | Ahead of ours_v2 | ours_v2 rank | Ahead of ours_atlas | ours_atlas rank |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
