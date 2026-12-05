@@ -1,1553 +1,1553 @@
 {
   "plan_version": 2,
-  "state": "running",
-  "matches": 4936,
+  "state": "quota_met",
+  "matches": 9241,
   "per_machine": {
-    "192-168-1-128-8zkx": 4851,
+    "192-168-1-128-8zkx": 9156,
     "server": 85
   },
   "last_case_ids": {
     "server": 16,
-    "192-168-1-128-8zkx": 693
+    "192-168-1-128-8zkx": 1310
   },
-  "completed_pairs": 705,
+  "completed_pairs": 1320,
   "target_pairs": 1320,
   "target_matches": 9240,
-  "quota_percent": 53.41,
+  "quota_percent": 100.0,
   "cells": {
     "distinct": {
       "default_like": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "scarce_supply": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "abundant_supply": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "few_big_zones": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "many_small_zones": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "high_overlap": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "no_overlap": {
-        "pairs": 6,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 6
+          "192-168-1-128-8zkx": 10
         }
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "tiny_shelves": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "huge_shelves": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "few_outposts": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "one_supplier": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "dominant_zone": {
-        "pairs": 3,
+        "pairs": 5,
         "quota": 5,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 5
         }
       },
       "rich_and_poor": {
-        "pairs": 3,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 4
         }
       },
       "three_zones_per_site": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "pure_monopolies": {
-        "pairs": 3,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 4
         }
       },
       "twin_outposts": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "crowded_centre": {
-        "pairs": 3,
+        "pairs": 5,
         "quota": 5,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 5
         }
       },
       "uneven_shelves": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "inverted_shelves": {
-        "pairs": 3,
+        "pairs": 5,
         "quota": 5,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 5
         }
       },
       "equal_sites": {
-        "pairs": 3,
+        "pairs": 5,
         "quota": 5,
-        "machines": {
-          "server": 1,
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_jewel": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_jewels": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_crowded_zone": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "extreme_scarcity": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "supply_glut": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "cheap_scarce_supply": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_tight_supplier": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "five_zones": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "thirty_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_shared_market": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_shared_markets": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "hub_and_spokes": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "large_tiny_shelf": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "bimodal_shelves": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "fragmented_supply": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      }
-    },
-    "half_reference": {
-      "default_like": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "scarce_supply": {
-        "pairs": 6,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 6
-        }
-      },
-      "abundant_supply": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "few_big_zones": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "many_small_zones": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "high_overlap": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "no_overlap": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "cheap_vs_expensive_suppliers": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "tiny_shelves": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "huge_shelves": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "few_outposts": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "one_supplier": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "dominant_zone": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "rich_and_poor": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "server": 1,
-          "192-168-1-128-8zkx": 1
-        }
-      },
-      "three_zones_per_site": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "pure_monopolies": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "twin_outposts": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "crowded_centre": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "uneven_shelves": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "inverted_shelves": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "equal_sites": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "one_jewel": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_jewels": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "server": 1,
-          "192-168-1-128-8zkx": 1
-        }
-      },
-      "one_crowded_zone": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "extreme_scarcity": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "supply_glut": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "cheap_scarce_supply": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_tight_supplier": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "five_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "thirty_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_shared_market": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_shared_markets": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "hub_and_spokes": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "large_tiny_shelf": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "server": 1,
-          "192-168-1-128-8zkx": 1
-        }
-      },
-      "bimodal_shelves": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "fragmented_supply": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      }
-    },
-    "one_team_copied": {
-      "default_like": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "scarce_supply": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "abundant_supply": {
-        "pairs": 6,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 6
-        }
-      },
-      "few_big_zones": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "many_small_zones": {
-        "pairs": 6,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 6
-        }
-      },
-      "high_overlap": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "no_overlap": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "cheap_vs_expensive_suppliers": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "tiny_shelves": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "huge_shelves": {
-        "pairs": 6,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 6
-        }
-      },
-      "few_outposts": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "one_supplier": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "dominant_zone": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "rich_and_poor": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "three_zones_per_site": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "pure_monopolies": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "twin_outposts": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "server": 1,
-          "192-168-1-128-8zkx": 1
-        }
-      },
-      "crowded_centre": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "uneven_shelves": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "inverted_shelves": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "server": 1,
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "equal_sites": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "one_jewel": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_jewels": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_crowded_zone": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "extreme_scarcity": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "supply_glut": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "cheap_scarce_supply": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_tight_supplier": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "five_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "thirty_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_shared_market": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_shared_markets": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "hub_and_spokes": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "large_tiny_shelf": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "bimodal_shelves": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "fragmented_supply": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      }
-    },
-    "challenger_copies": {
-      "default_like": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "scarce_supply": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "abundant_supply": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "few_big_zones": {
-        "pairs": 6,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 6
-        }
-      },
-      "many_small_zones": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "high_overlap": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "no_overlap": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "cheap_vs_expensive_suppliers": {
-        "pairs": 6,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 6
-        }
-      },
-      "tiny_shelves": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "huge_shelves": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "few_outposts": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "one_supplier": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "dominant_zone": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "rich_and_poor": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "three_zones_per_site": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "pure_monopolies": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "twin_outposts": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "crowded_centre": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "uneven_shelves": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "inverted_shelves": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "equal_sites": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "one_jewel": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_jewels": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_crowded_zone": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "extreme_scarcity": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "supply_glut": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "cheap_scarce_supply": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_tight_supplier": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "five_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "thirty_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_shared_market": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_shared_markets": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "hub_and_spokes": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "large_tiny_shelf": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "bimodal_shelves": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "fragmented_supply": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      }
-    },
-    "strongest": {
-      "default_like": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "scarce_supply": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "abundant_supply": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "few_big_zones": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "many_small_zones": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "high_overlap": {
-        "pairs": 6,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 6
-        }
-      },
-      "no_overlap": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "cheap_vs_expensive_suppliers": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "tiny_shelves": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "huge_shelves": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "192-168-1-128-8zkx": 5
-        }
-      },
-      "few_outposts": {
-        "pairs": 5,
-        "quota": 10,
         "machines": {
           "server": 1,
           "192-168-1-128-8zkx": 4
         }
       },
-      "one_supplier": {
-        "pairs": 5,
+      "one_jewel": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_jewels": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_crowded_zone": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "extreme_scarcity": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "supply_glut": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "cheap_scarce_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_tight_supplier": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "five_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "thirty_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_shared_market": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_shared_markets": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "hub_and_spokes": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "large_tiny_shelf": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "bimodal_shelves": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "fragmented_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      }
+    },
+    "half_reference": {
+      "default_like": {
+        "pairs": 10,
         "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "scarce_supply": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "abundant_supply": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "few_big_zones": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "many_small_zones": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "high_overlap": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "no_overlap": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "cheap_vs_expensive_suppliers": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "tiny_shelves": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "huge_shelves": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "few_outposts": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "one_supplier": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "dominant_zone": {
+        "pairs": 5,
+        "quota": 5,
         "machines": {
           "192-168-1-128-8zkx": 5
         }
       },
-      "dominant_zone": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
       "rich_and_poor": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "three_zones_per_site": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "pure_monopolies": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "twin_outposts": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "crowded_centre": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "uneven_shelves": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "inverted_shelves": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "equal_sites": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "one_jewel": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
-      "two_jewels": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_crowded_zone": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "extreme_scarcity": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "supply_glut": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "cheap_scarce_supply": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_tight_supplier": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "five_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "thirty_zones": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "one_shared_market": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "two_shared_markets": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "hub_and_spokes": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "large_tiny_shelf": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
           "server": 1,
-          "192-168-1-128-8zkx": 1
+          "192-168-1-128-8zkx": 3
+        }
+      },
+      "three_zones_per_site": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "pure_monopolies": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "twin_outposts": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "crowded_centre": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "uneven_shelves": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "inverted_shelves": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "equal_sites": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "one_jewel": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_jewels": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "server": 1,
+          "192-168-1-128-8zkx": 3
+        }
+      },
+      "one_crowded_zone": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "extreme_scarcity": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "supply_glut": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "cheap_scarce_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_tight_supplier": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "five_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "thirty_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_shared_market": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_shared_markets": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "hub_and_spokes": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "large_tiny_shelf": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "server": 1,
+          "192-168-1-128-8zkx": 3
         }
       },
       "bimodal_shelves": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "fragmented_supply": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
+        }
+      }
+    },
+    "one_team_copied": {
+      "default_like": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "scarce_supply": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "abundant_supply": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "few_big_zones": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "many_small_zones": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "high_overlap": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "no_overlap": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "cheap_vs_expensive_suppliers": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "tiny_shelves": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "huge_shelves": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "few_outposts": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "one_supplier": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "dominant_zone": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "rich_and_poor": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "three_zones_per_site": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "pure_monopolies": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "twin_outposts": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "server": 1,
+          "192-168-1-128-8zkx": 3
+        }
+      },
+      "crowded_centre": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "uneven_shelves": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "inverted_shelves": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "server": 1,
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "equal_sites": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "one_jewel": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_jewels": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_crowded_zone": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "extreme_scarcity": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "supply_glut": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "cheap_scarce_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_tight_supplier": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "five_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "thirty_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_shared_market": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_shared_markets": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "hub_and_spokes": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "large_tiny_shelf": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "bimodal_shelves": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "fragmented_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      }
+    },
+    "challenger_copies": {
+      "default_like": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "scarce_supply": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "abundant_supply": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "few_big_zones": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "many_small_zones": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "high_overlap": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "no_overlap": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "cheap_vs_expensive_suppliers": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "tiny_shelves": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "huge_shelves": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "few_outposts": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "one_supplier": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "dominant_zone": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "rich_and_poor": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "three_zones_per_site": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "pure_monopolies": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "twin_outposts": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "crowded_centre": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "uneven_shelves": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "inverted_shelves": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "equal_sites": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "one_jewel": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_jewels": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_crowded_zone": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "extreme_scarcity": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "supply_glut": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "cheap_scarce_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_tight_supplier": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "five_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "thirty_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_shared_market": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_shared_markets": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "hub_and_spokes": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "large_tiny_shelf": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "bimodal_shelves": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "fragmented_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      }
+    },
+    "strongest": {
+      "default_like": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "scarce_supply": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "abundant_supply": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "few_big_zones": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "many_small_zones": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "high_overlap": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "no_overlap": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "cheap_vs_expensive_suppliers": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "tiny_shelves": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "huge_shelves": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "few_outposts": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "server": 1,
+          "192-168-1-128-8zkx": 9
+        }
+      },
+      "one_supplier": {
+        "pairs": 10,
+        "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "dominant_zone": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "rich_and_poor": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "three_zones_per_site": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "pure_monopolies": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "twin_outposts": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "crowded_centre": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "uneven_shelves": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "inverted_shelves": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "equal_sites": {
+        "pairs": 5,
+        "quota": 5,
+        "machines": {
+          "192-168-1-128-8zkx": 5
+        }
+      },
+      "one_jewel": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_jewels": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_crowded_zone": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "extreme_scarcity": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "supply_glut": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "cheap_scarce_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_tight_supplier": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "five_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "thirty_zones": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "one_shared_market": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "two_shared_markets": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "hub_and_spokes": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "large_tiny_shelf": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "server": 1,
+          "192-168-1-128-8zkx": 3
+        }
+      },
+      "bimodal_shelves": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "fragmented_supply": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
         }
       }
     },
     "weak": {
       "default_like": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "scarce_supply": {
-        "pairs": 6,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 6
+          "192-168-1-128-8zkx": 10
         }
       },
       "abundant_supply": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "few_big_zones": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "many_small_zones": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "high_overlap": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "no_overlap": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "tiny_shelves": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "huge_shelves": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 5
+          "192-168-1-128-8zkx": 10
         }
       },
       "few_outposts": {
-        "pairs": 6,
+        "pairs": 10,
         "quota": 10,
         "machines": {
-          "192-168-1-128-8zkx": 6
+          "192-168-1-128-8zkx": 10
         }
       },
       "one_supplier": {
-        "pairs": 5,
+        "pairs": 10,
         "quota": 10,
+        "machines": {
+          "192-168-1-128-8zkx": 10
+        }
+      },
+      "dominant_zone": {
+        "pairs": 5,
+        "quota": 5,
         "machines": {
           "192-168-1-128-8zkx": 5
         }
       },
-      "dominant_zone": {
-        "pairs": 3,
-        "quota": 5,
-        "machines": {
-          "192-168-1-128-8zkx": 3
-        }
-      },
       "rich_and_poor": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "three_zones_per_site": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "pure_monopolies": {
-        "pairs": 3,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 4
         }
       },
       "twin_outposts": {
-        "pairs": 3,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 4
         }
       },
       "crowded_centre": {
-        "pairs": 3,
+        "pairs": 5,
         "quota": 5,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 5
         }
       },
       "uneven_shelves": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "inverted_shelves": {
-        "pairs": 3,
+        "pairs": 5,
         "quota": 5,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 5
         }
       },
       "equal_sites": {
-        "pairs": 3,
+        "pairs": 5,
         "quota": 5,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 5
         }
       },
       "one_jewel": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "two_jewels": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "one_crowded_zone": {
-        "pairs": 3,
+        "pairs": 4,
         "quota": 4,
         "machines": {
           "server": 1,
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 3
         }
       },
       "extreme_scarcity": {
-        "pairs": 3,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 4
         }
       },
       "supply_glut": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "cheap_scarce_supply": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
           "server": 1,
-          "192-168-1-128-8zkx": 1
+          "192-168-1-128-8zkx": 3
         }
       },
       "one_tight_supplier": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
           "server": 1,
-          "192-168-1-128-8zkx": 1
+          "192-168-1-128-8zkx": 3
         }
       },
       "five_zones": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "thirty_zones": {
-        "pairs": 3,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 3
+          "192-168-1-128-8zkx": 4
         }
       },
       "one_shared_market": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
           "server": 1,
-          "192-168-1-128-8zkx": 1
-        }
-      },
-      "two_shared_markets": {
-        "pairs": 2,
-        "quota": 4,
-        "machines": {
-          "192-168-1-128-8zkx": 2
-        }
-      },
-      "hub_and_spokes": {
-        "pairs": 3,
-        "quota": 4,
-        "machines": {
           "192-168-1-128-8zkx": 3
         }
       },
-      "large_tiny_shelf": {
-        "pairs": 2,
+      "two_shared_markets": {
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "hub_and_spokes": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
+        }
+      },
+      "large_tiny_shelf": {
+        "pairs": 4,
+        "quota": 4,
+        "machines": {
+          "192-168-1-128-8zkx": 4
         }
       },
       "bimodal_shelves": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       },
       "fragmented_supply": {
-        "pairs": 2,
+        "pairs": 4,
         "quota": 4,
         "machines": {
-          "192-168-1-128-8zkx": 2
+          "192-168-1-128-8zkx": 4
         }
       }
     }
