@@ -752,6 +752,28 @@
       "seconds": 0.46,
       "rank": 4,
       "outposts": 2
+    },
+    "team_laur_god|09f9af07acf2486a9fd2109225c06c7e5ef29cf0efddda6dd244de71bdf055bb": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 1.29,
+      "max_ms": 1.6,
+      "errors": 0,
+      "calls": 995,
+      "seconds": 0.57,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_petru5-steroizi|0bb24dab876d6e4af630290f59915fd1f7e6ffe38cc89bf15970dfc44dda2a76": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.21,
+      "max_ms": 0.5,
+      "errors": 0,
+      "calls": 2319,
+      "seconds": 0.54,
+      "rank": 4,
+      "outposts": 2
     }
   }
 }
