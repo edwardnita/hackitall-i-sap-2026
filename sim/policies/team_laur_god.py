@@ -277,7 +277,13 @@ class Policy:
                 self.prices[sid] = price
                 actions.append(quote(sid, price))
             daily_demand = self._willing(pools, planning_price)
-            target_flow = min(shelf, max(1, rounded(daily_demand * (1.04 if rating >= 2.5 else 1.12))))
+            if rating < 2.5:
+                stock_buffer = 1.12
+            elif rating < 4.0:
+                stock_buffer = 1.08
+            else:
+                stock_buffer = 1.04
+            target_flow = min(shelf, max(1, rounded(daily_demand * stock_buffer)))
             if active and max(c.get("endTick", tick) for c in active) > tick + 3 and flow >= target_flow:
                 continue
             gap = max(0, target_flow - flow)
