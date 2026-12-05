@@ -1,5 +1,5 @@
 {
-  "version": 21,
+  "version": 22,
   "seed": "spice-field-2026-12-04",
   "end": "2026-12-06T08:30:00+02:00",
   "target_pairs": 17880,
@@ -72,6 +72,15 @@
     },
     "team_petru5-steroizi": {
       "team": "team_petru5-steroizi"
+    },
+    "team_petru5": {
+      "team": "team_petru5"
+    },
+    "team_petru5-auction-timed-stock": {
+      "team": "team_petru5-auction-timed-stock"
+    },
+    "team_petru5-auction-timed-stock-opening": {
+      "team": "team_petru5-auction-timed-stock-opening"
     }
   }
 }
