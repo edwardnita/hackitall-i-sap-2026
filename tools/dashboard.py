@@ -555,7 +555,7 @@ def field_machines():
         at = run.get("at")
         age = int(time.time() - at) if isinstance(at, (int, float)) else None
         rows.append({"machine": shown, "matches": int(counts.get(raw, 0)), "workers": run.get("workers"), "age_seconds": age,
-                     "alive": age is not None and age < 900})
+                     "alive": age is not None and age < 1800})
     return rows, st.get("matches_per_second")
 
 
