@@ -1,778 +1,501 @@
-"""Balanced settlement strategy for a broad mix of maps and auction patterns.
-It pairs selective lot valuation with adaptive pricing and supplier planning.
-Contracts account for inventory, capacity, ratings, queues, and time remaining.
-Its trading combines Proven 2 supply planning with Fable pricing."""
+"""Coverage-first strategy seeks complementary high-traffic outposts.
+Its bids favor unserved populations and discount overlapping territory.
+It protects supply cash and adjusts offers when supplier capacity tightens.
+Pricing follows shelf stock, local demand, ratings, and observed price pressure."""
 
-from collections import Counter, defaultdict
-from math import ceil, floor
-from re import search
-
-from .common import quote
+from .common import order, quote, rounded
 
 
-# Proven 2 genes used by this hybrid and the corresponding v2 defaults.
-SETTINGS = {
-    "duration_fraction": 0.1,
-    "demand_per_customer": 1.5,
-    "elasticity_k": 3.0,
-    "cancel_percent": 20,
-    "price_limit": 1000000,
-    "live_limit": 256,
-    "contract_limit": 5000,
-    "max_game_ticks": 100000,
-    "probe_duration": True,
-    "duration_goal": 32,
-    "chunk_count": 4,
-    "buffer_ticks": 0.2423,
-    "flow_deadband": 0.0574,
-    "retry_ticks": 2,
-    "scarce_fraction": 0.1228,
-    "hoard_ticks": 2,
-    "horizon_prior": 500,
-    "cash_reserve": 0.0391,
-    "end_stop": 2,
-    "rating_min": 0.5,
-    "rating_max": 5.0,
-    "fill_target": 0.8,
-    "reward_scale": 0.02,
-    "stockout_scale": 0.05,
-    "price_scale": 0.05,
-    "build_horizon": 175.2826,
-    "harvest_ticks": 38.3809,
-    "build_discount": 0.1091,
-    "dump_ratio": 0.5499,
-    "dump_probe_ticks": 4,
-    "rating_value_ticks": 101.4369,
-    "calibration_price_gap": 0.12,
-    "rating_epsilon": 1e-12,
-    "price_mult": 1.0008,
-}
-DURATION_ERROR = r"duration must not exceed the limit of (\d+) ticks"
-
-LO, HI = 0.5, 5.0
-PER_CUSTOMER = 1.5
-
-# Clearing prices seen in the recorded field auctions (median, 75th percentile) by lots left
-# (this one included) and by the lot's rank among the sites still unsold (top 10%, 10-30%,
-# 30-60%, rest). Only a prior: it is rescaled inside a match by the prices actually paid.
-PRICES = (
-    (30, (49661, 35193, 22660, 19395), (55798, 51249, 33563, 30938)),
-    (20, (30355, 25060, 12001, 12000), (48015, 35413, 18812, 15813)),
-    (10, (18449, 15942, 7302, 10560), (31200, 26422, 13245, 12000)),
-    (5, (12000, 10560, 1907, 2652), (19337, 17994, 10560, 10560)),
-    (2, (5702, 3128, 1155, 200), (10974, 12000, 5490, 1864)),
-    (0, (200, 200, 100, 100), (4582, 4582, 1985, 1985)),
-)
-
-
-def nearest(x):
-    lower = floor(x)
-    return lower + (x - lower >= .5)
-
-
-def willing(pools, price, reservation):
-    fraction = max(0., 1 - price / reservation)
-    return sum(nearest(b * fraction) for b in pools)
+DEMAND_PER_CUSTOMER = 1.5
+ELASTICITY = 3.0
+COVERAGE_BONUS = 0.32
+DOMINANT_ZONE_BONUS = 0.03
+SECOND_OVERLAP_PENALTY = 0.12
+AUCTION_RESERVE_FACTOR = 0.2
+BID_SPEND_MULTI = 0.64
+BID_SPEND_SINGLE = 0.88
+BID_CASH_CAP_MULTI = 0.54
+BID_CASH_CAP_SINGLE = 0.7
+VALUE_SHARE_MULTI = 0.32
+VALUE_SHARE_SINGLE = 0.44
+OPENING_BID_SHARE = 0.38
+FINAL_BID_MS = 220
+LATE_BID_MS = 700
+EARLY_STEP_FRACTION = 0.3
+LATE_STEP_FRACTION = 0.46
+TRADE_RESERVE_FACTOR = 0.06
+MAX_CONTRACT_TICKS = 25
+SUPPLY_TIGHT_THRESHOLD = 0.65
+SUPPLY_PREMIUM = 0.05
+FILL_TARGET = 0.91
 
 
 class Policy:
     tick_zero = True
-    timers = (150,)
+    shield_at_award = True
+    timers = (1600, 600, 120)
 
-    def __init__(self, playing_ticks=None):
-        self.p = SETTINGS | {"playing_ticks": playing_ticks}
+    def __init__(self, ticks=500):
+        self.ticks = max(1, int(ticks))
+        self.duration_limit = max(1, self.ticks // 10)
 
     def reset(self, view):
-        p = self.p
         self.name = view["me"]["teamName"]
-        self.settings = view["auctionSettings"]
-        self.names = {s["id"]: s["name"] for s in view["stores"]}
-        self.members = {}
-        self.population = {z["name"]: z["population"] for z in view["zones"]}
+        settings = view.get("auctionSettings") or {}
+        self.start_cash = settings.get("startingBalance") or 100000
+        self.max_stores = settings.get("maxStoresPerTeam") or 2
+        self.min_bid = settings.get("minBid") or 1
+        self.max_bid = settings.get("maxBid") or 1000000
+        self.cooldown = settings.get("bidCooldownMs") or 500
+        self.populations = {z["name"]: z["population"] for z in view.get("zones", ())}
+        self.zone_names = {z["id"]: z["name"] for z in view.get("zones", ())}
+        self.store_names = {s["id"]: s["name"] for s in view.get("stores", ())}
+        self.shelves = {s["name"]: s.get("shelfCapacity") or 0
+                        for s in view.get("storeDetails", ())}
+        self.ratings = {s["name"]: s.get("rating") or 3.0
+                        for s in view.get("stores", ())}
+        self.store_zones = {}
+        self.zone_counts = {}
         geometry = (view.get("map") or {}).get("data") or {}
-        # Prefer the state endpoint's public memberships when it supplies them.
+        self.full_map = bool(geometry.get("stores"))
+        for zone in geometry.get("zones", ()):
+            self.populations.setdefault(zone["name"], zone.get("population") or 0)
         for store in geometry.get("stores", ()):
-            self.members[store["name"]] = tuple(
-                z if isinstance(z, str) else z["name"] for z in store.get("zones", ())
-            )
-        public_members = defaultdict(list)
-        for zone in view["zones"]:
-            for sid in zone.get("storeIds") or ():
-                if sid in self.names:
-                    public_members[self.names[sid]].append(zone["name"])
-        self.members.update((name, tuple(zones)) for name, zones in public_members.items())
-        self.teams = {n: (self.settings["startingBalance"], 0) for n in view["teamDisplayNames"]}
-        self.revenue_change = {}
-        self.owners = {}
-        self.ratings = {}
+            self._set_store_zones(store["name"], store.get("zones") or ())
+            if store.get("shelfCapacity"):
+                self.shelves.setdefault(store["name"], store["shelfCapacity"])
+
+        self.store_count = max(1, len(self.store_names))
+        self.team_count = max(1, len(view.get("teamDisplayNames", ())))
+        self.default_zone_size = max(
+            1.0, self.store_count * 1.45 / max(1, len(self.populations))
+        )
+        self.sale_rate = min(
+            1.0, self.team_count * self.max_stores / self.store_count
+        )
+        suppliers = list(view.get("suppliers", ()))
+        costs = [s["pricePerUnit"] for s in suppliers if s.get("pricePerUnit", 0) > 0]
+        self.cheapest = min(costs) if costs else 20
+        self.mean_cost = sum(costs) / max(1, len(costs))
+        self.reservation = max(1.0, ELASTICITY * self.mean_cost)
+        self.supply_per_store = sum(s.get("capacityPerTick", 0) for s in suppliers) / max(
+            1, min(self.store_count, self.team_count * self.max_stores)
+        )
+
+        self.seen_lots = set()
+        self.site_values = {}
+        self.pending_bids = {}
+        self.last_bid_ms = -10 ** 12
+        self.prices = {}
         self.previous = {}
-        self.zone_average = {}
-        self.rival_price = {}
-        self.blocked_until = {}
-        self.congested_ticks = {}
-        self.hoarded = set()
-        self.dump_until = {}
-        self.dump_anchor = {}
-        self.last_tick = -1
-        self.submissions = 0
-        self.sample = None
-        self.demand = p["demand_per_customer"]
-        self.duration_limit = None
-        self.probed = False
-        self.contract_error = ""
-        self.horizon = p["playing_ticks"] or p["horizon_prior"]
-        self.reservation = 1.
-        self.elasticity = p["elasticity_k"]
-        self._suppliers(view)
+        self.effective_prices = {}
+        self.last_ratings = {}
+        self.queued_since = {}
+        self._map_values = {}
+        if self.full_map:
+            for name, zones in self.store_zones.items():
+                self._map_values[name] = self._site_value(
+                    None, name, zones, self.shelves.get(name, 0)
+                )
 
-        self.sid = {name: sid for sid, name in self.names.items()}
-        self.shelf = {s["id"]: s["shelfCapacity"] for s in view["storeDetails"]}
-        self.zones_of = {sid: [] for sid in self.names}
-        self.zone_members = {zone: [] for zone in self.population}
-        for name, zones in self.members.items():
-            if name in self.sid:
-                for zone in zones:
-                    self.link(self.sid[name], zone)
-        self.owner = {}
-        self.cash = {}
-        self.seen_lots = {}
-        self.done_lots = set()
-        self.ratio = []
-        self.ceil_cache = {}
-        self.last_bid = -10 ** 9
-        self.start_cash = self.settings["startingBalance"]
-        self.all_names = tuple(view["teamDisplayNames"])
-        self.expected = {}
+    def _set_store_zones(self, name, zones):
+        zones = tuple(zones)
+        old = self.store_zones.get(name)
+        if old == zones:
+            return
+        if old:
+            for zone in old:
+                self.zone_counts[zone] = max(0, self.zone_counts.get(zone, 0) - 1)
+        self.store_zones[name] = zones
+        for zone in zones:
+            self.zone_counts[zone] = self.zone_counts.get(zone, 0) + 1
 
-    def _suppliers(self, view):
-        self.drills = sorted(view["suppliers"], key=lambda d: (d["pricePerUnit"], d["id"]))
-        prices = [d["pricePerUnit"] for d in self.drills]
-        self.minimum = min(prices, default=0)
-        self.mean_list = sum(prices) / max(1, len(prices))
-        self.reservation = max(1., self.elasticity * self.mean_list)
-        self.free = {d["id"]: d["capacityPerTick"] - d["usedCapacity"] for d in self.drills}
+    def _remember_lot(self, lot):
+        name = lot.get("storeName")
+        if not name:
+            return
+        self.seen_lots.add(name)
+        if lot.get("zoneNames") and name not in self.store_zones:
+            self._set_store_zones(name, lot["zoneNames"])
+        if lot.get("shelfCapacity"):
+            self.shelves[name] = lot["shelfCapacity"]
 
-    def _horizon(self, view, tick):
-        p = self.p
-        # The public rejection gives L, not T: floor(T*f)=L is only invertible to a range.
-        error = self.contract_error or (view.get("contractError") or {}).get("error", "")
-        self.contract_error = ""
-        match = search(DURATION_ERROR, error)
-        if match:
-            self.duration_limit = int(match[1])
-            if not p["playing_ticks"] and p["duration_fraction"] > 0:
-                self.horizon = ceil(self.duration_limit / p["duration_fraction"])
-        fraction = p["duration_fraction"]
-        if tick == 0 and self.duration_limit and not p["playing_ticks"] and fraction > 0:
-            self.horizon = max(1, ceil(self.duration_limit / fraction))
-        # Surviving tick t proves T >= t+1; extend the forecast if the earlier prior expired.
-        if not p["playing_ticks"] and tick >= self.horizon:
-            self.horizon = max(2 * self.horizon, tick + p["horizon_prior"])
-        lower = p["playing_ticks"] or max(p["horizon_prior"], tick + 1)
-        self.limit = self.duration_limit or max(1, min(lower, floor(lower * fraction)))
+    def _possible_stores(self, zone, known_owners=0):
+        if self.full_map:
+            return max(1.0, float(self.zone_counts.get(zone, 1)))
+        observed = self.zone_counts.get(zone, 0)
+        return max(self.default_zone_size, float(observed + 1), float(known_owners + 1))
 
-    # Fable auction
+    def _expected_pools(self, view, zones, candidate=None):
+        pools = []
+        if not zones:
+            total = sum(self.populations.values()) * DEMAND_PER_CUSTOMER
+            return [rounded(total / max(1, self.store_count) * 1.4)]
 
-    def link(self, i, z):
-        if z in self.zone_members and i in self.zones_of:
-            if z not in self.zones_of[i]:
-                self.zones_of[i].append(z)
-            if i not in self.zone_members[z]:
-                self.zone_members[z].append(i)
-
-    def harvest(self, customers, shelf, cost):
-        """Best profit per tick from this many customers: closed form with the shelf cap."""
-        b = PER_CUSTOMER * customers
-        if b <= 0:
-            return 0.0
-        r = self.reservation
-        q = b * (r - cost) / (2 * r)
-        if q <= shelf:
-            return b * (r - cost) ** 2 / (4 * r)
-        return max(0.0, shelf * (r * (1 - shelf / b) - cost))
-
-    def site_customers(self, i, mine, dominant):
-        total = 0.0
-        for z in self.zones_of[i]:
-            n = len(self.zone_members[z])
-            own = sum(1 for j in self.zone_members[z] if j in mine or j == i)
-            if dominant:
-                share = HI / (HI * own + LO * max(0, n - own))
-            else:
-                share = 1.0 / max(1, n)
-            total += self.population[z] * share
-        return total
-
-    def site_value(self, i, mine=()):
-        """Expected profit of the round from site i, given the sites already held."""
-        cost = self.minimum * 1.04
-
-        def worth(k, group):
-            eq = self.harvest(self.site_customers(k, group, False), self.shelf[k], cost)
-            dom = self.harvest(self.site_customers(k, group, True), self.shelf[k], cost)
-            return (eq + dom) / 2
-        value = worth(i, mine)
-        for o in mine:
-            if set(self.zones_of[o]) & set(self.zones_of[i]):
-                value += worth(o, [i]) - worth(o, [])
-        return max(0.0, value) * max(1, self.horizon - 2)
-
-    def equal_customers(self, i):
-        return sum(self.population[z] / max(1, len(self.zone_members[z])) for z in self.zones_of[i])
-
-    def track(self, v):
-        for s in v["stores"]:
-            if s["owner"]:
-                self.owner[s["id"]] = s["owner"]
-        board = {row["teamName"]: row["balance"] for row in v.get("leaderboard") or ()}
-        live = bool(board) and any(b != self.start_cash for b in board.values())
-        rounds = v.get("auctions") or ([v["auction"]] if v.get("auction") else [])
-        for a in rounds:
-            i = self.sid.get(a["storeName"])
-            if i is None:
+        owners = {}
+        owner_ratings = dict(self.ratings)
+        if view is not None:
+            owners = {s["name"]: s.get("owner") for s in view.get("stores", ())}
+            for detail in view.get("storeDetails", ()):
+                owner_ratings[detail["name"]] = detail.get("rating") or 3.0
+        for zone in zones:
+            population = self.populations.get(zone, 0)
+            if population <= 0:
                 continue
-            for z in a.get("zoneNames") or ():
-                self.link(i, z)
-            self.members[self.names[i]] = tuple(self.zones_of[i])
-            self.seen_lots[a["roundId"]] = (i, a["currentHighBid"])
-        open_ids = {a["roundId"] for a in rounds}
-        for rid, (i, high) in self.seen_lots.items():
-            if rid in open_ids or rid in self.done_lots:
+            zone_owners = []
+            for name, members in self.store_zones.items():
+                if name != candidate and zone in members and owners.get(name):
+                    zone_owners.append(max(0.5, owner_ratings.get(name, 3.0)))
+            possible = self._possible_stores(zone, len(zone_owners))
+            not_yet_owned = max(0.0, possible - len(zone_owners) - 1.0)
+            total_rating = sum(zone_owners) + 3.0 + 3.0 * not_yet_owned * self.sale_rate
+            share = 3.0 / max(3.0, total_rating)
+            pools.append(rounded(population * share * DEMAND_PER_CUSTOMER))
+        return pools
+
+    def _live_pools(self, view, store_id, name):
+        stats = view.get("zone-stats") or {}
+        pools = []
+        rivals = 0
+        for zone in stats.get("zones", ()):
+            rows = zone.get("stores") or ()
+            own = next((row for row in rows if row.get("storeId") == store_id
+                        and row.get("ownerTeam") == self.name), None)
+            if own is None:
                 continue
-            self.done_lots.add(rid)
-            expected = self.expected.pop(rid, None)
-            who = self.owner.get(i)
-            if not who:
-                continue
-            before = self.cash.get(who, self.start_cash)
-            paid = before - board[who] if live and who in board and before > board[who] else max(high, 1)
-            self.cash[who] = before - paid
-            if expected:
-                self.ratio.append(min(3.0, max(0.2, paid / expected)))
-        if live:
-            self.cash.update(board)
+            owned = [row for row in rows if row.get("ownerTeam")]
+            total_rating = sum(max(0.5, row.get("rating") or 3.0) for row in owned)
+            rating = max(0.5, own.get("rating") or 3.0)
+            customers = rounded(zone.get("population", 0) * rating / max(0.5, total_rating))
+            pools.append(rounded(customers * DEMAND_PER_CUSTOMER))
+            rivals += sum(1 for row in owned if row.get("ownerTeam") != self.name)
+        if pools:
+            return pools, rivals
+        return self._expected_pools(view, self.store_zones.get(name, ()), name), 0
 
-    def scale(self):
-        if not self.ratio:
-            return 1.0
-        recent = sorted(self.ratio[-8:])
-        mid = recent[len(recent) // 2]
-        w = min(1.0, len(recent) / 5.0)
-        return 1.0 + w * (mid - 1.0)
+    def _observe_price(self, view, store, name, pools, rivals):
+        sid = store["storeId"]
+        previous = self.previous.get(sid)
+        if previous is None or rivals <= 0:
+            return
+        available, old_pools, old_rating, old_price = previous
+        sold = max(0, available - store.get("usedShelfSpace", 0))
+        wanted = self._willing(old_pools, old_price, self.reservation)
+        rating = store.get("rating", old_rating)
+        if sold <= 0 or wanted <= 0 or not (0.55 < old_rating < 4.95 and 0.55 < rating < 4.95):
+            return
+        fill = min(1.0, sold / float(wanted))
+        service = (fill - 0.8) * (0.02 if fill >= 0.8 else 0.05)
+        residual = rating - old_rating - service
+        denominator = 1.0 - residual / 0.05
+        if denominator <= 0.05:
+            return
+        average = old_price / denominator
+        if average <= 0 or average > self.reservation * 2:
+            return
+        prior = self.effective_prices.get(sid)
+        self.effective_prices[sid] = average if prior is None else 0.5 * prior + 0.5 * average
 
-    def rivals_cash(self):
-        held = {}
-        for i, who in self.owner.items():
-            held[who] = held.get(who, 0) + 1
-        out = []
-        for name in self.all_names:
-            if name != self.name and held.get(name, 0) < self.settings["maxStoresPerTeam"]:
-                out.append(self.cash.get(name, self.start_cash))
-        return sorted(out, reverse=True)
-
-    def table(self, lots_left, bucket, quantile, top_cash, scale):
-        for bound, med, hi in PRICES:
-            if lots_left > bound:
-                base = med[bucket] + quantile * (hi[bucket] - med[bucket])
-                return max(self.settings["minBid"], min(top_cash + 1, base * scale))
-        return self.settings["minBid"]
-
-    def ceiling(self, cur, budget, slots, mine, unsold):
-        """Highest price worth paying now: what this site earns above the site that waiting
-        would bring, in cash terms. Waiting is assumed to bring a middling site for almost
-        nothing (rivals fight over the same few sites and leave many lots unsold), and nothing
-        at all once the lots left are about as many as the free slots."""
-        rest = sorted((self.site_value(i, mine) for i in unsold if i != cur), reverse=True)
-        m = len(rest)
-        if m < 3 * slots:
-            alt = 0.0
-        else:
-            q = 0.35 + 0.4 * max(0.0, 1 - m / 20.0)
-            alt = rest[min(m - 1, int(q * m))]
-        gain = self.site_value(cur, mine) - alt
-        hi = int(budget - 7000 * (len(mine) + slots))
-        if gain <= 0 or hi <= 0:
+    @staticmethod
+    def _willing(pools, price, reservation):
+        if reservation <= 0:
             return 0
-        need = 30000 * (len(mine) + 1) / 2
+        fraction = max(0.0, 1.0 - price / reservation)
+        return sum(rounded(pool * fraction) for pool in pools)
 
-        def worth(cash):
-            # the first credits after the auction buy the first contracts and compound
-            return cash + 2.5 * min(cash, need)
+    def _profit(self, pools, shelf):
+        if not pools or shelf <= 0:
+            return 0.0
+        cost = self.cheapest * 1.05
+        price = max(cost + 1.0, (self.reservation + cost) / 2.0)
+        demand = self._willing(pools, price, self.reservation)
+        flow = min(float(shelf), float(self.supply_per_store), float(demand))
+        if flow < demand and sum(pools) > 0:
+            price = max(price, self.reservation * (1.0 - flow / sum(pools)))
+            price = min(self.reservation - 1.0, price)
+            demand = self._willing(pools, price, self.reservation)
+            flow = min(float(shelf), float(self.supply_per_store), float(demand))
+        return max(0.0, price - cost) * flow
 
-        if worth(budget) - worth(budget - hi) <= gain:
-            return hi
-        lo, best = 0, 0
-        while lo <= hi:
-            mid = (lo + hi) // 2
-            if worth(budget) - worth(budget - mid) <= gain:
-                best, lo = mid, mid + 1
+    def _site_value(self, view, name, zones, shelf):
+        pools = self._expected_pools(view, zones, name)
+        profit = self._profit(pools, shelf)
+        coverage = self._coverage(view, zones)
+        horizon = min(self.ticks, 180)
+        dominance = max(pools) / max(1.0, sum(pools)) if pools else 0.0
+        return profit * horizon * (1.0 + COVERAGE_BONUS * coverage) * (1.0 + DOMINANT_ZONE_BONUS * dominance)
+
+    def _coverage(self, view, zones):
+        if not zones:
+            return 0.0
+        owners = {} if view is None else {
+            s["name"]: s.get("owner") for s in view.get("stores", ())
+        }
+        total, uncovered = 0.0, 0.0
+        for zone in zones:
+            population = self.populations.get(zone, 0)
+            total += population
+            if not any(owners.get(name) == self.name and zone in members
+                       for name, members in self.store_zones.items()):
+                uncovered += population
+        return uncovered / total if total else 0.0
+
+    def _auction_cap(self, view, lot, owned, pending_count):
+        balance = max(0, view["me"].get("balance", 0))
+        need = self.max_stores - owned - pending_count
+        if need <= 0:
+            return 0
+        reserve = max(16000, int(self.start_cash * AUCTION_RESERVE_FACTOR))
+        pending_cash = sum(
+            amount for rid, amount in self.pending_bids.items()
+            if rid != lot.get("roundId")
+        )
+        spendable = max(0, balance - reserve - pending_cash)
+        cash_cap = spendable * (BID_SPEND_MULTI if need > 1 else BID_SPEND_SINGLE)
+        if need > 1:
+            cash_cap = min(cash_cap, self.start_cash * BID_CASH_CAP_MULTI)
+        else:
+            cash_cap = min(cash_cap, self.start_cash * BID_CASH_CAP_SINGLE)
+
+        name = lot["storeName"]
+        zones = lot.get("zoneNames") or self.store_zones.get(name, ())
+        shelf = lot.get("shelfCapacity") or self.shelves.get(name, 0)
+        value = self._site_value(view, name, zones, shelf)
+        if need == 1 and SECOND_OVERLAP_PENALTY:
+            value *= 1.0 - SECOND_OVERLAP_PENALTY * (1.0 - self._coverage(view, zones))
+        self.site_values[name] = value
+
+        lots_left = max(1, self.store_count - len(self.seen_lots) + 1)
+        owned_elsewhere = sum(1 for s in view.get("stores", ()) if s.get("owner") and s.get("owner") != self.name)
+        rival_slots = max(0, (self.team_count - 1) * self.max_stores - owned_elsewhere)
+        slack = lots_left - rival_slots - need
+        peers = list(self.site_values.values())
+        if self.full_map:
+            peers = [v for n, v in self.site_values.items() if n not in self.seen_lots]
+            peers.extend(v for n, v in self._map_values.items() if n not in self.seen_lots)
+        peers = sorted(v for v in peers if v > 0)
+        quality = sum(1 for peer in peers if peer <= value) / max(1, len(peers))
+        if slack >= 5 and quality < 0.28:
+            return 0
+        value_share = VALUE_SHARE_MULTI if need > 1 else VALUE_SHARE_SINGLE
+        if slack < 2:
+            value_share += 0.12
+        elif slack >= 5 and quality < 0.45:
+            value_share *= 0.55
+        return max(0, int(min(cash_cap, value * value_share, self.max_bid, balance)))
+
+    def _pending(self, view):
+        rounds = view.get("auctions") or ()
+        live = {lot["roundId"]: lot for lot in rounds}
+        count = 0
+        for rid in list(self.pending_bids):
+            lot = live.get(rid)
+            if lot is None or lot.get("currentLeader") != self.name:
+                self.pending_bids.pop(rid, None)
             else:
-                hi = mid - 1
-        return best
+                count += 1
+        return count
 
-    def on_auction(self, v):
-        a = v.get("auction")
-        if not a:
+    def on_auction(self, view):
+        lot = view.get("auction")
+        if not lot or lot.get("status") not in (None, "OPEN"):
             return None
-        self.track(v)
-        rid = a["roundId"]
-        cur = self.sid.get(a["storeName"])
-        if cur is None or a["currentLeader"] == self.name:
+        self._remember_lot(lot)
+        for other in view.get("auctions") or ():
+            self._remember_lot(other)
+        if lot.get("currentLeader") == self.name:
+            self.pending_bids[lot["roundId"]] = lot.get("currentHighBid", 0)
             return None
-        mine = [i for i, who in self.owner.items() if who == self.name]
-        slots = self.settings["maxStoresPerTeam"] - len(mine)
-        if slots <= 0:
+
+        now = view.get("nowMs", 0)
+        left = lot.get("endsAtEpochMs", now) - now
+        if left <= 0 or left > 1600:
             return None
-        unsold = [i for i in self.names if i not in self.owner]
-        lots_left = len(unsold)
-        ranked = sorted(unsold, key=self.equal_customers, reverse=True)
-        f = ranked.index(cur) / max(1, len(ranked) - 1) if cur in ranked else 1.0
-        bucket = 0 if f <= 0.1 else 1 if f <= 0.3 else 2 if f <= 0.6 else 3
-        rivals = self.rivals_cash()
-        top = rivals[0] if rivals else 0
-        if rid not in self.expected:
-            self.expected[rid] = self.table(lots_left, bucket, 0.0, self.start_cash, 1.0)
-        now = v["nowMs"]
-        left = a["endsAtEpochMs"] - now
-        if not 0 < left <= self.timers[0] or now - self.last_bid < self.settings["bidCooldownMs"]:
+        if now - self.last_bid_ms < self.cooldown:
             return None
-        balance = v["me"]["balance"]
-        key = (rid, len(mine))
-        if key not in self.ceil_cache:
-            self.ceil_cache[key] = self.ceiling(cur, balance, slots, mine, unsold)
-        cap = min(self.ceil_cache[key], balance, self.settings["maxBid"])
-        ask = max(self.settings["minBid"], a["currentHighBid"] + 1)
+
+        owned = sum(1 for store in view.get("stores", ()) if store.get("owner") == self.name)
+        pending_count = self._pending(view)
+        if owned + pending_count >= self.max_stores:
+            return None
+        if len(view.get("auctions") or ()) > 1:
+            candidates = []
+            for item in view["auctions"]:
+                if item.get("currentLeader") == self.name:
+                    continue
+                cap = self._auction_cap(view, item, owned, pending_count)
+                gap = cap - item.get("currentHighBid", 0)
+                if gap > 0:
+                    candidates.append((gap, self.site_values.get(item.get("storeName"), 0), item["roundId"]))
+            if candidates and max(candidates)[2] != lot["roundId"]:
+                return None
+
+        cap = self._auction_cap(view, lot, owned, pending_count)
+        high = lot.get("currentHighBid") or 0
+        ask = max(self.min_bid, high + 1)
         if cap < ask:
             return None
-        if rivals:
-            want = 1.15 * self.table(lots_left, bucket, 1.0, top, self.scale())
-            want = max(want, a["currentHighBid"] * 1.12 + 300)
+        if left <= FINAL_BID_MS:
+            amount = cap
+        elif high <= 0:
+            amount = max(ask, min(cap, max(500, int(cap * OPENING_BID_SHARE))))
         else:
-            want = ask
-        if lots_left - 1 < 3 * slots:
-            want = cap                                    # few chances left: an empty slot costs far more
-        self.last_bid = now
-        return int(max(ask, min(cap, want)))
+            step = max(250, int(high * 0.10), int((cap - high) * (LATE_STEP_FRACTION if left <= LATE_BID_MS else EARLY_STEP_FRACTION)))
+            amount = min(cap, high + step)
+        if amount <= high or amount > self.max_bid:
+            return None
+        self.last_bid_ms = now
+        return int(amount)
 
-    # Proven 2 trading
-
-    def _finances(self, view):
-        if "leaderboard" not in view:
-            self.revenue_change = {}
-            return
-        previous = self.teams
-        self.teams = {r["teamName"]: (r["balance"], r["totalRevenue"]) for r in view["leaderboard"]}
-        self.revenue_change = {n: rev - previous.get(n, (bal, rev))[1]
-                               for n, (bal, rev) in self.teams.items()}
-
-    def _calibrate(self, customers, price, sold, pools):
-        p = self.p
-        # Uncensored sales/customer = d - (d/R)*price, with <= 1 unit rounding error per zone.
-        n = sum(customers)
-        if not n or not sold:
-            return
-        y, err = sold / n, len(customers) / n
-        if self.sample is None:
-            self.sample = price, y, err
-            return
-        q, v, uncertainty = self.sample
-        if abs(q - price) < max(1, self.reservation * p["calibration_price_gap"]):
-            return
-        if abs(sold - willing(pools, price, self.reservation)) <= len(pools) and abs(
-                v - self.demand * max(0., 1 - q/self.reservation)) <= uncertainty:
-            return
-        slope = (v - y) / (price - q)
-        # Refuse a slope indistinguishable from rounding or a reservation below a traded price.
-        if slope * abs(price - q) <= err + uncertainty:
-            return
-        demand = y + slope * price
-        reservation = demand / slope
-        if demand > 0 and reservation > max(price, q) and self.mean_list:
-            self.elasticity = reservation / self.mean_list
-            self.reservation, self.demand = reservation, demand
-
-    def _observe(self, stores, rows, prices, tick):
-        p = self.p
-        self.zone_average = {}
-        self.rival_price = {}
-        if self.last_tick != tick - 1:
-            return
-        for s in stores:
-            sid = s["storeId"]
-            if sid not in self.previous:
-                continue
-            available, customers, pools, zones, old_rating = self.previous[sid]
-            sold = available - s["usedShelfSpace"]
-            price = prices.get(sid, 0)
-            if sold < 0 or not price:
-                continue
-            if sold and s["usedShelfSpace"] > 0:
-                self._calibrate(customers, price, sold, pools)
-            wanted = willing(pools, price, self.reservation)
-            if not sold or not wanted or not p["price_scale"]:
-                continue
-            if not p["rating_min"] < s["rating"] < p["rating_max"]:
-                continue
-            # A positive residual needs a comparative sale; with full stock fill is known exactly.
-            fill = 1. if s["usedShelfSpace"] else min(1., sold / wanted)
-            diff = fill - p["fill_target"]
-            service = diff * (p["reward_scale"] if diff >= 0 else p["stockout_scale"])
-            residual = s["rating"] - old_rating - service
-            if abs(residual) < p["rating_epsilon"] or not any(len(self.peers[z]) > 1 for z in zones):
-                continue
-            denominator = 1 - residual / p["price_scale"]
-            if denominator <= 0:
-                continue
-            # Multiple zones identify only a sales-weighted effective harmonic average for this shop.
-            avg = price / denominator
-            self.effective[sid] = avg
-            if len(zones) != 1:
-                continue
-            z = zones[0]
-            self.zone_average[z] = avg
-            for other in self.peers[z]:
-                owner = self.owners[other]
-                if (owner == self.name or len(self.members[self.names[other]]) != 1
-                        or self.owner_count[owner] != 1 or self.revenue_change.get(owner, 0) <= 0
-                        or other not in self.ratings):
-                    continue
-                rating = rows[other]["rating"]
-                if p["rating_min"] < rating < p["rating_max"]:
-                    # Unknown service lies in [-target*penalty, (1-target)*reward]; retain both endpoints.
-                    delta = rating - self.ratings[other]
-                    scale = p["price_scale"]
-                    self.rival_price[other] = (
-                        max(0., avg * (1 - (delta + p["fill_target"] * p["stockout_scale"]) / scale)),
-                        max(0., avg * (1 - (delta - (1-p["fill_target"]) * p["reward_scale"]) / scale)))
-
-    def _shelf_price(self, pools, available, desired):
-        p, r = self.p, self.reservation
-        total = sum(pools)
-        # An empty shelf needs zero willing demand to preserve its rating.
-        if not available or not total:
-            return p["price_limit"]
-        if willing(pools, desired, r) <= available:
-            return min(desired, p["price_limit"])
-        # Each rounded zone contributes at most half a unit of excess demand.
-        if len(pools) == 1:
-            # One zone has an exact breakpoint: willing <= X iff B*(1-p/R) < X+1/2.
-            actual = max(desired, 1 + floor(r * (1 - (available + .5) / total)))
+    def on_bid_result(self, round_id, amount, status):
+        if status == 200:
+            self.pending_bids[round_id] = amount
         else:
-            actual = max(desired, ceil(r * (1 - (available - len(pools)/2) / total)))
-        # On tiny shelves the first nonzero integer-price breakpoint can exceed stock.
-        if not willing(pools, actual, r):
-            actual = min(actual, floor(r * (1 - .5 / max(pools))))
-        return min(p["price_limit"], max(1, actual))
+            self.pending_bids.pop(round_id, None)
 
-    def _retail(self, sid, pools, zones, available, cost, remaining, tick, prices):
-        p, r = self.p, self.reservation
-        # Maximise (p-c)*B*(1-p/R); the last unit left over is worth the cheapest list price.
-        margin_cost = self.minimum if remaining == 1 else cost
-        monopoly = (r + margin_cost) / 2
-        comparison = []
-        cheap_rival = False
-        trading_rival = False
-        all_visible = True
-        for z, pool in zip(zones, pools):
-            rivals = [i for i in self.peers[z] if self.owners[i] != self.name]
-            if not rivals:
-                continue
-            visible = [prices[i] for i in rivals if i in prices and 0 < prices[i] < r]
-            all_visible &= all(i in prices for i in rivals)
-            trading_rival |= bool(visible) or any(self.revenue_change.get(self.owners[i], 0) > 0 for i in rivals)
-            evidence = [self.rival_price[i][1] for i in rivals if i in self.rival_price]
-            cheap_rival |= any(x < cost * p["dump_ratio"] for x in visible + evidence)
-            avg = self.zone_average.get(z) or (sum(visible)/len(visible) if visible else None)
-            if avg:
-                comparison.append((pool, avg))
-        average = self.effective.get(sid)
-        if comparison:
-            weight = sum(w for w, a in comparison)
-            if weight:
-                average = weight / sum(w/a for w, a in comparison)
-        if average and average < monopoly * p["dump_ratio"]:
-            cheap_rival = True
-        if cheap_rival:
-            self.dump_until.setdefault(sid, tick + p["dump_probe_ticks"])
-            self.dump_anchor[sid] = average or cost * p["dump_ratio"]
-        elif all_visible:
-            self.dump_until.pop(sid, None)
-        # Fade rating investment continuously as the harvest approaches.
-        build = min(1., max(0., (remaining - p["harvest_ticks"]) / p["build_horizon"]))
-        price = monopoly
-        if (trading_rival or average) and build and p["price_scale"]:
-            # Full service buys (1-target)*reward/scale above the traded mean before rating declines.
-            neutral = (1 + (1-p["fill_target"]) * p["reward_scale"] / p["price_scale"]
-                       if p["price_scale"] else 1.)
-            anchor = average or monopoly
-            # At the cap an extra positive rating increment has no value.
-            discount = p["build_discount"] if self.current_rating[sid] < p["rating_max"] else 0
-            target = max(cost, min(monopoly, anchor * neutral) * (1 - discount))
-            price += build * (target - monopoly)
-        until = self.dump_until.get(sid)
-        shield = False
-        if until is not None and tick < until and build:
-            # Follow vs freeze: contribution + future margin * share derivative * one tick's rating drift.
-            anchor = average or self.dump_anchor[sid]
-            follow = max(1, nearest(min(price, anchor)))
-            executable = self._shelf_price(pools, available, follow)
-            rating = max(p["rating_min"], self.current_rating[sid])
-            derivative = sum(pool * (1 - rating / self.rating_sum[z]) / rating
-                             for pool, z in zip(pools, zones) if self.rating_sum[z] > rating)
-            future = min(remaining - 1, p["rating_value_ticks"]) * derivative * max(
-                0., monopoly - cost) * max(0., 1 - monopoly/r)
-            units = willing(pools, executable, r)
-            fill = min(1., available / max(1, units))
-            diff = fill - p["fill_target"]
-            drift = diff * (p["reward_scale"] if diff >= 0 else p["stockout_scale"])
-            drift += p["price_scale"] * (1 - executable / anchor)
-            gain = min(units, available) * (executable - cost) + future * max(
-                p["rating_min"] - rating, min(p["rating_max"] - rating, drift))
-            price, shield = follow, gain < 0
-        elif until is not None:
-            # The shield hides our price signal; reopen for a sale after the bounded hold.
-            self.dump_until.pop(sid, None)
-        desired = max(1, nearest(price))
-        actual = p["price_limit"] if shield else self._shelf_price(pools, available, desired)
-        if not shield and actual < p["price_limit"]:
-            actual = max(1, nearest(actual * p["price_mult"]))
-            desired = max(1, nearest(desired * p["price_mult"]))
-        return actual, desired, shield
-
-    def _order(self, sid, quantity, target, tick, remaining, budget, free, contracts, actions):
-        p = self.p
-        if remaining <= p["end_stop"]:
-            return 0
-        budget = int(budget * (1 - p["cash_reserve"]))
-        start = len(actions)
-        spent = self._place_orders(sid, quantity, target, tick, remaining, budget, free, contracts, actions)
-        groups = defaultdict(list)
-        for a in actions[start:]:
-            if a.get("type") == "contract":
-                groups[a["supplierId"]].append(a)
-        listed = {d["id"]: d["pricePerUnit"] for d in self.drills}
-        for supplier, chunks in groups.items():
-            if len(chunks) < 2:
-                continue
-            price = listed[supplier]
-            duration = chunks[0]["durationTicks"]
-            gross = sum(a["quantityPerTick"] * a["offeredPrice"] for a in chunks)
-            units = sum(a["quantityPerTick"] for a in chunks)
-            insured = min(chunks, key=lambda a: a["quantityPerTick"])
-            allowance = gross - units * price + (budget - spent) // duration
-            extra = min(3, self.p["price_limit"] - price, allowance // insured["quantityPerTick"])
-            if extra < 2 or price + extra >= target:
-                continue
-            for a in chunks:
-                a["offeredPrice"] = price + extra if a is insured else price
-            spent += (units * price + extra * insured["quantityPerTick"] - gross) * duration
-        return spent
-
-    def _place_orders(self, sid, quantity, target, tick, remaining, budget, free, contracts, actions):
-        p = self.p
-        if quantity <= 0 or remaining < 2 or self.limit < 2:
-            return 0
-        initial_budget = budget
-        drills = [d for d in self.drills if free[d["id"]] > 0 and
-                  self.blocked_until.get(d["id"], 0) <= tick]
-        # Sustained rival occupancy is indistinguishable from hoarding. Prefer an equally cheap clear drill.
-        drills.sort(key=lambda d: (d["pricePerUnit"], d["id"] in self.hoarded))
-        # At T+1 the extra paid tick buys a two-tick refund; compare integer penalty against its cost.
-        for index, drill in enumerate(drills):
-            if quantity <= 0:
-                break
-            key, listed = drill["id"], drill["pricePerUnit"]
-            q = min(quantity, free[key])
-            duration = min(self.limit, p["duration_goal"], remaining)
-            if remaining < min(self.limit, p["duration_goal"]) and 2 * p["cancel_percent"] < 100:
-                duration += 1
-            if listed <= 0:
-                continue
-            # D*(p-o)>p pays for the lost activation tick; buy fewer units if cash limits D.
-            min_profitable = floor(target / (target-listed)) + 1 if target > listed else duration
-            duration = min(duration, max(2, min_profitable, budget // (quantity * listed)))
-            if duration < 2:
-                break
-            # A premium helps only against queued contracts; active allocations cannot be displaced.
-            trading_houses = len(self.owner_count) - (None in self.owner_count)
-            rival_used = drill["usedCapacity"] - self.own_used[key]
-            if "queuedQuantity" in drill:
-                contenders = drill["queuedQuantity"]
-            elif not contracts:
-                contenders = q * max(0, trading_houses - 1)
-            else:
-                contenders = rival_used * p["scarce_fraction"]
-            # Estimated fraction of this leg that loses the fit test at list price.
-            at_risk = min(1., max(0., (q + contenders - free[key]) / q))
-            scarce = at_risk > 0 or key in self.hoarded
-            deliveries = min(duration, remaining) - 1
-            # A +1 costs D per unit. Lost priority costs either missing sales or the fallback's markup.
-            lost_margin = max(0, target * deliveries - listed * duration)
-            fallback_loss = lost_margin
-            if index + 1 < len(drills):
-                backup = drills[index+1]
-                covered = min(1., free[backup["id"]] / q)
-                extra = (backup["pricePerUnit"] - listed) * duration
-                fallback_loss = covered * min(lost_margin, extra) + (1 - covered) * lost_margin
-            premium = int(at_risk * fallback_loss > duration and listed < p["price_limit"])
-            offer = listed + premium
-            q = min(q, budget // (offer * duration))
-            net = q * offer * duration
-            if duration > remaining:
-                unused = 2 * q * offer
-                net -= unused - unused * p["cancel_percent"] // 100
-            if net >= q * target * deliveries:
-                continue
-            # Split the requested flow geometrically; the small tail fits behind a rival's winning leg.
-            parts = p["chunk_count"] if scarce or not contracts else 1
-            for part in range(parts):
-                if not q or self.submissions >= p["contract_limit"] or self.live_planned >= p["live_limit"]:
-                    break
-                chunk = q if part + 1 == parts else ceil(q / 2)
-                actions.append(dict(type="contract", storeId=sid, supplierId=key, offeredPrice=offer,
-                                    quantityPerTick=chunk, durationTicks=duration))
-                self.live_planned += 1
-                self.submissions += 1
-                budget -= chunk * offer * duration
-                quantity -= chunk
-                free[key] -= chunk
-                q -= chunk
-        return initial_budget - budget
-
-    def on_tick(self, view):
-        p = self.p
-        phase, tick = view["phase"], view["tick"]
-        if phase not in ("PLAYING", "AUCTION"):
-            return []
-        stores = view["market"]["stores"]
-        if not stores:
-            return []
-        rows = {r["id"]: r for r in view["stores"]}
-        prices = {i: r["pricing"][0]["price"] for i, r in rows.items() if r.get("pricing")}
-        if phase == "AUCTION":
-            return [quote(s["storeId"], p["price_limit"]) for s in stores
-                    if prices.get(s["storeId"]) != p["price_limit"]]
-        if tick <= self.last_tick:
-            return []
-        self._horizon(view, tick)
-        remaining = max(1, self.horizon - tick)
-        self._suppliers(view)
-        self._finances(view)
-        if self.last_tick <= 0:
-            # Zone-stats is authoritative over renderer geometry; ownership is fixed throughout play.
-            stats = (view.get("zone-stats") or {}).get("zones", [])
-            if stats:
-                memberships = defaultdict(list)
-                for z in stats:
-                    self.population[z["zoneName"]] = z["population"]
-                    for s in z["stores"]:
-                        memberships[s["storeName"]].append(z["zoneName"])
-                self.members.update(memberships)
-            self.owners = {i: row["owner"] for i, row in rows.items()}
-            self.owner_count = Counter(self.owners.values())
-            self.peers = defaultdict(list)
-            for i, owner in self.owners.items():
-                if owner:
-                    for z in self.members.get(self.names[i], ()):
-                        self.peers[z].append(i)
-        self.current_rating = {i: row["rating"] for i, row in rows.items()}
-        self.rating_sum = {z: sum(self.current_rating[i] for i in members)
-                           for z, members in self.peers.items()}
-        self.effective = {}
-        self._observe(stores, rows, prices, tick)
-        contracts = view["contracts"]["contracts"]
-        self.live_planned = len(contracts)
-        active = defaultdict(list)
-        cash = view["me"]["balance"]
-        free = self.free.copy()
+    def on_award(self, view):
         actions = []
-        for c in contracts:
-            if c["status"] == "ACTIVE":
-                active[c["storeId"]].append(c)
-            elif c["status"] == "QUEUED":
-                key = c["supplierId"]
-                # Submission = end-D. One missed activation costs lifespan; cancel before expiry.
-                if tick > c["endTick"] - c["durationTicks"]:
-                    actions.append(dict(type="cancel", contractId=c["contractId"]))
-                    self.blocked_until[key] = tick + p["retry_ticks"]
-                else:
-                    free[key] = max(0, free[key] - c["quantityPerTick"])
-        # Active capacity minus our live allocations is public rival load on each drill.
-        self.own_used = Counter()
-        for lines in active.values():
-            for line in lines:
-                self.own_used[line["supplierId"]] += line["quantityPerTick"]
-        self.hoarded.clear()
-        for drill in self.drills:
-            key = drill["id"]
-            rival_load = drill["usedCapacity"] - self.own_used[key]
-            if rival_load >= (1 - p["scarce_fraction"]) * drill["capacityPerTick"]:
-                self.congested_ticks[key] = self.congested_ticks.get(key, 0) + 1
-            else:
-                self.congested_ticks[key] = 0
-            if self.congested_ticks[key] >= p["hoard_ticks"]:
-                self.hoarded.add(key)
-        next_snapshot = {}
-        orders = []
-        for s in stores:
-            sid, shelf = s["storeId"], s["shelfCapacity"]
-            zones = self.members.get(s["storeName"], ())
-            # In each zone C=round(pop*r/sum(r)), B=round(C*d); a shared shelf sums willing units.
-            customers = [nearest(self.population[z] * s["rating"] / self.rating_sum[z])
-                         for z in zones if self.rating_sum.get(z)]
-            pools = [nearest(n * self.demand) for n in customers]
-            lines = active[sid]
-            incoming = sum(c["quantityPerTick"] for c in lines)
-            following = sum(c["quantityPerTick"] for c in lines if c["endTick"] >= tick + 2)
-            available = min(shelf, s["usedShelfSpace"] + incoming)
-            # At e the old line still occupies its drill during activation; reserve stock for e+1.
-            spare = sum(free[k] for k in free if self.blocked_until.get(k, 0) <= tick)
-            pricing_stock = available
-            if remaining > 1 and incoming > following + spare:
-                pricing_stock = min(available, (available + following + spare) // 2)
-            list_cost = next((d["pricePerUnit"] for d in self.drills if free[d["id"]] > 0
-                              and self.blocked_until.get(d["id"], 0) <= tick), self.minimum)
-            if lines:
-                cost = sum(c["quantityPerTick"] * c["offeredPrice"] * c["durationTicks"] /
-                           (c["durationTicks"]-1) for c in lines) / incoming
-            else:
-                d = max(2, min(self.limit, p["duration_goal"]))
-                cost = list_cost * d / (d-1)
-            price, target, shield = self._retail(
-                sid, pools, zones, pricing_stock, cost, remaining, tick, prices
-            )
-            if prices.get(sid) != price:
-                actions.append(quote(sid, price))
-            next_snapshot[sid] = (available, customers, pools, zones, s["rating"])
-            # Forecast shelf after next shopping, then size the missing t+2 flow, amortising buffer over D-1.
-            carry = available - min(available, willing(pools, price, self.reservation))
-            sales = min(shelf, willing(pools, target, self.reservation))
-            duration = max(2, min(self.limit, p["duration_goal"], remaining))
-            buffer = min(shelf-sales, sales * p["buffer_ticks"]) if remaining > duration else 0
-            flow = ceil(sales + (buffer-carry) / (duration-1))
-            need = max(0, min(shelf-carry, flow) - following)
-            if following and need <= sales * p["flow_deadband"]:
-                need = 0
-            if not shield and need > 0:
-                orders.append((sid, need, target))
-        # Allocate scarce opening cash proportionally to required volume; unused funds roll to the next shop.
-        volume = sum(q for _, q, _ in orders)
-        for sid, q, target in orders:
-            budget = cash * q // volume
-            cash -= self._order(sid, q, target, tick, remaining, budget, free, contracts, actions)
-            volume -= q
-        # D > maximum legal game length always returns L before any debit. Send once, after useful orders.
-        if p["probe_duration"] and not self.probed and self.duration_limit is None and self.drills:
-            d = self.drills[0]
-            actions.append(dict(type="contract", storeId=stores[0]["storeId"], supplierId=d["id"],
-                                offeredPrice=d["pricePerUnit"], quantityPerTick=1,
-                                durationTicks=p["max_game_ticks"] + 1))
-            self.probed = True
-        self.last_tick, self.previous, self.ratings = tick, next_snapshot, self.current_rating
+        for store in view.get("storeDetails", ()):
+            if store.get("owner") != self.name:
+                continue
+            sid = store["id"]
+            if sid in self.prices:
+                continue
+            name = store["name"]
+            pools = self._expected_pools(view, self.store_zones.get(name, ()), name)
+            price = self._best_price(pools, store.get("shelfCapacity", 0), 0,
+                                     self.cheapest, store.get("rating", 3.0), 0)
+            self.prices[sid] = price
+            actions.append(quote(sid, price))
         return actions
 
-    def on_response(self, action, status, body):
-        if status == 400 and body and action.get("type") == "contract":
-            error = str(body.get("error", ""))
-            if search(DURATION_ERROR, error):
-                self.contract_error = error
+    def _best_price(self, pools, shelf, flow, cost, rating, rivals, average=None):
+        total = sum(pools)
+        if total <= 0 or shelf <= 0:
+            return max(1, int(self.reservation))
+        cost = max(1.0, float(cost))
+        optimum = max(cost + 1.0, (self.reservation + cost) / 2.0)
+        cap = min(float(shelf), float(flow)) if flow > 0 else float(shelf)
+        demand = self._willing(pools, optimum, self.reservation)
+        price = optimum
+        if average and rivals:
+            neutral = average * (1.0 + (1.0 - 0.8) * 0.02 / 0.05)
+            target = neutral * (0.92 if rating < 4.95 else 1.0)
+            price = min(price, max(cost + 1.0, target))
+        if demand > cap and cap > 0:
+            price = max(optimum, self.reservation * (1.0 - cap / total))
+        if rivals and rating < 4.85:
+            price *= 0.96
+        elif rating >= 4.85:
+            price *= 1.01
+        price = max(cost + 1.0, min(self.reservation - 1.0, price))
+        return max(1, int(rounded(price)))
+
+    def _supplier(self, suppliers, target, used_capacity):
+        choices = [p for p in suppliers if p.get("capacityPerTick", 0) > 0]
+        if not choices:
+            return None
+        return min(
+            choices,
+            key=lambda p: (
+                0 if p["capacityPerTick"] - used_capacity.get(p["id"], 0) >= min(target, p["capacityPerTick"]) else 1,
+                p["pricePerUnit"],
+                -(p["capacityPerTick"] - used_capacity.get(p["id"], 0)),
+            ),
+        )
+
+    def on_tick(self, view):
+        if view.get("phase") != "PLAYING":
+            return None
+        tick = int(view.get("tick", 0))
+        remaining = self.ticks - tick
+        stores = list(view.get("market", {}).get("stores", ()))
+        if not stores:
+            return None
+        suppliers = [p for p in view.get("suppliers", ()) if p.get("capacityPerTick", 0) > 0]
+        if not suppliers:
+            return None
+
+        actions = []
+        live = [c for c in view.get("contracts", {}).get("contracts", ())
+                if c.get("status") in ("ACTIVE", "QUEUED")]
+        cash = max(0, view.get("me", {}).get("balance", 0))
+        stores.sort(key=lambda s: (s.get("usedShelfSpace", 0) / max(1, s.get("shelfCapacity", 1)), s["storeId"]))
+        reserve = max(3000, int(self.start_cash * TRADE_RESERVE_FACTOR))
+        cash_budget = max(0, cash - reserve)
+        store_budget = cash_budget / max(1, len(stores))
+        used_capacity = {p["id"]: p.get("usedCapacity", 0) for p in suppliers}
+        next_previous = {}
+        for store in stores:
+            sid = store["storeId"]
+            name = store.get("storeName", self.store_names.get(sid, ""))
+            shelf = max(1, store.get("shelfCapacity", self.shelves.get(name, 1)))
+            inventory = max(0, store.get("usedShelfSpace", 0))
+            rating = store.get("rating", 3.0)
+            pools, rivals = self._live_pools(view, sid, name)
+            self._observe_price(view, store, name, pools, rivals)
+            mine = [c for c in live if c.get("storeId") == sid]
+            active = [c for c in mine if c.get("status") == "ACTIVE"]
+            queued = [c for c in mine if c.get("status") == "QUEUED"]
+            active_flow = sum(c.get("quantityPerTick", 0) for c in active
+                              if c.get("endTick", 0) >= tick)
+            unit_cost = self.cheapest
+            weighted = [(c.get("quantityPerTick", 0), c.get("offeredPrice", 0)) for c in active]
+            if sum(q for q, _ in weighted) > 0:
+                unit_cost = sum(q * p for q, p in weighted) / sum(q for q, _ in weighted)
+            price = self._best_price(pools, shelf, min(shelf, inventory + active_flow),
+                                     unit_cost, rating, rivals, self.effective_prices.get(sid))
+            old_price = self.prices.get(sid)
+            if old_price is not None and abs(price - old_price) > 1:
+                price = int(rounded(old_price * 0.65 + price * 0.35))
+            if price != old_price:
+                self.prices[sid] = price
+                actions.append(quote(sid, price))
+
+            next_previous[sid] = (min(shelf, inventory + active_flow), pools, rating, price)
+
+            wanted = self._willing(pools, price, self.reservation)
+            target_flow = min(shelf, max(1, int(wanted * FILL_TARGET + 0.5)))
+            if remaining <= 3 or queued:
+                if queued and remaining > 5:
+                    for contract in queued:
+                        signed = contract.get("endTick", tick) - contract.get("durationTicks", 1)
+                        waited = tick - signed
+                        self.queued_since[contract["contractId"]] = signed
+                        if waited >= 3:
+                            actions.append(dict(type="cancel", contractId=contract["contractId"]))
+                continue
+            active_ends = [c.get("endTick", tick) for c in active]
+            if active_ends and max(active_ends) - tick > 2:
+                continue
+            if active_flow > 0 and inventory + active_flow * 2 >= target_flow * 2.5:
+                continue
+            if inventory >= shelf * 0.70 and active_flow > 0:
+                continue
+
+            target = max(1, min(shelf, target_flow))
+            supplier = self._supplier(suppliers, target, used_capacity)
+            if supplier is None:
+                continue
+            cap = max(1, supplier.get("capacityPerTick", 0))
+            free = max(0, cap - used_capacity.get(supplier["id"], 0))
+            utilization = used_capacity.get(supplier["id"], 0) / cap
+            tight = free < target or utilization >= SUPPLY_TIGHT_THRESHOLD
+            premium = max(1, int(supplier["pricePerUnit"] * SUPPLY_PREMIUM)) if tight else 0
+            offer = supplier["pricePerUnit"] + premium
+            duration = min(self.duration_limit, MAX_CONTRACT_TICKS, max(1, remaining - 1))
+            affordable = int(store_budget // max(1, offer * duration))
+            quantity = min(target, cap, affordable)
+            if free > 0:
+                quantity = min(quantity, free)
+            elif not tight:
+                continue
+            if quantity < 1:
+                continue
+            actions.append(order(sid, supplier["id"], quantity, duration, offer))
+            cost = quantity * offer * duration
+            cash_budget = max(0, cash_budget - cost)
+            store_budget = max(0, store_budget - cost)
+            used_capacity[supplier["id"]] += quantity
+        self.previous = next_previous
+        return actions
