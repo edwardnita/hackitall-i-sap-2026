@@ -1,0 +1,36 @@
+{
+ "challengers": {
+  "proven_2": {
+   "genes": {
+    "outposts": 2,
+    "site_quantile": 0.7636,
+    "second_quantile": 0.891,
+    "second_value_fraction": 0.54,
+    "qualify_lots_per_seeker": 1.2263,
+    "opening_bid": 8,
+    "cap1": 93879,
+    "cap2": 98787,
+    "twin_discount": 0.9395,
+    "bid_timing": "v2",
+    "reserve_factor": 0.9591,
+    "opening_duration": 3,
+    "duration_goal": 32,
+    "chunk_count": 4,
+    "buffer_ticks": 0.2423,
+    "flow_deadband": 0.0574,
+    "scarce_fraction": 0.1228,
+    "ladder": 1,
+    "cash_reserve": 0.0391,
+    "price_mult": 1.0008,
+    "build_discount": 0.1091,
+    "build_horizon": 175.2826,
+    "harvest_ticks": 38.3809,
+    "dump_ratio": 0.5499,
+    "rating_value_ticks": 101.4369,
+    "end_stop": 2,
+    "horizon_prior": 500
+   },
+   "genome": "g4ba641db43"
+  }
+ }
+}

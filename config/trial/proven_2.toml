@@ -1,0 +1,16 @@
+# Trial run against other teams (see tools/trial.py).
+[policy]
+class = "sim.atlas2.genome:GeneBot"
+genes = "config/trial/proven_2.json#proven_2"
+
+[play]
+safety_net = false
+games = 1000
+
+[network]
+timeout = 0.85
+poll_interval = 0.15
+
+[logging]
+directory = "logs/trial/proven_2"
+rotate_bytes = 33554432

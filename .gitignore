@@ -20,3 +20,7 @@ data/field-pc/
 .field-write-*.tmp
 data/atlas-transfer-pc/
 data/arena/
+
+# organisers trial keys (tools/trial.py)
+trial-keys.txt
+logs/trial/
