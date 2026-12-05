@@ -1,64 +1,40 @@
 # The Spice Rush live bot
 
-The bot runs the field study's Proven 2 challenger, `g4ba641db43`, using `sim.atlas2.genome:GeneBot`. That class inherits the frozen `Ours` implementation, which matches `sim/policies/ours.py` byte for byte, and applies the challenger genes used by the field study. The optional second-outpost safety net is disabled in `config/bot.toml`.
+## Results
 
-## Live adapter
+One supervised child completed three consecutive games. The launcher check succeeded and the team lock rejected a competing child.
 
-- A single authenticated SSE stream provides open lots, committed ticks and private contracts. Bounded REST reads supply map, auction settings, store details and supplier data. The adapter rebuilds the simulator view, using zone membership from `zones[].storeIds` when available. It groups OPEN messages that share a deadline before calling the policy.
-- Rolling Date-header and round-trip samples estimate the server clock and one-way delay. The auction scheduler uses the published deadline, the policy's timer offsets and the server's cooldown. Trading follows committed tick numbers. The policy keeps its unannounced horizon unless the server publishes the round length in ticks.
-- The checkpoint records the policy, processed tick and action plan. Mutations are marked before sending. If a response is lost, the bot waits for the live snapshot before deciding what supply is still needed. The supervisor restarts a failed process and a host lock prevents concurrent play on the same key.
-- After each game, the bot creates a fresh policy. `round-memory.json` holds measured RTT, tick spacing, final tick, lot duration and observable clearing prices. Previous measurements warm the next game's opening auction and polling. When settlement falls back to another bidder, the SSE high bid is the skipped bid, so it is excluded from clearing-price memory.
+| Game | Auction | Tick interval | Final tick | Outposts | Final score | Rank |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Sequential, 1 s | 550 ms | 32 | 2 | 90,233 | 4 of 4 |
+| 2 | Sequential, 2 s, public visibility | 875 ms | 36 | 2 | 119,274 | 1 of 4 |
+| 3 | Zone parallel, 1 s | 650 ms | 34 | 2 | 127,282 | 1 of 4 |
 
-## Test setup
+- **Fault proxy.** With 50–500 ms round-trip jitter, 3% connection drops and 3% response timeouts, the bot finished 60 ticks with two outposts, 244,809 in sales revenue and 87,023 final score. The trace recorded 25 transport failures.
+- **Child restarts.** SIGKILL during auction and trading produced two recoveries. Six live contract IDs survived the trading restart and no round-and-amount pair was replayed across child processes. The 50-tick game finished with two outposts and 187,560 final score.
+- **Kit restart.** The JVM returned to LOBBY at tick 0. After the harness replaced the orphaned game, the same child finished with two outposts and 129,536 final score.
+- **SSE outage.** The bot made 66 successful REST-only writes, including contract orders, during forced stream 500s. It recovered SSE and finished with two outposts and 87,880 final score.
+- **Parity and unit tests.** 141 captured views matched simulator keys, types and Proven 2 decisions across all four phases. All 33 live-bot tests and 69 repository tests passed with `PYTHONPATH="$PWD/sim"`. Bare discovery still hits the existing `sim.test_mapgen` import error. The stale challenger tests now use fixture definitions.
 
-The kit was built in a temporary working directory from commit `82f6e7e`. Tests used Java 25, Linux and Python 3.12. The harness uploaded a generated 12-outpost map and ran Proven 2 against three simple SSE rivals on isolated loopback ports. It read demo credentials at runtime and cleaned up its processes. Each test used `nice -n 15` and a two-core CPU affinity.
+Tests used kit `82f6e7e`, Java 25, Linux and Python 3.12, with isolated ports and temporary directories on two cores. The credential scan found zero matches in the run artifacts or changed code.
 
-## Three games in one process
+## Review findings
 
-| Game | Auction | Configured tick | Measured tick | Final tick | Outposts | Net worth | Rank |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | Sequential, 1 s | 550 ms | 565 ms | 32 | 2 | 111,852 | 1 of 4 |
-| 2 | Sequential, 2 s, public visibility | 875 ms | 879 ms | 36 | 2 | 137,841 | 1 of 4 |
-| 3 | Zone parallel, 1 s | 650 ms | 650 ms | 34 | 2 | 122,068 | 1 of 4 |
+- REST and SSE share a retry gate that allows one probe every 20 seconds after a 401 or `failed_authentication` header and stops on the fifth consecutive failure. Kit roster and visibility 403s are recoverable. The optional links call leaves auth and frame processing independent.
+- Checkpoints restore the count only for a matching active game and a checkpoint up to two hours old. The kit omits a public game ID and clears the game name on finish. A fresh process seeing an existing final waits for an active game.
+- Bidding has a pre-warmed lane and one deadline-aware resend on a stale connection. A duplicate amount cannot be accepted twice, but a resend can consume cooldown. The bot tracks unanswered sends and releases exposure on dropped bids.
+- The scheduler uses the upper bound from one-second HTTP Date timestamps, measured local work and 40 ms of additional Windows margin. A small journal precedes each bid. Trace and full post-batch writes run in background workers. Locked replacements retry and a bad frame leaves the child running.
+- Clean SSE EOF reconnects immediately on a healthy stream. HTTP 500 retries in 2.5 seconds while the 12-attempt rolling minute budget permits. Independent actions dispatch concurrently, with cancellations first and ordering for the same supplier or price variant. The cache includes game identity. A kit upload creates a new map record, so normal uploads cannot replace geometry under an existing map ID.
+- Console status writes run off the game and supervisor loops. `run.bat` enables UTF-8 and can use local Python 3.11+ through `py -3` or `python`.
 
-One supervised child completed all three games, observed each lobby and exited successfully. The archived results report sales revenue in all three games. `--check` succeeded during the first lobby and a second playing process exited with the lock held by the first.
+## Remaining risk
 
-## View parity
-
-Compared 180 captured views with `sim.run_match.view()`, including 3 lobby, 72 auction, 102 playing and 3 final frames. Top-level and nested keys and value types matched. Proven 2 returned the same bids and trading actions on both inputs as recorded HTTP responses were replayed.
-
-The comparison caught three adapter issues. Public store details now include empty inventory before trade, private contract events are paired with REST reads taken after the tick commits, and parallel OPEN messages are collected before the policy initializes the batch.
-
-## Recovery and network faults
-
-Killing the supervised child after an accepted bid and again during trading caused two automatic restarts. The journal resumed in AUCTION and PLAYING. The bid trace had zero repeated round-and-amount pairs, and five still-live contract IDs appeared unchanged after the trading restart. The 50-tick game ended with two outposts and 259,830 net worth.
-
-The loopback proxy added 50–500 ms of jittered round-trip latency with a 3% connection-drop probability and a separate 3% response-timeout probability. The bot recorded 24 transport failures, won two outposts and completed 60 ticks with 151,987 sales revenue and 57,471 net worth. Its final rolling median RTT was 340 ms.
-
-Restarting the kit JVM mid-game returned the player API to LOBBY at tick 0, even with a file-backed H2 database. The kit lost the in-memory scope required to continue the interrupted game. After the harness cancelled the orphaned game and published its replacement, the same bot process reconnected and finished with two outposts and 132,317 net worth.
-
-The bot trace scan found zero demo credentials. A tool read of the kit manual displayed its published demo examples in the development transcript.
-
-The kit offers no mutation idempotency key. A lost response can leave the outcome of an individual request uncertain until the next snapshot. At short tick intervals or high latency, the bot can leave stale orders behind and resume from a later committed frame.
-
-Windows launch paths and CRLF formatting were checked from Linux. Native Windows execution and the hosted competition endpoint remain unverified.
-
-
-## Unit tests
-
-All 17 live-bot tests pass. They cover view parity and decisions, policy selection, the opt-in safety genes, clock estimates, bid scheduling, SSE cooldown and authentication handling, checkpoint and lock behavior, stale or missing checkpoints, and write-ahead recovery.
-
-Repository-wide `python3 -m unittest` ran 54 tests. Fifty-two passed and two existing tests errored. `sim.test_mapgen` imports the bare module `mapgen`, and `sim.field.test_field` expects a `consensus` challenger absent from the active plan. Both errors were reproduced with the simulator files unchanged.
-
+The kit exposes new auction round IDs, deadlines and private contract IDs through SSE. During outages the bot can bid on announced lots and trade using REST, cached contracts and estimated reservations. A crash between journaling and sending can skip that action. High jitter can also still cost a bid or tick. Native Windows and the hosted competition endpoint remain unverified.
 
 ## Reproduce
 
-Run these commands from the repository root with the kit and a Java 25 executable available.
-
 ```sh
-python3 -m unittest bot.test_live
+PYTHONPATH="$PWD/sim" python3 -m unittest
 python3 -m tools.live_bot_e2e --java /path/to/java --jar /path/to/retail-sim.jar
 python3 -m tools.live_view_parity /path/to/test-run/clean
 ```
-
-The exercise prints its temporary results directory. Pass individual scenario names (`clean`, `restarts`, `faults`, `server_restart`) to run a subset. Run `python -m bot.main --check` with `GAME_URL` and `TEAM_API_KEY` set to check configuration and team access without bidding or trading.
