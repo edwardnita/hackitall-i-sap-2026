@@ -12,6 +12,12 @@ active() { systemctl --user is-active --quiet "$1"; }
 now=$(date +%s)
 [ "$now" -ge "$END" ] && { say "past the end time: nothing to do"; exit 0; }
 
+# 0b. Keep the merged field report fresh for the lab page: helpers publish every 15 minutes.
+if ! grep -qE '"version": [45],' sim/field/plan.json; then
+  python3 tools/atlas_sync.py once --data-dir data/field --branch-prefix field/ --in-dir data/field-in --no-publish >/dev/null 2>&1
+  timeout 300 nice python3 -m sim.field report >/dev/null 2>&1
+fi
+
 # 0. Saturday: when plan 4 (pickier first outpost) has met its quota on any machine, keep its tables and switch
 #    to plan 5, the teammate bot challenge (until 23:30). Quota is read from the merged report, not the server alone.
 if [ -f sim/field/plan-v5.json ] && grep -q '"version": 4' sim/field/plan.json; then

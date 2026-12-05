@@ -544,7 +544,11 @@ def field_machines():
     counts = st.get("per_machine", {}) if isinstance(st.get("per_machine"), dict) else {}
     names = sorted(p.name for p in Path("data/field-in").iterdir() if p.is_dir()) if os.path.isdir("data/field-in") else []
     sources = [("server", "Server", "data/field/run.json")]
-    sources += [(n, f"MacBook {i + 1}", f"data/field-in/{n}/run.json") for i, n in enumerate(n for n in names if n != "server")]
+    seen = {}
+    for n in (n for n in names if n != "server"):
+        kind = "MacBook" if "macbook" in n.lower() else "Windows PC" if n.lower().startswith("desktop-") else "Computer"
+        seen[kind] = seen.get(kind, 0) + 1
+        sources.append((n, f"{kind} {seen[kind]}", f"data/field-in/{n}/run.json"))
     rows = []
     for raw, shown, path in sources:
         run = status_file(path) or {}
