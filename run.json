@@ -1,11 +1,11 @@
 {
-  "version": 18,
+  "version": 19,
   "machine": "andrei-laurentius-macboo-8zkx",
   "workers": 9,
-  "at": 1796497043.853039,
+  "at": 1796497950.5530381,
   "end": "2026-12-05T23:30:00+02:00",
   "state": "running",
-  "chunk_matches": 1694,
+  "chunk_matches": 1257,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -34,7 +34,7 @@
     "team_petru": "da64145efd9fb17a1200d15f50f4d009fe120404882badec2e6201433270fd5c",
     "team_petru3": "5689accebb30ed980c1479f7699729265effc1e34323b42f425c1b621d57616a",
     "team_petru4": "5822829bfa484c36bbc73cabbac2ba40e35d79d8a329bdd957b78b3a0f6fdbdc",
-    "team_petru5-steroizi": "0bb24dab876d6e4af630290f59915fd1f7e6ffe38cc89bf15970dfc44dda2a76",
+    "team_petru5-steroizi": "3ba707d0f4803ee1ca67850d174bd23d7f909e5807fc2922430c1f8692df9846",
     "team_petru5": "2f58d14f039482535989f755e223b069c05d69f3250436ed7defeb9e0c7a730a",
     "team_vlad": "142e7f4fb7b6e4051382ad5f5cdcbcbce6970466599472cbc34fdd5b3d6e93b5",
     "team_vlad2": "b6876525edc6f6e865178f7789b406307d8bede90e526cebf9bc02492533664f",
@@ -51,11 +51,11 @@
   },
   "admission_pending": [],
   "chunk_failures": 0,
-  "chunk_seconds": 900.02,
-  "matches_per_second": 1.888,
-  "chunk_matches_per_second": 1.882,
-  "pooled_cases": 242,
-  "target_cases": 12420,
+  "chunk_seconds": 900.01,
+  "matches_per_second": 1.404,
+  "chunk_matches_per_second": 1.397,
+  "pooled_cases": 179,
+  "target_cases": 17880,
   "strikes": {},
-  "last_serial": 244
+  "last_serial": 181
 }
