@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 17,
   "seed": "spice-field-2026-12-04",
   "end": "2026-12-05T23:30:00+02:00",
   "target_pairs": 11880,
@@ -68,6 +68,9 @@
   "challengers": {
     "hybrid_pricing": {
       "fixed": "hybrid_pricing"
+    },
+    "petru5_safe": {
+      "fixed": "petru5_safe"
     },
     "team_petru5-steroizi": {
       "team": "team_petru5-steroizi"
