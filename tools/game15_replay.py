@@ -15,6 +15,7 @@ A seat whose policy is not registered yet falls back to --placeholder (printed a
 It always runs in ONE process; a match takes roughly 10-60 s depending on the line-up.
 """
 import argparse
+import inspect
 import json
 from pathlib import Path
 from statistics import mean, median
@@ -72,7 +73,10 @@ def play(seats, seed, shuffle_lots=False, trace=False, focus=None):
     if focus in labels:   # the traced seat must be seat 1
         labels.remove(focus)
         labels.insert(0, focus)
-    field = [(i, seats[label], {}) for i, label in enumerate(labels, 1)]
+    # Replicas draw their private randomness from the match seed, when they accept one.
+    field = [(i, seats[label], {"seed": seed * 100 + i} if seats[label].startswith("rival_")
+              and "seed" in inspect.signature(REGISTRY[seats[label]]).parameters else {})
+             for i, label in enumerate(labels, 1)]
     geometry = tournament.freeze(dict(zip(("outline", "stores", "zones"), _renderer_data(data))))
     try:
         result = tournament.play(field, None, settings, seed, "seeded", announced=True,
