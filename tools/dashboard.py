@@ -467,38 +467,110 @@ def pool_total(rows):
             "matches_per_second": round(rate, 1), "times_server": round(rate / server, 1) if server > 0 else None}
 
 
+SECRET = re.compile(r"(sk-[A-Za-z0-9_-]{8,}|gh[pous]_[A-Za-z0-9]{8,}|Bearer\s+\S+|[A-Za-z0-9_+/=-]{32,}|(?i:(key|token|secret|password|passwd)\s*[=:]\s*\S+))")
+
+
+def clean(text, limit=300):
+    """One short, key-free line of someone else's text."""
+    text = SECRET.sub("[hidden]", re.sub(r"\s+", " ", text.replace("**", "").replace("`", "")).strip())
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
+def intro(path, lines=2):
+    """The first few sentences of a report after its title (headings and tables left out)."""
+    out = [l.strip() for l in read(path).splitlines()[1:40] if l.strip() and not l.startswith(("#", "|", "-", "```"))]
+    return [clean(l, 200) for l in out[:lines]]
+
+
+def job(unit, name, label, due, report=None):
+    """A Codex job today: running while its unit is active, done when its .done file says exit code 0."""
+    done = read(f"logs/codex-{name}.done").strip()
+    state = "running" if active(unit) == "active" else ("done" if done == "0" else "failed" if done else "waiting")
+    item = {"id": name, "label": label, "state": state, "due": due, "detail": ""}
+    if state == "running":
+        try:
+            began = datetime.fromtimestamp(os.path.getmtime(f"logs/codex-{name}.prompt.md"))
+            item["detail"] = f"running for {int((datetime.now() - began).total_seconds() // 60)} min"
+        except OSError:
+            pass
+        item["says"] = clean(last_message(f"logs/codex-{name}.log"))
+    elif state == "failed":
+        item["detail"] = "stopped with an error"
+    if report and state != "running" and os.path.exists(report) and state == "done":
+        item["detail"] = "report written " + time.strftime("%H:%M", time.localtime(os.path.getmtime(report)))
+    return item
+
+
+def today():
+    steps_ = []
+    live = job("spice-live-bot", "live-bot", "Live bot build", None, "docs/reviews/live-bot-report.md")
+    if live["state"] == "waiting" and os.path.exists("docs/reviews/live-bot-report.md") and not read("logs/codex-live-bot.done"):
+        live["state"] = "done"
+    steps_.append(live)
+    review = "docs/reviews/live-bot-review.md"
+    verdict = next((clean(re.search(r"[^.]*ready for contest[^.]*\.?", l, re.I).group(0).strip("* "), 120) for l in read(review).splitlines() if "ready for contest" in l.lower()), "")
+    steps_.append({"id": "live-review", "label": "Live bot review", "due": None,
+                   "state": "done" if os.path.exists(review) else "waiting",
+                   "detail": verdict or ("written " + time.strftime("%H:%M", time.localtime(os.path.getmtime(review))) if os.path.exists(review) else "")})
+    steps_.append(job("spice-live-bot-fixes", "live-bot-fixes", "Live bot fixes", "15:00"))
+    steps_.append(job("spice-fable-test", "fable-test", "Fable test", "13:30", "docs/reviews/fable-test.md"))
+    steps_.append(job("spice-astra-test", "astra-test", "Astra test", "13:30", "docs/reviews/astra-test.md"))
+    st = status_file("data/field/status.json") or {}
+    version = st.get("plan_version") or 0
+    field = {"id": "field", "label": "Field plan 6 on the MacBooks: Fable vs Proven 2", "due": None, "state": "waiting", "detail": "not started yet"}
+    if version >= 6:
+        pairs, target = st.get("completed_pairs", 0), st.get("target_pairs", 0)
+        field["state"] = "done" if st.get("state") == "quota_met" else "running"
+        field["detail"] = f"{pairs:,} of {target:,} match pairs"
+        if st.get("matches_per_second"):
+            field["detail"] += f", {st['matches_per_second']} matches a second"
+        field["progress"] = round(100 * pairs / target) if target else None
+    elif version:
+        field["detail"] = f"plan {version} is finished; plan 6 not started yet"
+    steps_.append(field)
+    teams = len(glob.glob("sim/policies/team_*.py"))
+    checks = (status_file("data/field/admission.json") or {}).get("checks", {})
+    passed = sum(1 for c in checks.values() if isinstance(c, dict) and c.get("ok"))
+    detail = f"{teams} bots collected" + (f", {passed} of {len(checks)} pass the safety check" if checks else "")
+    steps_.append({"id": "teams", "label": "Teammates' bots", "due": "13:00", "state": "running" if teams else "waiting", "detail": detail if teams else "none yet"})
+    steps_.append({"id": "windows", "label": "Windows run.bat check, dress rehearsal and final of the top strategies", "due": "18:00", "state": "waiting", "detail": ""})
+    steps_.append({"id": "freeze", "label": "Code freeze", "due": "22:00", "state": "waiting", "detail": ""})
+    return steps_
+
+
+def field_machines():
+    """Helpers in the field pool. Hostnames hold personal names, so they become 'MacBook 1', 'MacBook 2', 'Server'."""
+    st = status_file("data/field/status.json") or {}
+    counts = st.get("per_machine", {}) if isinstance(st.get("per_machine"), dict) else {}
+    names = sorted(p.name for p in Path("data/field-in").iterdir() if p.is_dir()) if os.path.isdir("data/field-in") else []
+    sources = [("server", "Server", "data/field/run.json")]
+    sources += [(n, f"MacBook {i + 1}", f"data/field-in/{n}/run.json") for i, n in enumerate(n for n in names if n != "server")]
+    rows = []
+    for raw, shown, path in sources:
+        run = status_file(path) or {}
+        at = run.get("at")
+        age = int(time.time() - at) if isinstance(at, (int, float)) else None
+        rows.append({"machine": shown, "matches": int(counts.get(raw, 0)), "workers": run.get("workers"), "age_seconds": age,
+                     "alive": age is not None and age < 900})
+    return rows, st.get("matches_per_second")
+
+
 def main():
-    plan, night_on, lab_on = steps()
+    night_on = active("spice-night") == "active"
     events = [l for l in (read("logs/lab.status").splitlines()[-4:] + read(f"{NIGHT}/status").splitlines()[-12:])]
     events.sort()
-    api = "docs/reviews/api-dissection.md"
+    machines, rate = field_machines()
+    st = status_file("data/field/status.json") or {}
     data = {
         "updated": datetime.now().strftime("%H:%M:%S"),
-        "pipeline": "running" if night_on else "stopped",
         "codex_limit": codex_limit(),
-        "plan": plan,
-        "runs": runs(),
-        "events": events[-12:],
-        "opus": {
-            "round_done": os.path.exists(".arena/opus/logs/round.done"),
-            "api_dissection": time.strftime("%H:%M", time.localtime(os.path.getmtime(api))) if os.path.exists(api) else None,
-        },
-        "saves": read("logs/save.status").splitlines()[-3:],
+        "overnight": "running" if night_on else "done",
+        "today": today(),
+        "strategy": {"name": "Proven 2 (approved)", "fable": intro("docs/reviews/fable-test.md"), "astra": intro("docs/reviews/astra-test.md")},
+        "machines": machines,
+        "pool": {"matches_per_second": rate, "matches": st.get("matches"), "plan": st.get("plan_version")},
+        "events": [clean(e, 160) for e in events[-8:]],
     }
-    data.update(machines=[], pool=None, sync_status="", atlases=[], everyone=None, where=None, on_hold=on_hold())
-    try:
-        lines = read("logs/sync.status").splitlines()
-        data["sync_status"] = lines[-1][:400] if lines else ""
-        data["machines"] = atlas_machines()
-        data["pool"] = pool_total(data["machines"])
-        data["atlases"] = atlases(data["machines"])
-        data["where"] = where(data["machines"], data["atlases"][1]["machines"])
-        names = {r["machine"] for a in data["atlases"] for r in a["machines"] if r["alive"]}
-        data["everyone"] = {"machines": len(names), "workers": sum(a["workers"] for a in data["atlases"]),
-                            "matches_per_second": round(sum(a["matches_per_second"] for a in data["atlases"]), 1),
-                            "matches": sum(a["matches"] for a in data["atlases"])}
-    except Exception:
-        pass  # transport or atlas data must never interrupt the progress page
     tmp = "logs/dashboard.json.tmp"
     with open(tmp, "w") as f:
         json.dump(data, f)
