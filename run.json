@@ -1,11 +1,11 @@
 {
-  "version": 24,
+  "version": 25,
   "machine": "desktop-grr3jmg-bp8a",
   "workers": 8,
-  "at": 1796514250.2187648,
+  "at": 1796515173.8481684,
   "end": "2026-12-06T20:00:00+02:00",
   "state": "running",
-  "chunk_matches": 242,
+  "chunk_matches": 412,
   "admitted": {
     "team_c01": "f8357cea94015932e7289246d9e3826599170a7d5a653fe07546ee3099bbab15",
     "team_c02": "28f90682f9071567216dfc49e251226bec2c6af9a611a89b1ff2e53581fc78b0",
@@ -60,10 +60,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.02,
-  "matches_per_second": 0.27,
-  "chunk_matches_per_second": 0.269,
-  "pooled_cases": 113,
+  "matches_per_second": 0.46,
+  "chunk_matches_per_second": 0.458,
+  "pooled_cases": 103,
   "target_cases": 1200,
   "strikes": {},
-  "last_serial": 116
+  "last_serial": 105
 }
