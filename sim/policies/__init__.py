@@ -92,3 +92,15 @@ for _name in ("any", "half", "open", "bargain"):   # Hybrid Pricing that goes fo
 REGISTRY["petru5_safe"] = import_module(".petru5_safe", __name__).Policy
 REGISTRY["petru5_safe_late"] = import_module(".petru5_safe", __name__).Late
 REGISTRY["petru5_safe_last"] = import_module(".petru5_safe", __name__).Last
+
+# Replicas of the styles seen in the 5 Dec practice recording (sim/policies/rival_*.py). They are only
+# reachable by name (tools/game15_replay.py, or a field plan that lists them); a broken file is skipped.
+RIVAL_ERRORS = {}
+for _rival in sorted(Path(__file__).parent.glob("rival_*.py")):
+    if _rival.stem in REGISTRY:
+        continue
+    try:
+        REGISTRY[_rival.stem] = import_module(f".{_rival.stem}", __name__).Policy
+    except (Exception, SystemExit):  # noqa: BLE001
+        import traceback
+        RIVAL_ERRORS[_rival.stem] = traceback.format_exc()

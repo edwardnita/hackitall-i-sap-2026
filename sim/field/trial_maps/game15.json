@@ -1,0 +1,427 @@
+{
+ "name": "game15",
+ "stores": [
+  {
+   "name": "Blackglass Spice Vault",
+   "shelfCapacity": 470
+  },
+  {
+   "name": "Sunbleach Market Hall",
+   "shelfCapacity": 740
+  },
+  {
+   "name": "Ironwood Water Market",
+   "shelfCapacity": 700
+  },
+  {
+   "name": "Cinder Outfitter",
+   "shelfCapacity": 540
+  },
+  {
+   "name": "Sunstone Caravan Market",
+   "shelfCapacity": 470
+  },
+  {
+   "name": "Falcon Exchange",
+   "shelfCapacity": 540
+  },
+  {
+   "name": "Goldsand Supply Counter",
+   "shelfCapacity": 650
+  },
+  {
+   "name": "Sandfire Outfitter",
+   "shelfCapacity": 650
+  },
+  {
+   "name": "Mirage Waystation",
+   "shelfCapacity": 650
+  },
+  {
+   "name": "Eastgate Spice Vault",
+   "shelfCapacity": 690
+  },
+  {
+   "name": "Duneshade Night Market",
+   "shelfCapacity": 650
+  },
+  {
+   "name": "Sandfire Market Hall",
+   "shelfCapacity": 690
+  },
+  {
+   "name": "Wayfarer Caravan Market",
+   "shelfCapacity": 700
+  },
+  {
+   "name": "Nomad Outfitter",
+   "shelfCapacity": 700
+  },
+  {
+   "name": "Dustveil Exchange",
+   "shelfCapacity": 660
+  },
+  {
+   "name": "Creosote Provision House",
+   "shelfCapacity": 690
+  },
+  {
+   "name": "Mesquite Spice Vault",
+   "shelfCapacity": 540
+  },
+  {
+   "name": "Blackglass Trading Post",
+   "shelfCapacity": 540
+  },
+  {
+   "name": "Sunbleach Storehouse",
+   "shelfCapacity": 700
+  },
+  {
+   "name": "Sunstone Provision House",
+   "shelfCapacity": 660
+  },
+  {
+   "name": "Ibex Exchange",
+   "shelfCapacity": 470
+  },
+  {
+   "name": "Duneshade Outfitter",
+   "shelfCapacity": 740
+  },
+  {
+   "name": "Lizard Night Market",
+   "shelfCapacity": 740
+  },
+  {
+   "name": "Cedar Bazaar",
+   "shelfCapacity": 700
+  },
+  {
+   "name": "Dustveil Outfitter",
+   "shelfCapacity": 690
+  },
+  {
+   "name": "Sandgrouse Trade Depot",
+   "shelfCapacity": 740
+  }
+ ],
+ "zones": [
+  {
+   "name": "Tamarisk Cistern",
+   "population": 690,
+   "stores": [
+    "Eastgate Spice Vault",
+    "Sandfire Market Hall",
+    "Creosote Provision House",
+    "Dustveil Outfitter"
+   ]
+  },
+  {
+   "name": "Dusk Dunes",
+   "population": 540,
+   "stores": [
+    "Cinder Outfitter",
+    "Falcon Exchange",
+    "Duneshade Outfitter",
+    "Dustveil Outfitter"
+   ]
+  },
+  {
+   "name": "Ochre Basin",
+   "population": 650,
+   "stores": [
+    "Goldsand Supply Counter",
+    "Sandfire Outfitter",
+    "Mirage Waystation",
+    "Duneshade Night Market"
+   ]
+  },
+  {
+   "name": "Flint Hollow",
+   "population": 700,
+   "stores": [
+    "Ironwood Water Market",
+    "Wayfarer Caravan Market",
+    "Nomad Outfitter",
+    "Sunbleach Storehouse",
+    "Cedar Bazaar"
+   ]
+  },
+  {
+   "name": "Creosote Plateau",
+   "population": 660,
+   "stores": [
+    "Eastgate Spice Vault",
+    "Dustveil Exchange",
+    "Creosote Provision House",
+    "Sunstone Provision House"
+   ]
+  },
+  {
+   "name": "Hoopoe Mesa",
+   "population": 740,
+   "stores": [
+    "Sunbleach Market Hall",
+    "Duneshade Outfitter",
+    "Lizard Night Market",
+    "Sandgrouse Trade Depot"
+   ]
+  },
+  {
+   "name": "Sunwake Wash",
+   "population": 470,
+   "stores": [
+    "Blackglass Spice Vault",
+    "Sunstone Caravan Market",
+    "Sandfire Outfitter",
+    "Ibex Exchange",
+    "Sandgrouse Trade Depot"
+   ]
+  },
+  {
+   "name": "Hollow Reach",
+   "population": 540,
+   "stores": [
+    "Mesquite Spice Vault",
+    "Blackglass Trading Post",
+    "Sunbleach Storehouse",
+    "Cedar Bazaar"
+   ]
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Coldspring Carriers",
+   "pricePerUnit": 20,
+   "capacityPerTick": 1378
+  },
+  {
+   "name": "Longhaul Haulers",
+   "pricePerUnit": 23,
+   "capacityPerTick": 1547
+  },
+  {
+   "name": "Glasswind Extraction Works 2",
+   "pricePerUnit": 23,
+   "capacityPerTick": 1077
+  },
+  {
+   "name": "Sunspar Carriers 2",
+   "pricePerUnit": 23,
+   "capacityPerTick": 1320
+  },
+  {
+   "name": "Lantern Carriers 2",
+   "pricePerUnit": 25,
+   "capacityPerTick": 1432
+  },
+  {
+   "name": "Longhaul Carriers",
+   "pricePerUnit": 20,
+   "capacityPerTick": 1163
+  },
+  {
+   "name": "Sandfire Supply Cooperative",
+   "pricePerUnit": 24,
+   "capacityPerTick": 1444
+  }
+ ],
+ "settings": {
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "startingBalance": 100000,
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0
+ },
+ "seats": [
+  "Diana 1",
+  "Diana 2",
+  "Ra7van 1",
+  "Ra7van 2",
+  "EduardNita 1",
+  "Moto 1",
+  "Moto 2",
+  "Andrei 1",
+  "Andrei 2",
+  "Andrei 3",
+  "Yolooo 1",
+  "Wildcard 1",
+  "Wildcard 2"
+ ],
+ "auctionOrder": [
+  "Sunbleach Market Hall",
+  "Eastgate Spice Vault",
+  "Wayfarer Caravan Market",
+  "Sunbleach Storehouse",
+  "Ibex Exchange",
+  "Goldsand Supply Counter",
+  "Sandfire Market Hall",
+  "Mesquite Spice Vault",
+  "Blackglass Trading Post",
+  "Creosote Provision House",
+  "Mirage Waystation",
+  "Duneshade Night Market",
+  "Sandfire Outfitter",
+  "Ironwood Water Market",
+  "Sunstone Caravan Market",
+  "Duneshade Outfitter",
+  "Dustveil Outfitter",
+  "Lizard Night Market",
+  "Sandgrouse Trade Depot",
+  "Dustveil Exchange",
+  "Blackglass Spice Vault",
+  "Nomad Outfitter",
+  "Cedar Bazaar",
+  "Cinder Outfitter",
+  "Sunstone Provision House",
+  "Falcon Exchange"
+ ],
+ "recordedAuction": [
+  {
+   "store": "Sunbleach Market Hall",
+   "winner": "Wildcard 1",
+   "price": 33937
+  },
+  {
+   "store": "Eastgate Spice Vault",
+   "winner": "Wildcard 1",
+   "price": 65679
+  },
+  {
+   "store": "Wayfarer Caravan Market",
+   "winner": "Yolooo 1",
+   "price": 15000
+  },
+  {
+   "store": "Sunbleach Storehouse",
+   "winner": "Andrei 2",
+   "price": 78424
+  },
+  {
+   "store": "Ibex Exchange",
+   "winner": "Yolooo 1",
+   "price": 9000
+  },
+  {
+   "store": "Goldsand Supply Counter",
+   "winner": "Ra7van 2",
+   "price": 37172
+  },
+  {
+   "store": "Sandfire Market Hall",
+   "winner": "Diana 2",
+   "price": 26954
+  },
+  {
+   "store": "Mesquite Spice Vault",
+   "winner": "Andrei 1",
+   "price": 9269
+  },
+  {
+   "store": "Blackglass Trading Post",
+   "winner": "Ra7van 1",
+   "price": 9184
+  },
+  {
+   "store": "Creosote Provision House",
+   "winner": "Andrei 3",
+   "price": 83070
+  },
+  {
+   "store": "Mirage Waystation",
+   "winner": "Andrei 1",
+   "price": 17426
+  },
+  {
+   "store": "Duneshade Night Market",
+   "winner": "Ra7van 1",
+   "price": 55816
+  },
+  {
+   "store": "Sandfire Outfitter",
+   "winner": "Moto 1",
+   "price": 79602
+  },
+  {
+   "store": "Ironwood Water Market",
+   "winner": "EduardNita 1",
+   "price": 33781
+  },
+  {
+   "store": "Sunstone Caravan Market",
+   "winner": "Andrei 3",
+   "price": 2767
+  },
+  {
+   "store": "Duneshade Outfitter",
+   "winner": "Moto 2",
+   "price": 58572
+  },
+  {
+   "store": "Dustveil Outfitter",
+   "winner": "Diana 2",
+   "price": 58773
+  },
+  {
+   "store": "Lizard Night Market",
+   "winner": "EduardNita 1",
+   "price": 52219
+  },
+  {
+   "store": "Sandgrouse Trade Depot",
+   "winner": "Wildcard 2",
+   "price": 62875
+  },
+  {
+   "store": "Dustveil Exchange",
+   "winner": "Diana 1",
+   "price": 37696
+  },
+  {
+   "store": "Blackglass Spice Vault",
+   "winner": "Moto 2",
+   "price": 19484
+  },
+  {
+   "store": "Nomad Outfitter",
+   "winner": "Wildcard 2",
+   "price": 11955
+  },
+  {
+   "store": "Cedar Bazaar",
+   "winner": "Diana 1",
+   "price": 44469
+  },
+  {
+   "store": "Cinder Outfitter",
+   "winner": "Ra7van 2",
+   "price": 14888
+  },
+  {
+   "store": "Sunstone Provision House",
+   "winner": "Andrei 2",
+   "price": 12204
+  },
+  {
+   "store": "Falcon Exchange",
+   "winner": null,
+   "price": 0
+  }
+ ]
+}
