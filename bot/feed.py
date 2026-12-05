@@ -136,6 +136,15 @@ class WorldPoll:
         self.tick_prior_ms = None
         self.cold_auction = False
         self.last_private = None
+        self.started = epoch_ms()
+
+    def waiting_for_stream(self, now):
+        if not self.feed.live:
+            return self.feed.generation == 0 and now - self.started < 350
+        current = self.feed.tick
+        received = max(self.feed.connected_at, current.received if current else 0)
+        tick_ms = self.feed.tick_ms or self.tick_prior_ms or 700
+        return now - received < max(350, tick_ms * 1.5)
 
     async def get(self, path, shape, *, retry=False):
         reply = await self.client.request("GET", path, retry=retry)
@@ -162,10 +171,8 @@ class WorldPoll:
         confirmed = (self.feed.live and current and current.number == tick and current.phase == phase)
         playing = phase == "PLAYING"
         fallback = playing and not confirmed
-        if fallback and self.feed.live:
-            last_batch = current.received if current else self.feed.connected_at
-            if sampled - last_batch < max(350, (self.feed.tick_ms or self.tick_prior_ms or 0) * 1.5):
-                return  # Give the committed SSE frame time to catch up.
+        if fallback and self.waiting_for_stream(sampled):
+            return  # Give an opening stream or in-flight private frame time to arrive.
         signature = game_signature(state)
         scope = (signature, self.feed.generation)
         previous = self.latest
@@ -251,6 +258,8 @@ class WorldPoll:
                     links = None
             self.last_private = signature, current
         if fallback:
+            if self.waiting_for_stream(epoch_ms()):
+                return  # The private snapshot arrived or resumed during the REST reads.
             private = self.last_private[1] if self.last_private and self.last_private[0] == signature else None
             known = [row for row in private.contracts["contracts"] if row["endTick"] > tick] if private else []
             if not previous or not previous.rest_only:

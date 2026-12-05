@@ -52,7 +52,7 @@ class AuctionClock:
 
 def round_state():
     return dict(phase="LOBBY", tick=-1, awarded=[], lots={}, clearing={}, bids={},
-                bid_after=0, write_after=0, plan=None, inbox={}, marked=None, rest_orders=[])
+                bid_after=0, write_after=0, plan=None, inbox={}, marked=None, rest_orders=[], rest_contracts=[])
 
 
 class Bot:
@@ -189,6 +189,8 @@ class Bot:
         self.auction_clock = AuctionClock()
         self.state = round_state()
         prior = initial.get("state")
+        if isinstance(prior, dict):
+            prior = {"rest_contracts": []} | prior
         can_resume = (initial.get("identity") == self.identity and isinstance(prior, dict)
                       and self.state.keys() <= prior.keys()
                       and all(isinstance(prior[k], type(self.state[k])) for k in self.state
@@ -567,9 +569,13 @@ class Bot:
                               offeredPrice=row["offeredPrice"], durationTicks=row["tick"] + row["durationTicks"] - tick,
                               startTick=None, endTick=row["tick"] + row["durationTicks"], status="QUEUED")
                          for i, row in enumerate(orders, 1)]
-            snapshot = replace(snapshot, contracts={"contracts": snapshot.contracts["contracts"] + estimates})
+            cached = self.poll.last_private
+            known = (snapshot.contracts["contracts"] if cached and cached[0] == world.signature
+                     else [row for row in self.state["rest_contracts"] if row["endTick"] > tick])
+            snapshot = replace(snapshot, contracts={"contracts": known + estimates})
         elif tick:
             self.state["rest_orders"] = [row for row in self.state["rest_orders"] if row["tick"] >= tick]
+            self.state["rest_contracts"] = snapshot.contracts["contracts"]
         frame = self.frame(world, snapshot)
         await self.award(world, frame)
         await self.resume_plan()
