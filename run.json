@@ -1,8 +1,8 @@
 {
   "version": 3,
   "machine": "eduards-work-macbook-air-3exz",
-  "workers": 9,
-  "at": 1796450734.774205,
+  "workers": 5,
+  "at": 1796450756.065133,
   "end": "2026-12-05T12:30:00+02:00",
   "state": "quota_met",
   "chunk_matches": 0,
