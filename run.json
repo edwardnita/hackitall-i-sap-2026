@@ -1,11 +1,11 @@
 {
-  "version": 15,
+  "version": 16,
   "machine": "andrei-laurentius-macboo-8zkx",
   "workers": 9,
-  "at": 1796494324.7803452,
+  "at": 1796495230.653279,
   "end": "2026-12-05T23:30:00+02:00",
   "state": "running",
-  "chunk_matches": 1552,
+  "chunk_matches": 1281,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -49,12 +49,12 @@
     "team_c12": "source check (import sys, name sys)"
   },
   "admission_pending": [],
-  "chunk_failures": 0,
+  "chunk_failures": 1206,
   "chunk_seconds": 900.01,
-  "matches_per_second": 1.729,
-  "chunk_matches_per_second": 1.724,
-  "pooled_cases": 9043,
+  "matches_per_second": 1.427,
+  "chunk_matches_per_second": 1.423,
+  "pooled_cases": 0,
   "target_cases": 11880,
   "strikes": {},
-  "last_serial": 4187
+  "last_serial": 1207
 }
