@@ -167,6 +167,11 @@ def cup(args):
             playingTicks=args.ticks, auctionRoundDurationSeconds=args.lot_s, startingBalance=args.balance,
             participatingTeamIds=[t["id"] for t in seats], mapId=map_id))["gameId"]
         call("POST", f"/admin/game/{game}/publish")
+        for house_label, team in houses().items():  # names can only change in the lobby
+            try:
+                call("PUT", "/teams/me", {"displayName": house_label.replace("_", " ").title()[:30]}, key=demo_keys()[team])
+            except SystemExit as e:
+                print(f"display name for {house_label} not set: {e}", flush=True)
         time.sleep(args.lobby_s)
         call("POST", f"/admin/game/{game}/start-auction")
         print(f"round {rnd}: game {game} auction started", flush=True)
