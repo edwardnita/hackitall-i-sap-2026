@@ -226,14 +226,15 @@ def hidden_smoke(namespace):
     return results
 
 
-def run(folder, count, workers, namespace, deadline):
+def run(folder, count, workers, namespace, deadline, *, first_set=1, short_rounds=False):
     folder.mkdir(parents=True, exist_ok=True)
     sources = frozen_sources()
     paths = [Path(__file__), Path(__file__).with_name("astra_inputs.json")]
     paths += [runner.ROOT / "sim/policies" / f"{stem}.py" for stem in
               ("astra_frozen", "astra_proven_frozen", "astra_proven_base", "common")]
     manifest = runner.manifest(INPUTS["study"], sources, INPUTS["rejected"])
-    manifest.update(namespace=namespace, inputs=manifest["inputs"] | {
+    manifest.update(namespace=namespace, first_set=first_set, short_rounds=short_rounds,
+                    inputs=manifest["inputs"] | {
         str(p.relative_to(runner.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
     if (folder / "manifest.json").exists() and load_json(folder / "manifest.json") != manifest:
         raise ValueError("Frozen experiment inputs differ. Use a new output directory.")
@@ -245,7 +246,7 @@ def run(folder, count, workers, namespace, deadline):
             output.seek(0)
             completed = {row["id"] for row in runner.row_stream(output, repair=True)}
             pending = {}
-            todo = iter(n for n in range(1, count + 1) if n not in completed)
+            todo = iter(n for n in range(first_set, count + 1) if n not in completed)
             try:
                 with CONTEXT.Pool(workers, initializer=initialize, initargs=(sources,)) as pool:
                     while True:
@@ -263,7 +264,12 @@ def run(folder, count, workers, namespace, deadline):
                         if time.time() >= deadline:
                             break
                         while len(pending) < workers and (number := next(todo, None)) is not None:
-                            pending[number] = pool.apply_async(worker, (draw(number, namespace),))
+                            case = draw(number, namespace)
+                            if short_rounds:
+                                for spec in case["rounds"]:
+                                    spec["ticks"] = min(INPUTS["study"]["ticks"])
+                                case["short_rounds"] = True
+                            pending[number] = pool.apply_async(worker, (case,))
                         if not pending:
                             break
                         time.sleep(.2)
@@ -276,10 +282,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--sets", type=int, default=300)
+    parser.add_argument("--first-set", type=int, default=1)
+    parser.add_argument("--short-rounds", action="store_true")
     parser.add_argument("--workers", type=int, default=2, choices=(1, 2))
     parser.add_argument("--deadline", type=datetime.fromisoformat)
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
+    if not 1 <= args.first_set <= args.sets:
+        parser.error("--first-set must be between 1 and --sets")
     os.environ["PYTHONHASHSEED"] = "0"
     os.nice(max(0, 10 - os.nice(0)))
     signal.signal(signal.SIGTERM, runner.on_term)
@@ -289,7 +299,8 @@ def main():
         print(json.dumps(data, indent=2))
     else:
         deadline = args.deadline.timestamp() if args.deadline else float("inf")
-        run(args.out, args.sets, args.workers, INPUTS["study"]["seed"], deadline)
+        run(args.out, args.sets, args.workers, INPUTS["study"]["seed"], deadline,
+            first_set=args.first_set, short_rounds=args.short_rounds)
 
 
 if __name__ == "__main__":

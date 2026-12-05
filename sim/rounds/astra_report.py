@@ -56,8 +56,12 @@ def metrics(row):
             int(qualified), row["outposts"].count(0))
 
 
+def stratum(row):
+    return row["mix"], bool(row.get("short_rounds"))
+
+
 def comparison(rows, arm, base, title):
-    return intervals([(r["mix"], tuple(x - y for x, y in zip(metrics(r["field"][arm]),
+    return intervals([(stratum(r), tuple(x - y for x, y in zip(metrics(r["field"][arm]),
                                                            metrics(r["field"][base]), strict=True)))
                       for r in rows], title)
 
@@ -98,9 +102,15 @@ def smoke_table(folder):
     return lines
 
 
-def report(folder, destination, interim):
-    with (folder / "rows.jsonl").open("rb") as stream:
-        attempted = sorted(runner.row_stream(stream), key=lambda r: r["id"])
+def report(folder, destination, interim, supplement=None):
+    attempted = []
+    for source in (folder, supplement) if supplement else (folder,):
+        with (source / "rows.jsonl").open("rb") as stream:
+            attempted.extend(runner.row_stream(stream))
+    attempted.sort(key=lambda r: r["id"])
+    if len({r["id"] for r in attempted}) != len(attempted):
+        raise ValueError("The scheduled case ID ranges overlap")
+    short_count = sum(bool(r.get("short_rounds")) for r in attempted)
     field = [r for r in attempted if len(r["field"]) == 3]
     duels = [r for r in attempted if len(r["duel"]) == 2]
     pooled = comparison(field, FULL, PROVEN, "field full")
@@ -108,7 +118,7 @@ def report(folder, destination, interim):
     combined = comparison(field, FULL, PRICING, "field auction and supply")
     by_mix = {mix: [r for r in field if r["mix"] == mix] for mix in MIXES}
     slices = {mix: comparison(subset, FULL, PROVEN, mix) for mix, subset in by_mix.items()}
-    head = intervals([(r["mix"], duel_metrics(r)) for r in duels], "duel")
+    head = intervals([(stratum(r), duel_metrics(r)) for r in duels], "duel")
     headline = "Keep Proven 2"
     verdict = "Inconclusive"
     if head and head[0][1] > .5:
@@ -134,6 +144,11 @@ def report(folder, destination, interim):
              f"seat-swapped duel sets from {len(attempted)} attempted. Each set spans three rounds."]
     if not enough:
         lines.extend(["", f"The minimum is {TARGET} complete sets per comparison. The verdict is provisional."])
+    if short_count:
+        lines.extend(["", f"{len(attempted) - short_count} sets drew round lengths from the Sunday "
+                           f"plan. The final {short_count} fresh sets used its 300-tick setting to "
+                           "fit the remaining server time. Maps, rival draws, seats, seeds and policy "
+                           "files kept their frozen definitions."])
     if head:
         share, margin, wins, losses = head
         lines.extend(["", f"Full Astra beat Proven 2 outright in **{wins[0]:.1%}** of seat orders, lost "
@@ -172,6 +187,19 @@ def report(folder, destination, interim):
                 subduels = [duel_metrics(r)[0] for r in duels if r["mix"] == mix]
                 lines.append(f"| {label} | {len(by_mix[mix])} | {fmt(worth, 1e-6, 3)} | {fmt(first, 100)} | "
                              + (f"{mean(subduels):.1%} |" if subduels else "— |"))
+        if short_count:
+            lines.extend(["", "| Round lengths | Field sets | Full − Proven 2 worth (M) | First (pp) | "
+                          "Duel sets | Astra duel share (95% CI) |",
+                          "| --- | ---: | ---: | ---: | ---: | ---: |"])
+            for short, label in ((False, "Sunday mix, 300–800"), (True, "300 ticks")):
+                paired = [r for r in field if stratum(r)[1] == short]
+                duels_here = [r for r in duels if stratum(r)[1] == short]
+                if paired and duels_here:
+                    worth, first, *_ = comparison(paired, FULL, PROVEN, label)
+                    share, *_ = intervals([(stratum(r), duel_metrics(r)) for r in duels_here], label + " duel")
+                    a, lo, hi = share
+                    lines.append(f"| {label} | {len(paired)} | {fmt(worth, 1e-6, 3)} | {fmt(first, 100)} | "
+                                 f"{len(duels_here)} | {a:.1%} [{lo:.1%}, {hi:.1%}] |")
         direction = (head[0][0] > .5) - (head[0][0] < .5) if head else 0
         disagreement = [metric for metric, effect in (("mean field worth", pooled[0]),
                                                         ("field first place", pooled[1]))
@@ -188,7 +216,7 @@ def report(folder, destination, interim):
                         (spec["map"] in families if families else
                          all(spec["map"] not in group for group in MAP_GROUPS.values()))]
                 base = r["field"][PROVEN]["scores"]
-                vectors.append((r["mix"], tuple(mean(r["field"][a]["scores"][i] - base[i] for i in inds)
+                vectors.append((stratum(r), tuple(mean(r["field"][a]["scores"][i] - base[i] for i in inds)
                                                 for a in (PRICING, FULL))))
             prices, full = intervals(vectors, label)
             lines.append(f"| {label.title()} | {fmt(prices, 1e-6, 3)} | {fmt(full, 1e-6, 3)} |")
@@ -246,12 +274,28 @@ def report(folder, destination, interim):
                   "The bootstrap resamples whole sets within rival mix with 10,000 draws. "
                   "Field first and top-seven rates require three qualified rounds. Rival copying is fixed at table "
                   "construction, and the simulator assumes timely API delivery.", "",
-                  "```bash", 'out=$(mktemp -d /tmp/astra-test.XXXXXXXX)',
+                  "```bash", 'work=$(mktemp -d /tmp/astra-code.XXXXXXXX)',
+                  'git clone --quiet --shared --no-checkout . "$work"',
+                  f'git -C "$work" checkout --quiet --detach {INPUTS["revision"]}',
+                  'cp sim/policies/astra_{frozen,proven_base,proven_frozen}.py "$work/sim/policies/"',
+                  'cp sim/rounds/astra_{inputs.json,test.py,report.py} "$work/sim/rounds/"',
+                  'cd "$work"',
+                  'out=$(mktemp -d /tmp/astra-test.XXXXXXXX)',
                   'export PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0',
                   'nice -n 10 taskset -c 0,1 python3 -m sim.rounds.astra_test --out "$out" --smoke',
-                  f'nice -n 10 taskset -c 0,1 python3 -m sim.rounds.astra_test --out "$out" --sets {max(TARGET, len(attempted))} --workers 2',
-                  'nice -n 10 taskset -c 0,1 python3 -m sim.rounds.astra_report --out "$out" --report docs/reviews/astra-test.md',
-                  "```", ""])
+                  ])
+    command = 'nice -n 10 taskset -c 0,1 python3 -m sim.rounds.astra_test'
+    report_command = 'nice -n 10 taskset -c 0,1 python3 -m sim.rounds.astra_report --out "$out"'
+    if short_count:
+        first_short = min(r["id"] for r in attempted if r.get("short_rounds"))
+        total = max(r["id"] for r in attempted)
+        lines.extend([f'{command} --out "$out" --sets {first_short - 1} --workers 2',
+                      'short=$(mktemp -d /tmp/astra-short.XXXXXXXX)',
+                      f'{command} --out "$short" --first-set {first_short} --sets {total} --short-rounds --workers 2'])
+        report_command += ' --supplement-out "$short"'
+    else:
+        lines.append(f'{command} --out "$out" --sets {max(TARGET, len(attempted))} --workers 2')
+    lines.extend([report_command + " --report docs/reviews/astra-test.md", "```", ""])
     save_text(destination, "\n".join(lines))
 
 
@@ -260,8 +304,9 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--report", type=Path, default=runner.ROOT / "docs/reviews/astra-test.md")
     parser.add_argument("--interim", action="store_true")
+    parser.add_argument("--supplement-out", type=Path)
     args = parser.parse_args()
-    report(args.out, args.report, args.interim)
+    report(args.out, args.report, args.interim, args.supplement_out)
 
 
 if __name__ == "__main__":

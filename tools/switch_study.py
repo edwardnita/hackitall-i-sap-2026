@@ -400,12 +400,17 @@ def replay_trading(selected, plan, columns, count, draws, minutes):
     print(f"Exact Proven 2 standings and auction spot checks: {dict(spot_checks)}", flush=True)
     # Unswitched and outpost-less Proven 2 cases have exactly zero trading gain.
     # If old source revisions are missing, estimate only on the reproducible slice.
-    scale = len(eligible) / (len(selected) - (len(active) - len(eligible)))
+    unavailable = {case.meta["id"] for case in active} - {case.meta["id"] for case in eligible}
+    baseline = [case.proven for case, _ in selected if case.meta["id"] not in unavailable]
+    base_rates = summary(baseline)
+    scale = len(eligible) / len(baseline)
     for name, observations in gains.items():
         delta = summary([tuple(scale * value for value in gain) for _, gain in observations])
         ci = {key: [scale * lo, scale * hi] for key, (lo, hi) in
               zip(METRICS, intervals(observations, draws), strict=True)}
-        print(name, json.dumps(dict(delta=delta, ci=ci)), flush=True)
+        projected = {key: base_rates[key] + delta[key] for key in METRICS}
+        print(name, json.dumps(dict(replays=len(observations), population=len(baseline),
+                                    projected=projected, delta=delta, ci=ci)), flush=True)
     report_switch("Whole-policy comparator on replay sample", [(case, True) for case in sample], draws)
 
 

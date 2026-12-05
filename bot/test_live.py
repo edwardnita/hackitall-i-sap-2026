@@ -18,7 +18,7 @@ from sim.run_match import view
 from .client import AuthGate, AuthRejected, Client, Clock, Reply, epoch_ms
 from .config import load
 from .feed import Feed, World, WorldPoll
-from .runner import CHECKPOINT_MAX_AGE_MS, AuctionClock, Bot, round_state
+from .runner import CHECKPOINT_MAX_AGE_MS, AuctionClock, Bot, advertised_contract_limit, round_state
 from .state import AlreadyRunning, InstanceLock, Snapshots, Trace, append_journal, atomic_json, decode, encode
 from .view import game_signature, project
 
@@ -245,6 +245,35 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
             bot.bid.assert_awaited_once()
             self.assertEqual(bot.bid.await_args.args[0]["roundId"], 1)
 
+    async def test_auction_callbacks_receive_the_same_scheduled_time_as_the_simulator(self):
+        engine = Engine(MAP, {"auctionRoundDurationSeconds": 2, "auctionBidCooldownMs": 500}, ["Us", "Rival"])
+        engine.start_auction()
+        engine.open_round(1, 0, 9000)
+        state = engine.state(0)
+        details = {s["id"]: engine.detail(i, 0) for i, s in enumerate(engine.stores)}
+        world = World(state, {"teamName": "Us", "displayName": "Us", "balance": engine.balance[0]},
+                      {"mapId": state["mapId"], "data": None}, details, engine.supplier_view(),
+                      engine.leaderboard(), None, game_signature(state), 7000)
+        with tempfile.TemporaryDirectory() as folder, patch("bot.runner.BID_MARGIN_MS", 10):
+            config = SimpleNamespace(log_dir=Path(folder), signature="fixture")
+            clock = SimpleNamespace(now=Mock(), rtt=0, offset=0)
+            bot = Bot(config, SimpleNamespace(clock=clock), Mock())
+            self.addCleanup(bot.journal_pool.shutdown)
+            bot.bid = AsyncMock()
+            bot.feed.update("auction", engine.auction_event(1), 0)
+            bot.policy = SimpleNamespace(timers=(150,), on_auction=Mock(
+                side_effect=lambda frame: 20 if frame["auction"]["endsAtEpochMs"] - frame["nowMs"] <= 150 else None))
+
+            for server_now, simulator_now in ((6990, 7000), (8493, 8500), (8843, 8850)):
+                clock.now.return_value = server_now
+                bot.local_work.clear()
+                frame = bot.frame(world)
+                self.assertEqual(frame["nowMs"], server_now)
+                await bot.auction(world, frame)
+                self.assertEqual(bot.policy.on_auction.call_args.args[0]["nowMs"], simulator_now)
+
+            bot.bid.assert_awaited_once_with(engine.auction_event(1), 20, 500, 10)
+
     async def test_stale_and_missing_checkpoints_bootstrap_from_live_state(self):
         engine = Engine(MAP, {}, ["Us", "Rival"])
         engine.start_auction()
@@ -271,12 +300,22 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(bot.state["tick"], -1)
                 self.assertTrue(bot.policy.on_tick(bot.frame(world)))
 
-            bot.saved = {"identity": world.signature, "savedAtMs": int(epoch_ms()),
-                         "state": round_state() | {"phase": "PLAYING", "tick": 0, "bid_after": 123.5},
+            saved_state = round_state() | {"phase": "PLAYING", "tick": 0, "bid_after": 123.5}
+            del saved_state["contract_limit"]  # Checkpoint written before the adapter learned caps.
+            bot.saved = {"identity": world.signature, "savedAtMs": int(epoch_ms()), "state": saved_state,
                          "policy": encode({"last_tick": 0, "sample": "checkpoint"})}
             bot.start_game(world)
             self.assertEqual(bot.state["bid_after"], 123.5)
             self.assertEqual(bot.policy.sample, "checkpoint")
+            self.assertIsNone(bot.state["contract_limit"])
+
+            bot.saved = {"identity": world.signature, "savedAtMs": int(epoch_ms()),
+                         "state": saved_state | {"contract_limit": 6}, "policy": encode({})}
+            bot.start_game(world)
+            self.assertEqual(bot.state["contract_limit"], 6)
+            bot.start_game(World(state, world.profile, world.geometry, world.details,
+                                 world.suppliers, world.leaderboard, None, "next game", 0))
+            self.assertIsNone(bot.state["contract_limit"])
 
     async def test_saved_game_count_requires_age_and_matching_active_identity(self):
         state = Engine(MAP, {}, ["Us", "Rival"]).state(0)
@@ -352,16 +391,28 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
 
 
 class TimingTests(unittest.TestCase):
-    def test_latency_corrects_timer_and_only_fires_once(self):
+    def test_projected_arrival_selects_simulator_offsets_once(self):
         clock = AuctionClock()
         lots = [{"roundId": 3, "endsAtEpochMs": 9000, "currentHighBid": 10, "currentLeader": "Another"}]
         args = (100, 2000, 500, (150,), False)
-        self.assertTrue(clock.due(lots, 6900, *args))
-        self.assertTrue(clock.due(lots, 8400, *args))
-        self.assertFalse(clock.due(lots, 8749, *args))
-        self.assertTrue(clock.due(lots, 8750, *args))
-        self.assertFalse(clock.due(lots, 8751, *args))
-        self.assertFalse(clock.due(lots, 8900, *args))
+        self.assertEqual(clock.due(lots, 6900, *args), 7000)
+        self.assertEqual(clock.due(lots, 8404, *args), 8500)
+        self.assertIsNone(clock.due(lots, 8749, *args))
+        self.assertEqual(clock.due(lots, 8754, *args), 8850)
+        self.assertIsNone(clock.due(lots, 8755, 85, *args[1:]))  # A lower lead cannot re-arm a timer.
+        self.assertIsNone(clock.due(lots, 8756, *args))
+        self.assertIsNone(clock.due(lots, 8900, *args))
+
+    def test_published_changes_use_the_current_server_time(self):
+        for event_only in (True, False):
+            with self.subTest(event_only=event_only):
+                clock = AuctionClock()
+                lot = {"roundId": 3, "endsAtEpochMs": 9000, "currentHighBid": 10, "currentLeader": "Another"}
+                args = (100, 2000, 500, (150,), event_only)
+                self.assertEqual(clock.due([lot], 7007, *args), 7007 if event_only else 7000)
+                self.assertEqual(clock.due([lot | {"currentHighBid": 15}], 7212, *args), 7212)
+                if event_only:
+                    self.assertIsNone(clock.due([lot | {"currentHighBid": 15}], 8754, *args))
 
     def test_cooldown_retry_uses_the_millisecond_body(self):
         self.assertEqual(Reply(429, {"retryAfterMs": 42}, {"retry-after": "1"}).retry_ms(500), 42)
@@ -623,6 +674,51 @@ class ActionTests(unittest.IsolatedAsyncioTestCase):
         result.journal_mutation = AsyncMock()
         result.is_current = lambda *_: True
         return result
+
+    def test_advertised_contract_limits_follow_the_kit_formula(self):
+        for state, expected in (
+            ({}, None),
+            ({"maxContractDurationFraction": .1}, None),
+            ({"playingTicks": 60}, 60),
+            ({"playingTicks": 73, "maxContractDurationFraction": .1}, 7),
+            ({"playingTicks": 3, "maxContractDurationFraction": .1}, 1),
+            ({"playingTicks": 60, "maxContractDurationFraction": 2}, 60),
+            ({"playingTicks": 60, "maxContractDurationTicks": 9}, 9),
+        ):
+            with self.subTest(state=state):
+                self.assertEqual(advertised_contract_limit(state), expected)
+
+    async def test_contract_rejection_clamps_later_orders_and_receipts(self):
+        rejected = {"error": "Contract duration must not exceed the limit of 6 ticks"}
+        request = AsyncMock(side_effect=[Reply(400, rejected), Reply(200), Reply(200)])
+        bot = self.bot(request)
+        order = {"storeId": 1, "supplierId": 2, "offeredPrice": 20, "quantityPerTick": 3, "durationTicks": 12}
+        action = {"type": "contract", **order}
+        self.assertEqual(await bot.send_action(action, observe=True), 400)
+        self.assertEqual(bot.state["contract_limit"], 6)
+        bot.learn_contract_limit(60)  # A length-only announcement cannot erase the learned cap.
+        await bot.send_action(action, observe=True)
+        await bot.send_action({"method": "POST", "path": "/contracts", "body": order}, observe=True)
+
+        sent = order | {"durationTicks": 6}
+        self.assertEqual([call.args for call in request.await_args_list],
+                         [("POST", "/contracts", order), ("POST", "/contracts", sent), ("POST", "/contracts", sent)])
+        self.assertEqual(bot.state["rest_orders"], [{"tick": -1, **sent}] * 2)
+        self.assertEqual(bot.receipts[:2], [(action, 400, rejected), (action | {"durationTicks": 6}, 200, None)])
+        self.assertEqual(action["durationTicks"], 12)
+
+    async def test_learns_plain_text_cap_without_a_policy_response_hook(self):
+        message = "Contract duration must not exceed the limit of 17 ticks"
+        request = AsyncMock(side_effect=[Reply(400, message), Reply(400, message), Reply(200)])
+        bot = self.bot(request)
+        bot.policy = SimpleNamespace()
+        order = {"type": "contract", "durationTicks": 25}
+        await bot.send_action({"type": "price", "storeId": 1, "price": 7}, observe=True)
+        self.assertIsNone(bot.state["contract_limit"])
+        await bot.send_action(order, observe=True)
+        self.assertEqual(bot.state["inbox"]["contractError"], {"error": message})
+        await bot.send_action(order | {"durationTicks": 4}, observe=True)
+        self.assertEqual(request.await_args.args[2]["durationTicks"], 4)
 
     async def test_generator_gets_real_status_and_response_callback(self):
         async def request(*_):
