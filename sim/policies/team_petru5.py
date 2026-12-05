@@ -1,4 +1,4 @@
-"""Estimate each outpost's added retail profit from traffic, shelf space and supplier costs.
+"""Estimate each outpost's added customer share and budget bids for the remaining purchases.
 Practice-market price distributions estimate the cost of buying now or waiting.
 Discounts respond to rating changes, while scarce inventory raises the clearing price.
 Staggered deliveries reserve working cash and favor reliable, inexpensive suppliers."""
@@ -74,33 +74,12 @@ class Policy:
         for site, zs in self.districts.items():
             for z in zs:
                 peers[z].append(site)
-        # Estimate each site's share of supplier capacity once per auction lot.
-        expected_sites = max(1., len(owners) + occupancy * unseen)
-        self.supply_curve = sorted(
-            (supplier["pricePerUnit"] + self.supplier_tip,
-             1.5 * supplier["capacityPerTick"] / expected_sites)
-            for supplier in v["suppliers"]
-        )
-        # A site's share of zone population predicts whether it attracts a bidder.
-        # Apply this estimate only to unauctioned rivals visible on the map.
-        expected_rivals = {}
-        occupancy_by_site = {}
-        if v["map"]["data"]:
-            typical = self.total_population / len(self.capacity)
-            for other, districts in self.districts.items():
-                share = sum(self.population[z] / len(peers[z]) for z in districts)
-                occupancy_by_site[other] = max(.20, min(.98, .20 + 1.65 * (share / typical - .50)))
-            for z, sites in peers.items():
-                expected_rivals[z] = sum(occupancy_by_site[s] for s in sites if s not in self.finished)
-        appeal_for_profit = 1.7
-        self.profits = {}
         self.values = {}
         self.parts = {}
         for site, zs in self.districts.items():
             if site in self.finished:
                 continue
             value = 0.
-            profit_visits = contested_visits = 0.
             self.parts[site] = {}
             for z in zs:
                 area = peers[z]
@@ -123,43 +102,10 @@ class Policy:
                 contribution = self.population[z] * added
                 value += contribution
                 self.parts[site][z] = (contribution, denominator)
-                # Compare our combined share before and after buying this site.
-                profit_crowd = crowd
-                if z in expected_rivals:
-                    profit_crowd = busy - mine + max(0., expected_rivals[z] - occupancy_by_site[site])
-                before = mine * appeal_for_profit + profit_crowd
-                after = before + appeal_for_profit
-                previous_share = mine * appeal_for_profit / max(.001, before)
-                share_gain = (1 - previous_share) * appeal_for_profit / after
-                visits = self.population[z] * share_gain * (1 + .7 * variance / after**2)
-                profit_visits += visits
-                contested_visits += visits * profit_crowd / after
-            competition = contested_visits / max(1., profit_visits)
-            self.profits[site] = self._retail_value(profit_visits, self.capacity[site], competition)
             self.values[site] = min(value, 2.5 * self.capacity[site])
         if len(lots) == 1:
             self.prior_values.append(self.values[lots[0]["storeName"]])
         self.remaining = unseen
-
-    def _retail_value(self, visits, shelf, competition):
-        """Expected margin per tick, scaled to the units used by the auction budget model."""
-        pool = 1.5 * visits
-        if pool <= 0 or self.choke <= 0:
-            return 0.
-        markup_discount = 0.09 * competition * self.choke
-        units = expense = best = 0.
-        for cost, capacity in self.supply_curve:
-            ceiling = min(shelf, units + capacity)
-            target = pool * ((self.choke - cost) / 2 + markup_discount) / self.choke
-            quantity = min(ceiling, max(units, target))
-            price = self.choke * (1 - quantity / pool)
-            best = max(best, quantity * price - expense - (quantity - units) * cost)
-            if target <= ceiling or ceiling >= shelf:
-                break
-            expense += (ceiling - units) * cost
-            units = ceiling
-        reference_margin = 1.5 * (self.choke - self.unit_cost)**2 / (4 * self.choke)
-        return best / max(1., reference_margin)
 
     # Clearing-price quantiles measured on newly generated practice markets.
     closing = (
@@ -271,12 +217,7 @@ class Policy:
         future_age = (1 + age) / 2
         future_wallet = wallet * (1 - self.depletion * (1 - age))
         price_map = {visits: self._prices(visits, future_age, future_wallet) for visits in set(alternatives)}
-        if v["map"]["data"]:
-            catalog = sorted(((self.profits[other], price_map[visits]) for other, visits in self.values.items()
-                              if other != site), reverse=True)
-        else:
-            typical_shelf = sum(self.capacity.values()) / len(self.capacity)
-            catalog = [(self._retail_value(visits, typical_shelf, .5), price_map[visits]) for visits in alternatives]
+        catalog = [(visits, price_map[visits]) for visits in alternatives]
         after = catalog
         if left > 1 and v["map"]["data"]:
             discounted = []
@@ -284,8 +225,7 @@ class Policy:
                 if other == site:
                     continue
                 loss = sum(part / max(1., denominator) for z, (part, denominator) in self.parts[other].items() if z in self.parts[site])
-                retained = max(0., 1 - .65 * loss / max(1., visits))
-                discounted.append((self.profits[other] * retained, price_map[visits]))
+                discounted.append((max(0., visits - 0.65 * loss), price_map[visits]))
             after = sorted(discounted, reverse=True)
         wait = self._opportunity(catalog, purse / max(1, left)**self.split, left)
         prices = self._prices(value, age, wallet)
@@ -296,7 +236,7 @@ class Policy:
         for amount in sorted(candidates):
             chance = (sum(p < amount for p in prices) + .25 * amount / max(1,start)) / (len(prices) + .25)
             rest = self._opportunity(after, purse - amount, 1) if left > 1 else 0
-            gain = chance * (self.profits[site] + rest - self.patience * wait - amount / self.cash_value)
+            gain = chance * (value + rest - self.patience * wait - amount / self.cash_value)
             if gain > best:
                 best = gain
                 offer = amount
