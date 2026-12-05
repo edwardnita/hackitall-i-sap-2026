@@ -1,6 +1,6 @@
 # Strategy draft for the owner's approval (5 Dec, morning)
 
-Built from: the strategy base (`strategy-base.md`, 4 Dec), the field study against 16 blind rival bots (`field-tables-v2.md`, 9,241 matches), Atlas 1 (`atlas-report.md`, 86,767 matches) and the rival diagnosis (`rival-diagnosis.md`). Still running: the rematch of the leaders on the hardest tables (until 12:30) and the three-round copy test (about 11:00). No live bot code is written until this is approved.
+Built from: the strategy base (`strategy-base.md`, 4 Dec), the field study against 16 blind rival bots (`field-tables-v2.md`, 9,241 matches), Atlas 1 (`atlas-report.md`, 86,767 matches) and the rival diagnosis (`rival-diagnosis.md`). Rematch of the leaders: done (`field-tables-v3.md`). Still running: the pickier-first-outpost test (plan 4) and the three-round copy test (about 11:00). No live bot code is written until this is approved.
 
 Sunday is scored on the **sum of net worth over three rounds**, so money earned counts, not only the place in each round.
 
@@ -31,7 +31,7 @@ Sunday is scored on the **sum of net worth over three rounds**, so money earned 
 
 ## Decisions for you
 
-1. **Which settings are the base.** Owner, 5 Dec: **Proven 2**, unless the 12:30 rematch shows otherwise. Both play the rules above; they differ in a few numbers.
+1. **Which settings are the base.** Owner, 5 Dec: **Proven 2**, kept after the rematch (`field-tables-v3.md`), because the target is first place: Proven 2 won first in 25.5% of matches against v2's 20.9%, while v2 was steadier (top 7 80.8% against 77.3%; net worth level, −2.0% ± 3.5). Both play the rules above; they differ in a few numbers.
    - **Proven 2** (my recommendation): about 4% more net worth than v2 on the same 1,320 matches, first place 39% against 31%, and in a fresh head-to-head with the two strongest rival bots it averaged place 3.48 against v2's 4.24. Because Sunday adds up money, this counts most.
    - **v2**: the steadiest: top 7 in 89% against 87%, and a few points better on the hardest tables (inside the noise). The rematch at 12:30 settles whether that gap is real.
 2. **The Atlas 1 pick (`ours_atlas`) is not the base.** It earns more against ordinary tables but lost ground with copies of itself at the table and won none of 12 rounds against teams that tune their bots; it once priced so high it sold nothing. Its tick-0 opening and refinancing ideas get tested this afternoon in the challenge field.
