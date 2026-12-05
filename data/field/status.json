@@ -1,777 +1,599 @@
 {
-  "plan_version": 9,
+  "plan_version": 10,
   "state": "waiting",
-  "matches": 1423,
+  "matches": 57,
   "per_machine": {
-    "vlads-macbook-pro-local-659g": 1423
+    "desktop-9hu6dh7-awgk": 57
   },
   "last_case_ids": {
-    "vlads-macbook-pro-local-659g": 356
+    "desktop-9hu6dh7-awgk": 21
   },
-  "completed_pairs": 355,
+  "completed_pairs": 19,
   "target_pairs": 11880,
-  "target_matches": 47520,
-  "quota_percent": 2.99,
+  "target_matches": 35640,
+  "quota_percent": 0.16,
   "cells": {
     "distinct": {
       "default_like": {
-        "pairs": 6,
+        "pairs": 1,
         "quota": 180,
         "machines": {
-          "vlads-macbook-pro-local-659g": 6
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "scarce_supply": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "abundant_supply": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "few_big_zones": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "many_small_zones": {
-        "pairs": 6,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 6
-        }
+        "machines": {}
       },
       "high_overlap": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "no_overlap": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "tiny_shelves": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "huge_shelves": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "few_outposts": {
-        "pairs": 5,
+        "pairs": 1,
         "quota": 180,
         "machines": {
-          "vlads-macbook-pro-local-659g": 5
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "one_supplier": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "dominant_zone": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "rich_and_poor": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "three_zones_per_site": {
-        "pairs": 3,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 3
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "pure_monopolies": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "twin_outposts": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "crowded_centre": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "inverted_shelves": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "equal_sites": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "one_jewel": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "two_jewels": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "one_crowded_zone": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "extreme_scarcity": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "supply_glut": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "cheap_scarce_supply": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "one_tight_supplier": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "five_zones": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "thirty_zones": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "one_shared_market": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "two_shared_markets": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "hub_and_spokes": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "large_tiny_shelf": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "bimodal_shelves": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "fragmented_supply": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       }
     },
     "strongest": {
       "default_like": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "scarce_supply": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "abundant_supply": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "few_big_zones": {
-        "pairs": 5,
+        "pairs": 1,
         "quota": 180,
         "machines": {
-          "vlads-macbook-pro-local-659g": 5
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "many_small_zones": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "high_overlap": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "no_overlap": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "tiny_shelves": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "huge_shelves": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "few_outposts": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "one_supplier": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "dominant_zone": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "rich_and_poor": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "three_zones_per_site": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "pure_monopolies": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "twin_outposts": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "crowded_centre": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "inverted_shelves": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "equal_sites": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "one_jewel": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "two_jewels": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "one_crowded_zone": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "extreme_scarcity": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "supply_glut": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "cheap_scarce_supply": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "one_tight_supplier": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "five_zones": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "thirty_zones": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "one_shared_market": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "two_shared_markets": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "hub_and_spokes": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "large_tiny_shelf": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "bimodal_shelves": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "fragmented_supply": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       }
     },
     "challenger_copies": {
       "default_like": {
-        "pairs": 6,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 6
-        }
+        "machines": {}
       },
       "scarce_supply": {
-        "pairs": 6,
+        "pairs": 1,
         "quota": 180,
         "machines": {
-          "vlads-macbook-pro-local-659g": 6
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "abundant_supply": {
-        "pairs": 5,
+        "pairs": 1,
         "quota": 180,
         "machines": {
-          "vlads-macbook-pro-local-659g": 5
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "few_big_zones": {
-        "pairs": 5,
+        "pairs": 1,
         "quota": 180,
         "machines": {
-          "vlads-macbook-pro-local-659g": 5
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "many_small_zones": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "high_overlap": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "no_overlap": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "tiny_shelves": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "huge_shelves": {
-        "pairs": 5,
+        "pairs": 1,
         "quota": 180,
         "machines": {
-          "vlads-macbook-pro-local-659g": 5
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "few_outposts": {
-        "pairs": 5,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 5
-        }
+        "machines": {}
       },
       "one_supplier": {
-        "pairs": 6,
+        "pairs": 0,
         "quota": 180,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 6
-        }
+        "machines": {}
       },
       "dominant_zone": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "rich_and_poor": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "three_zones_per_site": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "pure_monopolies": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "twin_outposts": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "crowded_centre": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "uneven_shelves": {
-        "pairs": 3,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 3
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "inverted_shelves": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "equal_sites": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 90,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "one_jewel": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "two_jewels": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "one_crowded_zone": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "extreme_scarcity": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "supply_glut": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "cheap_scarce_supply": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "one_tight_supplier": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "five_zones": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "thirty_zones": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "one_shared_market": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "two_shared_markets": {
-        "pairs": 3,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 3
-        }
+        "machines": {}
       },
       "hub_and_spokes": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "large_tiny_shelf": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       },
       "bimodal_shelves": {
-        "pairs": 2,
+        "pairs": 0,
         "quota": 72,
-        "machines": {
-          "vlads-macbook-pro-local-659g": 2
-        }
+        "machines": {}
       },
       "fragmented_supply": {
-        "pairs": 2,
+        "pairs": 1,
         "quota": 72,
         "machines": {
-          "vlads-macbook-pro-local-659g": 2
+          "desktop-9hu6dh7-awgk": 1
         }
       }
     }
