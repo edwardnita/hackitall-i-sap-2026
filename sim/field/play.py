@@ -57,9 +57,11 @@ def map_for(family, seed):
     return mapped(family, maps.generate(family, seed))
 
 
-def rival(label):
+def rival(label, seed=None, seat=None):
     if label.startswith("team_") or label == "reference":
         return admit.PREFIX + label, {}
+    if label.startswith("rival_") and seed is not None:   # game-15 replicas: private randomness per case and seat
+        return label, {"seed": seed_for(seed, "rival", seat)}
     return label, {}
 
 
@@ -132,7 +134,7 @@ def play_match(case, label):
     variant(label)
     challenger = CHALLENGERS[label]
     labels = [label] + [label if r == MIRROR else r for r in case["rivals"]]
-    field = [(1, *challenger)] + [(i, *(challenger if r == MIRROR else rival(r)))
+    field = [(1, *challenger)] + [(i, *(challenger if r == MIRROR else rival(r, case["seed"], i)))
                                  for i, r in enumerate(case["rivals"], 2)]
     meter = SiteMeter(lobby)
     alarm(45)

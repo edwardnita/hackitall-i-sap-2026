@@ -20,6 +20,16 @@ FILLERS = (
     "rating_raid", "auction_whale", "parallel_fallback", "random_bot", "auction_spoiler",
     "reputation_buyer", "cheap_drill_lock",
 )
+# Replicas of the 12 rival seats of practice game 15 (sim/policies/rival_*.py, docs/RIVALS-GAME15.md): our own
+# trusted code, loaded from the registry like the fillers, not admitted team files (so not in a case's hashes).
+GAME15 = (
+    "rival_diana1", "rival_diana2", "rival_wildcard1", "rival_wildcard2", "rival_moto1", "rival_moto2",
+    "rival_andrei1", "rival_andrei2", "rival_andrei3", "rival_ra7van", "rival_ra7van", "rival_yolooo",
+)
+GAME15_STYLES = tuple(dict.fromkeys(GAME15))
+# Our guess at the three strongest styles after an overnight patch, each replacing its original.
+GAME15_PLUS = {"rival_diana1": "rival_diana1_plus", "rival_wildcard2": "rival_wildcard2_plus",
+               "rival_moto2": "rival_moto2_plus"}
 MIXES = {
     "distinct": "Different admitted team bots with distinct fillers for spare seats.",
     "half_reference": "Up to ten different team bots, with nine one-credit reference seats.",
@@ -27,6 +37,10 @@ MIXES = {
     "challenger_copies": "Sixteen rival seats and three copies of the featured challenger.",
     "strongest": "Copies of the six best-ranked admitted team bots, drawing on the distinct and half-reference fields.",
     "weak": "Twelve one-credit reference bots, five idle bots, and two rotating rivals.",
+    "game15_field": "The twelve rival seats of practice game 15 (replicas) and seven distinct team bots or fillers.",
+    "game15_styles": "The twelve game-15 replica seats and seven more seats drawn from the same eleven styles.",
+    "game15_plus": "Improved Diana 1, Wildcard 2 and Moto 2 replicas, three seats each, and the other nine game-15 seats"
+                   " with one more drawn from them.",
 }
 MIRROR = "@challenger"
 CASE_COLUMNS = ("v", "id", "machine", "mix", "map", "seed", "map_seed", "ticks", "lot", "rivals", "hashes")
@@ -110,6 +124,13 @@ def make_case(plan, machine, number, cell, admitted, strongest):
         rivals = (rng.sample(elite, len(elite)) * 19)[:19]
     elif mix == "weak":
         rivals = ["reference"] * 12 + ["idle"] * 5 + distinct(2, {"reference", "idle"})
+    elif mix == "game15_field":
+        rivals = list(GAME15) + distinct(7)
+    elif mix == "game15_styles":
+        rivals = list(GAME15) + rng.choices(GAME15_STYLES, k=7)
+    elif mix == "game15_plus":
+        rest = [label for label in GAME15 if label not in GAME15_PLUS]
+        rivals = [label for label in GAME15_PLUS.values() for _ in range(3)] + rest + [rng.choice(rest)]
     else:
         raise ValueError(f"Unknown mix {mix}")
     rng.shuffle(rivals)

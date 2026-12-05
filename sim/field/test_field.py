@@ -4,7 +4,7 @@ import unittest
 
 from . import admit, maps, play
 from .report import correlation, holdings_fit
-from .study import MIRROR, Coverage, make_case, read_plan, text_json
+from .study import GAME15, GAME15_PLUS, MIRROR, Coverage, make_case, read_plan, text_json
 from .. import latency
 
 
@@ -78,6 +78,32 @@ class FieldTests(unittest.TestCase):
         model = play.delay_model(delayed | {"latency": "venue_spiky"}, "a")
         self.assertIs(model.profile, latency.VENUE_SPIKY)
         self.assertEqual(model.seed, play.delay_model(delayed | {"latency": "venue_spiky"}, "b").seed)
+
+    def test_game15_mixes(self):
+        """Replica mixes: the recorded seats, registered policies, seeded per seat, and a full 40-outpost match."""
+        plan = {"version": 9, "seed": "game15", "maps": {"trial_forty": 1}, "ticks": [500], "lot_seconds": [10],
+                "mixes": ["game15_field", "game15_styles", "game15_plus"], "challengers": CHALLENGERS}
+        admitted = {f"team_{x}": (b"", f"h{x}") for x in "ab"}
+        cases = {mix: make_case(plan, "check", 1, (mix, "trial_forty"), admitted, ()) for mix in plan["mixes"]}
+        for mix, case in cases.items():
+            with self.subTest(mix=mix):
+                self.assertEqual(len(case["rivals"]), 19)
+                self.assertTrue(all(label in play.REGISTRY for label in case["rivals"]
+                                    if not label.startswith("team_")))
+                self.assertEqual(set(case["hashes"]), {r for r in case["rivals"] if r in admitted})
+        self.assertEqual(sorted(r for r in cases["game15_field"]["rivals"] if r.startswith("rival_")), sorted(GAME15))
+        self.assertTrue(all(r.startswith("rival_") for r in cases["game15_styles"]["rivals"]))
+        plus = cases["game15_plus"]["rivals"]
+        self.assertEqual([plus.count(label) for label in GAME15_PLUS.values()], [3, 3, 3])
+        self.assertFalse(set(GAME15_PLUS) & set(plus))
+        self.assertEqual(play.rival("rival_diana1", 5, 2), play.rival("rival_diana1", 5, 2))
+        self.assertNotEqual(play.rival("rival_diana1", 5, 2), play.rival("rival_diana1", 5, 3))
+        case = cases["game15_plus"] | {"ticks": 300}
+        play.initialize({}, {"ours_v2": CHALLENGERS["ours_v2"]})
+        row, team, error = play.play_match(case, "ours_v2")
+        self.assertIsNone(error)
+        self.assertEqual(len(row["sites"]), 40)
+        self.assertGreater(sum(seat[3] for seat in row["seats"] if seat[0] in GAME15_PLUS.values()), 0)
 
     def test_admission_checks_callbacks_and_paths(self):
         self.assertTrue(admit.static_check("import sys\nclass Policy: pass"))
