@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run our seven bots in the organisers' trial game, one key each.
+"""Run our five bots in the organisers' trial game, one key each.
 
     ./trial.sh   (Mac/Linux; fetches Python 3.12)   or   python3 tools/trial.py with Python 3.11+
 
@@ -28,7 +28,7 @@ KEYS = ROOT / "trial-keys.txt"
 URL = os.environ.get("TRIAL_URL", "http://10.200.21.56:8080").rstrip("/")
 # Organisers' key number -> our bot (config/trial/<bot>.toml) and its lobby name.
 BOTS = {1: ("petru", "ph0en1x 1"), 2: ("benchmark", "benchmark_ph0en1x"), 3: ("laur_gamble", "ph0en1x 3"),
-        4: ("laur_primu", "ph0en1x 4"), 5: ("laur_catan3", "ph0en1x 5"), 6: ("vlad", "ph0en1x 6"),
+        6: ("vlad", "ph0en1x 6"),  # keys 4 and 5 (Laur Primu, Laur Catan3) dropped after the first trial game
         7: ("laur", "ph0en1x 7")}
 LINE = re.compile(r"Team\s+\S+\s+(\d+)\s+([A-Za-z0-9_-]{20,64})")
 
@@ -113,6 +113,7 @@ def main():
     except OSError as exc:
         sys.exit(f"Cannot reach {URL} ({exc}). Join the venue Wi-Fi first.")
     found = keys()
+    found = {n: k for n, k in found.items() if n in BOTS}
     missing = sorted(set(BOTS) - set(found))
     if missing:
         print(f"No key for bot number(s) {missing}; running the others.")
