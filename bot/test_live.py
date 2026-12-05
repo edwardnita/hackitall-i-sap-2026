@@ -191,6 +191,37 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(frame["market"]["stores"][0]["usedShelfSpace"], 3)
             client.request.assert_any_await("PUT", "/stores/1/pricing", {"price": 7})
 
+    async def test_reconnect_during_rest_reads_prefers_the_private_tick(self):
+        engine = Engine(MAP, {}, ["Us", "Rival"])
+        engine.start_auction()
+        engine.start_play()
+        engine.step()
+        state = engine.state(0)
+        trace = Mock()
+        feed = Feed(trace, asyncio.Event())
+        feed.update("_disconnect", None, epoch_ms())
+        poll = WorldPoll(Mock(), trace, feed, asyncio.Event())
+        replies = {"/game/state": state, "/game/map": {"mapId": state["mapId"], "data": None},
+                   "/teams/me": {"teamName": "Us", "displayName": "Us", "balance": engine.balance[0]},
+                   "/leaderboard": engine.leaderboard(), "/suppliers": engine.supplier_view()}
+        replies.update({f"/stores/{row['id']}": engine.detail(i, 0) for i, row in enumerate(engine.stores)})
+
+        async def get(path, *_args, **_kwargs):
+            if path == "/teams/me":
+                now = epoch_ms()
+                feed.update("_connect", None, now)
+                feed.update("tick", dict(tick=state["tick"], phase="PLAYING", leaderboard=engine.leaderboard()), now)
+                feed.update("market", engine.market(0), now)
+                feed.update("contracts", {"contracts": []}, now)
+            return replies[path]
+
+        poll.get = get
+        await poll.refresh()
+        self.assertIsNone(poll.latest)
+        await poll.refresh()
+        self.assertFalse(poll.latest.rest_only)
+        self.assertIs(poll.latest.snapshot, feed.committed)
+
     async def test_disconnect_keeps_announced_auction_lot_eligible_for_bid(self):
         engine = Engine(MAP, {}, ["Us", "Rival"])
         engine.start_auction()
