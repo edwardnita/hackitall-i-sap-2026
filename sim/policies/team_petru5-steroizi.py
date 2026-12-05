@@ -428,19 +428,26 @@ class Policy:
             price_goal = (self.choke + cost) / 2 - discount * self.choke
             optimal_units = min(s["shelfCapacity"], max(1, rounded(volume * (1 - price_goal / self.choke))))
             ready = min(s["shelfCapacity"], s["usedShelfSpace"] + deliveries[key][0])
-            price = max(1, ceil(max(price_goal, self.choke * (1 - ready / volume)) - .5))
-            while ready and sum(rounded(part * max(0., 1 - price / self.choke)) for part in pools) > ready:
-                price += 1
+            price = ceil(self.choke)
             if ready:
-                # A higher quote can give the same integer sales in several districts.
-                demand_at_price = sum(rounded(part * max(0., 1 - price / self.choke)) for part in pools)
-                while demand_at_price > 0 and price + 1 <= self.choke:
-                    at_next_price = sum(rounded(part * max(0., 1 - (price + 1) / self.choke)) for part in pools)
-                    if at_next_price != demand_at_price:
-                        break
-                    price += 1
-            if not ready:
-                price = ceil(self.choke)
+                floor_price = max(1, int(self.choke * (1 - ready / volume)) - 1)
+                center = max(floor_price, round(price_goal))
+                # This marginal cost preserves the rating-adjusted target on a smooth demand curve.
+                marginal_cost = 2 * price_goal - self.choke
+                lowest = max(floor_price, center - 4)
+                highest = min(price, center + 4)
+                best = None
+                for offer_price in range(lowest, highest + 1):
+                    units = sum(rounded(part * max(0., 1 - offer_price / self.choke)) for part in pools)
+                    if units > ready:
+                        continue
+                    profit = units * (offer_price - marginal_cost)
+                    # A cheaper quote can build customer share while the rating is below its cap.
+                    profit -= 4 * (offer_price - price_goal) * competition * max(0., 5 - rating) * volume / self.choke
+                    score = (profit, -abs(offer_price - price_goal), offer_price)
+                    if best is None or score > best:
+                        best = score
+                        price = offer_price
             sale = min(ready, sum(rounded(part * max(0., 1 - price / self.choke)) for part in pools))
             self.observed_rating[key] = (rating, sale)
             if self.last_price.get(key) != price:
