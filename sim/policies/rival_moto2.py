@@ -9,7 +9,7 @@ about 30 early and rising late, but its idle price is only 40, so an empty shelf
 Supply. Always offers 23 to the 20-priced suppliers (a tip of 3), contracts of 5 ticks at first, then 10, then 20,
 never cancels (478 contracts, none cancelled), and keeps almost no shelf buffer.
 
-Guessed: which lots it chooses to top (a coin flip here) and its ceiling (62% of cash).
+Guessed: its ceiling (62% of cash) and the timing rule (0.05 s on two-zone lots, 0.54 s otherwise).
 """
 from .rival_diana1 import Tracker
 
@@ -23,12 +23,13 @@ class Policy(Tracker):
     list_cap = 20
     dmin, dmax = 5, 20
     cancels = False
+    cancel_before_end = False   # 478 contracts, none cancelled
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
         if progress < .57:
             return None
         if rid not in self.plan:
-            self.plan[rid] = (self.rng.choice(self.timers), self.rng.random() < .5)
+            self.plan[rid] = (50 if multi else 540, True)   # recorded: 0.05 s on the two-zone lot, 0.54 s on the single
         when, keen = self.plan[rid]
         if remaining != when or not self.once(rid, 0):
             return None

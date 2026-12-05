@@ -17,11 +17,14 @@ A new contract is signed when the running total falls short (a contract signed a
 replacement is signed one tick before the old one ends); the one closest to its end is cancelled on excess. A
 contract that is still queued a tick after signing is cancelled, and the next offers carry a tip of 2 for a while.
 
-Auction. Diana 1 waits for the last 40% of the lots and places one bid about 0.23 s before close, worth roughly
-200 per expected customer and at most 72% of its cash.
+Auction. Diana 1 waits for the last 40% of the lots and places one bid about 0.23 s before close on lots of at
+least 160 expected customers: 182 per customer on two-zone lots, 228 on single-zone ones, at most 72% of its cash.
 
-Guessed, not measured: the exact valuation formula, why some late lots were skipped (modelled as a coin flip), and
-the buffer rule. The original also cancels contracts one tick before they end, which costs nothing and is left out.
+Supply detail: suppliers are read fresh each tick; a list-20 supplier is used only while 12% of its capacity stays
+free after the order, else the list-23 one with most room (the recording shows half the volume on a list-23
+supplier and almost no queued orders). Every running contract is cancelled one tick before it ends.
+
+Guessed, not measured: the exact valuation formula and the buffer rule.
 """
 import random
 from math import ceil, floor
@@ -46,7 +49,10 @@ class Tracker:
     list_cap = None          # only suppliers up to this list price (None = any)
     dmin, dmax = 6, 50       # contract length range
     spend = .90              # share of cash one tick may commit
-    cancels = True
+    cancels = False          # the recording shows no mid-contract cancels for this style, only end - 1
+    rolling = False          # sign one overlapping short contract per tick (Moto 1) instead of topping up
+    headroom = .12           # a cheap supplier is used only if this share of its capacity stays free after the order
+    cancel_before_end = True # cancel each running contract one tick before it ends (80% refund of 2 ticks, 1 lost)
 
     def __init__(self, ticks=500, seed=None, **over):
         self.T = ticks
@@ -113,9 +119,11 @@ class Tracker:
         # Diana 1: one late bid on the larger late lots.
         if progress < .60 or remaining != self.timers[0] or not self.once(rid, 0):
             return None
-        if cust < 160 or self.rng.random() < .30:
+        if cust < 160:
             return None
-        return min(.72 * cash, 200 * cust * self.rng.uniform(.93, 1.07))
+        # Recorded: 56,142 on a 308-customer two-zone lot (182 each), 37,696 on a 165 single (228 each),
+        # then 44,469 = 72% of its cash. Lots where the standing bid was above this got no bid.
+        return min(.72 * cash, (182 if multi else 228) * cust * self.rng.uniform(.98, 1.02))
 
     # --------------------------------------------------------------- trading
     def base_demand(self, v, store):
@@ -157,7 +165,7 @@ class Tracker:
             if self.avoid.get(p["id"], -1) >= tick:
                 continue
             free = p["capacityPerTick"] - (p.get("usedCapacity") or 0) - used.get(p["id"], 0)
-            if free >= qty and tick > self.hurry:
+            if free - qty >= self.headroom * p["capacityPerTick"] and tick > self.hurry:
                 return p, qty
             if free > room:
                 best, room = p, free
@@ -170,7 +178,13 @@ class Tracker:
         stores = v["market"]["stores"]
         if not stores or tick >= self.T:
             return
+        # Fresh supplier load each tick (the reset-time copy has stale usedCapacity).
+        self.suppliers = sorted(v["suppliers"], key=lambda p: (p["pricePerUnit"], p["id"]))
         live = [c for c in v["contracts"]["contracts"] if c["status"] in ("QUEUED", "ACTIVE")]
+        if self.cancel_before_end:
+            for c in [c for c in live if c["status"] == "ACTIVE" and c["endTick"] - tick == 1 and c["durationTicks"] >= 3]:
+                if (yield dict(type="cancel", contractId=c["contractId"])) == 200:
+                    live.remove(c)
         # A contract still waiting one tick after signing found its supplier full: take the money back
         # (minus the penalty), stay away from that supplier for a while and tip for a few ticks.
         refund = 0
@@ -197,6 +211,8 @@ class Tracker:
             if tick + 2 > self.T:
                 desired = 0
             need = int(desired - rate)
+            if self.rolling:    # each tick's contract covers 1/(d-1) of demand; d-1 of them overlap
+                need = ceil(desired / max(1, self.dmax - 1))
             if need <= max(2, .03 * desired):
                 need = 0
             shortfall += need

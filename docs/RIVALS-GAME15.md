@@ -79,15 +79,39 @@ The cheap window is single-zone lots from about lot 20 of 26.
   full, split into blocks of 15 or less and tip +2 (or +3, which only the Moto 2 seat and we paid: it was never refused);
   at list price expect one order in four to wait or fail on those ticks. After tick ~150 tips buy nothing.
 
-## Fit of the replicas (one replay, recorded lot order, seed 1; not tuned)
+## Fit of the replicas (tuned 6 Dec, recorded lot order, seeds 1-5, our seat played by team_vlad)
 
-| Seat | Replica | Recorded | Note |
-| --- | ---: | ---: | --- |
-| Andrei 2 | 2.71M | 2.29M | wins a better second outpost than on the day (paid 90,628 in total) |
-| Andrei 3 | 2.10M | 2.18M | good |
-| Andrei 1 | 2.29M | 1.44M | too strong: the field's replicas answer its ladder differently, it paid 34k for two good lots |
-| Ra7van 2 / 1 | 1.68M / 1.33M | 1.71M / 1.54M | good / low |
-| Yolooo 1 | 1.48M | 1.14M | too strong: paid 36k for better lots, stock-outs shorter than recorded |
+| Seat | Replica mean | Recorded | Units sold vs recorded | Outposts (5 seeds) |
+| --- | ---: | ---: | ---: | --- |
+| Diana 1 | 2.60M | 2.54M | +9% | 2 in 5 |
+| Andrei 2 | 2.11M | 2.29M | -12% | 2 in 5 |
+| Diana 2 | 1.77M | 2.28M | -32% | 2 in 5 (small second lot in 4) |
+| Wildcard 2 | 2.51M | 2.24M | +18% | 2 in 5 |
+| Andrei 3 | 2.04M | 2.18M | -12% | 2 in 5 |
+| Moto 2 | 2.02M | 1.91M | +8% | 2 in 3 |
+| Ra7van 2 / 1 | 1.66M / 1.60M | 1.71M / 1.54M | -9% / -4% | 2 in 5 |
+| Wildcard 1 | 1.02M (1.55-1.59M with Steroizi or Safe in our seat) | 1.61M | -27% | 2 in 5 |
+| Andrei 1 | 1.59M | 1.44M | -6% | 2 in 5 |
+| Yolooo 1 | 1.22M | 1.14M | +1% | 2 in 5 |
+| Moto 1 | 0.29M | 0.51M | +12% | 1 in 5 |
 
-Guessed and to be tuned: every value cap above, which lots Ra7van enters, the size of the early price noise, the Ra7van
-price schedule (taken as fixed steps; the real one adapts per outpost), supplier fallback when both cheap suppliers are full.
+What the tuning changed (Diana 1 style base, used by Diana 2, Wildcard 1/2 and Moto 1/2): suppliers are read fresh
+each tick (the base kept the reset-time copy, so it never saw full suppliers and lost 0.2-0.3M a game to orders
+that never started); a list-20 supplier is used only while 12% of its capacity stays free, else the list-23 one with
+most room, which is where the recorded Diana and Wildcard seats bought half their stock; every contract is cancelled
+one tick before its end (all 1,300 recorded cancels of this style are of that kind, none mid-contract); Moto 1 signs
+one 3-tick contract a tick for half the demand, as recorded. Auction values refitted: Diana 1 and Wildcard 2 182 per
+customer on two-zone lots, Diana 1 228 on single-zone ones, Wildcard 2 at its 63% cap on the third two-zone lot,
+Moto 2 always tops by 800 (0.05 s on two-zone lots), Diana 2 skips lots under 155 customers before its first win.
+
+Not matched, and why:
+- Wildcard 1 started trading with 384 and recovered by selling at 57-66 in the first 40 ticks: the server sold it
+  23 units at 66 and 99 at 57 on its 740 zone, three to four times what the simulator's linear demand gives at
+  those prices (about 6 and 31 from its rating share). In the simulator the same start starves it until tick 350.
+- Diana 2 and the late lots: its replica bids as recorded, but on the day every small second lot it tried went to
+  a rival (Andrei 1, Ra7van 1, our seat, Andrei 3); in the replay those lots are often uncontested, so it takes a
+  9-13k single lot and misses the 58,773 snipe on the 308-customer lot 17. With a big second lot it scores 2.8M.
+  Ra7van bid only on every third lot (6, 9, 12, 18, 21, 24) in the recording; making the replica do that, with or
+  without a coin flip, cost both Ra7van seats an outpost in most seeds, so the random entry stays.
+- Moto 1 sells the recorded volume at the recorded prices, but its rating stays near 3.0 until tick 300 where the
+  recorded one climbed to 4.3, so the last 150 ticks earn 0.18M instead of 0.45M.

@@ -18,11 +18,14 @@ class Policy(Tracker):
     STARTS = (2700, 2200, 1700)
     GAP = 580
     timers = (2700, 2120, 1540, 2200, 1620, 1040, 1700, 1120, 540, 230)
+    tip = 1     # recorded mean offer 1.92 over list; 2 overpays in the sim, whose queues are shorter
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
         if rid not in self.plan:
             self.plan[rid] = self.rng.choice(self.STARTS)
         start = self.plan[rid]
+        if owned == 0 and cust < 155:   # recorded: no bid on the 94- and 140-customer lots before its first win
+            return None
         cap = (.43 if owned == 0 else .21) * cash
         if remaining == 230 and progress >= .60 and self.once(rid, "snipe"):
             return min(.805 * cash, 190 * cust)
