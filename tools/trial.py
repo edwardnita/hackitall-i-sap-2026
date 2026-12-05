@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run our seven bots in the organisers' trial game, one key each.
 
-    python3 tools/trial.py            (Windows: py tools\\trial.py)
+    ./trial.sh   (Mac/Linux; fetches Python 3.12)   or   python3 tools/trial.py with Python 3.11+
 
 The first time, paste the organisers' message with the keys ("Team A 1  <key>" lines) and press Enter on an
 empty line. The keys are kept in trial-keys.txt (never committed) so a restart needs no paste. Each bot gets a
@@ -61,6 +61,8 @@ def relay(label, stream):
 
 
 def main():
+    if sys.version_info < (3, 11):
+        sys.exit("This needs Python 3.11 or newer. Run ./trial.sh instead (it fetches Python 3.12).")
     try:
         status, body = call("GET", "/health")
         print(f"Server {URL}: {status} {body.strip()[:80]}")
