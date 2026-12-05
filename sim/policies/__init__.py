@@ -71,6 +71,7 @@ REGISTRY["ours_atlas"] = import_module(".ours_atlas", __name__).make_policy
 REGISTRY["ours_atlas2"] = import_module(".ours_atlas2", __name__).Policy
 # Fable challenger, frozen copy of second_opinion.py (sha256 eac977d3…) for the 5 Dec test.
 REGISTRY["fable_frozen"] = import_module(".fable_frozen", __name__).Policy
+REGISTRY["switch_fable"] = import_module(".switch_fable", __name__).Policy
 REGISTRY["hybrid_pricing"] = import_module(".hybrid_pricing", __name__).Policy
 REGISTRY["hybrid_auction"] = import_module(".hybrid_auction", __name__).Policy
 
