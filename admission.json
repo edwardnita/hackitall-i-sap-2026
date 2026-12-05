@@ -785,6 +785,17 @@
       "seconds": 0.34,
       "rank": 3,
       "outposts": 2
+    },
+    "team_petru5-auction-timed-stock-opening|2986cd331405735714f05b3cdd93ea4b5694b14ef2ff3c43d3012d287e6022a4": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.1,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 1967,
+      "seconds": 0.34,
+      "rank": 3,
+      "outposts": 2
     }
   }
 }

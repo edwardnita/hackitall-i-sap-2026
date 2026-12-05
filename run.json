@@ -1,11 +1,11 @@
 {
-  "version": 21,
+  "version": 22,
   "machine": "eduards-work-macbook-air-3exz",
   "workers": 5,
-  "at": 1796507822.144599,
+  "at": 1796508731.178157,
   "end": "2026-12-06T08:30:00+02:00",
   "state": "running",
-  "chunk_matches": 889,
+  "chunk_matches": 865,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -34,6 +34,7 @@
     "team_petru": "da64145efd9fb17a1200d15f50f4d009fe120404882badec2e6201433270fd5c",
     "team_petru3": "5689accebb30ed980c1479f7699729265effc1e34323b42f425c1b621d57616a",
     "team_petru4": "5822829bfa484c36bbc73cabbac2ba40e35d79d8a329bdd957b78b3a0f6fdbdc",
+    "team_petru5-auction-timed-stock-opening": "2986cd331405735714f05b3cdd93ea4b5694b14ef2ff3c43d3012d287e6022a4",
     "team_petru5-auction-timed-stock": "0fe64069c51d75cd5efbe20a0ae2e8e2719871678d45d2fc7a2d70bf2fa3f515",
     "team_petru5-auction-timed": "6f626382121c3c7d8f184a57f5d28708adf9280346f286d6556c76f83fce7de8",
     "team_petru5-steroizi": "75327e9871648eae5071a5a46c7f746ae0bebc5c5cef20aa6f365daebb602327",
@@ -54,10 +55,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.01,
-  "matches_per_second": 0.991,
-  "chunk_matches_per_second": 0.988,
-  "pooled_cases": 1103,
+  "matches_per_second": 0.965,
+  "chunk_matches_per_second": 0.961,
+  "pooled_cases": 173,
   "target_cases": 23880,
   "strikes": {},
-  "last_serial": 1112
+  "last_serial": 174
 }
