@@ -2,10 +2,10 @@
   "version": 22,
   "machine": "eduards-work-macbook-air-3exz",
   "workers": 5,
-  "at": 1796508731.178157,
+  "at": 1796509638.075804,
   "end": "2026-12-06T08:30:00+02:00",
   "state": "running",
-  "chunk_matches": 865,
+  "chunk_matches": 846,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -55,10 +55,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.01,
-  "matches_per_second": 0.965,
-  "chunk_matches_per_second": 0.961,
-  "pooled_cases": 173,
+  "matches_per_second": 0.943,
+  "chunk_matches_per_second": 0.94,
+  "pooled_cases": 342,
   "target_cases": 23880,
   "strikes": {},
-  "last_serial": 174
+  "last_serial": 345
 }
