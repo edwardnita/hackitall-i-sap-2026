@@ -89,3 +89,4 @@ REGISTRY["petru4_hybrid"] = import_module(".petru4_hybrid", __name__).Policy
 REGISTRY["petru4_safe"] = import_module(".petru4_hybrid", __name__).Safe
 for _name in ("any", "half", "open", "bargain"):   # Hybrid Pricing that goes for two outposts
     REGISTRY[f"hybrid_two_{_name}"] = getattr(import_module(".hybrid_two", __name__), _name.capitalize())
+REGISTRY["petru5_safe"] = import_module(".petru5_safe", __name__).Policy
