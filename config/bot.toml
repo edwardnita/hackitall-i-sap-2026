@@ -1,6 +1,6 @@
 [policy]
-# Plan 15 (10,525 paired games): top 3 +5.1 points over Hybrid Pricing, no empty rounds (Hybrid Pricing had 17).
-class = "sim.policies.petru5_safe:Policy"
+# Plan 20 (1,929 paired games, final version): top 3 +15.6 points over petru5_safe, +11.3 on the strongest mix; 8 empty rounds vs 0 (strongest mix only).
+class = "sim.policies.team_petru5-steroizi:Policy"
 
 [play]
 safety_net = false
