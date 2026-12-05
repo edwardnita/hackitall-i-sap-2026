@@ -1,49 +1,49 @@
 {
-  "version": 4,
+  "version": 5,
   "seed": "spice-field-2026-12-04",
   "end": "2026-12-05T23:30:00+02:00",
-  "target_pairs": 4400,
+  "target_pairs": 1320,
   "mixes": [
     "distinct",
     "strongest"
   ],
   "maps": {
-    "default_like": 100,
-    "scarce_supply": 100,
-    "abundant_supply": 100,
-    "few_big_zones": 100,
-    "many_small_zones": 100,
-    "high_overlap": 100,
-    "no_overlap": 100,
-    "cheap_vs_expensive_suppliers": 100,
-    "tiny_shelves": 100,
-    "huge_shelves": 100,
-    "few_outposts": 100,
-    "one_supplier": 100,
-    "dominant_zone": 50,
-    "rich_and_poor": 40,
-    "three_zones_per_site": 40,
-    "pure_monopolies": 40,
-    "twin_outposts": 40,
-    "crowded_centre": 50,
-    "uneven_shelves": 40,
-    "inverted_shelves": 50,
-    "equal_sites": 50,
-    "one_jewel": 40,
-    "two_jewels": 40,
-    "one_crowded_zone": 40,
-    "extreme_scarcity": 40,
-    "supply_glut": 40,
-    "cheap_scarce_supply": 40,
-    "one_tight_supplier": 40,
-    "five_zones": 40,
-    "thirty_zones": 40,
-    "one_shared_market": 40,
-    "two_shared_markets": 40,
-    "hub_and_spokes": 40,
-    "large_tiny_shelf": 40,
-    "bimodal_shelves": 40,
-    "fragmented_supply": 40
+    "default_like": 30,
+    "scarce_supply": 30,
+    "abundant_supply": 30,
+    "few_big_zones": 30,
+    "many_small_zones": 30,
+    "high_overlap": 30,
+    "no_overlap": 30,
+    "cheap_vs_expensive_suppliers": 30,
+    "tiny_shelves": 30,
+    "huge_shelves": 30,
+    "few_outposts": 30,
+    "one_supplier": 30,
+    "dominant_zone": 15,
+    "rich_and_poor": 12,
+    "three_zones_per_site": 12,
+    "pure_monopolies": 12,
+    "twin_outposts": 12,
+    "crowded_centre": 15,
+    "uneven_shelves": 12,
+    "inverted_shelves": 15,
+    "equal_sites": 15,
+    "one_jewel": 12,
+    "two_jewels": 12,
+    "one_crowded_zone": 12,
+    "extreme_scarcity": 12,
+    "supply_glut": 12,
+    "cheap_scarce_supply": 12,
+    "one_tight_supplier": 12,
+    "five_zones": 12,
+    "thirty_zones": 12,
+    "one_shared_market": 12,
+    "two_shared_markets": 12,
+    "hub_and_spokes": 12,
+    "large_tiny_shelf": 12,
+    "bimodal_shelves": 12,
+    "fragmented_supply": 12
   },
   "ticks": [
     300,
@@ -65,9 +65,6 @@
     11
   ],
   "challengers": {
-    "ours_v2": {
-      "fixed": "ours_v2"
-    },
     "proven_2": {
       "genes": {
         "outposts": 2,
@@ -99,6 +96,9 @@
         "horizon_prior": 500
       },
       "genome": "g4ba641db43"
+    },
+    "ours_v2": {
+      "fixed": "ours_v2"
     },
     "ours_atlas": {
       "fixed": "ours_atlas"
