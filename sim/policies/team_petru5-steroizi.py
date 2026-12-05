@@ -16,7 +16,7 @@ class Policy:
     timers = (220, 480, 950, 1800)
     shield_at_award = True
     tick_zero = True
-    working_days = 2.2
+    working_days = 0.7
     discount_rate = 0.65
     cover = 1.02
     duration_scale = 5.0
