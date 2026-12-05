@@ -2,10 +2,10 @@
   "version": 8,
   "machine": "andrei-laurentius-macboo-8zkx",
   "workers": 9,
-  "at": 1796473444.912388,
+  "at": 1796474352.798858,
   "end": "2026-12-05T23:30:00+02:00",
   "state": "running",
-  "chunk_matches": 2576,
+  "chunk_matches": 2580,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -23,7 +23,7 @@
     "team_laur_catan2": "02b70d2cfecda819a9d8f558a3448a6fbd46d43562d2d6e43498a0eaa13a5625",
     "team_laur_catan3": "76bee6ca7f4986e6ccadef92268f9ae6ee90553262ee4565323138f183176277",
     "team_laur_primu": "bf643c44a29342715bf6dd5b08fe9d9d225071ba34c5b128a261f53a85199611",
-    "team_petru": "f44529c848e2f9a7f2ecf21a20ff0d27ca2195ecbce4ee8c3f57c0793a18ab66",
+    "team_petru": "da64145efd9fb17a1200d15f50f4d009fe120404882badec2e6201433270fd5c",
     "team_vlad": "f0caead08610431f05b920591d784b2a7c1c354741fc299fe5c5460904d640cb",
     "team_x1": "cfb189b90f2109ef919eb4ade67fe862f905b3afa7c5ce01e94220d940c333bb",
     "team_x2": "65a57035b65307e31a5b93d3786fe71f02bfce80089ad1166d29d6ec75e239fa",
@@ -36,10 +36,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.01,
-  "matches_per_second": 2.868,
-  "chunk_matches_per_second": 2.862,
-  "pooled_cases": 1665,
+  "matches_per_second": 2.872,
+  "chunk_matches_per_second": 2.867,
+  "pooled_cases": 3033,
   "target_cases": 11880,
   "strikes": {},
-  "last_serial": 1673
+  "last_serial": 2536
 }
