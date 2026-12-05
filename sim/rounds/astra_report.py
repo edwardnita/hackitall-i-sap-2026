@@ -102,9 +102,11 @@ def smoke_table(folder):
     return lines
 
 
-def report(folder, destination, interim, supplement=None):
+def report(folder, destination, interim, supplement=None, extension=None):
     attempted = []
-    for source in (folder, supplement) if supplement else (folder,):
+    for source in (folder, supplement, extension):
+        if source is None:
+            continue
         with (source / "rows.jsonl").open("rb") as stream:
             attempted.extend(runner.row_stream(stream))
     attempted.sort(key=lambda r: r["id"])
@@ -146,7 +148,7 @@ def report(folder, destination, interim, supplement=None):
         lines.extend(["", f"The minimum is {TARGET} complete sets per comparison. The verdict is provisional."])
     if short_count:
         lines.extend(["", f"{len(attempted) - short_count} sets drew round lengths from the Sunday "
-                           f"plan. The final {short_count} fresh sets used its 300-tick setting to "
+                           f"plan. A tranche of {short_count} fresh sets used its 300-tick setting to "
                            "fit the remaining server time. Maps, rival draws, seats, seeds and policy "
                            "files kept their frozen definitions."])
     if head:
@@ -224,8 +226,8 @@ def report(folder, destination, interim, supplement=None):
         posts = [sum(r["field"][FULL]["outposts"]) - sum(r["field"][PROVEN]["outposts"]) for r in field]
         post_diff, bid_diff = mean(posts), mean(auction)
         lines.extend(["", f"Full Astra averaged {abs(post_diff):.2f} "
-                           f"{'fewer' if post_diff < 0 else 'more'} outposts and "
-                           f"{abs(bid_diff):,.0f} {'less' if bid_diff < 0 else 'more'} in auction "
+                           f"{'fewer' if post_diff < 0 else 'more'} outposts and spent "
+                           f"{abs(bid_diff):,.0f} {'fewer' if bid_diff < 0 else 'more'} auction "
                            "credits per set versus Proven 2. "
                            "The pricing contrast holds auction and supply rules fixed. The remaining "
                            "contrast measures auction and procurement jointly, including their effect on pricing."])
@@ -271,7 +273,8 @@ def report(folder, destination, interim, supplement=None):
                   "A diagnostic replay from each rival mix matched the unmodified evaluator's "
                   "auction outcomes, scores and ranks after enabling shared snapshots and caching "
                   "same-tick asset values. "
-                  "The bootstrap resamples whole sets within rival mix with 10,000 draws. "
+                  "The bootstrap resamples whole sets within each rival mix and duration group, "
+                  "using 10,000 draws. "
                   "Field first and top-seven rates require three qualified rounds. Rival copying is fixed at table "
                   "construction, and the simulator assumes timely API delivery.", "",
                   "```bash", 'work=$(mktemp -d /tmp/astra-code.XXXXXXXX)',
@@ -288,11 +291,17 @@ def report(folder, destination, interim, supplement=None):
     report_command = 'nice -n 10 taskset -c 0,1 python3 -m sim.rounds.astra_report --out "$out"'
     if short_count:
         first_short = min(r["id"] for r in attempted if r.get("short_rounds"))
-        total = max(r["id"] for r in attempted)
+        last_short = max(r["id"] for r in attempted if r.get("short_rounds"))
         lines.extend([f'{command} --out "$out" --sets {first_short - 1} --workers 2',
                       'short=$(mktemp -d /tmp/astra-short.XXXXXXXX)',
-                      f'{command} --out "$short" --first-set {first_short} --sets {total} --short-rounds --workers 2'])
+                      f'{command} --out "$short" --first-set {first_short} --sets {last_short} --short-rounds --workers 2'])
         report_command += ' --supplement-out "$short"'
+        if extension:
+            start = last_short + 1
+            end = max(r["id"] for r in attempted)
+            lines.extend(['extra=$(mktemp -d /tmp/astra-extra.XXXXXXXX)',
+                          f'{command} --out "$extra" --first-set {start} --sets {end} --workers 2'])
+            report_command += ' --extension-out "$extra"'
     else:
         lines.append(f'{command} --out "$out" --sets {max(TARGET, len(attempted))} --workers 2')
     lines.extend([report_command + " --report docs/reviews/astra-test.md", "```", ""])
@@ -305,8 +314,9 @@ def main():
     parser.add_argument("--report", type=Path, default=runner.ROOT / "docs/reviews/astra-test.md")
     parser.add_argument("--interim", action="store_true")
     parser.add_argument("--supplement-out", type=Path)
+    parser.add_argument("--extension-out", type=Path)
     args = parser.parse_args()
-    report(args.out, args.report, args.interim, args.supplement_out)
+    report(args.out, args.report, args.interim, args.supplement_out, args.extension_out)
 
 
 if __name__ == "__main__":
