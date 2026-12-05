@@ -12,25 +12,37 @@ def main():
     if "--check" in sys.argv[1:]:
         return subprocess.call(command)
     child = None
+    stopping = []
     console = Console(sys.stderr)
 
     def stop(signum, _frame):
-        if child is not None and child.poll() is None:
-            child.terminate()
-            try:
-                child.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                child.wait()
-        raise SystemExit(128 + signum)
+        # Only flag and signal here. Waiting inside a signal handler deadlocks when the
+        # signal lands while the main thread holds Popen's wait lock.
+        if not stopping:
+            stopping.append((signum, time.monotonic()))
+        try:
+            if child is not None and child.returncode is None:
+                child.terminate()
+        except OSError:
+            pass
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     delay = .5
     while True:
+        if stopping:
+            return 128 + stopping[0][0]
         started = time.monotonic()
         child = subprocess.Popen(command)
-        status = child.wait()
+        while True:
+            try:
+                status = child.wait(timeout=.25)
+                break
+            except subprocess.TimeoutExpired:
+                if stopping and time.monotonic() - stopping[0][1] > 3:
+                    child.kill()
+        if stopping:
+            return 128 + stopping[0][0]
         if status in (0, 2, 3, 4, 130):
             return status
         if time.monotonic() - started > 30:
