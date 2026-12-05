@@ -488,6 +488,28 @@
       "seconds": 0.53,
       "rank": 6,
       "outposts": 2
+    },
+    "team_petru5|8df59f561e8d233256baf2c52c3e32e74047cd7acd2fda40a220928d4338f93b": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.09,
+      "max_ms": 0.2,
+      "errors": 0,
+      "calls": 1731,
+      "seconds": 0.33,
+      "rank": 3,
+      "outposts": 2
+    },
+    "team_vlad7|d95f09941c2cec555496e6f2b7bc9810bbfb93fbec07e0d6fee0e8122611ed26": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.56,
+      "max_ms": 0.6,
+      "errors": 0,
+      "calls": 1254,
+      "seconds": 0.49,
+      "rank": 6,
+      "outposts": 2
     }
   }
 }
