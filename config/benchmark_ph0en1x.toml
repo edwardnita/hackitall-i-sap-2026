@@ -1,0 +1,19 @@
+# benchmark_ph0en1x: scout for practice games against other teams. Plays Petru4, about as strong as our
+# live bot but with none of its code (Petru4's own auction and play), so their results against it show how
+# strong they are while our strategy stays private. The runner records every frame with its arrival
+# time under logs/benchmark_ph0en1x. Run: python -m bot.main --config config/benchmark_ph0en1x.toml (GAME_URL and TEAM_API_KEY
+# from the environment or .env, as for the live bot).
+[policy]
+class = "sim.policies.team_petru4:Policy"
+
+[play]
+safety_net = false
+games = 3
+
+[network]
+timeout = 0.85
+poll_interval = 0.15
+
+[logging]
+directory = "logs/benchmark_ph0en1x"
+rotate_bytes = 33554432
