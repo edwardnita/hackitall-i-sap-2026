@@ -1,6 +1,6 @@
 """Team vlad: margin-first trader with an overflow-safe supply planner (tuned by self-play).
 
-Auction: values lots by zone population and rival density, bids late up to a cash-aware ceiling.
+Auction: passes lots worse than the ones still to come, bids late up to a cash-aware ceiling.
 Trading: profit-maximising price search, contracts sized by a forward stock simulation, adaptive
 queue premium, a watchdog that cancels stuck queued contracts, and an endgame sell-down."""
 import math
@@ -23,6 +23,11 @@ class Policy:
         self.target_dur = 30          # contract length: (d-1)/d deliveries vs capital tied up
         self.rating_w = 1.0          # weight on rating money value in the price search
         self.carry_frac = 0.9
+        self.final_jump = 0.6         # share of the gap to the ceiling bid in the last timer
+        self.q_lo, self.q_hi = 0.5, 2.5
+        self.skip_q = 1.0             # pass lots worth less than this fraction of the reference lot
+        self.skip_frac = 0.8          # skip threshold fades linearly once fewer than this share of lots remain
+        self.ref_k = 2.0              # reference = the (ref_k * need)-th best lot still to come
         self.rating_h = 80            # ticks over which a rating gain is assumed to pay
 
     # ------------------------------------------------------------------ lobby
@@ -96,14 +101,20 @@ class Policy:
         left = [s for s in v["stores"] if s["owner"] is None and s["name"] not in self.seen_lots]
         typical = [self.lot_value(self.zones_of.get(s["id"], ()), self.cap[s["id"]]) for s in left]
         typical.sort(reverse=True)
-        ref = typical[min(len(typical) - 1, need)] if typical else val
-        quality = max(0.5, min(1.6, val / max(1.0, ref)))
+        ref = typical[min(len(typical) - 1, int(need * self.ref_k))] if typical else val
+        raw_q = val / max(1.0, ref)
+        quality = max(self.q_lo, min(self.q_hi, raw_q))
         share = self.share_first if need > 1 else 1.0
         ceiling = spendable * share * quality
         # running out of lots: be willing to pay everything spendable
         rivals_hungry = self.teams * self.slots - sum(1 for s in v["stores"] if s["owner"])
-        if len(left) <= need + 1 or len(left) < rivals_hungry * 0.35:
+        scarce = len(left) <= need + 1 or len(left) < rivals_hungry * 0.35
+        if scarce:
             ceiling = max(ceiling, spendable * (0.95 if need == 1 else 0.6))
+        else:
+            fade = min(1.0, len(left) / max(1.0, self.skip_frac * len(self.cap))) if self.skip_frac else 1.0
+            if raw_q < self.skip_q * fade:
+                return None
         ceiling = int(min(ceiling, spendable, self.au.get("maxBid", 10**6)))
         high = a["currentHighBid"]
         if ceiling <= high:
@@ -113,7 +124,7 @@ class Policy:
             return None
         inc = max(37, int(high * 0.06))
         if left_ms < 400:
-            inc = max(inc, int((ceiling - high) * 0.6))   # last word: jump towards the ceiling
+            inc = max(inc, int((ceiling - high) * self.final_jump))   # last word: jump towards the ceiling
         bid = min(ceiling, max(high + inc, self.au.get("minBid", 1), int(ceiling * 0.25)))
         return int(bid) if bid > high else None
 
