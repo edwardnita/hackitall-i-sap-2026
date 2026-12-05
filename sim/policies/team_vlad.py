@@ -11,7 +11,7 @@ from .common import order, quote, rounded
 class Policy:
     tick_zero = True
     shield_at_award = True
-    timers = (4000, 2400, 1300, 700, 160)
+    timers = (4000, 2400, 1300, 1000, 750, 550, 400, 300, 160)
 
     def __init__(self, ticks=500):
         self.T = ticks
@@ -29,6 +29,9 @@ class Policy:
         self.skip_frac = 0.8          # skip threshold fades linearly once fewer than this share of lots remain
         self.ref_k = 2.0              # reference = the (ref_k * need)-th best lot still to come
         self.snipe = True             # bid only once, in the last timer, at the full ceiling
+        self.snipe_ms = 160           # send the sealed bid this long before the deadline...
+        self.snipe_step = 200         # ...and move earlier by this much after each late (409) reply
+        self._sent = {}
         self.rating_h = 80            # ticks over which a rating gain is assumed to pay
 
     # ------------------------------------------------------------------ lobby
@@ -122,8 +125,9 @@ class Policy:
             return None
         left_ms = a["endsAtEpochMs"] - v["nowMs"]
         if self.snipe:
-            if left_ms > self.timers[-1] + 50:
+            if left_ms > self.snipe_ms + 50:
                 return None
+            self._sent[rid] = left_ms
             return int(ceiling)   # rivals cannot answer: one sealed-style bid at our full value
         if left_ms > self.late_ms and high > 0:
             return None
@@ -132,6 +136,11 @@ class Policy:
             inc = max(inc, int((ceiling - high) * self.final_jump))   # last word: jump towards the ceiling
         bid = min(ceiling, max(high + inc, self.au.get("minBid", 1), int(ceiling * 0.25)))
         return int(bid) if bid > high else None
+
+    def on_bid_result(self, rid, amount, status):
+        # a 409 on a sealed bid means it reached the server after the deadline (latency or clock skew)
+        if status == 409 and rid in self._sent:
+            self.snipe_ms = min(2400, max(self.snipe_ms, self._sent.pop(rid)) + self.snipe_step)
 
     def on_award(self, v):
         # no stock yet: price at the reservation price so nobody is "willing" -> no stockout penalty
