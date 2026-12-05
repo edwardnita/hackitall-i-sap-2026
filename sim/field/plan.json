@@ -1,8 +1,8 @@
 {
-  "version": 18,
+  "version": 19,
   "seed": "spice-field-2026-12-04",
   "end": "2026-12-05T23:30:00+02:00",
-  "target_pairs": 12420,
+  "target_pairs": 17880,
   "mixes": [
     "distinct",
     "strongest",
@@ -45,7 +45,7 @@
     "large_tiny_shelf": 72,
     "bimodal_shelves": 72,
     "fragmented_supply": 72,
-    "trial_forty": 180
+    "trial_forty": 2000
   },
   "ticks": [
     300,
