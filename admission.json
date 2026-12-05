@@ -708,6 +708,17 @@
       "seconds": 0.63,
       "rank": 1,
       "outposts": 2
+    },
+    "team_petru5|37570ba5343e27267e74b7f5dd1de60764ff41b72985f90e81c73ecc7efa3081": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.21,
+      "max_ms": 0.6,
+      "errors": 0,
+      "calls": 1897,
+      "seconds": 0.42,
+      "rank": 3,
+      "outposts": 2
     }
   }
 }
