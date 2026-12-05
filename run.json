@@ -1,11 +1,11 @@
 {
-  "version": 21,
+  "version": 22,
   "machine": "vlads-macbook-pro-local-659g",
   "workers": 11,
-  "at": 1796508349.530123,
+  "at": 1796509261.052717,
   "end": "2026-12-06T08:30:00+02:00",
   "state": "running",
-  "chunk_matches": 1666,
+  "chunk_matches": 2030,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -54,11 +54,11 @@
   },
   "admission_pending": [],
   "chunk_failures": 0,
-  "chunk_seconds": 900.01,
-  "matches_per_second": 1.861,
-  "chunk_matches_per_second": 1.851,
-  "pooled_cases": 1658,
+  "chunk_seconds": 900.02,
+  "matches_per_second": 2.263,
+  "chunk_matches_per_second": 2.256,
+  "pooled_cases": 406,
   "target_cases": 23880,
   "strikes": {},
-  "last_serial": 1669
+  "last_serial": 409
 }
