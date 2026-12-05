@@ -1,12 +1,12 @@
 {
-  "plan_version": 16,
+  "plan_version": 18,
   "state": "waiting",
   "matches": 0,
   "per_machine": {},
   "last_case_ids": {},
   "completed_pairs": 0,
-  "target_pairs": 11880,
-  "target_matches": 71280,
+  "target_pairs": 12420,
+  "target_matches": 86940,
   "quota_percent": 0.0,
   "cells": {
     "distinct": {
@@ -188,6 +188,11 @@
       "fragmented_supply": {
         "pairs": 0,
         "quota": 72,
+        "machines": {}
+      },
+      "trial_forty": {
+        "pairs": 0,
+        "quota": 180,
         "machines": {}
       }
     },
@@ -371,6 +376,11 @@
         "pairs": 0,
         "quota": 72,
         "machines": {}
+      },
+      "trial_forty": {
+        "pairs": 0,
+        "quota": 180,
+        "machines": {}
       }
     },
     "challenger_copies": {
@@ -552,6 +562,11 @@
       "fragmented_supply": {
         "pairs": 0,
         "quota": 72,
+        "machines": {}
+      },
+      "trial_forty": {
+        "pairs": 0,
+        "quota": 180,
         "machines": {}
       }
     }

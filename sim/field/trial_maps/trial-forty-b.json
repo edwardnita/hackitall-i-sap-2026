@@ -1,0 +1,323 @@
+{
+  "name": "trial-forty-b",
+  "stores": [
+    {
+      "name": "Outpost 01",
+      "shelfCapacity": 390
+    },
+    {
+      "name": "Outpost 02",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "Outpost 03",
+      "shelfCapacity": 670
+    },
+    {
+      "name": "Outpost 04",
+      "shelfCapacity": 450
+    },
+    {
+      "name": "Outpost 05",
+      "shelfCapacity": 360
+    },
+    {
+      "name": "Outpost 06",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "Outpost 07",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "Outpost 08",
+      "shelfCapacity": 700
+    },
+    {
+      "name": "Outpost 09",
+      "shelfCapacity": 570
+    },
+    {
+      "name": "Outpost 10",
+      "shelfCapacity": 700
+    },
+    {
+      "name": "Outpost 11",
+      "shelfCapacity": 670
+    },
+    {
+      "name": "Outpost 12",
+      "shelfCapacity": 450
+    },
+    {
+      "name": "Outpost 13",
+      "shelfCapacity": 670
+    },
+    {
+      "name": "Outpost 14",
+      "shelfCapacity": 490
+    },
+    {
+      "name": "Outpost 15",
+      "shelfCapacity": 490
+    },
+    {
+      "name": "Outpost 16",
+      "shelfCapacity": 570
+    },
+    {
+      "name": "Outpost 17",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "Outpost 18",
+      "shelfCapacity": 570
+    },
+    {
+      "name": "Outpost 19",
+      "shelfCapacity": 430
+    },
+    {
+      "name": "Outpost 20",
+      "shelfCapacity": 450
+    },
+    {
+      "name": "Outpost 21",
+      "shelfCapacity": 490
+    },
+    {
+      "name": "Outpost 22",
+      "shelfCapacity": 360
+    },
+    {
+      "name": "Outpost 23",
+      "shelfCapacity": 360
+    },
+    {
+      "name": "Outpost 24",
+      "shelfCapacity": 390
+    },
+    {
+      "name": "Outpost 25",
+      "shelfCapacity": 700
+    },
+    {
+      "name": "Outpost 26",
+      "shelfCapacity": 360
+    },
+    {
+      "name": "Outpost 27",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "Outpost 28",
+      "shelfCapacity": 390
+    },
+    {
+      "name": "Outpost 29",
+      "shelfCapacity": 600
+    },
+    {
+      "name": "Outpost 30",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "Outpost 31",
+      "shelfCapacity": 700
+    },
+    {
+      "name": "Outpost 32",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "Outpost 33",
+      "shelfCapacity": 670
+    },
+    {
+      "name": "Outpost 34",
+      "shelfCapacity": 650
+    },
+    {
+      "name": "Outpost 35",
+      "shelfCapacity": 600
+    },
+    {
+      "name": "Outpost 36",
+      "shelfCapacity": 570
+    },
+    {
+      "name": "Outpost 37",
+      "shelfCapacity": 450
+    },
+    {
+      "name": "Outpost 38",
+      "shelfCapacity": 600
+    },
+    {
+      "name": "Outpost 39",
+      "shelfCapacity": 360
+    },
+    {
+      "name": "Outpost 40",
+      "shelfCapacity": 430
+    }
+  ],
+  "zones": [
+    {
+      "name": "Zone 1",
+      "stores": [
+        "Outpost 11",
+        "Outpost 13",
+        "Outpost 03",
+        "Outpost 33"
+      ],
+      "population": 670
+    },
+    {
+      "name": "Zone 2",
+      "stores": [
+        "Outpost 12",
+        "Outpost 20",
+        "Outpost 37",
+        "Outpost 04"
+      ],
+      "population": 450
+    },
+    {
+      "name": "Zone 3",
+      "stores": [
+        "Outpost 10",
+        "Outpost 08",
+        "Outpost 31",
+        "Outpost 25"
+      ],
+      "population": 700
+    },
+    {
+      "name": "Zone 4",
+      "stores": [
+        "Outpost 40",
+        "Outpost 22",
+        "Outpost 39",
+        "Outpost 26"
+      ],
+      "population": 360
+    },
+    {
+      "name": "Zone 5",
+      "stores": [
+        "Outpost 29",
+        "Outpost 03",
+        "Outpost 38",
+        "Outpost 35"
+      ],
+      "population": 600
+    },
+    {
+      "name": "Zone 6",
+      "stores": [
+        "Outpost 17",
+        "Outpost 27",
+        "Outpost 32",
+        "Outpost 34"
+      ],
+      "population": 650
+    },
+    {
+      "name": "Zone 7",
+      "stores": [
+        "Outpost 18",
+        "Outpost 05",
+        "Outpost 36",
+        "Outpost 23"
+      ],
+      "population": 360
+    },
+    {
+      "name": "Zone 8",
+      "stores": [
+        "Outpost 40",
+        "Outpost 06",
+        "Outpost 19",
+        "Outpost 02"
+      ],
+      "population": 430
+    },
+    {
+      "name": "Zone 9",
+      "stores": [
+        "Outpost 17",
+        "Outpost 14",
+        "Outpost 15",
+        "Outpost 21"
+      ],
+      "population": 490
+    },
+    {
+      "name": "Zone 10",
+      "stores": [
+        "Outpost 18",
+        "Outpost 09",
+        "Outpost 36",
+        "Outpost 16"
+      ],
+      "population": 570
+    },
+    {
+      "name": "Zone 11",
+      "stores": [
+        "Outpost 30",
+        "Outpost 07",
+        "Outpost 31"
+      ],
+      "population": 650
+    },
+    {
+      "name": "Zone 12",
+      "stores": [
+        "Outpost 01",
+        "Outpost 24",
+        "Outpost 28",
+        "Outpost 04"
+      ],
+      "population": 390
+    }
+  ],
+  "suppliers": [
+    {
+      "name": "Drill 1",
+      "pricePerUnit": 19,
+      "capacityPerTick": 1648
+    },
+    {
+      "name": "Drill 2",
+      "pricePerUnit": 25,
+      "capacityPerTick": 1417
+    },
+    {
+      "name": "Drill 3",
+      "pricePerUnit": 26,
+      "capacityPerTick": 1666
+    },
+    {
+      "name": "Drill 4",
+      "pricePerUnit": 26,
+      "capacityPerTick": 1900
+    },
+    {
+      "name": "Drill 5",
+      "pricePerUnit": 21,
+      "capacityPerTick": 1412
+    },
+    {
+      "name": "Drill 6",
+      "pricePerUnit": 23,
+      "capacityPerTick": 2018
+    },
+    {
+      "name": "Drill 7",
+      "pricePerUnit": 20,
+      "capacityPerTick": 1794
+    }
+  ]
+}

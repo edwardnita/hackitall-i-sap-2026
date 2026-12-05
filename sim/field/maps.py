@@ -1,6 +1,8 @@
 """Twenty-team, forty-outpost variations local to the field study."""
 from collections import Counter
+import json
 import math
+from pathlib import Path
 import random
 
 from .. import mapgen
@@ -30,7 +32,9 @@ DESCRIPTIONS = {
     "large_tiny_shelf": "A broad shared market has uniformly tiny shelves that constrain most sites.",
     "bimodal_shelves": "Half the sites have shelves an order of magnitude larger than the other half.",
     "fragmented_supply": "Twenty small drills split normal total capacity at similar prices.",
+    "trial_forty": "One of the two forty-outpost maps the organisers used in the 5 Dec trial games.",
 }
+TRIAL_MAPS = sorted(Path(__file__).with_name("trial_maps").glob("trial-forty-*.json"))
 
 
 def partition(stores, sizes):
@@ -70,6 +74,8 @@ def generate(kind, seed):
         return mapgen.generate(seed, 20, family=kind, outposts_per_team=2)
     if kind not in DESCRIPTIONS:
         raise ValueError(f"Unknown field map {kind}")
+    if kind == "trial_forty":  # fixed maps; the engine still shuffles the lot order per case, as the server does
+        return json.loads(TRIAL_MAPS[seed % len(TRIAL_MAPS)].read_text(encoding="utf-8"))
 
     supply = {
         "extreme_scarcity": {"capacity_multiplier": .125},

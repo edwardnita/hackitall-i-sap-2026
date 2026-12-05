@@ -1,8 +1,8 @@
 # Field study
 
-As of 2026-12-05T20:05+02:00, plan 16 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 11,880 planned cases.
+As of 2026-12-05T20:35+02:00, plan 18 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 12,420 planned cases.
 
-The plan uses 6 challengers, 3 rival mixes and 36 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
+The plan uses 7 challengers, 3 rival mixes and 37 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
 
 The server's latest chunk admitted 0 team bots and rejected 0.
 
@@ -30,11 +30,17 @@ Positive values favor the challenger in the second column. Net-worth change uses
 
 | Compared with | Challenger | Pairs | Net worth Δ | Ranks gained | Net worth spread |
 | --- | --- | --- | --- | --- | --- |
+| hybrid_pricing | petru5_safe | 0 | — | — | — |
 | hybrid_pricing | team_petru5-steroizi | 0 | — | — | — |
 | hybrid_pricing | team_laur_god | 0 | — | — | — |
 | hybrid_pricing | team_vlad3 | 0 | — | — | — |
 | hybrid_pricing | petru5_safe_late | 0 | — | — | — |
 | hybrid_pricing | team_petru5 | 0 | — | — | — |
+| petru5_safe | team_petru5-steroizi | 0 | — | — | — |
+| petru5_safe | team_laur_god | 0 | — | — | — |
+| petru5_safe | team_vlad3 | 0 | — | — | — |
+| petru5_safe | petru5_safe_late | 0 | — | — | — |
+| petru5_safe | team_petru5 | 0 | — | — | — |
 | team_petru5-steroizi | team_laur_god | 0 | — | — | — |
 | team_petru5-steroizi | team_vlad3 | 0 | — | — | — |
 | team_petru5-steroizi | petru5_safe_late | 0 | — | — | — |
@@ -100,7 +106,7 @@ Return is net trading profit minus the auction payment, divided by the payment. 
 
 ## Coverage and limits
 
-108 of 108 cells are empty. 108 cells have fewer than 20 complete paired cases. The overnight precision target applies to the pooled challenger comparison, and individual cells are exploratory.
+111 of 111 cells are empty. 111 cells have fewer than 20 complete paired cases. The overnight precision target applies to the pooled challenger comparison, and individual cells are exploratory.
 
 The plan targets roughly a two-percentage-point 95% margin with a paired standard deviation near 0.365. Mean ranks and paired differences use 1.96 standard errors. Finish rates use Wilson 95% intervals. A single observation has no estimated standard error.
 
@@ -146,6 +152,7 @@ Three copy seats use the featured challenger in each replay. Rival identities ar
 | large_tiny_shelf | 72 | 0 | 0 | 0 |
 | bimodal_shelves | 72 | 0 | 0 | 0 |
 | fragmented_supply | 72 | 0 | 0 | 0 |
+| trial_forty | 180 | 0 | 0 | 0 |
 
 ### Rival mixes
 
@@ -191,3 +198,4 @@ Three copy seats use the featured challenger in each replay. Rival identities ar
 - **large_tiny_shelf**. A broad shared market has uniformly tiny shelves that constrain most sites.
 - **bimodal_shelves**. Half the sites have shelves an order of magnitude larger than the other half.
 - **fragmented_supply**. Twenty small drills split normal total capacity at similar prices.
+- **trial_forty**. One of the two forty-outpost maps the organisers used in the 5 Dec trial games.
