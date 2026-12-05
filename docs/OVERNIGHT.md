@@ -33,3 +33,5 @@ Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.t
 - 01:00 Claude limit near: rotation set up. Autopilot (no AI) publishes queued plans from sim/field/next/ every 10 min. Codex builds until 02:50; from 02:55 a scheduled Opus coordinator runs every hour (brief: docs/briefs/overnight-coordinator.md). Plan 23 at 700 pairs: lead150 +7.4 ±4.6, net +174k; others within ±4.
 - 01:12 autopilot: plan 23 settled (1522 paired games each); best steroizi_lead150 +4.6 top-3 points [+1.5, +7.7] over team_petru5-steroizi, table in docs/reviews/field-plan-23.md.
 - 01:12 autopilot: published plan 24 from 10-steroizi-variants.json: team_petru5-steroizi, team_petru5-steroizi-stock, team_petru5-steroizi-renew, team_petru5-steroizi-tip, team_petru5-steroizi-rating, team_petru5-steroizi-second.
+- 01:42 autopilot: plan 24 settled (825 paired games each, every range decided); best team_petru5-steroizi-renew +3.1 top-3 points [+1.2, +5.1] over team_petru5-steroizi, table in docs/reviews/field-plan-24.md.
+- 01:42 autopilot: published plan 25 from 20-replica-pool.json: team_petru5-steroizi, steroizi_lead150, team_petru5-steroizi-rating, petru5_safe.
