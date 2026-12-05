@@ -23,4 +23,5 @@ data/arena/
 
 # organisers trial keys (tools/trial.py)
 trial-keys.txt
+trial-decoy-key.txt
 logs/trial/

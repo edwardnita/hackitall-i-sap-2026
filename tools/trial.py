@@ -9,6 +9,9 @@ working (or with ./trial.sh newkeys) it asks for the new ones. Each bot gets a
 neutral lobby name, connects before the auction and stays connected between games; a bot that crashes is
 restarted by bot.supervisor. Every frame is recorded under logs/trial/<bot> and pushed every two minutes to the
 branch trial/<computer> (./trial.sh send pushes them now). Ctrl+C stops all of them.
+
+    ./trial.sh decoy   runs only the decoy bot (sim/policies/decoy.py, deliberately modest) on one key, kept in
+                       trial-decoy-key.txt; ./trial.sh decoy newkey asks for a new one. TRIAL_NAME sets its lobby name.
 """
 import json
 import os
@@ -31,6 +34,8 @@ URL = os.environ.get("TRIAL_URL", "http://10.200.21.56:8080").rstrip("/")
 BOTS = {1: ("petru", "ph0en1x 1"), 2: ("benchmark", "benchmark_ph0en1x"), 3: ("laur_gamble", "ph0en1x 3"),
         4: ("laur_catan3", "ph0en1x 4"), 5: ("vlad", "ph0en1x 5"), 6: ("vlad7", "ph0en1x 6")}
 # Game 1 (Team A keys) also ran Laur Primu and Laur, 10th and 11th; from the Team B keys on, five bots on keys 1-5.
+DECOY_KEY = ROOT / "trial-decoy-key.txt"
+DECOY_NAME = os.environ.get("TRIAL_NAME", "ph0en1x")
 LINE = re.compile(r"Team\s+\S+\s+(\d+)\s+([A-Za-z0-9_-]{20,64})")
 
 
@@ -51,6 +56,19 @@ def keys():
         except OSError:
             pass
     return {int(n): k for n, k in LINE.findall(KEYS.read_text(encoding="utf-8"))}
+
+
+def decoy_key():
+    if not DECOY_KEY.is_file():
+        found = None
+        while not found:
+            found = re.search(r"[A-Za-z0-9_-]{20,64}", input("Paste the one API key for the decoy and press Enter: "))
+        DECOY_KEY.write_text(found.group() + "\n", encoding="utf-8")
+        try:
+            DECOY_KEY.chmod(0o600)
+        except OSError:
+            pass
+    return DECOY_KEY.read_text(encoding="utf-8").strip()
 
 
 def call(method, path, key=None, body=None):
@@ -113,26 +131,31 @@ def main():
         print(f"Server {URL}: health answered {exc.code}; starting anyway.")
     except OSError as exc:
         sys.exit(f"Cannot reach {URL} ({exc}). Join the venue Wi-Fi first.")
+    decoy = sys.argv[1:2] == ["decoy"]
     if sys.argv[1:] == ["newkeys"]:
         KEYS.unlink(missing_ok=True)
-    found = keys()
+    if sys.argv[1:] == ["decoy", "newkey"]:
+        DECOY_KEY.unlink(missing_ok=True)
+    bots = {1: ("decoy", DECOY_NAME)} if decoy else BOTS
+    load, saved = (lambda: {1: decoy_key()}, DECOY_KEY) if decoy else (keys, KEYS)
+    found = load()
     probe = next(iter(found.values()), None)
     try:
         if probe:
             call("GET", "/teams/me", probe)
     except urllib.error.HTTPError as exc:
         if exc.code in (401, 403):
-            print("The saved keys no longer work.")
-            KEYS.unlink(missing_ok=True)
-            found = keys()
+            print("The saved key no longer works." if decoy else "The saved keys no longer work.")
+            saved.unlink(missing_ok=True)
+            found = load()
     except OSError:
         pass
-    found = {n: k for n, k in found.items() if n in BOTS}
-    missing = sorted(set(BOTS) - set(found))
+    found = {n: k for n, k in found.items() if n in bots}
+    missing = sorted(set(bots) - set(found))
     if missing:
         print(f"No key for bot number(s) {missing}; running the others.")
     children = []
-    for number, (bot, name) in sorted(BOTS.items()):
+    for number, (bot, name) in sorted(bots.items()):
         key = found.get(number)
         if not key:
             continue
