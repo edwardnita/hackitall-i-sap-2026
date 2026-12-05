@@ -1,8 +1,8 @@
-"""Team vlad5: auction baiter for 20 teams, 40 outposts, ~500 ticks (aggressive vlad3).
+"""Team vlad6 (aggressive profile): pays up for the best outposts and pushes volume.
 
-Auction: on lots it passes, an early bid at half a first-lot ceiling makes rivals pay more and drains
-their contract cash; on lots it wants, one last-instant bid at a cash-aware ceiling. Trading: profit-
-maximising prices, short contracts while cash is tight, overflow-safe order sizing, queue watchdog."""
+Auction: high ceilings for top lots, early bait bids on passed lots to drain rival cash, one sealed
+last-instant bid that moves earlier after any late (409) reply. Trading: per-unit selling bonus in the
+price search, short contracts while cash is tight, overflow-safe orders, queue watchdog."""
 import math
 
 from .common import order, quote, rounded
@@ -15,32 +15,35 @@ def high_ok(a, amount):
 class Policy:
     tick_zero = True
     shield_at_award = True
-    timers = (4000, 2400, 1300, 700, 160)
+    timers = (4000, 2400, 1300, 1000, 750, 550, 400, 300, 160)
 
     def __init__(self, ticks=500):
         self.T = ticks
         # trained knobs
-        self.reserve_one = 14000      # cash kept back per outpost for the first contracts
-        self.share_first = 0.62       # share of spendable cash the first outpost may take
+        self.reserve_one = 9000      # cash kept back per outpost for the first contracts
+        self.share_first = 0.8       # share of spendable cash the first outpost may take
         self.late_ms = 2600           # do not bid before this many ms are left (unless forced)
         self.premium0 = 2.0           # offer above list price for queue priority
         self.target_dur = 30          # contract length: (d-1)/d deliveries vs capital tied up
         self.rating_w = 1.0          # weight on rating money value in the price search
         self.carry_frac = 0.9
         self.final_jump = 0.6         # share of the gap to the ceiling bid in the last timer
-        self.q_lo, self.q_hi = 0.5, 2.5
-        self.skip_q = 1.0             # pass lots worth less than this fraction of the reference lot
+        self.q_lo, self.q_hi = 0.5, 3.5
+        self.skip_q = 1.1             # pass lots worth less than this fraction of the reference lot
         self.skip_frac = 0.8          # skip threshold fades linearly once fewer than this share of lots remain
         self.ref_k = 2.0              # reference = the (ref_k * need)-th best lot still to come
         self.snipe = True             # bid only once, in the last timer, at the full ceiling
         self.n_sup = 5                # suppliers an order may be split across
         self.open_min = 5             # cash-short: shorten contracts down to this many ticks (0 = off)
-        self.sell_bonus = 0.0         # extra value per unit sold in the price search (volume push)
+        self.sell_bonus = 3         # extra value per unit sold in the price search (volume push)
         self.sell_fade = 0            # bonus fades to zero over this many ticks (0 = constant)
         self.bait_frac = 0.5          # early bid on passed lots, as a share of a first-lot ceiling
         self.bait_q = 0.6             # only bait lots at least this good relative to the reference
         self.bait_ms = 3000           # bait only while more than this many ms remain
         self._bonus = 0.0
+        self.snipe_ms = 160           # send the sealed bid this long before the deadline...
+        self.snipe_step = 200         # ...and move earlier by this much after each late (expired) bid
+        self._sent = {}
         self.rating_h = 80            # ticks over which a rating gain is assumed to pay
 
     # ------------------------------------------------------------------ lobby
@@ -139,8 +142,9 @@ class Policy:
             return None
         left_ms = a["endsAtEpochMs"] - v["nowMs"]
         if self.snipe:
-            if left_ms > self.timers[-1] + 50:
+            if left_ms > self.snipe_ms + 50:
                 return None
+            self._sent[rid] = left_ms
             return int(ceiling)   # rivals cannot answer: one sealed-style bid at our full value
         if left_ms > self.late_ms and high > 0:
             return None
@@ -149,6 +153,11 @@ class Policy:
             inc = max(inc, int((ceiling - high) * self.final_jump))   # last word: jump towards the ceiling
         bid = min(ceiling, max(high + inc, self.au.get("minBid", 1), int(ceiling * 0.25)))
         return int(bid) if bid > high else None
+
+    def on_bid_result(self, rid, amount, status):
+        # a 409 on a sealed bid means it reached the server after the deadline (latency or clock skew)
+        if status == 409 and rid in self._sent:
+            self.snipe_ms = min(2400, max(self.snipe_ms, self._sent.pop(rid)) + self.snipe_step)
 
     def on_award(self, v):
         # no stock yet: price at the reservation price so nobody is "willing" -> no stockout penalty
