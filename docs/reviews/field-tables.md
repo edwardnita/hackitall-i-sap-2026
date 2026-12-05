@@ -1,8 +1,8 @@
 # Field study
 
-As of 2026-12-05T17:30+02:00, plan 13 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 11,880 planned cases.
+As of 2026-12-05T18:01+02:00, plan 15 has 0 matches and 0 paired cases completed. Filled quotas account for 0 of 11,880 planned cases.
 
-The plan uses 5 challengers, 3 rival mixes and 36 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
+The plan uses 3 challengers, 3 rival mixes and 36 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
 
 The server's latest chunk admitted 0 team bots and rejected 0.
 
@@ -30,16 +30,9 @@ Positive values favor the challenger in the second column. Net-worth change uses
 
 | Compared with | Challenger | Pairs | Net worth Δ | Ranks gained | Net worth spread |
 | --- | --- | --- | --- | --- | --- |
-| hybrid_pricing | hybrid_two_any | 0 | — | — | — |
-| hybrid_pricing | hybrid_two_half | 0 | — | — | — |
-| hybrid_pricing | hybrid_two_open | 0 | — | — | — |
-| hybrid_pricing | hybrid_two_bargain | 0 | — | — | — |
-| hybrid_two_any | hybrid_two_half | 0 | — | — | — |
-| hybrid_two_any | hybrid_two_open | 0 | — | — | — |
-| hybrid_two_any | hybrid_two_bargain | 0 | — | — | — |
-| hybrid_two_half | hybrid_two_open | 0 | — | — | — |
-| hybrid_two_half | hybrid_two_bargain | 0 | — | — | — |
-| hybrid_two_open | hybrid_two_bargain | 0 | — | — | — |
+| hybrid_pricing | petru5_safe | 0 | — | — | — |
+| hybrid_pricing | team_petru5 | 0 | — | — | — |
+| petru5_safe | team_petru5 | 0 | — | — | — |
 
 ### Paired against v2 by rival mix
 
