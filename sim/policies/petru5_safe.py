@@ -52,3 +52,13 @@ class Policy(Petru5):
         if amount <= high or amount < self.rules["minBid"]:
             return None
         return amount
+
+
+class Late(Policy):
+    """Plan 15: firing at half the lots took a middling lot that Petru5 would have beaten later."""
+    rescue_after = 0.8
+
+
+class Last(Policy):
+    rescue_after = 0.9
+    rescue_floor = 0.2

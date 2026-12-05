@@ -1,5 +1,43 @@
 # Bot challenge: scoreboard
 
-Field study plan 15, 0 matches of 20 teams, as of 2026-12-05 18:05. Lower rank is better. "Ahead of" is the share of the bot's seats that ended with more net worth than our bot in the same match; "ours" is our bot's own mean rank in those matches. Teammates' bots are `team_m_*`; the others were written blind overnight and are here for reference. How to enter: docs/BOT-CHALLENGE.md.
+Field study plan 15, 4,412 matches of 20 teams, as of 2026-12-05 18:35. Lower rank is better. "Ahead of" is the share of the bot's seats that ended with more net worth than our bot in the same match; "ours" is our bot's own mean rank in those matches. Teammates' bots are `team_m_*`; the others were written blind overnight and are here for reference. How to enter: docs/BOT-CHALLENGE.md.
 
-No matches with team bots yet in this plan. The table fills in as the field study runs.
+| Bot | Matches | Mean rank | Top 7 | Ahead of hybrid_pricing | hybrid_pricing rank | Ahead of petru5_safe | petru5_safe rank | Ahead of team_petru5 | team_petru5 rank |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| team_c01 | 1,369 | 18.01 | 0% | 5% | 5.51 | 3% | 4.75 | 3% | 4.47 |
+| team_c02 | 1,436 | 18.58 | 0% | 5% | 5.57 | 4% | 4.95 | 4% | 4.63 |
+| team_c03 | 1,400 | 14.71 | 3% | 6% | 5.49 | 1% | 4.92 | 1% | 4.65 |
+| team_c04 | 1,325 | 11.21 | 15% | 14% | 5.49 | 12% | 5.10 | 10% | 4.68 |
+| team_c05 | 1,490 | 12.28 | 8% | 12% | 5.73 | 7% | 5.06 | 6% | 4.55 |
+| team_c06 | 1,376 | 11.76 | 11% | 13% | 5.58 | 9% | 4.99 | 9% | 4.67 |
+| team_c07 | 1,339 | 12.27 | 11% | 12% | 5.49 | 6% | 4.57 | 6% | 4.49 |
+| team_c08 | 1,353 | 11.63 | 18% | 16% | 5.39 | 10% | 4.97 | 7% | 4.61 |
+| team_c09 | 1,394 | 12.11 | 7% | 11% | 5.64 | 8% | 4.94 | 8% | 4.48 |
+| team_c10 | 1,533 | 8.96 | 32% | 21% | 5.57 | 17% | 4.91 | 16% | 4.57 |
+| team_c11 | 1,460 | 9.11 | 38% | 28% | 5.75 | 13% | 4.82 | 12% | 4.55 |
+| team_laur | 1,436 | 14.92 | 2% | 6% | 5.74 | 5% | 5.06 | 5% | 4.66 |
+| team_laur_bait | 1,404 | 10.18 | 22% | 19% | 5.44 | 15% | 4.93 | 11% | 4.52 |
+| team_laur_catan1 | 1,550 | 14.30 | 3% | 8% | 5.65 | 6% | 4.99 | 6% | 4.66 |
+| team_laur_catan1_v2 | 1,422 | 17.48 | 0% | 4% | 5.47 | 3% | 4.81 | 3% | 4.41 |
+| team_laur_catan2 | 1,324 | 15.65 | 3% | 5% | 5.42 | 4% | 4.64 | 4% | 4.44 |
+| team_laur_catan2_v2 | 1,397 | 18.08 | 0% | 5% | 5.30 | 4% | 4.79 | 4% | 4.50 |
+| team_laur_catan3 | 1,415 | 14.38 | 4% | 6% | 5.32 | 7% | 4.96 | 7% | 4.67 |
+| team_laur_catan3_v2 | 1,407 | 16.86 | 3% | 4% | 5.52 | 6% | 5.01 | 6% | 4.71 |
+| team_laur_gamble | 1,434 | 7.95 | 46% | 28% | 5.32 | 22% | 4.77 | 17% | 4.24 |
+| team_laur_god | 1,354 | 11.10 | 11% | 12% | 5.32 | 9% | 4.93 | 9% | 4.62 |
+| team_laur_primu | 1,367 | 14.74 | 2% | 5% | 5.48 | 5% | 4.87 | 5% | 4.48 |
+| team_laur_primu_v2 | 1,363 | 18.14 | 0% | 3% | 5.31 | 2% | 4.82 | 3% | 4.44 |
+| team_laur_v2 | 1,390 | 16.13 | 2% | 6% | 5.72 | 3% | 4.90 | 3% | 4.56 |
+| team_petru | 1,902 | 7.37 | 63% | 50% | 7.97 | 39% | 6.19 | 35% | 5.66 |
+| team_petru3 | 1,558 | 6.52 | 67% | 54% | 6.51 | 39% | 5.31 | 39% | 4.92 |
+| team_petru4 | 2,828 | 7.65 | 60% | 59% | 9.26 | 47% | 7.03 | 46% | 6.77 |
+| team_petru5 | 2,897 | 6.25 | 71% | 67% | 9.15 | 55% | 7.28 | 51% | 6.50 |
+| team_vlad | 1,473 | 6.98 | 57% | 39% | 5.68 | 27% | 5.06 | 24% | 4.69 |
+| team_vlad2 | 2,771 | 7.76 | 55% | 61% | 9.31 | 42% | 7.16 | 39% | 6.82 |
+| team_vlad3 | 2,423 | 7.35 | 59% | 62% | 8.80 | 43% | 7.01 | 40% | 6.64 |
+| team_vlad6 | 2,734 | 7.12 | 61% | 65% | 9.59 | 47% | 7.27 | 44% | 7.02 |
+| team_vlad7 | 2,768 | 7.38 | 60% | 65% | 9.43 | 46% | 7.17 | 43% | 6.84 |
+| team_x1 | 1,376 | 11.62 | 24% | 19% | 5.81 | 13% | 5.02 | 10% | 4.51 |
+| team_x2 | 1,424 | 9.00 | 39% | 23% | 5.68 | 21% | 4.79 | 18% | 4.51 |
+| team_x3 | 1,464 | 8.17 | 43% | 28% | 5.63 | 22% | 4.86 | 19% | 4.55 |
+| team_x4 | 1,417 | 10.04 | 22% | 19% | 5.60 | 17% | 5.08 | 15% | 4.75 |
