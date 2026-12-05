@@ -5,7 +5,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 export HOME=/home/eduard
-END=$(date -d "2026-12-05 06:30" +%s)
+END=$(date -d "2026-12-05 12:30" +%s)
 STATE=logs/guard; mkdir -p "$STATE"
 say() { echo "$(date '+%F %T') $*" >> logs/guard.log; }
 active() { systemctl --user is-active --quiet "$1"; }
@@ -13,7 +13,7 @@ now=$(date +%s)
 [ "$now" -ge "$END" ] && { say "past the end time: nothing to do"; exit 0; }
 
 # 1. The study itself: start it when its unit script is ready and it is not running or finished.
-if [ -f sim/field/unit.sh ] && bash -n sim/field/unit.sh 2>/dev/null && [ ! -f data/field/FINISHED ] && ! active spice-field; then
+if [ -f logs/codex-atlas-analyse.done ] && [ -f sim/field/unit.sh ] && bash -n sim/field/unit.sh 2>/dev/null && [ ! -f data/field/FINISHED ] && ! active spice-field; then
   systemd-run --user --quiet --collect --unit spice-field -p Restart=on-failure -p RestartSec=60 -p MemoryMax=3G \
     -p TasksMax=1024 -p Nice=10 -E HOME -E PATH --working-directory="$PWD" bash sim/field/unit.sh run \
     && say "started spice-field" \
