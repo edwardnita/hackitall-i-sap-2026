@@ -25,21 +25,21 @@ class Policy:
     def __init__(self, ticks=500):
         self.T = ticks
         # trained knobs
-        self.reserve_one = 9000      # cash kept back per outpost for the first contracts
-        self.share_first = 0.55       # share of spendable cash the first outpost may take
+        self.reserve_one = 7421      # cash kept back per outpost for the first contracts
+        self.share_first = 0.631       # share of spendable cash the first outpost may take
         self.late_ms = 2600           # do not bid before this many ms are left (unless forced)
-        self.premium0 = 2.0           # offer above list price for queue priority
-        self.target_dur = 30          # contract length: (d-1)/d deliveries vs capital tied up
+        self.premium0 = 0.0           # offer above list price for queue priority
+        self.target_dur = 43          # contract length: (d-1)/d deliveries vs capital tied up
         self.rating_w = 1.0          # weight on rating money value in the price search
         self.carry_frac = 0.9
         self.final_jump = 0.6         # share of the gap to the ceiling bid in the last timer
-        self.q_lo, self.q_hi = 0.5, 2.5
+        self.q_lo, self.q_hi = 0.5, 2.865
         self.skip_q = 1.0             # pass lots worth less than this fraction of the reference lot
-        self.skip_frac = 0.4          # skip threshold fades linearly once fewer than this share of lots remain
-        self.ref_k = 2.0              # reference = the (ref_k * need)-th best lot still to come
+        self.skip_frac = 0.449          # skip threshold fades linearly once fewer than this share of lots remain
+        self.ref_k = 2.125              # reference = the (ref_k * need)-th best lot still to come
         self.snipe = True             # bid only once, in the last timer, at the full ceiling
-        self.n_sup = 5                # suppliers an order may be split across
-        self.open_min = 5             # cash-short: shorten contracts down to this many ticks (0 = off)
+        self.n_sup = 6                # suppliers an order may be split across
+        self.open_min = 6             # cash-short: shorten contracts down to this many ticks (0 = off)
         self.sell_bonus = 0.0         # extra value per unit sold in the price search (volume push)
         self.sell_fade = 0            # bonus fades to zero over this many ticks (0 = constant)
         self.bait_frac = 0.0          # early bid on passed lots, as a share of a first-lot ceiling
