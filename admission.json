@@ -708,6 +708,17 @@
       "seconds": 0.37,
       "rank": 6,
       "outposts": 2
+    },
+    "team_petru5-steroizi|62e8c56343ae2cfcf71c81d73f626f1e0169489b7a05d6b90a7497bbedca5fd6": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.16,
+      "max_ms": 0.4,
+      "errors": 0,
+      "calls": 2249,
+      "seconds": 0.36,
+      "rank": 4,
+      "outposts": 2
     }
   }
 }
