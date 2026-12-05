@@ -308,7 +308,7 @@ def smoke(label, source):
 
 def team_files():
     return {p.stem: p for p in sorted(POLICIES.glob("team_*.py"))
-            if re.fullmatch(r"team_[a-z0-9_]+", p.stem)}
+            if re.fullmatch(r"team_[a-z0-9_-]+", p.stem)}
 
 
 def admit(cache_path, run_smokes, strikes=None):
