@@ -73,6 +73,7 @@ REGISTRY["ours_atlas2"] = import_module(".ours_atlas2", __name__).Policy
 REGISTRY["fable_frozen"] = import_module(".fable_frozen", __name__).Policy
 REGISTRY["switch_fable"] = import_module(".switch_fable", __name__).Policy
 REGISTRY["hybrid_pricing"] = import_module(".hybrid_pricing", __name__).Policy
+REGISTRY["hybrid_firm"] = import_module(".hybrid_pricing", __name__).Firm
 REGISTRY["hybrid_auction"] = import_module(".hybrid_auction", __name__).Policy
 
 # Bots written by independent teams (sim/policies/team_*.py). A broken file must never break this

@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "seed": "spice-field-2026-12-04",
   "end": "2026-12-05T23:30:00+02:00",
   "target_pairs": 11880,
@@ -69,11 +69,11 @@
     "hybrid_pricing": {
       "fixed": "hybrid_pricing"
     },
-    "team_petru": {
-      "team": "team_petru"
+    "hybrid_firm": {
+      "fixed": "hybrid_firm"
     },
-    "team_laur_primu_v2": {
-      "team": "team_laur_primu_v2"
+    "team_petru4": {
+      "team": "team_petru4"
     }
   }
 }

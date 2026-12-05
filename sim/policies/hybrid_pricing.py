@@ -45,6 +45,7 @@ SETTINGS = {
     "twin_discount": 0.9395,
     "cap1": 93879,
     "cap2": 98787,
+    "first_split": 1.0,  # weight of a plausible second purchase when capping the first bid
 }
 DURATION_ERROR = r"duration must not exceed the limit of (\d+) ticks"
 
@@ -282,7 +283,7 @@ class Policy:
                 if not self.urgent and store_cap > 1 and self.alternative:
                     # Split the available acquisition money by the earning power
                     # of this outpost and a plausible second purchase.
-                    cap = floor(cap * value / (value + self.alternative))
+                    cap = floor(cap * value / (value + p["first_split"] * self.alternative))
             else:
                 cap = min(cap, floor(value * p["second_value_fraction"]))
             ask = max(settings["minBid"], high + 1)
@@ -928,3 +929,11 @@ class Policy:
             self.probed = True
         self.last_tick = tick
         return actions
+
+
+class Firm(Policy):
+    """Challenger: keeps less money back for a second outpost when bidding for the first."""
+
+    def __init__(self, playing_ticks=None):
+        super().__init__(playing_ticks)
+        self.p = self.p | {"first_split": 0.4}
