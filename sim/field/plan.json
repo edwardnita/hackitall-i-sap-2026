@@ -1,52 +1,50 @@
 {
-  "version": 23,
-  "seed": "spice-field-2026-12-06-latency",
+  "seed": "spice-field-2026-12-06-variants",
   "end": "2026-12-06T20:00:00+02:00",
-  "target_pairs": 1794,
-  "latency": "venue_spiky",
+  "target_pairs": 1200,
   "mixes": [
     "distinct",
     "strongest",
     "challenger_copies"
   ],
   "maps": {
-    "default_like": 14,
-    "scarce_supply": 14,
-    "abundant_supply": 14,
-    "few_big_zones": 14,
-    "many_small_zones": 14,
-    "high_overlap": 14,
-    "no_overlap": 14,
-    "cheap_vs_expensive_suppliers": 14,
-    "tiny_shelves": 14,
-    "huge_shelves": 14,
-    "few_outposts": 14,
-    "one_supplier": 14,
-    "dominant_zone": 7,
-    "rich_and_poor": 5,
-    "three_zones_per_site": 5,
-    "pure_monopolies": 5,
-    "twin_outposts": 5,
-    "crowded_centre": 7,
-    "uneven_shelves": 5,
-    "inverted_shelves": 7,
-    "equal_sites": 7,
-    "one_jewel": 5,
-    "two_jewels": 5,
-    "one_crowded_zone": 5,
-    "extreme_scarcity": 5,
-    "supply_glut": 5,
-    "cheap_scarce_supply": 5,
-    "one_tight_supplier": 5,
-    "five_zones": 5,
-    "thirty_zones": 5,
-    "one_shared_market": 5,
-    "two_shared_markets": 5,
-    "hub_and_spokes": 5,
-    "large_tiny_shelf": 5,
-    "bimodal_shelves": 5,
-    "fragmented_supply": 5,
-    "trial_forty": 302
+    "default_like": 9,
+    "scarce_supply": 9,
+    "abundant_supply": 9,
+    "few_big_zones": 9,
+    "many_small_zones": 9,
+    "high_overlap": 9,
+    "no_overlap": 9,
+    "cheap_vs_expensive_suppliers": 9,
+    "tiny_shelves": 9,
+    "huge_shelves": 9,
+    "few_outposts": 9,
+    "one_supplier": 9,
+    "dominant_zone": 5,
+    "rich_and_poor": 3,
+    "three_zones_per_site": 3,
+    "pure_monopolies": 3,
+    "twin_outposts": 3,
+    "crowded_centre": 5,
+    "uneven_shelves": 3,
+    "inverted_shelves": 5,
+    "equal_sites": 5,
+    "one_jewel": 3,
+    "two_jewels": 3,
+    "one_crowded_zone": 3,
+    "extreme_scarcity": 3,
+    "supply_glut": 3,
+    "cheap_scarce_supply": 3,
+    "one_tight_supplier": 3,
+    "five_zones": 3,
+    "thirty_zones": 3,
+    "one_shared_market": 3,
+    "two_shared_markets": 3,
+    "hub_and_spokes": 3,
+    "large_tiny_shelf": 3,
+    "bimodal_shelves": 3,
+    "fragmented_supply": 3,
+    "trial_forty": 212
   },
   "ticks": [
     500
@@ -62,35 +60,21 @@
     "team_petru5-steroizi": {
       "team": "team_petru5-steroizi"
     },
-    "steroizi_lead480": {
-      "team": "team_petru5-steroizi",
-      "timers": [
-        480
-      ]
+    "team_petru5-steroizi-stock": {
+      "team": "team_petru5-steroizi-stock"
     },
-    "steroizi_lead150": {
-      "team": "team_petru5-steroizi",
-      "timers": [
-        150
-      ]
+    "team_petru5-steroizi-renew": {
+      "team": "team_petru5-steroizi-renew"
     },
-    "steroizi_lead250": {
-      "team": "team_petru5-steroizi",
-      "timers": [
-        250
-      ]
+    "team_petru5-steroizi-tip": {
+      "team": "team_petru5-steroizi-tip"
     },
-    "steroizi_lead300": {
-      "team": "team_petru5-steroizi",
-      "timers": [
-        300
-      ]
+    "team_petru5-steroizi-rating": {
+      "team": "team_petru5-steroizi-rating"
     },
-    "steroizi_lead400": {
-      "team": "team_petru5-steroizi",
-      "timers": [
-        400
-      ]
+    "team_petru5-steroizi-second": {
+      "team": "team_petru5-steroizi-second"
     }
-  }
+  },
+  "version": 24
 }
