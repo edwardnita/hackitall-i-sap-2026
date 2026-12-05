@@ -1,0 +1,15 @@
+[policy]
+class = "sim.atlas2.genome:GeneBot"
+genes = "sim/field/plan.json#proven_2"
+
+[play]
+safety_net = false
+games = 3
+
+[network]
+timeout = 0.85
+poll_interval = 0.15
+
+[logging]
+directory = "logs"
+rotate_bytes = 33554432

@@ -299,6 +299,15 @@ def render(data, metadata, status):
         line += f" The results exclude {failures} {unit} that timed out."
     lines = ["# Should we copy the winner on Sunday?", "", line, "", "## Our decision", ""]
     lines += our_conclusion(data, effects, status.get("state") == "running")
+    _, _, _, own_loss = paired(samples["winner_60", "ours_v2"], samples["stay", "ours_v2"])
+    rival_gain = [next_round(row, "top3_30", 0)["copier_delta"] for row in data]
+    rival_gain = [gain for gain in rival_gain if gain is not None]
+    lines += ["", f"When roughly 60% of rivals copied the winner, keeping `ours_v2` changed our three-round "
+              f"score by {fmt(own_loss, .000001, 3)} million credits compared with the field where everyone stayed."]
+    if rival_gain:
+        lines += ["", f"Rivals who moved to a top-three policy in the 30% field changed their next-round scores "
+                  f"by {fmt(interval(rival_gain), .000001, 3)} million credits versus staying. The next-round "
+                  "comparisons below show what happens when more rivals copy the same policy."]
     lines += ["", "## Three-round results", "", "Rank is the final standing out of 20 after summing the three "
               "net-worth scores. A team with a round without an outpost is ranked behind teams that qualified "
               "in every round. A tie gets the same rank. Net worth is in millions of credits (M).", "",

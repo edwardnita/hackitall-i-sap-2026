@@ -1,887 +1,523 @@
 {
-  "plan_version": 4,
+  "plan_version": 5,
   "state": "running",
-  "matches": 2676,
+  "matches": 373,
   "per_machine": {
-    "eduards-work-macbook-air-3exz": 2242,
-    "server": 434
+    "server": 373
   },
   "last_case_ids": {
-    "server": 111,
-    "eduards-work-macbook-air-3exz": 561
+    "server": 125
   },
-  "completed_pairs": 668,
+  "completed_pairs": 123,
   "target_pairs": 1320,
-  "target_matches": 5280,
-  "quota_percent": 50.61,
+  "target_matches": 3960,
+  "quota_percent": 9.32,
   "cells": {
     "distinct": {
       "default_like": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "scarce_supply": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "abundant_supply": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "few_big_zones": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "many_small_zones": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 2,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 2
         }
       },
       "high_overlap": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "no_overlap": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 2,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 2
         }
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "tiny_shelves": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "huge_shelves": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "few_outposts": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "one_supplier": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "dominant_zone": {
-        "pairs": 5,
-        "quota": 10,
+        "pairs": 2,
+        "quota": 15,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 2
         }
       },
       "rich_and_poor": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "three_zones_per_site": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "pure_monopolies": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "twin_outposts": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "crowded_centre": {
-        "pairs": 5,
-        "quota": 10,
+        "pairs": 2,
+        "quota": 15,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 2
         }
       },
       "uneven_shelves": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "inverted_shelves": {
-        "pairs": 5,
-        "quota": 10,
+        "pairs": 2,
+        "quota": 15,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 2
         }
       },
       "equal_sites": {
-        "pairs": 5,
-        "quota": 10,
+        "pairs": 1,
+        "quota": 15,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "one_jewel": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "two_jewels": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "one_crowded_zone": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "extreme_scarcity": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "supply_glut": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "cheap_scarce_supply": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "one_tight_supplier": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "five_zones": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "thirty_zones": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "one_shared_market": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "two_shared_markets": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "hub_and_spokes": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "large_tiny_shelf": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "bimodal_shelves": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "fragmented_supply": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       }
     },
     "strongest": {
       "default_like": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "scarce_supply": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "abundant_supply": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "few_big_zones": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "many_small_zones": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "high_overlap": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "no_overlap": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "cheap_vs_expensive_suppliers": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "tiny_shelves": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "huge_shelves": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 2,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 2
         }
       },
       "few_outposts": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "one_supplier": {
-        "pairs": 9,
-        "quota": 20,
+        "pairs": 3,
+        "quota": 30,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
+          "server": 3
         }
       },
       "dominant_zone": {
-        "pairs": 5,
-        "quota": 10,
+        "pairs": 1,
+        "quota": 15,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "rich_and_poor": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "three_zones_per_site": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "pure_monopolies": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "twin_outposts": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "crowded_centre": {
-        "pairs": 5,
-        "quota": 10,
+        "pairs": 2,
+        "quota": 15,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 2
         }
       },
       "uneven_shelves": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "inverted_shelves": {
-        "pairs": 5,
-        "quota": 10,
+        "pairs": 2,
+        "quota": 15,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 2
         }
       },
       "equal_sites": {
-        "pairs": 5,
-        "quota": 10,
+        "pairs": 2,
+        "quota": 15,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 2
         }
       },
       "one_jewel": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "two_jewels": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "one_crowded_zone": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "extreme_scarcity": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "supply_glut": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "cheap_scarce_supply": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "one_tight_supplier": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "five_zones": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "thirty_zones": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "one_shared_market": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
+          "server": 1
         }
       },
       "two_shared_markets": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "hub_and_spokes": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "large_tiny_shelf": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "bimodal_shelves": {
-        "pairs": 5,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       },
       "fragmented_supply": {
-        "pairs": 4,
-        "quota": 8,
+        "pairs": 1,
+        "quota": 12,
         "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
-        }
-      }
-    },
-    "challenger_copies": {
-      "default_like": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "scarce_supply": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "abundant_supply": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "few_big_zones": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "many_small_zones": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "high_overlap": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "no_overlap": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "cheap_vs_expensive_suppliers": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "tiny_shelves": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "huge_shelves": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "few_outposts": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "one_supplier": {
-        "pairs": 9,
-        "quota": 20,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 8
-        }
-      },
-      "dominant_zone": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "rich_and_poor": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "three_zones_per_site": {
-        "pairs": 4,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
-        }
-      },
-      "pure_monopolies": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "twin_outposts": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "crowded_centre": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "uneven_shelves": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "inverted_shelves": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "equal_sites": {
-        "pairs": 5,
-        "quota": 10,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "one_jewel": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "two_jewels": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "one_crowded_zone": {
-        "pairs": 4,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
-        }
-      },
-      "extreme_scarcity": {
-        "pairs": 4,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
-        }
-      },
-      "supply_glut": {
-        "pairs": 4,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 3
-        }
-      },
-      "cheap_scarce_supply": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "one_tight_supplier": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "five_zones": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "thirty_zones": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "one_shared_market": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "two_shared_markets": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "hub_and_spokes": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "large_tiny_shelf": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "bimodal_shelves": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
-        }
-      },
-      "fragmented_supply": {
-        "pairs": 5,
-        "quota": 8,
-        "machines": {
-          "server": 1,
-          "eduards-work-macbook-air-3exz": 4
+          "server": 1
         }
       }
     }
@@ -908,8 +544,8 @@
   },
   "admission_pending": [],
   "decision_errors": {},
-  "matches_per_second": 0,
-  "last_chunk_matches": 0,
+  "matches_per_second": 0.416,
+  "last_chunk_matches": 373,
   "last_chunk_failures": 0,
   "site_columns": [
     "zones",

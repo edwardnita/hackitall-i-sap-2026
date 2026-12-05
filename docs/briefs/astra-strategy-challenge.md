@@ -1,0 +1,9 @@
+# Prompt to send to KE
+
+Build and test the **Astra Strategy** in docs/reviews/astra-strategy-second-opinion.md as a separate simulator challenger. Use a new Astra-specific policy name. Keep the existing blind Astra entry, Fable’s work, the incumbent and production configuration intact.
+
+Freeze the owner-selected Proven 2 version and record its revision and settings. Implement two variants, Proven 2 with only Astra pricing, and full Astra with its auction and supply decisions. Use player-visible information exclusively. Verify that price selection still works with all rival prices, stocks and supplier associations hidden, and the round end unannounced. Report callback latency against the repository admission limits.
+
+Freeze variants before evaluation. Draw at least 100 fresh three-round sets across existing Sunday-shaped map and rival families, including crowded supply, shared zones and copy-heavy tables. Pair the same maps, rival lineup, seat, order and random seeds for all three variants in separate runs. Then put full Astra and Proven 2 together with 18 identical rivals and replay each set with seats swapped. Keep holdout seeds separate from tuning and report any failure or qualification miss.
+
+Declare the head-to-head winner by how often its three-round cumulative net worth beats the other bot, averaging the two seat orders within each set. Also report field first-place rate, paired cumulative net-worth difference, top-seven rate and qualification. Give paired 95% uncertainty intervals resampled by three-round set. Report an inconclusive verdict if the head-to-head interval includes parity, and flag disagreement between duel and field results. Show which changes earned the difference and in which conditions Astra lost. Return the verdict and reproducible commands. Leave promotion to the owner.
