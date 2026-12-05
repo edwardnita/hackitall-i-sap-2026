@@ -6,15 +6,20 @@
 The first time, paste the organisers' message with the keys ("Team A 1  <key>" lines) and press Enter on an
 empty line. The keys are kept in trial-keys.txt (never committed) so a restart needs no paste. Each bot gets a
 neutral lobby name, connects before the auction and stays connected between games; a bot that crashes is
-restarted by bot.supervisor. Every frame is recorded under logs/trial/<bot>. Ctrl+C stops all of them.
+restarted by bot.supervisor. Every frame is recorded under logs/trial/<bot> and pushed every two minutes to the
+branch trial/<computer> (./trial.sh send pushes them now). Ctrl+C stops all of them.
 """
 import json
 import os
 from pathlib import Path
 import re
+import socket
 import subprocess
 import sys
+import tarfile
+import tempfile
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -55,6 +60,41 @@ def call(method, path, key=None, body=None):
         return response.status, response.read().decode(errors="replace")
 
 
+def git(*args, data=None):
+    return subprocess.run(["git", *args], cwd=ROOT, input=data, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def send(quiet=False):
+    """Publish logs/trial as one archive on the branch trial/<computer>, without touching the checkout."""
+    folder = ROOT / "logs/trial"
+    if not folder.is_dir():
+        return quiet or print("No logs yet.")
+    host = re.sub(r"[^a-z0-9-]+", "-", socket.gethostname().lower()).strip("-")[:30] or "laptop"
+    with tempfile.TemporaryDirectory() as tmp:
+        archive = Path(tmp) / "trial-logs.tar.gz"
+        with tarfile.open(archive, "w:gz") as tar:
+            tar.add(folder, arcname="trial")
+        size = archive.stat().st_size // 1024
+        try:
+            blob = git("hash-object", "-w", str(archive))
+            tree = git("mktree", data=f"100644 blob {blob}\ttrial-logs.tar.gz\n")
+            commit = git("-c", "user.name=trial", "-c", "user.email=trial@localhost", "commit-tree", tree,
+                         "-m", f"Trial logs from {host}")
+            git("push", "-q", "-f", "origin", f"{commit}:refs/heads/trial/{host}")
+        except (OSError, subprocess.CalledProcessError) as exc:
+            print(f"Sending the logs did not work: {getattr(exc, 'stderr', '') or exc}".strip())
+            return False
+    if not quiet:
+        print(f"Logs sent ({size} KB) to trial/{host}.")
+    return True
+
+
+def keep_sending():
+    while True:
+        time.sleep(120)
+        send(quiet=True)
+
+
 def relay(label, stream):
     for line in stream:
         print(f"[{label}] {line}", end="", flush=True)
@@ -63,6 +103,8 @@ def relay(label, stream):
 def main():
     if sys.version_info < (3, 11):
         sys.exit("This needs Python 3.11 or newer. Run ./trial.sh instead (it fetches Python 3.12).")
+    if sys.argv[1:] == ["send"]:
+        return send()
     try:
         status, body = call("GET", "/health")
         print(f"Server {URL}: {status} {body.strip()[:80]}")
@@ -90,7 +132,8 @@ def main():
                                  errors="replace")
         threading.Thread(target=relay, args=(bot, child.stdout), daemon=True).start()
         children.append(child)
-    print(f"{len(children)} bots running. Logs: logs/trial/. Ctrl+C stops them all.")
+    print(f"{len(children)} bots running. Logs: logs/trial/, sent every 2 minutes. Ctrl+C stops them all.")
+    threading.Thread(target=keep_sending, daemon=True).start()
     try:
         for child in children:
             child.wait()
@@ -99,6 +142,7 @@ def main():
             child.terminate()
         for child in children:
             child.wait()
+    send()
 
 
 if __name__ == "__main__":
