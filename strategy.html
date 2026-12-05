@@ -59,13 +59,19 @@
   #tip { position:fixed; z-index:5; max-width:260px; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 9px;
          font-size:13px; pointer-events:none; opacity:0; transition:opacity .1s; }
   #tip b { display:block; font-size:15px; } #tip span { color:var(--dim); }
+  .dv { position:relative; height:14px; margin-top:4px; }
+  .dv::before { content:""; position:absolute; left:50%; top:-3px; bottom:-3px; border-left:1px solid var(--dim); }
+  .dv .fill { position:absolute; top:0; border-radius:0 4px 4px 0; }
+  .dv .fill.b { border-radius:4px 0 0 4px; }
+  .dv .ci { position:absolute; top:6px; height:2px; background:var(--text); opacity:.55; }
+  .dv .dval { position:absolute; top:-1px; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
   @media (max-width:520px) { .tiles { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Spice Rush: our strategy</h1>
-  <div class="sub">What the bot does, how it picks its outposts and what each rule is worth. Numbers from the simulated matches of 4 December. <a href="index.html">Back to progress</a></div>
+  <div class="sub">What the bot does, how it picks its outposts and what each rule is worth. Numbers from the simulated matches of 4 and 5 December. <a href="index.html">Back to progress</a></div>
 
   <div class="card">
     The bot buys two well-placed outposts at the auction, keeps them stocked with long supplier contracts and sells at a steady price until the round ends.
@@ -173,26 +179,145 @@
     <p class="sub" style="margin-top:8px">So the gain is better sites, not more outposts and not cheaper buying (11,220 matches) <span class="tag">sure</span>.</p>
   </div>
 
-  <h2>How it stands against the simulated field</h2>
+  <h2>Overnight: 9,241 matches against 16 rival bots</h2>
   <div class="card">
-    <div class="sub">Our house bot at a table of 20 simulated teams, 40 matches, then the same 40 matches with four rivals replaced by copies of us. Few matches: read it as a direction.</div>
-    <div class="legend"><span><i></i>Ordinary table</span><span><i class="b"></i>Four copies of us at the table</span></div>
-    <div class="bars">
-      <div class="row pair" tabindex="0" data-tip="First place|77.5% and 20%|31 of 40 matches at an ordinary table, 8 of 40 with four copies of us."><div class="name">Finishes first</div>
-        <div class="track"><div class="fill" style="width:58.1%"></div><span class="val">77.5%</span></div>
-        <div class="track"><div class="fill b" style="width:15%"></div><span class="val">20%</span></div></div>
-      <div class="row pair" tabindex="0" data-tip="Top 7|97.5% and 90%|39 of 40 matches at an ordinary table, 36 of 40 with four copies of us."><div class="name">Finishes in the top 7</div>
-        <div class="track"><div class="fill" style="width:73.1%"></div><span class="val">97.5%</span></div>
-        <div class="track"><div class="fill b" style="width:67.5%"></div><span class="val">90%</span></div></div>
+    <p>Seven versions of our bot each played the same 1,320 matches: same map, same rivals, same seed. The rivals are 16 bots written overnight by AI assistants that never saw our work, the way other teams will write theirs, plus the kit's reference bot. 36 kinds of map, rounds of 300 to 800 ticks.</p>
+    <div class="tiles">
+      <div class="tile"><b>89%</b><span class="sub">of matches the house bot v2 finishes in the top 7, the best of the seven</span></div>
+      <div class="tile"><b>39%</b><span class="sub">of matches Proven 2 finishes first, the most of the seven</span></div>
     </div>
-    <p class="sub" style="margin-top:10px">With four copies our net worth falls by a third (4.43 M to 2.97 M), because the copies want the same outposts and the same customers. Nobody is left without an outpost and nothing stalls.</p>
+  </div>
+  <div class="card">
+    <h3>All tables</h3>
+    <div class="legend"><span><i></i>Top 7</span><span><i class="b"></i>First place</span></div>
+    <div class="bars">
+      <div class="row pair" tabindex="0" data-tip="House bot v2|top 7 in 89.4%, first in 31.1%|our current base. 1,320 matches."><div class="name">House bot v2 <span class="sub">· our current base</span></div>
+        <div class="track"><div class="fill" style="width:67.1%"></div><span class="val">89.4%</span></div>
+        <div class="track"><div class="fill b" style="width:23.3%"></div><span class="val">31.1%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Proven 2|top 7 in 87.4%, first in 39.0%|search variant: lower bar, bids up to 94k. 1,320 matches."><div class="name">Proven 2 <span class="sub">· search variant: lower bar, bids up to 94k</span></div>
+        <div class="track"><div class="fill" style="width:65.6%"></div><span class="val">87.4%</span></div>
+        <div class="track"><div class="fill b" style="width:29.2%"></div><span class="val">39.0%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Consensus|top 7 in 85.2%, first in 38.7%|average of the best searched settings. 1,320 matches."><div class="name">Consensus <span class="sub">· average of the best searched settings</span></div>
+        <div class="track"><div class="fill" style="width:63.9%"></div><span class="val">85.2%</span></div>
+        <div class="track"><div class="fill b" style="width:29.0%"></div><span class="val">38.7%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Atlas 2 champion|top 7 in 84.8%, first in 38.9%|winner of the overnight search. 1,320 matches."><div class="name">Atlas 2 champion <span class="sub">· winner of the overnight search</span></div>
+        <div class="track"><div class="fill" style="width:63.6%"></div><span class="val">84.8%</span></div>
+        <div class="track"><div class="fill b" style="width:29.2%"></div><span class="val">38.9%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="v2 + three changes|top 7 in 83.8%, first in 36.0%|the three proven fixes only. 1,320 matches."><div class="name">v2 + three changes <span class="sub">· the three proven fixes only</span></div>
+        <div class="track"><div class="fill" style="width:62.8%"></div><span class="val">83.8%</span></div>
+        <div class="track"><div class="fill b" style="width:27.0%"></div><span class="val">36.0%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Proven 1|top 7 in 83.3%, first in 34.5%|search variant. 1,320 matches."><div class="name">Proven 1 <span class="sub">· search variant</span></div>
+        <div class="track"><div class="fill" style="width:62.5%"></div><span class="val">83.3%</span></div>
+        <div class="track"><div class="fill b" style="width:25.9%"></div><span class="val">34.5%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Proven 3|top 7 in 83.0%, first in 37.3%|search variant. 1,320 matches."><div class="name">Proven 3 <span class="sub">· search variant</span></div>
+        <div class="track"><div class="fill" style="width:62.2%"></div><span class="val">83.0%</span></div>
+        <div class="track"><div class="fill b" style="width:28.0%"></div><span class="val">37.3%</span></div></div>
+    </div>
+    <p class="sub" style="margin-top:10px">The gaps in top 7 are about ±2 points, so v2 being the steadiest is real; the gaps in first place between the six searched versions are not.</p>
+  </div>
+  <div class="card">
+    <h3>The hardest tables: top 7</h3>
+    <div class="sub">Sunday's rivals will copy whoever wins round 1. Two tables test that: the six best rival bots filling all 19 seats, and three copies of our own version at the table.</div>
+    <div class="legend"><span><i></i>Six best rival bots</span><span><i class="b"></i>Three copies of us</span></div>
+    <div class="bars">
+      <div class="row pair" tabindex="0" data-tip="House bot v2|68.6% and 82.7%|Top 7 against the six best rival bots, and with three copies of itself. 220 matches each, about ±6 points."><div class="name">House bot v2</div>
+        <div class="track"><div class="fill" style="width:51.4%"></div><span class="val">68.6%</span></div>
+        <div class="track"><div class="fill b" style="width:62.0%"></div><span class="val">82.7%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Proven 2|63.2% and 76.8%|Top 7 against the six best rival bots, and with three copies of itself. 220 matches each, about ±6 points."><div class="name">Proven 2</div>
+        <div class="track"><div class="fill" style="width:47.4%"></div><span class="val">63.2%</span></div>
+        <div class="track"><div class="fill b" style="width:57.6%"></div><span class="val">76.8%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Consensus|60.5% and 69.1%|Top 7 against the six best rival bots, and with three copies of itself. 220 matches each, about ±6 points."><div class="name">Consensus</div>
+        <div class="track"><div class="fill" style="width:45.4%"></div><span class="val">60.5%</span></div>
+        <div class="track"><div class="fill b" style="width:51.8%"></div><span class="val">69.1%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Atlas 2 champion|58.6% and 68.6%|Top 7 against the six best rival bots, and with three copies of itself. 220 matches each, about ±6 points."><div class="name">Atlas 2 champion</div>
+        <div class="track"><div class="fill" style="width:44.0%"></div><span class="val">58.6%</span></div>
+        <div class="track"><div class="fill b" style="width:51.4%"></div><span class="val">68.6%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="v2 + three changes|52.7% and 68.6%|Top 7 against the six best rival bots, and with three copies of itself. 220 matches each, about ±6 points."><div class="name">v2 + three changes</div>
+        <div class="track"><div class="fill" style="width:39.5%"></div><span class="val">52.7%</span></div>
+        <div class="track"><div class="fill b" style="width:51.4%"></div><span class="val">68.6%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Proven 1|50.9% and 66.8%|Top 7 against the six best rival bots, and with three copies of itself. 220 matches each, about ±6 points."><div class="name">Proven 1</div>
+        <div class="track"><div class="fill" style="width:38.2%"></div><span class="val">50.9%</span></div>
+        <div class="track"><div class="fill b" style="width:50.1%"></div><span class="val">66.8%</span></div></div>
+      <div class="row pair" tabindex="0" data-tip="Proven 3|48.6% and 69.5%|Top 7 against the six best rival bots, and with three copies of itself. 220 matches each, about ±6 points."><div class="name">Proven 3</div>
+        <div class="track"><div class="fill" style="width:36.5%"></div><span class="val">48.6%</span></div>
+        <div class="track"><div class="fill b" style="width:52.1%"></div><span class="val">69.5%</span></div></div>
+    </div>
+    <p class="sub" style="margin-top:10px">Every version drops here, v2 least. Against the best rivals the average place falls from about 3 to between 6.4 (v2) and 9.5 (Proven 3).</p>
+  </div>
+  <div class="card">
+    <h3>Net worth compared with v2 on the same match</h3>
+    <div class="sub">Bar: average difference. Thin line: the range the true value is 95% likely to be in. Crossing the middle line means not proven.</div>
+    <div class="bars">
+      <div class="row" tabindex="0" data-tip="Proven 2|+4.1% net worth|± 2.4, 1,320 paired matches. Likely better."><div class="name">Proven 2 <span class="tag">likely better</span></div>
+        <div class="dv"><div class="fill" style="left:50.0%;width:24.6%"></div><div class="ci" style="left:60.2%;width:28.8%"></div><span class="dval" style="left:90.0%">+4.1%</span></div></div>
+      <div class="row" tabindex="0" data-tip="Consensus|+1.9% net worth|± 2.5, 1,320 paired matches. Not proven."><div class="name">Consensus <span class="tag">not proven</span></div>
+        <div class="dv"><div class="fill" style="left:50.0%;width:11.4%"></div><div class="ci" style="left:46.4%;width:30.0%"></div><span class="dval" style="left:77.4%">+1.9%</span></div></div>
+      <div class="row" tabindex="0" data-tip="Atlas 2 champion|+1.0% net worth|± 2.6, 1,320 paired matches. Not proven."><div class="name">Atlas 2 champion <span class="tag">not proven</span></div>
+        <div class="dv"><div class="fill" style="left:50.0%;width:6.0%"></div><div class="ci" style="left:40.4%;width:31.2%"></div><span class="dval" style="left:72.6%">+1.0%</span></div></div>
+      <div class="row" tabindex="0" data-tip="v2 + three changes|+1.8% net worth|± 2.3, 1,320 paired matches. Not proven."><div class="name">v2 + three changes <span class="tag">not proven</span></div>
+        <div class="dv"><div class="fill" style="left:50.0%;width:10.8%"></div><div class="ci" style="left:47.0%;width:27.6%"></div><span class="dval" style="left:75.6%">+1.8%</span></div></div>
+      <div class="row" tabindex="0" data-tip="Proven 1|-1.1% net worth|± 2.3, 1,320 paired matches. Not proven."><div class="name">Proven 1 <span class="tag">not proven</span></div>
+        <div class="dv"><div class="fill b" style="left:43.4%;width:6.6%"></div><div class="ci" style="left:29.6%;width:27.6%"></div><span class="dval" style="right:71.4%">-1.1%</span></div></div>
+      <div class="row" tabindex="0" data-tip="Proven 3|-2.6% net worth|± 2.5, 1,320 paired matches. Likely worse."><div class="name">Proven 3 <span class="tag">likely worse</span></div>
+        <div class="dv"><div class="fill b" style="left:34.4%;width:15.6%"></div><div class="ci" style="left:19.4%;width:30.0%"></div><span class="dval" style="right:81.6%">-2.6%</span></div></div>
+    </div>
+    <p class="sub" style="margin-top:10px">Proven 2 earns about 4% more than v2 but finishes in the same place on average (−0.01 places). More money in good matches, not more good matches.</p>
+  </div>
+  <div class="card">
+    <h3>The rival bots: average place out of 20</h3>
+    <div class="sub">Shorter is better. About 6,000 matches each. x bots: written with ChatGPT-family assistants; c bots: Claude-family, from quick one-shot to careful multi-pass.</div>
+    <div class="bars">
+      <div class="row" tabindex="0" data-tip="Bot x3|average place 4.9|Over about 6,000 matches, all tables."><div class="name">x3</div><div class="track"><div class="fill" style="width:18.4%"></div><span class="val">4.9</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot x2|average place 5.39|Over about 6,000 matches, all tables."><div class="name">x2</div><div class="track"><div class="fill" style="width:20.2%"></div><span class="val">5.39</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot x4|average place 7.12|Over about 6,000 matches, all tables."><div class="name">x4</div><div class="track"><div class="fill" style="width:26.7%"></div><span class="val">7.12</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c11|average place 7.8|Over about 6,000 matches, all tables."><div class="name">c11</div><div class="track"><div class="fill" style="width:29.2%"></div><span class="val">7.8</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c10|average place 7.96|Over about 6,000 matches, all tables."><div class="name">c10</div><div class="track"><div class="fill" style="width:29.9%"></div><span class="val">7.96</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c04|average place 9.06|Over about 6,000 matches, all tables."><div class="name">c04</div><div class="track"><div class="fill" style="width:34.0%"></div><span class="val">9.06</span></div></div>
+    </div><details><summary>The other nine</summary><div class="bars">
+      <div class="row" tabindex="0" data-tip="Bot c08|average place 9.11|Over about 6,000 matches, all tables."><div class="name">c08</div><div class="track"><div class="fill" style="width:34.2%"></div><span class="val">9.11</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c07|average place 9.18|Over about 6,000 matches, all tables."><div class="name">c07</div><div class="track"><div class="fill" style="width:34.4%"></div><span class="val">9.18</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c06|average place 9.53|Over about 6,000 matches, all tables."><div class="name">c06</div><div class="track"><div class="fill" style="width:35.7%"></div><span class="val">9.53</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot x1|average place 9.67|Over about 6,000 matches, all tables."><div class="name">x1</div><div class="track"><div class="fill" style="width:36.3%"></div><span class="val">9.67</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c09|average place 9.86|Over about 6,000 matches, all tables."><div class="name">c09</div><div class="track"><div class="fill" style="width:37.0%"></div><span class="val">9.86</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c05|average place 11.29|Over about 6,000 matches, all tables."><div class="name">c05</div><div class="track"><div class="fill" style="width:42.3%"></div><span class="val">11.29</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c03|average place 14.58|Over about 6,000 matches, all tables."><div class="name">c03</div><div class="track"><div class="fill" style="width:54.7%"></div><span class="val">14.58</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c01|average place 15.39|Over about 6,000 matches, all tables."><div class="name">c01</div><div class="track"><div class="fill" style="width:57.7%"></div><span class="val">15.39</span></div></div>
+      <div class="row" tabindex="0" data-tip="Bot c02|average place 17.81|Over about 6,000 matches, all tables."><div class="name">c02</div><div class="track"><div class="fill" style="width:66.8%"></div><span class="val">17.81</span></div></div>
+    </div></details>
+    <p class="sub" style="margin-top:10px">x3 and x2 beat our bots most often. Why, and which of their habits are worth taking, is being measured this morning.</p>
+  </div>
+  <div class="card">
+    <h3>How much picking the right outposts decides</h3>
+    <div class="tiles">
+      <div class="tile"><b>46%</b><span class="sub">of the differences in final place come from which outposts a team holds; trading adds as much again</span></div>
+      <div class="tile"><b>Later is cheaper</b><span class="sub">outposts sold late in the auction go for clearly less (ρ −0.58)</span></div>
+    </div>
+    <h3 style="margin-top:12px">Team with the best two outposts on paper wins</h3>
+    <div class="bars">
+      <div class="row" tabindex="0" data-tip="Thirty small zones|81.5% of matches|The team holding the best pair by our lobby score finished first."><div class="name">Thirty small zones</div><div class="track"><div class="fill" style="width:61.1%"></div><span class="val">81.5%</span></div></div>
+      <div class="row" tabindex="0" data-tip="Every outpost has its own zone|77.4% of matches|The team holding the best pair by our lobby score finished first."><div class="name">Every outpost has its own zone</div><div class="track"><div class="fill" style="width:58.1%"></div><span class="val">77.4%</span></div></div>
+      <div class="row" tabindex="0" data-tip="One outstanding outpost|61.9% of matches|The team holding the best pair by our lobby score finished first."><div class="name">One outstanding outpost</div><div class="track"><div class="fill" style="width:46.4%"></div><span class="val">61.9%</span></div></div>
+      <div class="row" tabindex="0" data-tip="Typical map|52.5% of matches|The team holding the best pair by our lobby score finished first."><div class="name">Typical map</div><div class="track"><div class="fill" style="width:39.4%"></div><span class="val">52.5%</span></div></div>
+      <div class="row" tabindex="0" data-tip="Outposts sharing big markets|10.5% of matches|The team holding the best pair by our lobby score finished first."><div class="name">Outposts sharing big markets</div><div class="track"><div class="fill" style="width:7.9%"></div><span class="val">10.5%</span></div></div>
+      <div class="row" tabindex="0" data-tip="All outposts equal|10.5% of matches|The team holding the best pair by our lobby score finished first."><div class="name">All outposts equal</div><div class="track"><div class="fill" style="width:7.9%"></div><span class="val">10.5%</span></div></div>
+      <div class="row" tabindex="0" data-tip="Every outpost in three zones|10.4% of matches|The team holding the best pair by our lobby score finished first."><div class="name">Every outpost in three zones</div><div class="track"><div class="fill" style="width:7.8%"></div><span class="val">10.4%</span></div></div>
+    </div>
+    <p class="sub" style="margin-top:10px">Where outposts differ a lot, the auction decides the round; where they are alike, selling and supply decide it. The simple score (people reached ÷ outposts sharing them) predicts earnings as well as the full formula.</p>
+  </div>
+  <div class="card">
+    <h3>Your decision: which version is the base</h3>
+    <ul>
+      <li><b>House bot v2:</b> the steadiest. Most top-7 finishes overall, against the best rivals and against copies of itself.</li>
+      <li><b>Proven 2:</b> wins outright more often (39% against 31%) and earns about 4% more, but drops out of the top 7 slightly more often.</li>
+    </ul>
+    <p class="sub">Top 7 is what earns pitch points; first place earns the most contest points. A focused rematch of the four leaders on the hardest tables runs until 12:30 and will settle it.</p>
   </div>
 
   <h2>What is not known yet</h2>
   <div class="card">
     <ul style="margin-top:0">
       <li><b>A table full of bots like ours.</b> When everyone bids at the last moment, outposts sell for the opening bid and a difference of a few credits decides who gets them. Measured on six strategies only.</li>
-      <li><b>Bots written by other teams' AI assistants.</b> The rivals so far all come from our own simulator. Bots written the way other teams would get them from an assistant are being generated and tested tonight.</li>
+      <li><b>Which base to play.</b> House bot v2 or Proven 2: the rematch on the hardest tables finishes at 12:30.</li>
       <li><b>Timing on the real server.</b> A late bid depends on network delay, which the simulator does not have. To be measured on the organisers' server.</li>
       <li><b>Teams that change their bot between Sunday's rounds.</b> The three rounds add up and bots may be edited in between, so what works in round 1 can be copied by round 2.</li>
     </ul>
