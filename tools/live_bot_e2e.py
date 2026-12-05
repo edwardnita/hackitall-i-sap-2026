@@ -1,7 +1,7 @@
 """Isolated integration exercise. Run with Java 25 and the kit's built jar."""
 import argparse
 from contextlib import contextmanager
-from http.client import HTTPConnection
+from http.client import HTTPConnection, IncompleteRead
 from io import BytesIO
 import json
 import os
@@ -324,6 +324,8 @@ def stream_outage(kit, root, map_id):
                 return
             try:
                 return super().do_GET()
+            except IncompleteRead:
+                self.close_connection = True
             finally:
                 with stream_lock:
                     streams.discard(self.connection)
