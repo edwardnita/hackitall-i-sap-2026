@@ -139,6 +139,10 @@ def sync(_args):
         print("a game is running; seating waits for the next sync")
         return
     refresh_code()
+    for label in list(houses()):   # a teammate retired the bot from main: free its seat
+        if TEAMMATE_BOT.fullmatch(label) and not (CODE / "sim/policies" / f"{label}.py").exists():
+            subprocess.run(["systemctl", "--user", "stop", f"spice-house-{label}"])
+            print(f"{label}: retired from main, seat freed")
     running = houses()
     for f in sorted((CODE / "sim/policies").glob("team_*.py")):
         label = f.stem
