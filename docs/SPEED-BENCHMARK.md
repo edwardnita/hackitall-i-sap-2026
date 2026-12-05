@@ -147,11 +147,17 @@ was already there on arrival.
 - This small run is auction only: it counts lots, not which lots or the final net worth. Twelve matches per
   row; differences of a few lots are noise.
 
-## Running it at volume on the helpers (not done here)
+## Running it at volume on the helpers
 
-1. Add the timed variants as ordinary policy files so they are admitted and hashed like any bot, e.g.
-   `sim/policies/team_petru5-steroizi-lead250.py` with `class Policy(Steroizi): timers = (250,)` (and 150, 300, 400).
-2. In `sim/field/play.py::play_match`, when the plan carries `"latency": "venue_spiky"`, call
-   `latency.play(..., latency=latency.Latency(latency.PROFILES[name], seed=case seed))` instead of `tournament.play(...)`.
-3. New plan version in `sim/field/plan.json`: the `latency` key, challengers = stock Steroizi + the lead variants,
-   full matches (net worth and podiums), so the result rows keep the usual columns. Without the key nothing changes.
+The field runner takes two opt-in plan keys (sim/field/study.py `make_case`, sim/field/play.py `delay_model`/`variant`):
+
+- `"latency": "venue" | "venue_spiky"` at the top of the plan: every match of the plan is played through
+  `latency.play`, the delay model seeded from the case seed (the same delays for every challenger of a case, so
+  pairs stay paired). A challenger may carry its own `"latency"` to make a second arm. Rows then carry `"latency"`.
+  Without the key cases, rows and hashes are byte-identical to before (golden test in sim/field/test_field.py).
+- `"timers": [250]` on a team challenger (`{"team": "team_petru5-steroizi", "timers": [250]}`): the admitted, hashed
+  Steroizi with those auction call times, so its final bid goes that many ms before the close. The team file is
+  unchanged; no extra policy files are needed (admission forbids a team file importing another).
+
+Stock Steroizi is not the same as `"timers": [480]` in the simulator: it adapts its lead to the measured bid round
+trip, which in the simulator is wall-clock time, so its mean final-bid lead drifts (about 580 ms in a local check).

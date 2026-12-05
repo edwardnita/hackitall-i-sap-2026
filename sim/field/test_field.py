@@ -1,9 +1,11 @@
 """Verify every map against the engine and exercise the paired design."""
+import hashlib
 import unittest
 
 from . import admit, maps, play
 from .report import correlation, holdings_fit
-from .study import MIRROR, Coverage, make_case, read_plan
+from .study import MIRROR, Coverage, make_case, read_plan, text_json
+from .. import latency
 
 
 CHALLENGERS = {"ours_v2": {"fixed": "ours_v2"}, "comparison": {"fixed": "reference"}, "other": {"fixed": "idle"}}
@@ -56,6 +58,26 @@ class FieldTests(unittest.TestCase):
         coverage.add(left | {"challenger": "other"})
         self.assertEqual(coverage.counts[cell], 1)
         self.assertFalse(coverage.partial)
+
+    def test_plan_without_latency_keeps_cases_and_rows(self):
+        """Golden hash from the case maker before the latency key existed (plan 22 code): unchanged rows."""
+        plan = {"version": 7, "seed": "golden", "maps": {"default_like": 1, "trial_forty": 2},
+                "mixes": ["distinct", "strongest", "challenger_copies", "half_reference", "one_team_copied", "weak"],
+                "ticks": [300, 500], "lot_seconds": [9, 10],
+                "challengers": {"a": {"team": "team_a"}, "b": {"fixed": "idle"}}}
+        admitted = {f"team_{x}": (b"", f"h{x}") for x in "abcdefg"}
+        cells = [(mix, family) for mix in plan["mixes"] for family in plan["maps"]]
+        cases = [make_case(plan, "golden", n, cell, admitted, ["team_c", "team_e"]) for n, cell in enumerate(cells, 1)]
+        self.assertEqual(hashlib.sha256(text_json(cases).encode()).hexdigest(),
+                         "7aeba0ba91f72ff3dc8be327dae87db036dfe2f62a566a83d01aa3e39690b01c")
+        play.initialize({}, plan["challengers"])
+        self.assertIsNone(play.delay_model(cases[0], "a"))
+        delayed = make_case(plan | {"latency": "venue_spiky"}, "golden", 1, cells[0], admitted, ())
+        self.assertEqual(delayed.pop("latency"), "venue_spiky")
+        self.assertEqual(delayed, make_case(plan, "golden", 1, cells[0], admitted, ()))
+        model = play.delay_model(delayed | {"latency": "venue_spiky"}, "a")
+        self.assertIs(model.profile, latency.VENUE_SPIKY)
+        self.assertEqual(model.seed, play.delay_model(delayed | {"latency": "venue_spiky"}, "b").seed)
 
     def test_admission_checks_callbacks_and_paths(self):
         self.assertTrue(admit.static_check("import sys\nclass Policy: pass"))

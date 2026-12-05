@@ -113,13 +113,16 @@ def make_case(plan, machine, number, cell, admitted, strongest):
     else:
         raise ValueError(f"Unknown mix {mix}")
     rng.shuffle(rivals)
-    return {
+    case = {
         "v": plan["version"], "id": f'{plan["version"]}:{machine}:{number}', "machine": machine,
         "mix": mix, "map": family, "seed": seed, "map_seed": seed_for(seed, "map"),
         "ticks": rng.choice(plan["ticks"]), "lot": rng.choice(plan["lot_seconds"]), "rivals": rivals,
         "hashes": {label: admitted[label][1] for label in sorted((set(rivals) | challenger_teams(plan))
                                                                   & admitted.keys())},
     }
+    if plan.get("latency"):   # opt-in network delay (sim/latency.py); absent = the original auction, same rows
+        case["latency"] = plan["latency"]
+    return case
 
 
 def shard_paths(local, incoming):
@@ -191,7 +194,7 @@ class Coverage:
             self.counts[cell] += 1
             self.by_machine[machine][cell] += 1
         elif old == 0:
-            self.partial[case_id] = {key: row[key] for key in CASE_COLUMNS}
+            self.partial[case_id] = {key: row[key] for key in CASE_COLUMNS + ("latency",) if key in row}
         if row["mix"] in ("distinct", "half_reference"):
             for label, rank, *_ in row["seats"][1:]:
                 if label in row["hashes"]:

@@ -9,7 +9,7 @@ from .study import MIRROR, seed_for
 
 REGISTRY = admit.registry()
 
-from .. import tournament
+from .. import latency, tournament
 from ..atlas2.genome import GeneBot, edge_genes
 from .sites import SiteMeter, lobby_scores
 
@@ -73,6 +73,8 @@ def smoke_match(label):
 
 
 def entry(spec):
+    if "timers" in spec:   # a team bot with its own auction call times (e.g. the final-bid lead), see variant()
+        return admit.PREFIX + "timers_" + spec["team"] + "_" + "_".join(map(str, spec["timers"])), {}
     if "fixed" in spec:
         return spec["fixed"], {}
     if "team" in spec:   # a teammate bot as a challenger, from the same guarded copy rivals use
@@ -83,9 +85,27 @@ def entry(spec):
 
 
 def initialize(sources, challengers):
-    global CHALLENGERS, ACTIVE_SOURCES
+    global CHALLENGERS, ACTIVE_SOURCES, SPECS
     ACTIVE_SOURCES = sources
+    SPECS = challengers
     CHALLENGERS = {label: entry(spec) for label, spec in challengers.items()}
+
+
+def variant(label):
+    """Register the timers variant of a team challenger on top of this match's freshly installed team class."""
+    spec = SPECS[label]
+    if "timers" in spec:
+        base = REGISTRY[admit.PREFIX + spec["team"]]
+        name = CHALLENGERS[label][0]
+        REGISTRY[name] = type(name, (base,), {"timers": tuple(int(ms) for ms in spec["timers"])})
+
+
+def delay_model(case, label):
+    """The plan's network delay for this case (opt-in): a fresh model, seeded by the case so pairs stay paired."""
+    name = SPECS[label].get("latency", case.get("latency"))
+    if not name:
+        return None
+    return latency.Latency(latency.PROFILES[name], seed=seed_for(case["seed"], "latency", name))
 
 
 @lru_cache(maxsize=8)
@@ -109,6 +129,7 @@ def play_match(case, label):
         finally:
             alarm(0)
     game_map, cfg, lobby = prepared(case["map"], case["map_seed"], case["ticks"], case["lot"], case["seed"])
+    variant(label)
     challenger = CHALLENGERS[label]
     labels = [label] + [label if r == MIRROR else r for r in case["rivals"]]
     field = [(1, *challenger)] + [(i, *(challenger if r == MIRROR else rival(r)))
@@ -116,8 +137,8 @@ def play_match(case, label):
     meter = SiteMeter(lobby)
     alarm(45)
     try:
-        rows = tournament.play(field, None, cfg, case["seed"], "seeded",
-                               announced=True, map_data=game_map, meter=meter)
+        rows = latency.play(field, None, cfg, case["seed"], "seeded", announced=True, map_data=game_map,
+                            meter=meter, latency=delay_model(case, label))
         zones, sites = meter.rows(rows)
     except Timeout as error:
         return None, error.label, "match timed out"
