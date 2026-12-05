@@ -1,7 +1,7 @@
 {
-  "version": 20,
+  "version": 21,
   "seed": "spice-field-2026-12-04",
-  "end": "2026-12-05T23:30:00+02:00",
+  "end": "2026-12-06T08:30:00+02:00",
   "target_pairs": 17880,
   "mixes": [
     "distinct",
@@ -45,7 +45,7 @@
     "large_tiny_shelf": 72,
     "bimodal_shelves": 72,
     "fragmented_supply": 72,
-    "trial_forty": 2000
+    "trial_forty": 4000
   },
   "ticks": [
     300,
@@ -67,20 +67,11 @@
     11
   ],
   "challengers": {
-    "hybrid_pricing": {
-      "fixed": "hybrid_pricing"
-    },
     "petru5_safe": {
       "fixed": "petru5_safe"
     },
     "team_petru5-steroizi": {
       "team": "team_petru5-steroizi"
-    },
-    "petru5_safe_late": {
-      "fixed": "petru5_safe_late"
-    },
-    "team_petru5": {
-      "team": "team_petru5"
     }
   }
 }
