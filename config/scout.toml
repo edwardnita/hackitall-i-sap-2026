@@ -1,0 +1,18 @@
+# Scout for practice games against other teams: an ordinary bot that buys and trades normally, so it sees
+# the whole game, while the live strategy stays private. The runner records every frame with its arrival
+# time under logs/scout. Run: python -m bot.main --config config/scout.toml (GAME_URL and TEAM_API_KEY
+# from the environment or .env, as for the live bot).
+[policy]
+class = "sim.policies.team_vlad2:Policy"
+
+[play]
+safety_net = false
+games = 3
+
+[network]
+timeout = 0.85
+poll_interval = 0.15
+
+[logging]
+directory = "logs/scout"
+rotate_bytes = 33554432
