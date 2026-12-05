@@ -1,7 +1,7 @@
-"""Petru bids for outposts with profitable demand after nearby stores take their share.
-It saves working cash and contests the best remaining sites near the auction deadline.
-It prices the next delivery against visible customer traffic and staggers supplier orders.
-Small, crowded suppliers get a premium for queue priority."""
+"""Petru bids for expected customer traffic while accounting for the standing bid.
+A cheap first outpost leaves cash to contest a stronger second site and fund deliveries.
+Stores price against their shelf stock and build ratings with targeted discounts.
+Short trial orders test supplier access before Petru commits to longer contracts."""
 from math import ceil
 from random import Random
 
@@ -14,12 +14,12 @@ class Policy:
     shield_at_award = True
 
     def __init__(self, ticks=500):
-        self.term_limit = 16
+        self.term_limit = 32
 
     def reset(self, view):
         self.name = view["me"]["teamName"]
         self.rng = Random(self.name)
-        self.term_limit = 16
+        self.term_limit = 32
         self.settings = view["auctionSettings"]
         self.shelves = {s["name"]: s["shelfCapacity"] for s in view["storeDetails"]}
         self.pop = {z["name"]: z["population"] for z in view["zones"]}
@@ -38,8 +38,10 @@ class Policy:
         self.leads = {}
         self.last_bid = -1000000
         self.misses = {}
+        self.pressure = {}
+        self.known_suppliers = set()
         self.prices = {}
-        self.jitter = {s: self.rng.uniform(.92, 1.08) for s in self.shelves}
+        self.jitter = {s: self.rng.uniform(.98, 1.02) for s in self.shelves}
 
     def _value_batch(self, view):
         lots = view["auctions"]
@@ -76,7 +78,7 @@ class Policy:
             self.values[site] = gain * max(.15, 1 - overlap / max(1, pool)) * self.jitter[site]
         slots = max(1, self.settings["maxStoresPerTeam"] - self.owned)
         ordered = sorted(self.values.values(), reverse=True)
-        choice = max(slots - 1, len(ordered) // (5 if not self.owned else 3))
+        choice = max(slots - 1, len(ordered) // (12 if not self.owned else 8))
         self.benchmark = ordered[min(choice, len(ordered) - 1)] if ordered else 0
         self.site_value.update(self.values)
         self.left = len(remaining)
@@ -102,18 +104,24 @@ class Policy:
             return None
         site = lot["storeName"]
         value = self.values.get(site, 0)
-        patience = .92 if self.left > 8 else .60
-        if value < patience * self.benchmark:
-            return None
         high = lot["currentHighBid"]
         if lot["endsAtEpochMs"] - now > 140:
             return None
         cash = view["me"]["balance"] - sum(self.leads.values())
-        quality = min(1.45, value / max(1, self.benchmark))
-        fraction = (.49 if not self.owned else .62) * quality * self.jitter[site]
-        reserve = max(.10 * self.settings["startingBalance"], .18 * cash)
-        cap = int(min(self.settings["maxBid"], cash - reserve, max(0, value) * 55))
-        bid = min(cap, max(self.settings["minBid"], high + max(1, rounded(.12 * high)), rounded(cash * fraction)))
+        start = self.settings["startingBalance"]
+        quality = value / max(1, self.benchmark)
+        # A low standing bid makes a productive alternative worth securing.
+        price_share = min(1.0, high / max(1, cash))
+        cutoff = 0.68 + .35 * price_share
+        if self.left <= max(5, len(self.shelves) // 4):
+            cutoff *= .74
+        if quality < cutoff:
+            return None
+        premium = max(0, min(1, (quality - .85) * 2.5))
+        reserve = start * (.47 - .18 * premium if not self.owned else .08)
+        cap = int(min(self.settings["maxBid"], cash - reserve, value * 75))
+        jump = max(.035 * start, high * .08)
+        bid = min(cap, max(self.settings["minBid"], rounded(high + jump + premium * .09 * start)))
         if bid < self.settings["minBid"] or bid <= high:
             return None
         self.last_bid = now
@@ -155,10 +163,13 @@ class Policy:
         for c in view["contracts"]["contracts"]:
             sid = c["supplierId"]
             queued = c["status"] == "QUEUED"
+            if not queued:
+                self.known_suppliers.add(sid)
             if queued and tick > c["endTick"] - c["durationTicks"]:
                 status = yield {"type": "cancel", "contractId": c["contractId"]}
                 if status == 200:
-                    self.misses[sid] = tick + 2
+                    self.misses[sid] = tick + 1
+                    self.pressure[sid] = min(9, self.pressure.get(sid, 0) + 2)
                     continue
             if queued:
                 free[sid] -= c["quantityPerTick"]
@@ -178,7 +189,7 @@ class Policy:
             stock = min(shelf, store["usedShelfSpace"] + forecast[0])
             prices = [s["pricePerUnit"] for s in suppliers if free[s["id"]] > 0]
             replacement = (min(prices) if prices else self.wholesale) + 2
-            rating_discount = min(.075, max(0, (4.5 - store["rating"]) * .028))
+            rating_discount = min(.145, max(0, (5.0 - store["rating"]) * .085 + .025))
             floor_price = (self.reservation + replacement * 1.1) / 2 - rating_discount * self.reservation
             clearing = max(floor_price, self.reservation * (1 - stock / pool))
             center = max(1, min(1000000, rounded(clearing)))
@@ -197,11 +208,13 @@ class Policy:
                 if free[sid] <= 0 or self.misses.get(sid, 0) > tick:
                     continue
                 crowded = s["capacityPerTick"] < shelf or free[sid] < shelf // 3
-                offer = s["pricePerUnit"] + (4 if crowded else 1)
+                offer = s["pricePerUnit"] + max(self.pressure.get(sid, 0), 4 if crowded else 1)
                 offers.append((offer, -free[sid], sid))
-            for offer, _, sid in sorted(offers)[:2]:
+            for offer, _, sid in sorted(offers):
                 target = min(shelf, max(0, rounded(pool * ((1 - offer * 1.1 / self.reservation) / 2 + rating_discount))))
-                term = min(self.term_limit, max(4, cash // max(1, offer * target)))
+                term = min(self.term_limit, max(3, cash // max(1, offer * target * len(stores))))
+                if sid not in self.known_suppliers or self.misses.get(sid, -100) > tick - 3:
+                    term = min(term, 5)
                 if term < 2:
                     break
                 carry = max(0, stock - target)
