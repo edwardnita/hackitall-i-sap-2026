@@ -1,52 +1,66 @@
-"""Main loop: read state, decide, send orders, log every tick as JSON lines."""
+"""Play up to three live Spice Rush games, or validate connectivity."""
 import argparse
-import json
-import time
-from datetime import datetime, timezone
+import asyncio
+from pathlib import Path
+import sys
 
-from .config import ROOT, LiveConfig, load_env
-from .strategy import Strategy
+from .client import AuthRejected, Client
+from .config import environment, load
+from .runner import Bot
+from .state import AlreadyRunning, InstanceLock, Trace
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--sim", type=int, metavar="TICKS", help="run offline against the fake market")
-    args = ap.parse_args()
+async def check(client, trace):
+    me = await client.request("GET", "/teams/me", retry=True)
+    state = await client.request("GET", "/game/state", retry=True)
+    if me.status != 200 or state.status != 200 or not isinstance(me.body, dict) or not isinstance(state.body, dict):
+        trace.error("connectivity check", f"HTTP {me.status} /teams/me; HTTP {state.status} /game/state")
+        print(trace.last_error, file=sys.stderr)
+        return 2
+    print(trace.redact(f"Connected as {me.body['displayName']} in {state.body['phase']}"))
+    return 0
 
-    cfg, strat = LiveConfig(), Strategy()
-    if args.sim:
-        from .sim import SimClient
-        client = SimClient()
-    else:
-        load_env()
-        from .client import GameClient
-        client = GameClient()
 
-    (ROOT / "logs").mkdir(exist_ok=True)
-    log = open(ROOT / "logs" / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl", "a", buffering=1)
-    tick = 0
-    while not args.sim or tick < args.sim:
-        t0 = time.perf_counter()
-        if cfg.reload():
-            print(f"[config] loaded {cfg.values}")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path("config/bot.toml"))
+    parser.add_argument("--check", action="store_true", help="validate configuration and make two read requests")
+    args = parser.parse_args()
+    try:
+        config, scope = load(args.config)
+    except (OSError, ValueError, KeyError, AttributeError, TypeError, ImportError) as exc:
+        # A TOML error or an invalid URL may include part of the parsed input.
+        message = str(exc)
         try:
-            s = client.state()
-            orders = strat.decide(s, cfg)
-            dry = cfg["dry_run"] and not args.sim
-            results = [] if dry else [client.order(**o) for o in orders]
-            ms = (time.perf_counter() - t0) * 1000
-            log.write(json.dumps({"t": datetime.now(timezone.utc).isoformat(), "tick": tick,
-                                  "state": s, "orders": orders, "results": results,
-                                  "dry": dry, "ms": round(ms, 1)}) + "\n")
-        except Exception as e:  # never die mid-game; log and keep going
-            print(f"[tick {tick}] error: {e!r}")
-        tick += 1
-        if not args.sim:
-            time.sleep(max(0.0, cfg["tick_seconds"] - (time.perf_counter() - t0)))
-
-    if args.sim:
-        print(f"sim done: {tick} ticks, worth {client.worth():.0f} (start 10000)")
+            env = environment()
+            for name in ("TEAM_API_KEY", "TEAM_TOKEN", "ADMIN_SECRET", "SPICE_ADMIN_SECRET"):
+                if env.get(name):
+                    message = message.replace(env[name], "<redacted>")
+        except OSError:
+            pass
+        print(f"Configuration error ({type(exc).__name__}) {message}", file=sys.stderr)
+        return 2
+    trace = Trace(config.log_dir, config.rotate_bytes, config.secrets)
+    try:
+        client = Client(config, trace)
+        if args.check:
+            return asyncio.run(check(client, trace))
+        with InstanceLock(scope):
+            asyncio.run(Bot(config, client, trace).run())
+        return 0
+    except AlreadyRunning:
+        print("Another live bot already holds the lock for this team key.", file=sys.stderr)
+        return 4
+    except AuthRejected as exc:
+        print(f"AUTH STOP {exc}. Check the team's credentials and game roster.", file=sys.stderr, flush=True)
+        return 3
+    except KeyboardInterrupt:
+        return 130
+    except Exception as exc:
+        trace.error("fatal", f"{type(exc).__name__} {exc}")
+        print(trace.last_error, file=sys.stderr, flush=True)
+        return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

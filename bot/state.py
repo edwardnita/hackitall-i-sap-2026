@@ -1,6 +1,7 @@
 """Durable checkpoints and flushed, credential-safe tracing."""
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+import errno
 import json
 import os
 from pathlib import Path
@@ -91,7 +92,7 @@ class Trace:
     def status(self, view):
         line = (f"{view['phase']} tick={view['tick']} balance={view['me']['balance']} "
                 f"outposts={len(view['market']['stores'])} error={self.last_error}")
-        print(re.sub(r"[\r\n\x00-\x1f]+", " ", line), flush=True)
+        print(re.sub(r"[\r\n\x00-\x1f]+", " ", self.redact(line)), flush=True)
 
 
 def atomic_json(path, data):
@@ -106,6 +107,9 @@ def atomic_json(path, data):
             fd = os.open(path.parent, os.O_RDONLY)
             try:
                 os.fsync(fd)
+            except OSError as exc:
+                if exc.errno not in (errno.EINVAL, errno.ENOTSUP):
+                    raise
             finally:
                 os.close(fd)
     finally:

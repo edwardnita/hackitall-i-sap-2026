@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 import http.client
 import json
+import math
 import socket
 from statistics import median
 import threading
@@ -68,7 +69,8 @@ class Reply:
         if isinstance(self.body, dict) and type(self.body.get("retryAfterMs")) is int:
             return max(0, self.body["retryAfterMs"])
         try:
-            return max(0, float((self.headers or {})["retry-after"]) * 1000)
+            delay = float((self.headers or {})["retry-after"]) * 1000
+            return max(0, delay) if math.isfinite(delay) else fallback
         except (KeyError, ValueError):
             return fallback
 
@@ -87,6 +89,7 @@ class Client:
         self.local = threading.local()
         self.auth_failed = threading.Event()
         self.stop_stream = threading.Event()
+        self.reconnect_stream = threading.Event()
         self.read_slots = asyncio.Semaphore(12)
 
     def connection(self, timeout):
@@ -96,10 +99,10 @@ class Client:
         conn.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         return conn
 
-    def auth(self, status, path):
-        if status in (401, 403):
-            self.trace.error("AUTH STOP", f"HTTP {status} {path}")
+    def auth(self, status, path, headers):
+        if status in (401, 403) or headers.get("x-limit-budget") == "failed_authentication":
             self.auth_failed.set()
+            self.trace.error("AUTH STOP", f"HTTP {status} {path}")
 
     def check_auth(self):
         if self.auth_failed.is_set():
@@ -121,7 +124,7 @@ class Client:
             conn.request(method, path, body=payload, headers=headers)
             response = conn.getresponse()
             headers = {k.lower(): v for k, v in response.getheaders()}
-            self.auth(response.status, path)
+            self.auth(response.status, path, headers)
             # Bound a response that trickles bytes without triggering the socket timeout.
             chunks = bytearray()
             while chunk := response.read1(65536):
@@ -152,9 +155,10 @@ class Client:
         for attempt in range(2 if retry and method == "GET" else 1):
             self.check_auth()
             try:
-                async with self.read_slots:
-                    response, timing = await asyncio.wait_for(
-                        asyncio.to_thread(self.exchange, method, path, body), self.config.timeout + .15)
+                await asyncio.wait_for(self.read_slots.acquire(), .15)
+                exchange = asyncio.get_running_loop().run_in_executor(None, self.exchange, method, path, body)
+                exchange.add_done_callback(lambda _: self.read_slots.release())
+                response, timing = await asyncio.wait_for(asyncio.shield(exchange), self.config.timeout + .15)
                 if timing and method == "GET":
                     self.clock.observe(*timing, response.headers, response.body)
             except TimeoutError:
@@ -173,6 +177,7 @@ class Client:
                 if queue.full():
                     while not queue.empty():
                         queue.get_nowait()
+                    self.reconnect_stream.set()
                     queue.put_nowait(("_overflow", None, epoch_ms()))
                 queue.put_nowait((event, data, epoch_ms()))
             if not self.stop_stream.is_set():
@@ -194,12 +199,13 @@ class Client:
                 conn.request("GET", "/stream", headers=self.headers)
                 response = conn.getresponse()
                 headers = {k.lower(): v for k, v in response.getheaders()}
-                self.auth(response.status, "/stream")
+                self.auth(response.status, "/stream", headers)
                 if response.status == 200:
                     self.trace.log("response", id=request_id, method="GET", path="/stream",
                                    status=200, headers=headers)
                     if conn.sock is not None:
                         conn.sock.settimeout(20)
+                    self.reconnect_stream.clear()
                     publish("_connect", None)
                     self.read_stream(response, publish)
                     delay = 1
@@ -210,7 +216,7 @@ class Client:
                     delay = max(60 if response.status == 500 else 1,
                                 Reply(response.status, headers=headers).retry_ms(0) / 1000)
             except (OSError, http.client.HTTPException, ValueError) as exc:
-                self.trace.log("stream_error", id=request_id, error=str(exc))
+                self.trace.log("response", id=request_id, method="GET", path="/stream", status=None, error=str(exc))
                 self.trace.error("/stream", exc)
                 delay = min(max(delay, 1) * 2, 20)
             finally:
@@ -221,7 +227,7 @@ class Client:
 
     def read_stream(self, response, publish):
         event, lines = None, []
-        while not self.stop_stream.is_set():
+        while not self.stop_stream.is_set() and not self.reconnect_stream.is_set():
             raw = response.readline(4 * 1024 * 1024 + 1)
             if not raw:
                 return

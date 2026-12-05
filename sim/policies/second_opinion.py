@@ -33,7 +33,7 @@ PRICES = (
 WEIGHTS = (0.1, 0.2, 0.3, 0.4)
 
 DEFAULTS = dict(
-    kappa=0.5,          # share of the remaining round a rating step is assumed to last
+    kappa=0.3,          # share of the remaining round a rating step is assumed to last
     psi=2.0,            # extra weight on profit while the contract book is still short
     burn_ticks=25,      # a below-cost price must be payable for this many ticks
     cushion=4000,       # cash never planned into below-cost selling
@@ -44,10 +44,10 @@ DEFAULTS = dict(
     reserve=30000,      # auction: cash that still compounds in the first ticks, per two outposts
     early=2.5,          # auction: extra worth of each credit inside that reserve
     keep=7000,          # auction: cash never bid away, per outpost held after the purchase
-    pw=0.7,             # auction: chance of winning a later lot at its expected price
+    q0=0.35,            # auction: waiting brings the site at this rank share of the lots left...
+    q1=0.4,             # ...sliding this much further down as the last 20 lots run out
     rush=3,             # auction: bid the full ceiling once lots left < rush x free slots
     alpha=1.15,         # auction: bid this multiple of the expected price (never above the ceiling)
-    pq=1.0,             # auction: 0 = median prices, 1 = 75th percentile
     snipe_ms=150,
     floor_mult=1.05,    # lowest price as a multiple of unit cost
     trim=0,             # 1 = sell the last delivery of every contract back (refund loophole)
@@ -229,68 +229,34 @@ class Policy:
         return self.au["minBid"]
 
     def ceiling(self, cur, budget, slots, mine, unsold):
-        """Highest price at which buying this lot still beats waiting, by a small dynamic program."""
-        rest = [i for i in unsold if i != cur]
-        rivals = self.rivals_cash()
-        top = rivals[0] if rivals else 0
-        scale, pq = self.scale(), self.P["pq"]
-        reserve, keep, pw = self.P["reserve"], self.P["keep"], self.P["pw"]
-        step = max(1000, self.start_cash // 25)
-        levels = int(budget // step) + 1
+        """Highest price worth paying now: what this site earns above the site that waiting
+        would bring, in cash terms. Waiting is assumed to bring a middling site for almost
+        nothing (rivals fight over the same few sites and leave many lots unsold), and nothing
+        at all once the lots left are about as many as the free slots."""
+        P = self.P
+        rest = sorted((self.site_value(i, mine) for i in unsold if i != cur), reverse=True)
+        m = len(rest)
+        if m < P["rush"] * slots:
+            alt = 0.0
+        else:
+            q = P["q0"] + P["q1"] * max(0.0, 1 - m / 20.0)
+            alt = rest[min(m - 1, int(q * m))]
+        gain = self.site_value(cur, mine) - alt
+        hi = int(budget - P["keep"] * (len(mine) + slots))
+        if gain <= 0 or hi <= 0:
+            return 0
+        need = P["reserve"] * (len(mine) + 1) / 2
 
-        def leftover(cash, held):
-            # Cash left when the auction ends: face value, and the first credits are worth much
-            # more because they buy the first contracts.
-            need = reserve * max(1, held) / 2
-            return cash + self.P["early"] * min(cash, need)
+        def worth(cash):
+            # the first credits after the auction buy the first contracts and compound
+            return cash + P["early"] * min(cash, need)
 
-        def interp(row, cash):
-            x = max(0.0, cash) / step
-            k = min(len(row) - 2, int(x)) if len(row) > 1 else 0
-            if len(row) == 1:
-                return row[0]
-            f = x - k
-            return row[k] + (row[k + 1] - row[k]) * f
-
-        held0 = len(mine)
-        # value buckets among the rest, by the equal-share rank rivals bid on
-        ranked = sorted(rest, key=self.equal_customers, reverse=True)
-        buckets = [[], [], [], []]
-        for pos, i in enumerate(ranked):
-            f = pos / max(1, len(ranked) - 1)
-            b = 0 if f <= 0.1 else 1 if f <= 0.3 else 2 if f <= 0.6 else 3
-            buckets[b].append(self.site_value(i, mine))
-        reps = [(sum(b) / len(b), len(b) / len(ranked)) if b else (0.0, 0.0) for b in buckets]
-        # w[k][b]: expected total with k free slots and budget level b, no lots left
-        w = [[leftover(b * step, held0 + slots - k) for b in range(levels + 1)] for k in range(slots + 1)]
-        for m in range(1, len(rest) + 1):
-            stage = [self.table(m, bucket, pq, top, scale) if rivals else self.au["minBid"] for bucket in range(4)]
-            nxt = [w[0]]
-            for k in range(1, slots + 1):
-                row = []
-                for b in range(levels + 1):
-                    cash = b * step
-                    stay = w[k][b]
-                    total = 0.0
-                    for bucket, (value, weight) in enumerate(reps):
-                        if not weight:
-                            continue
-                        price = stage[bucket]
-                        if price <= cash - keep * (held0 + slots - k + 1):
-                            buy = value + interp(w[k - 1], cash - price)
-                            total += weight * (pw * (buy if buy > stay else stay) + (1 - pw) * stay)
-                        else:
-                            total += weight * stay
-                    row.append(total)
-                nxt.append(row)
-            w = nxt
-        wait = interp(w[slots], budget)
-        value = self.site_value(cur, mine)
-        best = 0
-        lo, hi = 0, int(budget - keep * (held0 + 1))
-        while lo <= hi:                                   # largest price that still beats waiting
+        if worth(budget) - worth(budget - hi) <= gain:
+            return hi
+        lo, best = 0, 0
+        while lo <= hi:
             mid = (lo + hi) // 2
-            if value + interp(w[slots - 1], budget - mid) >= wait:
+            if worth(budget) - worth(budget - mid) <= gain:
                 best, lo = mid, mid + 1
             else:
                 hi = mid - 1

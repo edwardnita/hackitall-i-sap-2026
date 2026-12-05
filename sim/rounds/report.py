@@ -308,6 +308,11 @@ def render(data, metadata, status):
         lines += ["", f"Rivals who moved to a top-three policy in the 30% field changed their next-round scores "
                   f"by {fmt(interval(rival_gain), .000001, 3)} million credits versus staying. The next-round "
                   "comparisons below show what happens when more rivals copy the same policy."]
+    _, switch_win, _, switch_score = effects["winner_60", "switch_proven_2"]
+    lines += ["", "In the heavy winner-copy field, switching from v2 to Proven 2 when ten rivals actually changed "
+              f"policies moved our three-round score by {fmt(switch_score, .000001, 3)} million credits and first "
+              f"place by {fmt(switch_win, 100, 1)} percentage points. The trigger used the simulator's count, "
+              "which the auction log only approximates."]
     lines += ["", "## Three-round results", "", "Rank is the final standing out of 20 after summing the three "
               "net-worth scores. A team with a round without an outpost is ranked behind teams that qualified "
               "in every round. A tie gets the same rank. Net worth is in millions of credits (M).", "",

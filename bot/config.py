@@ -32,7 +32,7 @@ class Config:
         if self.genes is not None:
             genes = self.genes.copy()
             if second_outpost:
-                genes["second_quantile"] = genes["site_quantile"]
+                genes["second_quantile"] = min(genes["second_quantile"], genes["site_quantile"])
                 genes["second_value_fraction"] = max(.70, genes["second_value_fraction"])
                 genes["cap2"] = max(100_000, genes["cap2"])
             if "genes" in parameters:
@@ -76,15 +76,22 @@ def load(path):
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
     strategy = raw["policy"]
     spec = strategy["class"]
-    module, name = spec.split(":", 1)
-    factory = getattr(importlib.import_module(module), name)
-    genes = None
+    genes, factory = None, None
     if strategy.get("genes"):
         source, label = strategy["genes"].rsplit("#", 1)
         plan = json.loads(Path(source).read_text(encoding="utf-8"))
-        genes = plan["challengers"][label]["genes"]
-        if not isinstance(genes, dict):
-            raise ValueError("the challenger must provide a genes object")
+        challenger = plan["challengers"][label]
+        if "fixed" in challenger:
+            from sim.policies import REGISTRY
+            factory = REGISTRY[challenger["fixed"]]
+            spec = f"{factory.__module__}:{factory.__qualname__}"
+        else:
+            genes = challenger["genes"]
+            if not isinstance(genes, dict):
+                raise ValueError("the challenger must provide a genes object")
+    if factory is None:
+        module, name = spec.split(":", 1)
+        factory = getattr(importlib.import_module(module), name)
     play = raw.get("play", {})
     network = raw.get("network", {})
     logging = raw.get("logging", {})
@@ -107,7 +114,8 @@ def load(path):
                             if name in {"TEAM_API_KEY", "TEAM_TOKEN", "ADMIN_SECRET", "SPICE_ADMIN_SECRET"}
                             and value} | {key}, key=len, reverse=True))
     config = Config(url, key, secrets, factory, genes, signature, log_dir, rotate, timeout, poll, games, safety)
+    policy = config.policy()
     for callback in ("reset", "on_auction", "on_tick"):
-        if not callable(getattr(config.policy(), callback, None)):
+        if not callable(getattr(policy, callback, None)):
             raise ValueError(f"policy needs {callback}()")
-    return config, scope
+    return config, hashlib.sha256(key.encode()).hexdigest()

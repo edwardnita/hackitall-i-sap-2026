@@ -2,7 +2,7 @@
 import hashlib
 import json
 
-from sim.run_match import View
+from sim.run_match import View, copy_payload
 
 
 STATE = ("phase", "gameName", "mapId", "auctionSettings", "teamDisplayNames", "tick",
@@ -26,6 +26,22 @@ def game_signature(state):
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
 
+def map_for_policy(state, geometry):
+    data = geometry.get("data")
+    if data is None or any("storeIds" not in z for z in state["zones"]):
+        return geometry
+    by_name = {s["name"]: s["id"] for s in state["stores"]}
+    by_store = {sid: [] for sid in by_name.values()}
+    for zone in state["zones"]:
+        for sid in zone["storeIds"]:
+            if sid in by_store:
+                by_store[sid].append(zone["name"])
+    return geometry | {"data": data | {"stores": [
+        row | {"zones": sorted(by_store[by_name[row["name"]]])}
+        if row["name"] in by_name else row for row in data["stores"]
+    ]}}
+
+
 def zone_stats(state, geometry=None):
     rows = {r["id"]: r for r in state["stores"]}
     geometry = (geometry or {}).get("data") or {}
@@ -47,7 +63,7 @@ def project(state, geometry, details, suppliers, leaderboard, me, market, contra
             *, stats=None, links=None, auction=None, auctions=None):
     common = select(state, STATE)
     common["zones"] = [select(z, ZONE) for z in state["zones"]]
-    common["map"] = geometry
+    common["map"] = map_for_policy(state, geometry)
     if state["phase"] == "LOBBY":
         common["lobbyTeams"] = state["lobbyTeams"]
     if state["tick"]:
@@ -69,17 +85,17 @@ def project(state, geometry, details, suppliers, leaderboard, me, market, contra
         if store["pricing"] is not None:
             detail["pricing"] = store["pricing"]
         if store["owner"] == me["teamName"]:
-            inventory = own_market.get(sid, metadata).get("inventory", [])
+            inventory = copy_payload(own_market.get(sid, metadata).get("inventory", []))
             detail["inventory"] = inventory
             shelves.append(dict(storeId=sid, storeName=store["name"], rating=store["rating"],
                                 shelfCapacity=detail["shelfCapacity"], inventory=inventory,
                                 usedShelfSpace=sum(r["quantity"] for r in inventory)))
-        elif store["pricing"] is not None and "inventory" in metadata:
-            detail["inventory"] = metadata["inventory"]
+        elif store["pricing"] is not None:
+            detail["inventory"] = metadata.get("inventory", []) if state["tick"] else []
         store_details.append(detail)
 
     common["storeDetails"] = store_details
     own = dict(me=select(me, ("teamName", "displayName", "balance")), stores=stores,
-               market={"stores": shelves}, contracts=contracts, nowMs=int(now),
+               market={"stores": shelves}, contracts=copy_payload(contracts), nowMs=int(now),
                auction=auction, auctions=auctions or [])
     return View(common, own)
