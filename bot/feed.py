@@ -20,8 +20,9 @@ class Tick:
 
 
 class Feed:
-    def __init__(self, trace, wake):
+    def __init__(self, trace, wake, on_committed=None):
         self.trace, self.wake = trace, wake
+        self.on_committed = on_committed
         self.queue = asyncio.Queue(512)
         self.changed = asyncio.Event()
         self.live = False
@@ -95,6 +96,8 @@ class Feed:
                 self.committed = self.tick
                 if new_tick:
                     self.changed.set()
+                    if self.on_committed:
+                        self.on_committed(self.tick)
 
     @property
     def tick_ms(self):

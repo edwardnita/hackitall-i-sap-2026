@@ -13,6 +13,9 @@ from .state import atomic_json, decode, encode, read_json
 from .view import project
 
 
+PHASE_ORDER = ("LOBBY", "AUCTION", "PLAYING", "FINISHED")
+
+
 @dataclass
 class AuctionClock:
     batch: tuple = ()
@@ -49,7 +52,7 @@ class Bot:
     def __init__(self, config, client, trace):
         self.config, self.client, self.trace = config, client, trace
         self.wake = asyncio.Event()
-        self.feed = Feed(trace, self.wake)
+        self.feed = Feed(trace, self.wake, self.report_committed)
         self.poll = WorldPoll(client, trace, self.feed, self.wake)
         self.checkpoint = config.log_dir / "live-state.json"
         self.memory_file = config.log_dir / "round-memory.json"
@@ -75,6 +78,7 @@ class Bot:
         self.state = round_state()
         self.auction_clock = AuctionClock()
         self.reported = None
+        self.observed_static = None
         self.closed_seen = set()
         self.started_from_lobby = False
         self.orphan_reported = False
@@ -105,15 +109,28 @@ class Bot:
     def observe(self, frame, callback=None):
         data = dict(frame)
         self.trace.log("view", callback=callback, body=data)
-        marker = self.identity, data["phase"], data["tick"]
-        if marker != self.reported:
+        self.status(data)
+
+    def status(self, frame):
+        marker = self.identity, PHASE_ORDER.index(frame["phase"]), frame["tick"]
+        if self.reported is None or marker[0] != self.reported[0] or marker[1:] > self.reported[1:]:
             self.reported = marker
-            self.trace.status(data)
+            self.trace.status(frame)
+
+    def report_committed(self, tick):
+        if self.identity is None or tick.phase not in ("PLAYING", "FINISHED") or not tick.number:
+            return
+        name = self.poll.profile["teamName"]
+        me = next((row for row in tick.leaderboard if row["teamName"] == name), None)
+        if me is not None:
+            self.status(dict(phase=tick.phase, tick=tick.number, me=me, market=tick.market))
 
     def start_game(self, world):
         state = world.state
         initial = self.saved
         self.identity = world.signature
+        self.reported = None
+        self.observed_static = None
         self.auction_clock = AuctionClock()
         self.state = round_state()
         prior = initial.get("state")
@@ -534,7 +551,8 @@ class Bot:
 
     def observe_once(self, frame):
         marker = self.identity, frame["phase"], frame["tick"]
-        if marker != self.reported:
+        if marker != self.observed_static:
+            self.observed_static = marker
             self.observe(frame)
 
     async def run(self):

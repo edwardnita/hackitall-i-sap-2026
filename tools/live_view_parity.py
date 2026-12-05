@@ -104,7 +104,7 @@ def replay_reply(policies, request, response):
 
 def compare(folder):
     genes = json.loads(Path("sim/field/plan.json").read_text())["challengers"]["proven_2"]["genes"]
-    decision_counts = {"LOBBY": 0, "AUCTION": 0, "PLAYING": 0}
+    counts = {"LOBBY": 0, "AUCTION": 0, "PLAYING": 0, "FINISHED": 0}
     policy = baseline = None
     requests = {}
     for target in sorted(folder.glob("live-*.jsonl")):
@@ -116,9 +116,11 @@ def compare(folder):
                     requests[record["id"]] = record
                 if record["kind"] == "response" and record["id"] in requests and policy is not None:
                     replay_reply((policy, baseline), requests.pop(record["id"]), record)
-                if record["kind"] != "view" or callback not in {"reset", "on_auction", "on_tick"}:
+                if record["kind"] != "view":
                     continue
                 actual = record["body"]
+                if callback not in {"reset", "on_auction", "on_tick"} and actual["phase"] != "FINISHED":
+                    continue
                 engine, team = engine_for(actual)
                 lots = []
                 for lot in actual["auctions"]:
@@ -138,15 +140,15 @@ def compare(folder):
                     policy, baseline = GeneBot(genes), GeneBot(genes)
                     policy.reset(actual)
                     baseline.reset(expected)
-                else:
+                elif callback is not None:
                     got = getattr(policy, callback)(actual)
                     want = getattr(baseline, callback)(expected)
                     if got != want:
                         raise AssertionError(f"{callback} tick {engine.tick} emitted different actions")
-                decision_counts[engine.phase] += 1
-    if not all(decision_counts.values()):
-        raise AssertionError("capture must include lobby, auction and trading callbacks")
-    return decision_counts
+                counts[engine.phase] += 1
+    if not all(counts.values()):
+        raise AssertionError("capture must include all four phases")
+    return counts
 
 
 def main():

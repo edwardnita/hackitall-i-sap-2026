@@ -82,13 +82,16 @@ class ViewTests(unittest.TestCase):
             engine.step()
 
     def test_tick_not_committed_until_private_contract_frame(self):
-        feed = Feed(SimpleNamespace(), asyncio.Event())
+        report = Mock()
+        feed = Feed(SimpleNamespace(), asyncio.Event(), report)
         feed.update("_connect", None, 0)
         feed.update("tick", dict(tick=1, phase="PLAYING", leaderboard=[]), 1000)
         feed.update("market", {"stores": []}, 1001)
         self.assertIsNone(feed.committed)
         feed.update("contracts", {"contracts": [], "expired": [4]}, 1002)
         self.assertEqual(feed.committed.contracts, {"contracts": [], "expired": [4]})
+        feed.update("contracts", {"contracts": [], "cancelled": [5]}, 1003)
+        report.assert_called_once_with(feed.committed)
         feed.update("_disconnect", None, 1003)
         self.assertIsNone(feed.committed)
 
