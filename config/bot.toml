@@ -1,6 +1,5 @@
 [policy]
-class = "sim.atlas2.genome:GeneBot"
-genes = "sim/field/plan.json#proven_2"
+class = "sim.policies.hybrid_pricing:Policy"
 
 [play]
 safety_net = false

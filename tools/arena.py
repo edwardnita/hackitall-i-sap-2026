@@ -159,6 +159,7 @@ def cup(args):
         raise SystemExit("fewer than 2 bots connected")
     print(f"{label}: {len(seats)} houses: " + ", ".join(t["displayName"] for t in seats), flush=True)
     default_map = call("GET", "/admin/maps")[0]["id"]
+    totals = {}
     for rnd in range(1, args.rounds + 1):
         map_id = default_map if args.map == "default" else upload_map(int(time.time()) % 100000 + rnd, len(seats))
         game = call("POST", "/admin/game/init", dict(
@@ -173,10 +174,13 @@ def cup(args):
             raise SystemExit("round did not finish in time")
         res = call("GET", f"/admin/game/{game}/results")
         for s in res["standings"]:
+            totals[s["teamName"]] = totals.get(s["teamName"], 0) + s["finalScore"]
             print(f"  {s['rank']:>2}. {s['teamName']:<20} {s['finalScore']:>12,}  outposts {s['ownedStores']}", flush=True)
         time.sleep(args.gap_s)
-    total = call("GET", f"/admin/competitions/{label}/classification")
-    print("cup standings:", json.dumps(total, indent=1)[:3000], flush=True)
+    # The kit's competition classification showed every team as DNQ here, so sum the rounds ourselves.
+    print("cup standings (net worth summed over rounds):", flush=True)
+    for i, (team, score) in enumerate(sorted(totals.items(), key=lambda kv: -kv[1]), 1):
+        print(f"  {i:>2}. {team:<20} {score:>12,}", flush=True)
 
 
 def main():

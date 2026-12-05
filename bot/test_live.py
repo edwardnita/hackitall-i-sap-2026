@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from copy import deepcopy
 from http.client import RemoteDisconnected
 import json
+import re
 import os
 from pathlib import Path
 import tempfile
@@ -105,8 +106,10 @@ class ConfigTests(unittest.TestCase):
             "genome_fixture": {"genes": GENES},
             "fixed_fixture": {"fixed": "ours_v2"},
         }}))
+        # Independent of which strategy config/bot.toml currently plays.
         original = Path("config/bot.toml").read_text()
-        return original.replace("sim/field/plan.json#proven_2", f"{fixture.as_posix()}#genome_fixture")
+        policy = f'[policy]\nclass = "sim.atlas2.genome:GeneBot"\ngenes = "{fixture.as_posix()}#genome_fixture"\n\n'
+        return re.sub(r"\[policy\]\n.*?\n\n", lambda _: policy, original, count=1, flags=re.S)
 
     def test_fixed_challenger_can_be_selected_by_changing_only_the_genes_line(self):
         env = {"GAME_URL": "http://127.0.0.1:8081", "TEAM_API_KEY": "fake-team-key"}

@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "seed": "spice-field-2026-12-04",
   "end": "2026-12-05T23:30:00+02:00",
   "target_pairs": 11880,
@@ -98,14 +98,11 @@
       },
       "genome": "g4ba641db43"
     },
-    "fable_frozen": {
-      "fixed": "fable_frozen"
+    "switch_fable": {
+      "fixed": "switch_fable"
     },
     "hybrid_pricing": {
       "fixed": "hybrid_pricing"
-    },
-    "hybrid_auction": {
-      "fixed": "hybrid_auction"
     }
   }
 }

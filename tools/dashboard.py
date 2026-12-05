@@ -570,7 +570,7 @@ def main():
         "codex_limit": codex_limit(),
         "overnight": "running" if night_on else "done",
         "today": today(),
-        "strategy": {"name": "Proven 2 (approved)", "fable": intro("docs/reviews/fable-test.md"), "astra": intro("docs/reviews/astra-test.md")},
+        "strategy": {"name": "Hybrid Pricing (live config since 13:55; Proven 2 auction and supply, Fable pricing)", "fable": intro("docs/reviews/fable-test.md"), "astra": intro("docs/reviews/astra-test.md")},
         "machines": machines,
         "pool": {"matches_per_second": rate, "matches": st.get("matches"), "plan": st.get("plan_version")},
         "events": [clean(e, 160) for e in events[-8:]],
