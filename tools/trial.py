@@ -24,7 +24,7 @@ URL = os.environ.get("TRIAL_URL", "http://10.200.21.56:8080").rstrip("/")
 # Organisers' key number -> our bot (config/trial/<bot>.toml) and its lobby name.
 BOTS = {1: ("petru", "ph0en1x 1"), 2: ("benchmark", "benchmark_ph0en1x"), 3: ("laur_gamble", "ph0en1x 3"),
         4: ("laur_primu", "ph0en1x 4"), 5: ("laur_catan3", "ph0en1x 5"), 6: ("vlad", "ph0en1x 6"),
-        7: ("proven_2", "ph0en1x 7")}
+        7: ("laur", "ph0en1x 7")}
 LINE = re.compile(r"Team\s+\S+\s+(\d+)\s+([A-Za-z0-9_-]{20,64})")
 
 
