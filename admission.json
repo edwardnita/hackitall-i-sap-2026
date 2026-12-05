@@ -378,6 +378,39 @@
       "seconds": 0.51,
       "rank": 5,
       "outposts": 2
+    },
+    "team_laur_bait|c138fe90b43790b7c6a2281fdbf8e894c478e7fa6c31f4ae9953c871d32fae1d": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.07,
+      "max_ms": 0.1,
+      "errors": 0,
+      "calls": 1031,
+      "seconds": 0.34,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_laur_gamble|a2c4bf93c0b0abcf9f48f36f3b9721f671bdb9aee59f40491b9692626c5c8e25": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.07,
+      "max_ms": 0.1,
+      "errors": 0,
+      "calls": 1040,
+      "seconds": 0.34,
+      "rank": 6,
+      "outposts": 2
+    },
+    "team_vlad3|439ab81c7eefb4de1b68f518c76770117849383cac1d3755ce72eb897142f86d": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.62,
+      "max_ms": 0.7,
+      "errors": 0,
+      "calls": 1079,
+      "seconds": 0.5,
+      "rank": 5,
+      "outposts": 2
     }
   }
 }
