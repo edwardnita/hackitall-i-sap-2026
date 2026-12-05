@@ -378,6 +378,17 @@
       "seconds": 2.05,
       "rank": 6,
       "outposts": 2
+    },
+    "team_vlad7|d161bd475ea175a24f660293345a86c8957641ace4b524461a61670989a21d57": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 2.09,
+      "max_ms": 4.3,
+      "errors": 0,
+      "calls": 1254,
+      "seconds": 1.58,
+      "rank": 6,
+      "outposts": 2
     }
   }
 }
