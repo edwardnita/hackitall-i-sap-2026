@@ -99,6 +99,9 @@
         "horizon_prior": 500
       },
       "genome": "g4ba641db43"
+    },
+    "ours_atlas": {
+      "fixed": "ours_atlas"
     }
   }
 }
