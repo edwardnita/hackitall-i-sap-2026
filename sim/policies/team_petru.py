@@ -1,7 +1,7 @@
-"""Petru bids for expected customer traffic while accounting for the standing bid.
-A cheap first outpost leaves cash to contest a stronger second site and fund deliveries.
-With spare supply it funds both stores and pays for priority after a supplier queues an order.
-Retail prices follow shelf stock and store ratings as contracts renew."""
+"""Petru values outposts by the traffic they can win and the cash needed to stock them.
+When few teams can occupy the map, it waits for valuable sites and weighs customer overlap.
+Stores reserve cash for deliveries and cut prices where ratings can win customers.
+Suppliers earn longer contracts after short orders demonstrate access to their capacity."""
 from math import ceil
 from random import Random
 
@@ -18,10 +18,12 @@ class Policy:
 
     def reset(self, view):
         self.name = view["me"]["teamName"]
-        self.rng = Random(self.name)
+        rng = Random(self.name)
         self.term_limit = 32
         self.settings = view["auctionSettings"]
+        self.total_slots = self.settings["maxStoresPerTeam"] * len(view["teamDisplayNames"])
         self.shelves = {s["name"]: s["shelfCapacity"] for s in view["storeDetails"]}
+        self.sparse = self.total_slots < .7 * len(self.shelves)
         self.pop = {z["name"]: z["population"] for z in view["zones"]}
         geometry = view["map"]["data"] or {}
         self.links = {s["name"]: tuple(s["zones"]) for s in geometry.get("stores", ())}
@@ -33,8 +35,11 @@ class Policy:
         self.wholesale = min(costs)
         capacity = sum(p["capacityPerTick"] for p in view["suppliers"])
         # Compare listed capacity with the demand pool before price elasticity.
+        self.capacity = capacity
         self.spare_capacity = capacity > 1.5 * sum(self.pop.values())
         self.reservation = 3 * sum(costs) / len(costs)
+        largest_zones = sorted(self.pop.values(), reverse=True)[:2]
+        self.unknown_target = min(largest_zones, default=0)
         self.batch = None
         self.seen = set()
         self.site_value = {}
@@ -45,7 +50,7 @@ class Policy:
         self.known_suppliers = set()
         self.prices = {}
         self.rating_windows = {}
-        self.jitter = {s: self.rng.uniform(.98, 1.02) for s in self.shelves}
+        self.jitter = {s: rng.uniform(.98, 1.02) for s in self.shelves}
 
     def _value_batch(self, view):
         lots = view["auctions"]
@@ -57,17 +62,24 @@ class Policy:
             self.links[site] = tuple(lot["zoneNames"])
             for z in lot["zoneNames"]:
                 self.members.setdefault(z, set()).add(site)
+        free_slots = self.total_slots - len(owners)
+        occupancy = min(.85, max(0, free_slots - 1) / max(1, len(remaining) - 1)) if self.sparse else .85
         zone_value = {}
         for zone, members in self.members.items():
             occupied = sum(s in owners for s in members)
             mine = sum(owners.get(s) == self.name for s in members)
             potential = sum(s in remaining for s in members)
             # Allow for uncovered outposts, particularly on the map without geometry.
-            rivals = occupied + .85 * max(0, potential - 1)
+            rivals = occupied + occupancy * max(0, potential - 1)
             if not view["map"]["data"]:
-                rivals = max(rivals, 1.5)
+                rivals = max(rivals, 2 * occupancy if self.sparse else 1.5)
             pool = 1.5 * self.pop.get(zone, 0) / (1 + rivals)
-            zone_value[zone] = pool, pool * mine / max(1, rivals)
+            adjustment = pool * mine / max(1, rivals)
+            if self.sparse:
+                # Entering an occupied zone can draw traffic from a rival.
+                opponent = occupied - mine
+                adjustment -= 0.8 * pool * opponent / max(1, rivals)
+            zone_value[zone] = pool, adjustment
         self.values = {}
         for site in remaining:
             zones = self.links.get(site, ())
@@ -83,6 +95,8 @@ class Policy:
         slots = max(1, self.settings["maxStoresPerTeam"] - self.owned)
         ordered = sorted(self.values.values(), reverse=True)
         choice = max(slots - 1, len(ordered) // (12 if not self.owned else 8))
+        if self.sparse:
+            choice = slots - 1
         self.benchmark = ordered[min(choice, len(ordered) - 1)] if ordered else 0
         self.site_value.update(self.values)
         self.left = len(remaining)
@@ -119,12 +133,21 @@ class Policy:
         cutoff = 0.68 + .35 * price_share
         if self.left <= max(5, len(self.shelves) // 4):
             cutoff *= .74
+        if self.sparse and self.left > 3:
+            cutoff = .985
+        if self.sparse and not view["map"]["data"] and self.left > max(4, len(self.shelves) // 3):
+            reach = sum(self.pop[z] for z in lot["zoneNames"])
+            if reach < self.unknown_target * (1.1 if self.owned else 1.0):
+                return None
         if quality < cutoff:
             return None
         premium = max(0, min(1, (quality - .85) * 2.5))
         reserve = start * (.47 - .18 * premium if not self.owned else .08)
         cap = int(min(self.settings["maxBid"], cash - reserve, value * 75))
         jump = max(.035 * start, high * .08)
+        if self.sparse:
+            jump = max(31, .035 * high)
+            premium *= .18
         bid = min(cap, max(self.settings["minBid"], rounded(high + jump + premium * .09 * start)))
         if bid < self.settings["minBid"] or bid <= high:
             return None
@@ -153,13 +176,22 @@ class Policy:
             return
         tick = view["tick"]
         cash = view["me"]["balance"]
+        if self.sparse and tick == 1:
+            covered = sum(z["population"] for z in view.get("zone-stats", {}).get("zones", ())
+                          if any(s["ownerTeam"] for s in z["stores"]))
+            if covered:
+                self.spare_capacity = self.capacity > .8 * covered
         pools = {}
+        competition = {}
         for z in view.get("zone-stats", {}).get("zones", ()):
             active = [s for s in z["stores"] if s["ownerTeam"]]
             total = sum(s["rating"] for s in active)
+            contested = self.sparse and any(s["ownerTeam"] != self.name for s in active)
             for s in active:
                 if s["ownerTeam"] == self.name and total > 0:
                     pool = rounded(1.5 * rounded(z["population"] * s["rating"] / total))
+                    if contested:
+                        competition[s["storeId"]] = competition.get(s["storeId"], 0) + pool
                     pools.setdefault(s["storeId"], []).append(pool)
         suppliers = view["suppliers"]
         free = {s["id"]: s["capacityPerTick"] - s["usedCapacity"] for s in suppliers}
@@ -212,6 +244,8 @@ class Policy:
                     last_tick, previous = tick, rating
                 self.rating_windows[store_id] = (last_tick, previous, extra)
                 rating_discount += extra
+            if self.sparse and tick:
+                rating_discount *= competition.get(store_id, 0) / pool
             floor_price = (self.reservation + replacement * 1.1) / 2 - rating_discount * self.reservation
             clearing = max(floor_price, self.reservation * (1 - stock / pool))
             center = max(1, min(1000000, rounded(clearing)))
