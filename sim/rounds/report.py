@@ -101,9 +101,11 @@ def our_conclusion(data, effects, running):
         losses = [FIELD_NAMES[f] for f in FIELDS if effects[f, arm][1][2] < 0]
         detail = []
         if gains:
-            detail.append(f"The win rate rose in {', '.join(gains)} with a 95% interval above zero.")
+            detail.append(f"The 95% win-rate interval is above zero for the {', '.join(gains)} "
+                          f"rival field{'s' if len(gains) > 1 else ''}.")
         if losses:
-            detail.append(f"The win rate fell in {', '.join(losses)} with a 95% interval below zero.")
+            detail.append(f"The 95% win-rate interval is below zero for the {', '.join(losses)} "
+                          f"rival field{'s' if len(losses) > 1 else ''}.")
         if detail:
             certainty = " " + " ".join(detail)
         else:
@@ -115,22 +117,35 @@ def our_conclusion(data, effects, running):
     viable = [arm for arm in ("proven_2", "copy_visible")
               if (interpretable(pooled[arm][1]) or (pooled[arm][1][0] >= 0 and interpretable(pooled[arm][2])))
               and all(effects[field, arm][1][2] >= 0 and effects[field, arm][2][2] >= 0 for field in FIELDS)]
-    if viable and max(viable, key=lambda a: pooled[a][1][0]) == "proven_2":
-        recommendation = "Start with `proven_2` and keep it through all three rounds. Keep the auction log for review."
-    elif "copy_visible" in viable:
-        recommendation = ("Start with `ours_v2`. After a loss, use the tested price and timing rule only when the new map "
-                          "has comparable outposts. After a win, keep the current setting.")
-    else:
-        recommendation = "Start with `ours_v2` and keep it through all three rounds. Leave winner copying off."
+    best = max(viable, key=lambda arm: pooled[arm][1][0], default=None)
     label = "Interim rule" if running else "Live rule"
-    lines.extend(["", f"**{label}.** {recommendation} "
-                  "Use the auction log to track prices and timing. A count of ten actual code changes needs "
-                  "information beyond that log."])
+    if best == "copy_visible":
+        recommendation = ("With `ours_v2`, after a loss test the price and timing rule on the new map's "
+                          "comparable outposts. Keep Proven 2 steady if that is the starting setting.")
+    else:
+        recommendation = ("Keep the prepared starting setting through both breaks, even after a loss. "
+                          "Leave winner copying off. The owner selected Proven 2 as the base in the separate rematch.")
+    lines.extend(["", f"**{label}.** {recommendation} The copying arms both started with `ours_v2`. "
+                  "A count of ten actual code changes needs information beyond the auction log. "
+                  "[5 Dec strategy draft](strategy-draft.md)"])
+    kept = failed_after_copy = 0
+    for row in data:
+        for field in FIELDS:
+            if row["fields"][field]["ours_v2"]["qualified"]:
+                kept += 1
+                failed_after_copy += not row["fields"][field]["copy_winner"]["qualified"]
+    if kept:
+        lines.extend(["", f"Full copying produced a zero-outpost round in {failed_after_copy} of {kept} "
+                      "field replays in which `ours_v2` qualified in all three rounds."])
     winner_gaps = []
     for field in FIELDS:
         improvement = effects[field, "copy_winner"][1][0]
         winner_gaps.append((field, improvement))
-    if any(v > 0 for _, v in winner_gaps) and any(v < 0 for _, v in winner_gaps):
+    if all(v <= 0 for _, v in winner_gaps):
+        lines.extend(["", "The full-copy win estimate was at or below the stay estimate in every rival field."])
+    elif all(v >= 0 for _, v in winner_gaps):
+        lines.extend(["", "The full-copy win estimate was at or above the stay estimate in every rival field."])
+    else:
         gains = ", ".join(FIELD_NAMES[f] for f, v in winner_gaps if v > 0)
         losses = ", ".join(FIELD_NAMES[f] for f, v in winner_gaps if v < 0)
         lines.extend(["", f"The full-copy win estimate was positive in {gains} and negative in {losses}. "
@@ -278,8 +293,10 @@ def render(data, metadata, status):
         line += f" The study target was {TARGET} per field."
     if status.get("state") == "running":
         line += " The run is still in progress."
-    if status.get("failed"):
-        line += f" {len(status['failed'])} blocks ended in timeouts and were excluded."
+    failures = len(status.get("failed", []))
+    if failures:
+        unit = "block" if failures == 1 else "blocks"
+        line += f" The results exclude {failures} {unit} that timed out."
     lines = ["# Should we copy the winner on Sunday?", "", line, "", "## Our decision", ""]
     lines += our_conclusion(data, effects, status.get("state") == "running")
     lines += ["", "## Three-round results", "", "Rank is the final standing out of 20 after summing the three "
@@ -370,8 +387,8 @@ def render(data, metadata, status):
               "apply individually to each comparison. A narrow interval measures sampling "
               "precision for these simulated maps and bots.",
               "- **Live translation.** The copy arms test policy imitation and auction imitation separately. The "
-              "live auction log can support the price and timing rule. It only gives clues about exact policy "
-              "copying and when other teams intend to switch.", "",
+              "live auction log can support the price and timing rule. The study used simulated auction timing. "
+              "The live log only gives clues about exact policy copying and when other teams intend to switch.", "",
               "Regenerate with `python3 -m sim.rounds report`. The checkpointed paired rows and input manifest "
               "are in `data/rounds/`.", ""]
     return "\n".join(lines)

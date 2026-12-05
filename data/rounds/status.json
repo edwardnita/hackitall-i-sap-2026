@@ -3,8 +3,13 @@
   "started_at": "2026-12-05T07:46:59+02:00",
   "workers": 4,
   "nice": 10,
-  "blocks": 10,
-  "this_run": 10,
-  "failed": [],
-  "match_minutes": 22.534
+  "blocks": 19,
+  "this_run": 19,
+  "failed": [
+    [
+      17,
+      "round timed out (team_c10)"
+    ]
+  ],
+  "match_minutes": 52.584
 }

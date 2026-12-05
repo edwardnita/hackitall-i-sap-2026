@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14110f">
+<title>Strategy playground · The Spice Rush</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#14110f;--card:#1e1a17;--line:#332c27;--text:#efe7df;--dim:#b3a496;--amber:#e8a33d;--green:#7fc47f;--red:#e78b80}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{width:min(100%,850px);margin:auto;padding:16px 14px 52px}
+header,.section-title,.card-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,h3,p{margin:0} h1{font-size:20px} h2{font-size:17px} h3{font-size:15px}
+header{margin:2px 0 3px} a{color:var(--amber);text-underline-offset:3px} header a{font-size:13px;padding:7px 0}
+.sub,small{font-size:13px;color:var(--dim)} .sub strong{color:var(--text)} section{margin-top:24px}
+.section-title{margin-bottom:8px;min-height:34px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px;margin:8px 0}
+button,summary,input{font:inherit} button{cursor:pointer;color:var(--text);background:var(--bg);border:1px solid #514438;border-radius:8px;padding:7px 11px;font-size:13px}
+button:disabled{opacity:.5;cursor:default} :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button:hover:not(:disabled){border-color:var(--amber)} .plain{background:transparent}
+.filter-card{padding:1px 12px}.filter-row{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid var(--line);min-height:47px}.filter-row:last-child{border:0}
+.axis{width:98px;flex:none;font-size:13px;font-weight:600}.chips{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#55483d transparent;padding:3px;scroll-padding:3px}
+.chip{min-height:36px;white-space:nowrap;border-radius:20px;padding:6px 12px;line-height:18px;background:transparent}
+button[aria-pressed=true]{color:#24190d;background:var(--amber);border-color:var(--amber);font-weight:650}
+.more{font-size:16px;padding:2px;min-width:29px;min-height:34px;border:0;background:none;color:var(--dim)}.expanded .chips{flex-wrap:wrap;overflow:visible}.expanded .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:left}.chips{position:relative}
+.note{padding:8px 0}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0}
+.metric{padding:9px;background:var(--card)}.metric b{display:block;font-size:19px;line-height:1.35;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--dim)}
+.accent,.chosen{color:var(--amber)} .pos{color:var(--green)} .neg{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 3px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}th{font-weight:500;color:var(--dim)}td:first-child,th:first-child{text-align:left}
+.table-note{margin-top:5px}.verdict{margin:8px 0}.sample-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.sample{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px}.sample b{font-variant-numeric:tabular-nums}.sample small{color:inherit}
+summary{cursor:pointer;padding:7px 0}.all-samples{max-height:300px;overflow:auto}.sample-row{width:100%;margin:2px 0;text-align:left;background:transparent}
+#replay{margin-top:12px;border-top:1px solid var(--line);padding-top:12px} .lots{list-style:none;max-height:190px;overflow:auto;margin:2px 0 8px;padding:0 4px 0 0;scrollbar-width:thin}.lot,.team-line{padding:7px 0;border-top:1px solid var(--line)}
+#chart{display:block;width:100%;height:192px}.legend{display:flex;gap:5px 16px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}.legend span::before{content:'';display:inline-block;width:10px;height:3px;vertical-align:middle;background:var(--color);margin-right:5px}
+.controls{display:flex;align-items:center;gap:8px}.controls button{min-width:34px}.controls input{min-width:44px;flex:1;accent-color:var(--amber)}.tickline{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px}
+ul{margin:6px 0;padding-left:20px}li{margin:4px 0;overflow-wrap:anywhere} .tree-group{padding:0 12px}.tree-group>summary{font-weight:650;padding:11px 0}
+.branch{border-left:2px solid #65513b;margin:0 0 8px 5px;padding:0 0 0 12px}.branch summary{font-size:14px}.branch p{padding:0 0 6px}.branch .action{color:var(--text)}
+.feedback{padding:10px 0;color:var(--dim)}.empty button{margin-top:10px}.error{color:var(--red)}
+@media(max-width:550px){.axis{width:80px}.filter-card{padding:1px 9px}.filter-row{gap:4px}.chip{padding:6px 10px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.tick-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:8px}.sample{justify-content:center;text-align:center}.table-note{font-size:12px}.card-title{flex-wrap:wrap}.controls{gap:5px}}
+@media(min-width:650px){main{padding-top:24px}.axis{width:120px}.metric b{font-size:21px}}
+</style>
+</head>
+<body><main>
+<header><h1>Strategy playground</h1><a href="index.html">← Spice Rush lab</a></header>
+<p class="sub" id="source" role="status">Loading simulation results…</p>
+<section aria-labelledby="pick-title">
+<div class="section-title"><h2 id="pick-title">Pick a case</h2><button class="plain" id="reset" disabled>Reset filters</button></div>
+<div class="card filter-card" id="filters"></div>
+<div id="results" aria-live="polite"></div>
+</section>
+<section aria-labelledby="watch-title"><div class="section-title"><h2 id="watch-title">Watch a match</h2></div>
+<div class="card"><div id="samples"></div><div id="replay" hidden></div></div></section>
+<section aria-labelledby="tree-title"><div class="section-title"><h2 id="tree-title">The decision tree</h2></div>
+<div id="tree"></div></section>
+<noscript>Enable JavaScript to pick a case and open its saved replay.</noscript>
+<details class="sub"><summary>Simulation sources and counting</summary><p id="evidence"></p></details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number = n => Number(n).toLocaleString('en', {maximumFractionDigits:2});
+const ratio = n => n.toFixed(2) + '×';
+const percent = n => number(Math.round(n*1000)/10) + '%';
+const slug = a => a.map(x => x ?? 'any').join('~');
+const title = s => String(s).replaceAll('_',' ').replace(/^./, c => c.toUpperCase());
+const labels = {map:'Map type', rivals:'Rivals', ticks:'Round length', lot:'Time per lot', seat:'Tick order', visibility:'Rival details', teams:'Teams'};
+const values = {default_like:'Standard', one_supplier:'One drill', cheap_vs_expensive_suppliers:'Cheap and costly drills',
+  sampled:'Varied map', pressure:'Scripted pressure', blind:'Blind rivals', weak:'Weaker rivals', mirror:'Copies',
+  population:'Evolved rivals', invasion:'Challengers', seeded:'Drawn by seed', first:'Fixed first', last:'Fixed last'};
+const flags = ['prices and stock','total revenue','recent revenue','drill links','queued orders'];
+function label(axis, v) {
+  if(v == null) return 'Any';
+  if(axis==='visibility') return v===31?'All five details':v ? flags.filter((_,i)=>v & (1<<i)).join(' + ') : 'Basic view';
+  if(axis==='ticks') return v+' ticks';
+  if(axis==='lot') return v+' sec';
+  return values[v] || title(v);
+}
+const caseLabel = a => a.map((v,i)=>axes[i]==='teams' ? v+' teams' : label(axes[i],v)).join(' · ');
+const policyName = id => names[id] || title(id);
+const metric = (name,val,cls='') => `<div class="metric"><b class="${cls}">${esc(val)}</b><span>${esc(name)}</span></div>`;
+const briefName = s => String(s).replace(/^.*?\s+(?=(Outpost|Zone|Drill)\s+\d+\b)/i,'');
+let index, axes=[], names={}, selected=[], treeData, ruleNames={};
+let generation=0, replayGeneration=0, replay, playerTimer, cursor=0, activeId, chartGeometry;
+const caseCache = new Map(), expanded = new Set();
+async function read(path) {
+  const response = await fetch('logs/playground/'+path+'.json', {cache:'no-cache'});
+  if(!response.ok) throw Error('HTTP '+response.status);
+  return response.json();
+}
+function setupFilters() {
+  $('filters').innerHTML=axes.map((axis,i)=>`<div class="filter-row" data-row="${i}"><span class="axis" id="axis-${i}">${labels[axis]}</span>
+    <div class="chips" role="group" aria-labelledby="axis-${i}">${[null,...index.values[axis]].map((v,j)=>
+    `<button class="chip" data-axis="${i}" data-value="${j}" aria-pressed="false">${esc(label(axis,v))}</button>`).join('')}</div>
+    <button class="more" data-more="${i}" aria-label="Show all ${labels[axis].toLowerCase()} choices" aria-expanded="false" hidden>⌄</button></div>`).join('');
+  for(const row of $('filters').children) resizeObserver.observe(row);
+}
+function sizeRows() {
+  for(const row of $('filters').children) {
+    const chips=row.querySelector('.chips'), more=row.querySelector('.more');
+    if(expanded.has(Number(row.dataset.row))) continue;
+    // Include the space the disclosure itself occupies, to avoid oscillation.
+    const extra=more.hidden?0:more.offsetWidth+4;
+    more.hidden=chips.scrollWidth<=chips.clientWidth+extra+1;
+  }
+}
+function syncFilters() {
+  $('reset').disabled=selected.every(x=>x===null);
+  for(const b of $('filters').querySelectorAll('[data-value]')) {
+    const i=+b.dataset.axis, v=+b.dataset.value;
+    b.setAttribute('aria-pressed',String((v?index.values[axes[i]][v-1]:null)===selected[i]));
+  }
+}
+function matches(a, filter=selected) {return filter.every((v,i)=>v===null||a[i]===v)}
+function distance(a, filter=selected) {return filter.reduce((n,v,i)=>n+(v!==null&&a[i]!==v),0)}
+function nearest(candidates) {
+  let best=null, d=Infinity;
+  for(const a of candidates){const n=distance(a);if(n<d){best=a;d=n}}
+  return best;
+}
+function noMatches(container, heading, candidates) {
+  const best=nearest(candidates);
+  container.innerHTML=`<div class="empty"><b>${esc(heading)}</b>${best?`<p class="sub">Closest available · ${esc(caseLabel(best))}</p>
+    <button data-near="${esc(slug(best))}">Use this case</button>`:''}</div>`;
+}
+function renderResults(data) {
+  const chosen=index.chosen, ours=data[chosen];
+  const all=Object.entries(data).sort((a,b)=>(b[1].lead??-Infinity)-(a[1].lead??-Infinity)||b[1].mean-a[1].mean);
+  const ahead=all.find(([id,v])=>id!==chosen && v.lead>0);
+  const rivals=all.filter(([id,v])=>id!==chosen && v.paired);
+  const verdict=!ours?'These alternatives have saved matches here.':
+    ahead?`${policyName(ahead[0])} leads our pick by ${ahead[1].lead.toFixed(3)} on ${number(ahead[1].paired)} shared matches.`:
+    rivals.length?'Our pick matches or beats every alternative with shared matches.':'There are no shared matches with an alternative here.';
+  $('results').innerHTML=`<div class="card"><div class="card-title"><h3>${esc(names[chosen])}</h3><span class="sub">Chosen strategy</span></div>
+    ${ours?`<div class="metrics">${metric('Mean ratio',ratio(ours.mean),'accent')}${metric('Worst 10%',ratio(ours.p10))}${metric('Mean rank',number(ours.rank))}
+    ${metric('Matches',number(ours.matches))}${metric('No outpost',number(ours.noOutpost))}${metric('Top 3 chance',percent(ours.top3))}</div>
+    <p class="sub">At 1.00× we equal the richest rival. Ratios stop at 2×. Worst 10% is the 10th percentile.</p>
+    <p class="sub">Top 7 in ${percent(ours.top7)} of rounds · ${number(Math.round(ours.credits))} mean final credits.</p>`:''}
+    ${ours?'':'<div id="no-chosen" class="note"></div>'}</div><div class="card"><h3>Strategy comparison</h3><p class="verdict">${esc(verdict)}</p>
+    <table><thead><tr><th>Strategy</th><th>Mean</th><th>Matches</th><th>Lead over us</th></tr></thead><tbody>
+    ${all.map(([id,v])=>`<tr><td class="${id===chosen?'chosen':''}">${esc(policyName(id))}</td><td>${ratio(v.mean)}</td><td>${number(v.matches)}</td>
+    <td class="${v.lead>0?'pos':v.lead<0?'neg':''}">${id===chosen?'Our pick':v.lead==null?'—':(v.lead>0?'+':'')+v.lead.toFixed(3)}
+    ${id!==chosen&&v.paired?`<br><small>${number(v.paired)} paired</small>`:''}</td></tr>`).join('')}</tbody></table>
+    <p class="sub table-note">Ranked by the mean ratio difference on identical simulated rounds. Each mean uses all available matches for that strategy. Rank uses final net worth for one round. Top finishes require an outpost.</p></div>`;
+  if(!ours) noMatches($('no-chosen'),'Our pick has no matches with these settings.',index.chosenCases.map(i=>index.cases[i]));
+}
+function stopPlay() {clearInterval(playerTimer);playerTimer=null;if($('play')) $('play').textContent='Play'}
+function clearReplay() {stopPlay();if($('chart'))resizeObserver.unobserve($('chart'));replayGeneration++;activeId=null;replay=null;$('replay').hidden=true;$('replay').replaceChildren()}
+async function selectCase() {
+  const version=++generation;
+  syncFilters();clearReplay();renderSamples();
+  if(!index.cases.some(a=>matches(a))) {
+    $('results').innerHTML='<div class="card"></div>';noMatches($('results').firstChild,'No matches with these settings.',index.cases);return;
+  }
+  const key=slug(selected);
+  $('results').innerHTML='<div class="card sub">Loading case results…</div>';
+  try {
+    let data=caseCache.get(key);
+    if(!data){data=await read('cases/'+key);caseCache.set(key,data)}
+    if(generation===version) renderResults(data);
+  } catch(e) {if(generation===version) $('results').innerHTML='<div class="card">Could not load these results. <button data-retry="case">Retry</button></div>'}
+}
+function renderSamples() {
+  const list=index.samples.filter(s=>matches(s.settings)).sort((a,b)=>a.ratio-b.ratio||a.credits-b.credits||a.id.localeCompare(b.id));
+  if(!list.length){noMatches($('samples'),'No replay was sampled for these settings.',index.samples.map(s=>s.settings));return}
+  const picks=[[0,'Worst'],[Math.floor((list.length-1)/2),'Typical'],[list.length-1,'Best']];
+  const count=list.length, used=new Set();
+  $('samples').innerHTML=`<p class="sub">${number(count)} saved ${count===1?'match':'matches'} fit. Pick a replay by its final ratio.</p>
+    <div class="sample-bar">${picks.map(([i,kind])=>{if(used.has(i))return '';used.add(i);
+      return `<button class="sample" data-match="${list[i].id}" aria-pressed="false"><span>${kind}</span><b>${ratio(list[i].ratio)}</b></button>`}).join('')}</div>
+    <details><summary>Browse all ${count} ${count===1?'replay':'replays'}</summary><div class="all-samples">
+    ${list.map(s=>`<button class="sample-row" data-match="${s.id}"><b>${esc(s.role)} · ${ratio(s.ratio)}</b> · ${esc(caseLabel(s.settings))}</button>`).join('')}</div></details>`;
+}
+function renderTree() {
+  ruleNames={};
+  $('tree').innerHTML=`<p class="sub note">How ${esc(names[treeData.strategy])} plays. Counts cover all ${treeData.matches} sampled matches. ${index.atlas?'Each credit difference compares a full round with the named alternative on paired Atlas maps.':'Credit comparisons were unavailable for these rules.'}</p>`+
+    treeData.branches.map(group=>`<details class="card tree-group" open><summary>${esc(group.condition)}</summary>${group.children.map(b=>{
+      ruleNames[b.id]=b.condition;
+      const c=b.comparison;
+      const amount=c?`${c.approximate?'About ':''}${c.credits>=0?'+':''}${number(c.credits)} credits per round against ${esc(c.alternative)} · ${c.pairs} pairs.`:'No isolated credit comparison.';
+      return `<details class="branch"><summary>${esc(b.condition)}</summary><p class="action">${esc(b.action)}</p>
+      <p class="sub">${number(b.times)} ${b.unit} across ${b.matches} of ${treeData.matches} matches.</p><p class="sub">${amount}</p></details>`}).join('')}</details>`).join('');
+}
+const colors=['#e8a33d','#85b6df','#8fc594','#d49ccc'];
+const reason = text => (text||'').split('+').filter(Boolean).map(r=>ruleNames[r]||title(r)).join(' · ');
+function auctionList(lots) {
+  return `<details open><summary>Auction · ${lots.length} lots</summary><p class="sub">Our highest accepted bid and last evaluated cap. A dash means the strategy passed before setting a cap or placing a bid.</p>
+    <ol class="lots" aria-label="Auction lots in opening order" tabindex="0">${lots.map(l=>`<li class="lot"><b>${l.lot}. ${esc(briefName(l.outpost))}</b> <span class="sub">${l.zones.map(z=>esc(briefName(z))).join(', ')}</span>
+    <div>${l.winner?`${l.winner==='House 01'?'We won':esc(l.winner)+' won'} for ${number(l.price)}`:'No winner'}</div>
+    <div class="sub">Our bid ${l.bid==null?'—':number(l.bid)} · Cap ${l.cap==null?'—':number(l.cap)}</div>
+    ${l.rules.length?`<div class="sub">${esc(reason(l.rules.join('+')))}</div>`:''}</li>`).join('')}</ol></details>`;
+}
+async function openReplay(id) {
+  clearReplay(); const version=replayGeneration;
+  replay=null;activeId=id;
+  const entry=index.samples.find(s=>s.id===id);
+  $('replay').hidden=false;$('replay').innerHTML='<p class="sub">Loading replay…</p>';
+  for(const b of document.querySelectorAll('.sample')) b.setAttribute('aria-pressed',String(b.dataset.match===id));
+  try {
+    const d=await read('matches/'+id);
+    if(version!==replayGeneration)return;
+    replay=d;cursor=0;
+    $('replay').innerHTML=`<div class="card-title"><h3>${esc(label('map',d.settings[0]))} · ${esc(label('rivals',d.settings[1]))}</h3><b class="accent">${ratio(d.ratio)}</b></div>
+      <p class="sub">${esc(caseLabel(d.settings))} · We acted ${d.position} of ${d.settings[6]}.</p>
+      <p class="sub">${entry.role==='No outpost'?'Missed qualification in this group':entry.role==='Visibility example'?'Sampled for its rival visibility settings':entry.role==='Only match'?'Only match with these settings':entry.role+' of '+entry.groupMatches+' matches with these exact settings'} · rank ${d.rank} by net worth${d.auction.some(l=>l.winner==='House 01')?'':' · no outpost'}.</p>
+      ${auctionList(d.auction)}
+      <h3 class="note">Net worth in credits</h3><svg id="chart" role="img" aria-label="Net worth throughout the match for our team and the three richest rivals"></svg>
+      <div class="legend">${d.teams.map((t,i)=>`<span style="--color:${colors[i]}">${i?esc(t.name):'Our team'}</span>`).join('')}</div>
+      <div class="tickline"><b id="tick-label"></b><span class="sub">${d.stride===1?'Every tick':'Every '+d.stride+' ticks, plus the finish'}</span></div>
+      <div class="controls"><button id="prev" aria-label="Previous saved tick">−</button><input id="scrub" aria-label="Replay tick" type="range" min="0" max="${d.states.length-1}" value="0">
+      <button id="next" aria-label="Next saved tick">+</button><button id="play">Play</button></div>
+      <div id="tick-data"></div>`;
+    drawChart();showTick();resizeObserver.observe($('chart'));
+    $('scrub').addEventListener('input',e=>{stopPlay();cursor=Number(e.target.value);showTick()});
+  }catch(e){if(version===replayGeneration)$('replay').innerHTML=`Could not load this replay. <button data-match="${id}">Retry</button>`}
+}
+function drawChart() {
+  const d=replay, svg=$('chart');if(!d||!svg) return;
+  const w=Math.max(280,Math.round(svg.getBoundingClientRect().width)),h=192,l=48,r=w-9,t=12,b=h-24;
+  let max=1;for(const row of d.states) for(const team of row.slice(1))max=Math.max(max,team[0]);
+  const unit=Math.pow(10,Math.floor(Math.log10(max/3))),step=Math.ceil(max/3/unit)*unit,top=step*3;
+  const x=tick=>l+tick*(r-l)/d.ticks, y=v=>b-v*(b-t)/top;
+  chartGeometry={x,y,t,b};
+  const compact=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
+  let lines='';
+  for(let i=0;i<4;i++){const value=i*step, height=y(value);lines+=`<path d="M${l} ${height}H${r}" stroke="#443a32"/>
+    <text x="${l-5}" y="${height+4}" text-anchor="end">${compact.format(value)}</text>`}
+  for(const n of [0,Math.floor(d.ticks/2),d.ticks]) lines+=`<text x="${x(n)}" y="${h-5}" text-anchor="${n===0?'start':n===d.ticks?'end':'middle'}">${n}</text>`;
+  for(const i of [3,2,1,0]) {
+    const path=d.states.map((row,k)=>(k?'L':'M')+x(row[0]).toFixed(1)+' '+y(row[i+1][0]).toFixed(1)).join('');
+    lines+=`<path d="${path}" fill="none" stroke="${colors[i]}" stroke-width="${i?1.5:2.5}" stroke-linejoin="round"/>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  svg.innerHTML=`<g font-family="system-ui,sans-serif" font-size="11" fill="#b3a496">${lines}</g><g id="marker"></g>`;
+  markTick();
+}
+function markTick() {
+  const row=replay.states[cursor],{x,y,t,b}=chartGeometry,pos=x(row[0]);
+  $('marker').innerHTML=`<path d="M${pos} ${t}V${b}" stroke="#efe7df" stroke-dasharray="3 4"/>`+
+    row.slice(1).map((s,i)=>`<circle cx="${pos}" cy="${y(s[0])}" r="3" fill="${colors[i]}" stroke="#14110f"/>`).join('');
+}
+function actionText(a) {
+  let msg;
+  if(a[1]==='order') msg=`Order ${a[5]} units/tick from ${briefName(replay.drills[a[4]])} for ${briefName(replay.outposts[a[3]])}, at ${number(a[6])} credits for ${number(a[7])} ticks${a[2]==null?'':' (#'+a[2]+')'}`;
+  else if(a[1]==='start') msg=`Contract #${a[2]} started · ${a[5]} units/tick from ${briefName(replay.drills[a[4]])} for ${briefName(replay.outposts[a[3]])} at ${number(a[6])} credits`;
+  else if(a[1]==='cancel') msg='Cancel contract #'+a[2];
+  else msg='Set '+briefName(replay.outposts[a[2]])+' to '+number(a[3])+' credits';
+  const status=a.at(-2), r=a.at(-1);
+  return esc(msg)+(status!==200?` · declined (${status})`:'')+(r?`<br><small>${esc(reason(r))}</small>`:'');
+}
+function showTick() {
+  if(!replay)return;
+  const d=replay,row=d.states[cursor],tick=row[0],ours=row[1],actions=d.actions[tick]||[];
+  $('tick-label').textContent='Tick '+tick+' of '+d.ticks;
+  $('scrub').value=cursor;$('scrub').setAttribute('aria-valuetext','Tick '+tick);
+  $('prev').disabled=cursor===0;$('next').disabled=cursor===d.states.length-1;
+  const rivalsOpen=$('rival-details')?.open;
+  const myActions=actions.filter(a=>a[0]===0 && a[1]!=='start'), starts=actions.filter(a=>a[0]===0 && a[1]==='start'), rules=d.decisions[tick]||[];
+  const stateMetrics=s=>metric('Stock (units)',number(s[2]))+metric('Price',s[3]==null?'—':number(s[3]))+
+      metric('Rating',s[4]==null?'—':number(s[4]))+metric('Units sold',number(s[5]));
+  $('tick-data').innerHTML=`<div class="metrics tick-metrics">${metric('Our net worth',number(ours[0]),'accent')}${metric('Cash',number(ours[1]))}${stateMetrics(ours)}</div>
+    <p class="sub">Stock and sales cover all our outposts. Price and rating are outpost averages.</p>
+    ${starts.length?`<details><summary>${starts.length} ${starts.length===1?'contract started':'contracts started'}</summary><ul>${starts.map(a=>`<li>${actionText(a)}</li>`).join('')}</ul></details>`:''}
+    <h3 class="note">Our decisions at tick ${tick}</h3>${myActions.length?`<ul>${myActions.map(a=>`<li>${actionText(a)}</li>`).join('')}</ul>`:
+      `<p class="sub">${tick===d.ticks?'Round finished.':'No order, cancellation or price change.'}</p>`}
+    ${rules.length?`<p class="sub">Rules used · ${esc(reason(rules.join('+')))}</p>`:''}
+    <details id="rival-details" ${rivalsOpen?'open':''}><summary>Rivals at this tick</summary>${d.teams.slice(1).map((team,i)=>{
+      const s=row[i+2], own=actions.filter(a=>a[0]===i+1);
+      return `<div class="team-line"><b style="color:${colors[i+1]}">${esc(team.name)}</b> · ${esc(policyName(team.policy))}
+        <p class="sub">Worth ${number(s[0])} · cash ${number(s[1])} · stock ${number(s[2])} · price ${s[3]??'—'} · rating ${s[4]??'—'} · sold ${number(s[5])}</p>
+        ${own.length?`<ul>${own.map(a=>`<li>${actionText(a)}</li>`).join('')}</ul>`:'<p class="sub">No contract activity.</p>'}</div>`}).join('')}</details>`;
+  markTick();
+}
+const resizeObserver=new ResizeObserver(entries=>{
+  if(entries.some(e=>e.target.id==='chart'))drawChart();
+  if(entries.some(e=>e.target.hasAttribute('data-row')))sizeRows();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-axis')){const i=+b.dataset.axis,j=+b.dataset.value;selected[i]=j?index.values[axes[i]][j-1]:null;selectCase()}
+  else if(b.hasAttribute('data-more')){
+    const i=+b.dataset.more,row=b.closest('.filter-row'),open=!expanded.has(i);if(open)expanded.add(i);else expanded.delete(i);
+    row.classList.toggle('expanded',open);b.setAttribute('aria-expanded',String(open));b.textContent=open?'⌃':'⌄';
+    b.setAttribute('aria-label',(open?'Collapse ':'Show all ')+labels[axes[i]].toLowerCase()+' choices');if(!open)sizeRows();
+  }
+  else if(b.id==='reset'){selected=axes.map(()=>null);selectCase();for(const lane of $('filters').querySelectorAll('.chips'))lane.scrollLeft=0}
+  else if(b.dataset.near){selected=index.cases.find(a=>slug(a)===b.dataset.near).slice();selectCase();
+    for(const chip of $('filters').querySelectorAll('[aria-pressed=true]'))chip.parentNode.scrollLeft=Math.max(0,chip.offsetLeft-3)}
+  else if(b.dataset.match){const list=b.closest('.all-samples');if(list)list.closest('details').open=false;openReplay(b.dataset.match)}
+  else if(b.dataset.retry==='case')selectCase();
+  else if(b.dataset.retry==='tree')loadTree();
+  else if(b.dataset.retry==='page')load();
+  else if(b.id==='prev'||b.id==='next'){stopPlay();cursor+=b.id==='next'?1:-1;showTick()}
+  else if(b.id==='play'){
+    if(playerTimer){stopPlay();return}if(cursor===replay.states.length-1){cursor=0;showTick()}
+    b.textContent='Pause';playerTimer=setInterval(()=>{cursor++;showTick();if(cursor===replay.states.length-1)stopPlay()},300);
+  }
+});
+async function loadTree() {
+  try {treeData=await read('tree');renderTree()}
+  catch(e) {$('tree').innerHTML='Decision tree unavailable. <button data-retry="tree">Retry</button>'}
+}
+async function load() {
+  try {
+    index=await read('index');axes=index.axes;selected=axes.map(()=>null);names=Object.fromEntries(index.strategies.map(s=>[s.id,s.name]));
+    const source=index.atlas?'Atlas and gauntlet simulations':'Gauntlet simulations only. Atlas data is unavailable';
+    $('source').textContent=`${source} · ${number(index.matches)} matches · ${index.strategies.length} strategies · No AI`;
+    const sourceInfo='Generated '+new Date(index.written).toLocaleString()+'.';
+    $('source').title=sourceInfo;
+    $('evidence').textContent=sourceInfo+' '+number(index.sources.train||0)+' training matches, '+number(index.sources.holdout||0)+' holdout matches'+(index.atlas?' and '+number(index.sources.atlas)+' Atlas matches':'')+'. Repeated copies of the same result count once. '+(index.atlas?'Atlas results for the refinancing portfolio include its fixed benchmark and its confirmation matches. ':'')+'Rival details add to the normal public standings. In a seeded draw, the actual position appears in the replay. Replay states show the end of shopping at each tick, followed by the team’s decisions. Firing counts use distinct lots or ticks, including ticks between saved frames. Thinned replays show actions only at saved ticks.';
+    setupFilters();
+    await Promise.all([selectCase(),loadTree()]);
+  } catch(e){$('source').innerHTML='Simulation files are unavailable. <button data-retry="page">Retry</button>'}
+}
+load();
+</script></body></html>

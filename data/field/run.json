@@ -1,9 +1,9 @@
 {
-  "version": 2,
+  "version": 4,
   "machine": "server",
-  "workers": 2,
-  "at": 1796420018.18518,
-  "end": "2026-12-05T06:30:00+02:00",
+  "workers": 7,
+  "at": 1796451976.4772775,
+  "end": "2026-12-05T23:30:00+02:00",
   "state": "running",
   "chunk_matches": 0,
   "admitted": {
