@@ -50,6 +50,7 @@ class Policy:
         self.observed_rating = {}
         self.last_price = {}
         self.failure = {}
+        self.supply_premium = {}
         self.max_term = 50
 
     def _open(self, v, lots):
@@ -375,6 +376,7 @@ class Policy:
                     overlap[key] += units * (1 - share)
         deliveries = {k: [0, 0] for k in demand}
         paid = {k: [] for k in demand}
+        queue_results = {}
         for c in view["contracts"]["contracts"]:
             key, sid, q = c["storeId"], c["supplierId"], c["quantityPerTick"]
             if c["status"] == "QUEUED":
@@ -382,15 +384,22 @@ class Policy:
                 waited = tick - (c["endTick"] - c["durationTicks"])
                 if waited >= 2 or tick + 1 >= c["endTick"]:
                     self.failure[sid] = tick
+                    queue_results.setdefault(sid, [0, 0])[1] += q
                     yield {"type": "cancel", "contractId": c["contractId"]}
                 else:
                     free[sid] -= q
                     deliveries[key][1] += q
                 continue
+            if c["startTick"] == tick:
+                queue_results.setdefault(sid, [0, 0])[0] += q
             for i in range(2):
                 if tick + i < c["endTick"]:
                     deliveries[key][i] += q
             paid[key].append((q, c["offeredPrice"] * c["durationTicks"] / max(1, c["durationTicks"] - 1)))
+        for sid, (accepted, missed) in queue_results.items():
+            previous = self.supply_premium.get(sid, 0.)
+            adjustment = (1.0 * missed - 0.23 * accepted) / (missed + accepted)
+            self.supply_premium[sid] = min(4., max(0., previous + adjustment))
         weights = {s["storeId"]: max(1, sum(demand[s["storeId"]]) or self.values.get(s["storeName"], 100) * 1.5) for s in shops}
         weight_left = sum(weights.values())
         for s in sorted(shops, key=lambda shop: -weights[shop["storeId"]]):
@@ -407,7 +416,7 @@ class Policy:
                 crowded = 1 - free[sid] / src["capacityPerTick"]
                 premium = self.supplier_tip if crowded > .45 or src["pricePerUnit"] == self.unit_cost else 0
                 premium += max(0, 3 - (tick - self.failure.get(sid, -100)) // 3)
-                supply.append((src["pricePerUnit"] + premium, -free[sid], sid))
+                supply.append((src["pricePerUnit"] + premium, -free[sid], sid, src["pricePerUnit"]))
             supply.sort()
             cost = supply[0][0] if supply else self.unit_cost
             if paid[key]:
@@ -454,12 +463,13 @@ class Policy:
                 if (yield quote(key, price)) == 200:
                     self.last_price[key] = price
             gap = max(0, min(s["shelfCapacity"], ceil(optimal_units * self.cover)) - (ready - sale) - deliveries[key][1])
-            for offer, _, sid in supply:
+            for _, _, sid, listed_price in supply:
                 if not gap:
                     break
                 units = min(free[sid], gap)
                 if units <= 0:
                     continue
+                offer = listed_price + round(self.supply_premium.get(sid, 0.) * min(1., 3 * units / free[sid]))
                 runway = budget / max(1, units * offer)
                 # Commit longer to inexpensive supply while cash is scarce.
                 length_factor = max(.6, 2.0 / (1 + (offer - self.unit_cost) / 5))
