@@ -378,7 +378,9 @@ class Policy:
         for c in view["contracts"]["contracts"]:
             key, sid, q = c["storeId"], c["supplierId"], c["quantityPerTick"]
             if c["status"] == "QUEUED":
-                if tick > c["endTick"] - c["durationTicks"]:
+                # Give a stalled order a chance to activate while a delivery is still possible.
+                waited = tick - (c["endTick"] - c["durationTicks"])
+                if waited >= 2 or tick + 1 >= c["endTick"]:
                     self.failure[sid] = tick
                     yield {"type": "cancel", "contractId": c["contractId"]}
                 else:
