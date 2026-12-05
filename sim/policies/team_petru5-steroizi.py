@@ -386,6 +386,7 @@ class Policy:
                     demand[key].append(units)
                     overlap[key] += units * (1 - share)
         deliveries = {k: [0, 0] for k in demand}
+        expiring = dict.fromkeys(demand, 0)
         paid = {k: [] for k in demand}
         queue_results = {}
         for c in view["contracts"]["contracts"]:
@@ -401,6 +402,8 @@ class Policy:
                     free[sid] -= q
                     deliveries[key][1] += q
                 continue
+            if tick + 1 < c["endTick"] <= tick + 4:
+                expiring[key] += q
             if c["startTick"] == tick:
                 queue_results.setdefault(sid, [0, 0])[0] += q
             for i in range(2):
@@ -473,7 +476,9 @@ class Policy:
             if self.last_price.get(key) != price:
                 if (yield quote(key, price)) == 200:
                     self.last_price[key] = price
-            gap = max(0, min(s["shelfCapacity"], ceil(optimal_units * self.cover)) - (ready - sale) - deliveries[key][1])
+            # Build stock before active supply expires.
+            target = ceil(optimal_units * self.cover + 0.5 * expiring[key])
+            gap = max(0, min(s["shelfCapacity"], target) - (ready - sale) - deliveries[key][1])
             if gap and len(supply) > 1:
                 supply.sort(key=lambda candidate: self._supplier_rank(candidate, gap))
             for _, _, sid, listed_price in supply:
