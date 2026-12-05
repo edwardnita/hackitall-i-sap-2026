@@ -115,3 +115,26 @@ Not matched, and why:
   without a coin flip, cost both Ra7van seats an outpost in most seeds, so the random entry stays.
 - Moto 1 sells the recorded volume at the recorded prices, but its rating stays near 3.0 until tick 300 where the
   recorded one climbed to 4.3, so the last 150 ticks earn 0.18M instead of 0.45M.
+
+## Improved rival variants (6 Dec)
+
+Diana 1, Wildcard 2 and Moto 2 keep their original bids and add a fallback near the end of the auction when
+there is a free outpost slot. They raise the standing bid by 800 on the last contested lots and bid on empty
+lots one round earlier. Diana 1 and Wildcard 2 leave supplier headroom even on partial fallback orders.
+Moto 2 keeps its tipped cheap orders when they cover at least a quarter of the shortfall and can use a
+profitable backup supplier when they fall short. Moto 2 also raises its empty-shelf price, keeps more stock
+and cancels active contracts one tick before they end. All three skip one-tick orders, which cannot activate.
+
+Paired `tools/game15_replay.py` runs used seeds 1–3, recorded lot order, and Steroizi in `EduardNita 1`.
+Each plus policy replaced only the original policy in its own seat. Scores are final net worth.
+
+| Seat | Seed 1 original → plus | Seed 2 original → plus | Seed 3 original → plus | Mean original → plus |
+| --- | ---: | ---: | ---: | ---: |
+| Diana 1 | 1,970,588 → 2,033,287 | 2,314,536 → 2,417,295 | 2,445,192 → 2,541,713 | 2,243,439 → 2,330,765 |
+| Wildcard 2 | 2,079,842 → 2,120,244 | 2,232,499 → 2,317,892 | 1,744,421 → 1,804,252 | 2,018,921 → 2,080,796 |
+| Moto 2 | 1,832,053 → 1,959,918 | 2,654,685 → 2,744,162 | 2,800,921 → 2,913,596 | 2,429,220 → 2,539,225 |
+
+Both versions won two outposts in every paired replay and paid the same auction spend. These replays measure
+the trading changes. The auction fallbacks will see more varied competition in the 40-outpost field study.
+No orders expired before activation in these runs. Diana 1 and Wildcard 2 still cancelled some stalled orders
+when rival bids for the same supplier filled its capacity before activation.

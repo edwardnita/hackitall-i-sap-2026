@@ -1,26 +1,18 @@
-"""Diana 1, improved: the game-15 winner's style (rival_diana1) with its evident auction gaps closed.
+"""Diana 1 with a fallback bid near the end and more conservative supplier orders."""
 
-Real rivals will have patched their bots overnight; this is our guess at the patch, kept small. Selling, supply
-and the late single bid at 0.23 s are unchanged. `Plus` (also used by rival_wildcard2_plus and rival_moto2_plus)
-adds two auction rules on top of the replica's own bid, only while the seat still has a free outpost slot:
-
-- Endgame: when the lots left (this one included) are at most the outposts still wanted plus `grab_slack`, it
-  bids on any lot, `step` over the high bid or `grab_per` per expected customer, up to its usual cash cap. The
-  replica could finish with one outpost when its last lots were small or already above its value.
-- Cheap late lots: from `grab_from` of the auction, a lot its own rule skipped (too small, or the standing bid
-  above its value) is still taken when it is going for under `grab_per` per expected customer.
-"""
 from .rival_diana1 import Policy as Diana1
 
 
 class Plus:
-    grab_ms = 230        # timer (ms before close) for both rules; must be one of the class's timers
-    grab_from = .80      # share of the lots after which cheap lots are taken
-    grab_slack = 1       # endgame starts when lots left <= outposts wanted + this
-    grab_per = 100       # value per expected customer for a lot the replica skipped
-    step = 800           # raise over the standing bid
-    cap_share = .72      # most of the cash one bid may use (the replica's own cap)
-    lots = 1
+    replica = Diana1
+    grab_ms = 230
+    cap_share = .72
+    step = 800
+
+    def reset(self, v):
+        super().reset(v)
+        # Use the original seat's random stream for unchanged bids in paired replays.
+        self.rng.seed(f"{self.seed}/{self.name}/{self.replica.__module__}")
 
     def on_auction(self, v):
         self.lots = len(v["stores"]) or 1
@@ -28,18 +20,47 @@ class Plus:
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
         amount = super().bid(rid, remaining, progress, owned, cash, high, cust, multi)
-        if amount and amount > high:
+        if amount and int(min(amount, cash)) > high:
             return amount
-        if owned >= self.want or remaining != self.grab_ms or not self.once(rid, "grab"):
+        slots = self.want - owned
+        if slots <= 0 or remaining != self.grab_ms:
             return None
-        left = self.lots - self.seen.index(rid)
-        cap = self.cap_share * cash
-        value = self.grab_per * cust
-        if left <= self.want - owned + self.grab_slack:
-            return min(cap, max(high + self.step, value))
-        if progress >= self.grab_from and high + self.step <= value:
-            return min(cap, max(high + self.step, .5 * value))
-        return None
+        left = self.lots - len(self.seen) + 1
+        if left > slots + (2 if high == 0 else 1) or not self.once(rid, "grab"):
+            return None
+        cap = int(self.cap_share * cash)
+        ask = high + self.step if high else max(self.step, int(50 * cust))
+        return min(cap, ask) if cap > high else None
+
+    def supplier_for(self, qty, used, tick):
+        # Prefer a full order with headroom. Fall back to the largest safe partial order.
+        best, best_qty = None, 0
+        for supplier in self.suppliers:
+            if self.avoid.get(supplier["id"], -1) >= tick:
+                continue
+            capacity = supplier["capacityPerTick"]
+            free = capacity - (supplier.get("usedCapacity") or 0) - used.get(supplier["id"], 0)
+            free -= supplier.get("queuedQuantity") or 0
+            safe_qty = min(qty, int(free - self.headroom * capacity))
+            if safe_qty >= qty > 0:
+                return supplier, qty
+            if safe_qty > best_qty:
+                best, best_qty = supplier, safe_qty
+        return best, best_qty
+
+    def on_tick(self, v):
+        # A one-tick contract expires at its first activation opportunity.
+        actions = super().on_tick(v)
+        status = None
+        while True:
+            try:
+                action = actions.send(status)
+            except StopIteration:
+                return
+            if action["type"] == "contract" and action["durationTicks"] < 2:
+                status = 400
+            else:
+                status = yield action
 
 
 class Policy(Plus, Diana1):
