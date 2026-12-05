@@ -2,22 +2,24 @@
 import asyncio
 from collections import Counter, defaultdict
 from copy import deepcopy
+from http.client import RemoteDisconnected
 import json
+import os
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from sim.atlas2.genome import GeneBot
 from sim.engine import Engine
 from sim.run_match import view
 
-from .client import Client, Clock, Reply
+from .client import AuthGate, AuthRejected, Client, Clock, Reply, epoch_ms
 from .config import load
 from .feed import Feed, World, WorldPoll
-from .runner import AuctionClock, Bot, round_state
-from .state import AlreadyRunning, InstanceLock, Trace, atomic_json, decode, encode
+from .runner import CHECKPOINT_MAX_AGE_MS, AuctionClock, Bot, round_state
+from .state import AlreadyRunning, InstanceLock, Snapshots, Trace, append_journal, atomic_json, decode, encode
 from .view import game_signature, project
 
 
@@ -106,7 +108,9 @@ class ConfigTests(unittest.TestCase):
             config, _ = load(path)
             self.assertIsInstance(config.policy(), GeneBot)
             self.assertFalse(config.safety_net)
-            path.write_text(original.replace("#proven_2", "#ours_v2"))
+            fixture = Path(folder) / "challengers.json"
+            fixture.write_text(json.dumps({"challengers": {"fixed_fixture": {"fixed": "ours_v2"}}}))
+            path.write_text(original.replace("sim/field/plan.json#proven_2", f"{fixture.as_posix()}#fixed_fixture"))
             replaced, _ = load(path)
             self.assertEqual(type(replaced.policy()).__module__, "sim.policies.versions.ours_v2")
 
@@ -125,7 +129,7 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_uncommitted_rest_tick_does_not_make_a_playing_view(self):
         client, trace = Mock(), Mock()
         feed = Feed(trace, asyncio.Event())
-        feed.update("_connect", None, 1000)
+        feed.update("_connect", None, epoch_ms())
         poll = WorldPoll(client, trace, feed, asyncio.Event())
         requests = []
 
@@ -137,6 +141,69 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
         await poll.refresh()
         self.assertEqual(requests, ["/game/state"])
         self.assertIsNone(poll.latest)
+
+    async def test_disconnect_keeps_trading_with_rest_inventory_and_403_supplier_links(self):
+        engine = Engine(MAP, {"playerSupplierAssociationsVisibility": True}, ["Us", "Rival"])
+        engine.start_auction()
+        engine.open_round(1, 0, 10000)
+        engine.action(0, "POST", "/auction/bid", {"roundId": 1, "amount": 8})
+        engine.close_batch()
+        engine.start_play()
+        engine.step()
+        state = engine.state(0)
+        replies = {"/game/state": state, "/game/map": {"mapId": state["mapId"], "data": None},
+                   "/teams/me": {"teamName": "Us", "displayName": "Us", "balance": engine.balance[0]},
+                   "/leaderboard": engine.leaderboard(), "/suppliers": engine.supplier_view()}
+        replies.update({f"/stores/{s['id']}": engine.detail(i, 0) for i, s in enumerate(engine.stores)})
+        replies["/stores/1"]["inventory"] = [{"productCategory": "SPICE", "qualityTier": "BASIC", "quantity": 3}]
+
+        async def request(method, path, *_args, **_kwargs):
+            if method == "PUT":
+                return Reply(200)
+            if path == "/admin/supplier-links":
+                return Reply(403)
+            return Reply(200, replies[path])
+
+        with tempfile.TemporaryDirectory() as folder:
+            policy = SimpleNamespace(reset=Mock(), on_tick=Mock(return_value=[{"type": "price", "storeId": 1, "price": 7}]))
+            config = SimpleNamespace(log_dir=Path(folder), signature="fixture", safety_net=False, games=3,
+                                     policy=lambda *_a, **_kw: policy)
+            client = SimpleNamespace(clock=Clock(), write_parallelism=6, request=AsyncMock(side_effect=request))
+            bot = Bot(config, client, Mock())
+            self.addCleanup(bot.journal_pool.shutdown)
+            bot.feed.update("_connect", None, epoch_ms())
+            bot.feed.update("_disconnect", None, epoch_ms())
+            await bot.poll.refresh()
+            world = bot.poll.latest
+            self.assertTrue(world.rest_only)
+            self.assertIsNone(world.links)
+            await bot.step(world)
+            frame = policy.on_tick.call_args.args[0]
+            self.assertEqual(frame["market"]["stores"][0]["usedShelfSpace"], 3)
+            client.request.assert_any_await("PUT", "/stores/1/pricing", {"price": 7})
+
+    async def test_disconnect_keeps_announced_auction_lot_eligible_for_bid(self):
+        engine = Engine(MAP, {}, ["Us", "Rival"])
+        engine.start_auction()
+        engine.open_round(1, 0, int(epoch_ms() + 500))
+        state = engine.state(0)
+        details = {s["id"]: engine.detail(i, 0) for i, s in enumerate(engine.stores)}
+        world = World(state, {"teamName": "Us", "displayName": "Us", "balance": engine.balance[0]},
+                      {"mapId": state["mapId"], "data": None}, details, engine.supplier_view(),
+                      engine.leaderboard(), None, game_signature(state), epoch_ms())
+        with tempfile.TemporaryDirectory() as folder:
+            policy = SimpleNamespace(reset=Mock(), on_auction=Mock(return_value=20))
+            config = SimpleNamespace(log_dir=Path(folder), signature="fixture", safety_net=False, games=3,
+                                     policy=lambda *_a, **_kw: policy)
+            bot = Bot(config, SimpleNamespace(clock=Clock()), Mock())
+            self.addCleanup(bot.journal_pool.shutdown)
+            bot.bid = AsyncMock()
+            bot.feed.update("_connect", None, epoch_ms())
+            bot.feed.update("auction", engine.auction_event(1), epoch_ms() - 150)
+            bot.feed.update("_disconnect", None, epoch_ms())
+            await bot.step(world)
+            bot.bid.assert_awaited_once()
+            self.assertEqual(bot.bid.await_args.args[0]["roundId"], 1)
 
     async def test_stale_and_missing_checkpoints_bootstrap_from_live_state(self):
         engine = Engine(MAP, {}, ["Us", "Rival"])
@@ -150,10 +217,10 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
                       {"mapId": 1, "data": None}, {s["id"]: engine.detail(i, 0) for i, s in enumerate(engine.stores)},
                       engine.supplier_view(), engine.leaderboard(), None, game_signature(state), 0)
         with tempfile.TemporaryDirectory() as folder:
-            config = SimpleNamespace(log_dir=Path(folder), signature="fixture", safety_net=False,
+            config = SimpleNamespace(log_dir=Path(folder), signature="fixture", safety_net=False, games=3,
                                      policy=lambda *_a, **_kw: GeneBot(GENES))
             client = SimpleNamespace(clock=Clock())
-            for saved in ({}, {"identity": world.signature,
+            for saved in ({}, {"identity": world.signature, "savedAtMs": int(epoch_ms()),
                                "state": round_state() | {"phase": "PLAYING", "tick": 15},
                                "policy": encode({"last_tick": 15})}):
                 bot = Bot(config, client, Mock())
@@ -164,12 +231,65 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(bot.state["tick"], -1)
                 self.assertTrue(bot.policy.on_tick(bot.frame(world)))
 
-            bot.saved = {"identity": world.signature,
+            bot.saved = {"identity": world.signature, "savedAtMs": int(epoch_ms()),
                          "state": round_state() | {"phase": "PLAYING", "tick": 0, "bid_after": 123.5},
                          "policy": encode({"last_tick": 0, "sample": "checkpoint"})}
             bot.start_game(world)
             self.assertEqual(bot.state["bid_after"], 123.5)
             self.assertEqual(bot.policy.sample, "checkpoint")
+
+    async def test_saved_game_count_requires_age_and_matching_active_identity(self):
+        state = Engine(MAP, {}, ["Us", "Rival"]).state(0)
+        signature = game_signature(state)
+        world = World(state, {}, {}, {}, [], [], None, signature, 0)
+        with tempfile.TemporaryDirectory() as folder:
+            config = SimpleNamespace(log_dir=Path(folder), signature="fixture", safety_net=False, games=3,
+                                     policy=lambda *_a, **_kw: GeneBot(GENES))
+            fresh = dict(config=config.signature, version=1, identity=signature, games=2,
+                         savedAtMs=int(epoch_ms()), state=round_state(), policy=encode({}))
+            cases = (
+                ({"savedAtMs": fresh["savedAtMs"] - CHECKPOINT_MAX_AGE_MS - 1}, 0),
+                ({"identity": "practice-game"}, 0),
+                ({"games": 3}, 0),
+                ({"state": round_state() | {"phase": "PLAYING", "tick": 12}}, 0),
+                ({}, 2),
+            )
+            for changes, games in cases:
+                with self.subTest(changes=changes):
+                    atomic_json(config.log_dir / "live-state.json", fresh | changes)
+                    bot = Bot(config, SimpleNamespace(clock=Clock()), Mock())
+                    self.addCleanup(bot.journal_pool.shutdown)
+                    self.assertEqual(bot.games, 0)
+                    bot.frame = Mock(return_value={"phase": "LOBBY"})
+                    bot.observe = Mock()
+                    bot.policy_ready = False
+                    config.policy = Mock(return_value=Mock())
+                    bot.start_game(world)
+                    self.assertTrue(bot.policy_ready)
+                    self.assertEqual(bot.games, games)
+
+    async def test_bid_journal_prevents_replaying_unanswered_bid_after_crash(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = SimpleNamespace(log_dir=Path(folder), signature="fixture", safety_net=False, games=3,
+                                     policy=Mock(return_value=Mock()))
+            engine = Engine(MAP, {}, ["Us", "Rival"])
+            engine.start_auction()
+            state = engine.state(0)
+            identity = game_signature(state)
+            snapshot = dict(config=config.signature, version=1, identity=identity, games=1,
+                            savedAtMs=int(epoch_ms()), journalSeq=1, policy=encode({}),
+                            state=round_state() | {"phase": "AUCTION"})
+            atomic_json(config.log_dir / "live-state.json", snapshot)
+            append_journal(config.log_dir / "mutation-journal.jsonl",
+                           dict(kind="bid", status="pending", config=config.signature, seq=2, identity=identity,
+                                at=int(epoch_ms()), until=int(epoch_ms() + 5000), roundId=12, amount=40))
+            bot = Bot(config, SimpleNamespace(clock=Clock(), request=AsyncMock()), Mock())
+            self.addCleanup(bot.journal_pool.shutdown)
+            world = World(state, {}, {}, {}, [], [], None, identity, 0)
+            bot.start_game(world)
+            await bot.bid({"roundId": 12, "endsAtEpochMs": epoch_ms() + 5000}, 40, 100, 8)
+            bot.client.request.assert_not_awaited()
+            bot.policy.on_bid_result.assert_called_once_with(12, 40, 0)
 
     async def test_fragmented_parallel_open_extends_policy_cache_without_forgetting_exposure(self):
         engine = Engine(MAP, {}, ["Us", "Rival"])
@@ -212,11 +332,19 @@ class TimingTests(unittest.TestCase):
         for delay in (20, 7, 19, 800, 22):
             clock.observe(1000, 1000 + delay, delay, {}, {"serverTimeMs": round(1030 + delay / 2)})
         self.assertEqual(clock.rtt, 20)
-        self.assertAlmostEqual(clock.offset, 30, delta=1)
+        self.assertGreaterEqual(clock.offset, 30)
+        self.assertLessEqual(clock.offset, 35)
+
+    def test_date_bound_includes_asymmetric_travel_and_uses_earliest_safe_bid_time(self):
+        clock = Clock()
+        clock.observe(870, 980, 110, {"date": "Thu, 01 Jan 1970 00:00:01 GMT"}, {})
+        self.assertEqual(clock.bounds, (20, 1130))
+        clock.observe(1915, 1940, 25, {"date": "Thu, 01 Jan 1970 00:00:01 GMT"}, {})
+        self.assertEqual(clock.offset, 85)
 
 
 class StreamTests(unittest.TestCase):
-    def test_stream_500_waits_a_minute_without_accept_header(self):
+    def test_stream_500_retries_within_three_seconds_without_accept_header(self):
         config = SimpleNamespace(url="http://127.0.0.1", key="fake-team-key", timeout=.2)
         client = Client(config, Mock())
         response = Mock(status=500)
@@ -227,26 +355,153 @@ class StreamTests(unittest.TestCase):
         client.connection = Mock(return_value=connection)
         with patch.object(client.stop_stream, "wait", side_effect=lambda _: client.stop_stream.set()) as wait:
             client.stream(Mock())
-        wait.assert_called_once_with(60)
+        wait.assert_called_once_with(2.5)
         connection.request.assert_called_once_with("GET", "/stream", headers={"X-Api-Key": "fake-team-key"})
 
-    def test_auth_failure_exhausts_no_retries(self):
-        async def run():
-            config = SimpleNamespace(url="http://127.0.0.1", key="fake-team-key", timeout=.2)
-            client = Client(config, Mock())
+    def test_clean_eof_reconnects_without_waiting(self):
+        client = Client(SimpleNamespace(url="http://127.0.0.1", key="fake-team-key", timeout=.2), Mock())
+        response = Mock(status=200)
+        response.getheaders.return_value = []
+        connection = Mock()
+        connection.getresponse.return_value = response
+        client.connection = Mock(return_value=connection)
+        client.read_stream = Mock()
+        client.read_stream.side_effect = lambda *_: client.stop_stream.set() if client.read_stream.call_count == 2 else None
+        with patch.object(client.stop_stream, "wait") as wait:
+            client.stream(Mock())
+        self.assertEqual(connection.request.call_count, 2)
+        wait.assert_not_called()
 
-            def reject(method, path, body):
-                client.auth(401, path, {})
-                return Reply(401), None
+    def test_reconnects_stay_within_twelve_per_minute(self):
+        client = Client(SimpleNamespace(url="http://127.0.0.1", key="fake-team-key", timeout=.2), Mock())
+        response = Mock(status=500)
+        response.getheaders.return_value = []
+        response.read.return_value = b""
+        now, connection, calls = [0.0], Mock(), []
 
-            from .client import AuthRejected
-            client.exchange = Mock(side_effect=reject)
+        def connect(_):
+            calls.append(now[0])
+            if len(calls) == 14:
+                client.stop_stream.set()
+            return connection
+
+        connection.getresponse.return_value = response
+        client.connection = connect
+        with patch("bot.client.time.monotonic", side_effect=lambda: now[0]), \
+                patch.object(client.stop_stream, "wait", side_effect=lambda delay: now.__setitem__(0, now[0] + delay)):
+            client.stream(Mock())
+        self.assertEqual(calls[:12], [2.5 * i for i in range(12)])
+        self.assertGreaterEqual(calls[12], 60)
+
+    def test_auth_attempts_share_their_cooldown_and_stop_on_fifth_failure(self):
+        auth = AuthGate(Mock())
+        now = [0.0]
+        with patch("bot.client.time.monotonic", side_effect=lambda: now[0]):
+            batch = auth.begin()
+            for i in range(5):
+                trial = auth.begin()
+                self.assertIsNotNone(trial)
+                if i:
+                    self.assertIsNone(auth.begin(optional=True))
+                    self.assertIsNone(auth.begin())
+                status, headers = (401, {}) if i < 4 else (429, {"x-limit-budget": "failed_authentication"})
+                auth.complete(trial, "/game/state", status, headers)
+                auth.complete(batch, "/stream", 401, {})
+                self.assertEqual(auth.failures, i + 1)
+                self.assertIsNone(auth.begin())
+                if i < 4:
+                    self.assertEqual(auth.delay(), 20)
+                    now[0] += 20
             with self.assertRaises(AuthRejected):
-                await client.request("GET", "/game/state", retry=True)
-            client.exchange.assert_called_once()
+                auth.delay()
 
-        asyncio.run(run())
+    def test_ordinary_403_resets_auth_streak_and_optional_link_401_does_not_count(self):
+        client = Client(SimpleNamespace(url="http://127.0.0.1", key="fake-team-key", timeout=.2), Mock())
+        auth = client.auth
+        response = Mock(status=401)
+        response.getheaders.return_value = []
+        response.read1.return_value = b""
+        client.connection = Mock()
+        client.connection.return_value.getresponse.return_value = response
+        reply, _ = client.exchange("GET", "/admin/supplier-links", None)
+        self.assertEqual(reply.status, 401)
+        self.assertEqual(auth.failures, 0)
+        with patch("bot.client.time.monotonic", side_effect=[0, 20]):
+            auth.complete(auth.begin(), "/stream", 401, {})
+            auth.complete(auth.begin(), "/auction/bid", 403, {})
+        self.assertEqual(auth.failures, 0)
+        self.assertEqual(client.check_auth(), 0)
 
+
+class BidTransportTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.client = Client(SimpleNamespace(url="http://127.0.0.1", key="fake-team-key", timeout=.2), Mock())
+        self.addCleanup(self.client.close)
+
+    def test_bid_reconnects_once_on_stale_keepalive(self):
+        for error in (RemoteDisconnected(), ConnectionResetError()):
+            with self.subTest(error=type(error).__name__):
+                stale, fresh = Mock(), Mock()
+                stale.getresponse.side_effect = error
+                response = fresh.getresponse.return_value
+                response.status = 200
+                response.getheaders.return_value = []
+                response.read1.return_value = b""
+                self.client.local.conn = stale
+                self.client.connection = Mock(return_value=fresh)
+                reply, _ = self.client.exchange("POST", "/auction/bid", {"roundId": 4, "amount": 20})
+                self.assertEqual(reply.status, 200)
+                self.assertTrue(reply.sent)
+                self.client.connection.assert_called_once()
+                stale.close.assert_called_once()
+                self.assertEqual(stale.request.call_args, fresh.request.call_args)
+
+    def test_failed_connection_differs_from_request_with_lost_reply(self):
+        self.client.connection = Mock(side_effect=ConnectionRefusedError())
+        reply, _ = self.client.exchange("POST", "/auction/bid", {})
+        self.assertIsNone(reply.status)
+        self.assertFalse(reply.sent)
+        fresh = Mock()
+        fresh.getresponse.side_effect = TimeoutError()
+        self.client.connection = Mock(return_value=fresh)
+        reply, _ = self.client.exchange("POST", "/auction/bid", {})
+        self.assertIsNone(reply.status)
+        self.assertTrue(reply.sent)
+        self.client.connection.assert_called_once()
+
+    async def test_bid_uses_its_prewarmed_connection_with_all_read_slots_busy(self):
+        client = self.client
+        client.read_slots = asyncio.Semaphore(0)
+        connection = Mock()
+        response = connection.getresponse.return_value
+        response.status = 200
+        response.getheaders.return_value = []
+        response.read1.return_value = b""
+        client.connection = Mock(return_value=connection)
+        await client.request("GET", "/game/state", bid_lane=True)
+        reply = await client.request("POST", "/auction/bid", {"roundId": 4, "amount": 20})
+        self.assertEqual(reply.status, 200)
+        client.connection.assert_called_once()
+        self.assertEqual([call.args[:2] for call in connection.request.call_args_list],
+                         [("GET", "/game/state"), ("POST", "/auction/bid")])
+
+    async def test_never_sent_bid_releases_exposure_and_attempt_can_be_reconsidered(self):
+        bot = Bot.__new__(Bot)
+        bot.state = round_state()
+        bot.policy = SimpleNamespace(on_bid_result=Mock())
+        bot.trace = Mock()
+        bot.client = SimpleNamespace(clock=Clock(), request=AsyncMock(return_value=Reply(None)))
+        bot.journal_mutation = AsyncMock()
+        bot.journal_work = []
+        lot = {"roundId": 4, "endsAtEpochMs": epoch_ms() + 1000}
+        await bot.bid(lot, 20, 200, 8)
+        self.assertNotIn("4", bot.state["bids"])
+        self.assertEqual(bot.state["bid_after"], 0)
+        bot.policy.on_bid_result.assert_called_once_with(4, 20, 0)
+        bot.client.request.return_value = Reply(None, sent=True)
+        await bot.bid(lot, 20, 200, 8)
+        self.assertIsNone(bot.state["bids"]["4"]["status"])
+        self.assertEqual(bot.policy.on_bid_result.call_count, 1)
 
 class StateTests(unittest.TestCase):
     def test_checkpoint_round_trips_policy_collection_types(self):
@@ -272,15 +527,33 @@ class StateTests(unittest.TestCase):
     def test_logging_flushes_rotates_and_redacts(self):
         with tempfile.TemporaryDirectory() as folder:
             trace = Trace(Path(folder), 1024, ("secret-team", "secret-admin"))
-            self.addCleanup(lambda: trace.file and trace.file.close())
             for _ in range(8):
                 trace.log("response", body={"note": "secret-team" + "." * 200, "X-Admin-Secret": "secret-admin"})
+            trace.close()
             logs = list(Path(folder).glob("*.jsonl"))
             self.assertGreater(len(logs), 1)
             for log in logs:
                 self.assertNotIn("secret-team", log.read_text())
                 self.assertNotIn("secret-admin", log.read_text())
-            trace.file.close()
+
+    def test_locked_checkpoint_retries_and_persistent_failure_is_logged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.json"
+            original = os.replace
+            with patch("bot.state.os.replace", side_effect=[PermissionError(), PermissionError(), None]) as replace:
+                atomic_json(path, {})
+                self.assertEqual(replace.call_count, 3)
+            trace = Mock()
+            trace.redact.side_effect = lambda value: value
+            writer = Snapshots(path, Path(folder) / "memory.json", trace)
+            with patch("bot.state.os.replace", side_effect=PermissionError("locked")) as replace:
+                writer.submit({"tick": 2}, {}, None)
+                writer.close()
+            self.assertEqual(replace.call_count, 5)
+            trace.error.assert_called_once()
+            with patch("bot.state.os.replace", wraps=original):
+                atomic_json(path, {"tick": 3})
+            self.assertEqual(json.loads(path.read_text()), {"tick": 3})
 
 
 class ActionTests(unittest.IsolatedAsyncioTestCase):
@@ -290,9 +563,10 @@ class ActionTests(unittest.IsolatedAsyncioTestCase):
         result.policy = SimpleNamespace(on_response=lambda *args: result.receipts.append(args))
         result.receipts = []
         result.trace = SimpleNamespace(error=lambda *_: None, log=lambda *_a, **_kw: None)
-        result.client = SimpleNamespace(request=request)
+        result.client = SimpleNamespace(request=request, write_parallelism=6)
         result.saved_states = []
         result.checkpoint_now = lambda: result.saved_states.append(deepcopy(result.state))
+        result.journal_mutation = AsyncMock()
         result.is_current = lambda *_: True
         return result
 
@@ -310,7 +584,8 @@ class ActionTests(unittest.IsolatedAsyncioTestCase):
         await bot.actions(plan(), "tick", 3)
         self.assertEqual(statuses, [400])
         self.assertEqual(bot.receipts, [(action, 400, {"error": "test rejected"})])
-        self.assertEqual(bot.saved_states[0]["plan"]["next"], 1)
+        bot.journal_mutation.assert_awaited_once_with("tick", tick=3)
+        self.assertEqual(len(bot.saved_states), 1)
 
     async def test_in_flight_mutation_is_never_replayed_after_restart(self):
         sent = []
@@ -326,3 +601,24 @@ class ActionTests(unittest.IsolatedAsyncioTestCase):
         await bot.resume_plan()
         self.assertEqual(sent, [("DELETE", "/contracts/8", None)])
         self.assertIsNone(bot.state["plan"])
+
+    async def test_independent_actions_share_a_window_and_same_supplier_stays_ordered(self):
+        entered = []
+        release = asyncio.Event()
+
+        async def request(method, path, body):
+            entered.append((path, body))
+            if len(entered) == 2:
+                release.set()
+            await asyncio.wait_for(release.wait(), .5)
+            return Reply(200)
+
+        bot = self.bot(request)
+        first = {"type": "contract", "supplierId": 2, "storeId": 1, "quantityPerTick": 3}
+        second = first | {"quantityPerTick": 1}
+        price = {"type": "price", "storeId": 1, "price": 7}
+        await bot.actions([first, second, price], "tick", 3)
+        self.assertEqual([path for path, _ in entered], ["/contracts", "/stores/1/pricing", "/contracts"])
+        self.assertEqual([body["quantityPerTick"] for path, body in entered if path == "/contracts"], [3, 1])
+        bot.journal_mutation.assert_awaited_once()
+        self.assertEqual(len(bot.saved_states), 1)

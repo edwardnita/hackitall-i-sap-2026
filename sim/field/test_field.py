@@ -6,10 +6,13 @@ from .report import correlation, holdings_fit
 from .study import MIRROR, Coverage, make_case, read_plan
 
 
+CHALLENGERS = {"ours_v2": {"fixed": "ours_v2"}, "comparison": {"fixed": "reference"}, "other": {"fixed": "idle"}}
+
+
 class FieldTests(unittest.TestCase):
     def test_map_types_play_full_matches(self):
         plan = read_plan()
-        play.initialize({}, {"ours_v2": plan["challengers"]["ours_v2"]})
+        play.initialize({}, {"ours_v2": CHALLENGERS["ours_v2"]})
         for i, family in enumerate(plan["maps"], 1):
             with self.subTest(family=family):
                 case = make_case(plan, "map-check", i, ("weak", family), {}, ())
@@ -27,7 +30,7 @@ class FieldTests(unittest.TestCase):
                     self.assertEqual(members, sum(zone in s[0] for s in sites))
 
     def test_case_identity_and_mirror_seats(self):
-        plan = read_plan()
+        plan = read_plan() | {"challengers": CHALLENGERS}
         cell = ("challenger_copies", "default_like")
         a = make_case(plan, "alpha", 1, cell, {}, ())
         self.assertEqual(a, make_case(plan, "alpha", 1, cell, {}, ()))
@@ -39,19 +42,18 @@ class FieldTests(unittest.TestCase):
         play.initialize({}, plan["challengers"])
         left, _, error = play.play_match(a, "ours_v2")
         self.assertIsNone(error)
-        right, _, error = play.play_match(a, "consensus")
+        right, _, error = play.play_match(a, "comparison")
         self.assertIsNone(error)
         self.assertEqual([s[:7] for s in left["sites"]], [s[:7] for s in right["sites"]])
         self.assertEqual([seat[0] for seat in left["seats"]].count("ours_v2"), 4)
-        self.assertEqual([seat[0] for seat in right["seats"]].count("consensus"), 4)
+        self.assertEqual([seat[0] for seat in right["seats"]].count("comparison"), 4)
         coverage = Coverage(plan)
         coverage.add(left)
         coverage.add(right)
         coverage.add(right)
         self.assertEqual(coverage.matches["alpha"], 2)
         self.assertEqual(coverage.counts[cell], 0)
-        for label in plan["challengers"].keys() - {"ours_v2", "consensus"}:
-            coverage.add(left | {"challenger": label})
+        coverage.add(left | {"challenger": "other"})
         self.assertEqual(coverage.counts[cell], 1)
         self.assertFalse(coverage.partial)
 

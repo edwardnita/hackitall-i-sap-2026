@@ -5,7 +5,9 @@ import errno
 import json
 import os
 from pathlib import Path
+from queue import Empty, Full, Queue
 import re
+import sys
 import threading
 from tempfile import gettempdir
 import time
@@ -44,6 +46,41 @@ class InstanceLock:
         self.file.close()
 
 
+class Console:
+    def __init__(self, stream):
+        self.pending = Queue(1)
+        try:
+            fd = stream.fileno()
+        except (AttributeError, OSError, ValueError):
+            self.enabled = False
+        else:
+            self.enabled = True
+            threading.Thread(target=self.write, args=(fd,), name="spice-console", daemon=True).start()
+
+    def show(self, line):
+        if self.enabled:
+            try:
+                self.pending.put_nowait(line)
+            except Full:
+                pass
+
+    def write(self, fd):
+        while (line := self.pending.get()) is not None:
+            try:
+                # Raw I/O keeps an unresponsive console from holding Python's
+                # stdout lock. ASCII is portable across Windows code pages.
+                os.write(fd, (line + "\n").encode("ascii", errors="backslashreplace"))
+            except Exception:
+                pass
+
+    def close(self):
+        try:
+            self.pending.get_nowait()
+        except Empty:
+            pass
+        self.show(None)
+
+
 class Trace:
     def __init__(self, directory, rotate_bytes, secrets):
         self.directory = directory
@@ -52,11 +89,14 @@ class Trace:
         self.stem = f"live-{stamp}-{os.getpid()}"
         self.limit = rotate_bytes
         self.secrets = secrets
-        self.lock = threading.Lock()
         self.file = None
         self.index = 0
         self.size = 0
         self.last_error = "-"
+        self.console = Console(sys.stdout)
+        self.pending = Queue(2048)
+        self.writer = threading.Thread(target=self.write_logs, name="spice-trace", daemon=True)
+        self.writer.start()
 
     def redact(self, value):
         if isinstance(value, str):
@@ -72,18 +112,36 @@ class Trace:
         return value
 
     def log(self, kind, **data):
-        entry = self.redact({"timeMs": time.time_ns() // 1_000_000, "kind": kind, **data})
+        try:
+            self.pending.put_nowait({"timeMs": time.time_ns() // 1_000_000, "kind": kind, **data})
+        except Full:
+            self.last_error = "trace queue full"
+
+    def write_logs(self):
+        while (entry := self.pending.get()) is not None:
+            try:
+                self.write_log(self.redact(entry))
+            except Exception:
+                self.last_error = "trace write failed"
+        if self.file is not None:
+            self.file.close()
+
+    def close(self):
+        self.console.close()
+        self.pending.put(None)
+        self.writer.join()
+
+    def write_log(self, entry):
         line = (json.dumps(entry, ensure_ascii=True, separators=(",", ":"), default=str) + "\n").encode()
-        with self.lock:
-            if self.file is None or self.size + len(line) > self.limit:
-                if self.file is not None:
-                    self.file.close()
-                self.file = (self.directory / f"{self.stem}-{self.index:03d}.jsonl").open("ab")
-                self.index += 1
-                self.size = 0
-            self.file.write(line)
-            self.file.flush()
-            self.size += len(line)
+        if self.file is None or self.size + len(line) > self.limit:
+            if self.file is not None:
+                self.file.close()
+            self.file = (self.directory / f"{self.stem}-{self.index:03d}.jsonl").open("ab")
+            self.index += 1
+            self.size = 0
+        self.file.write(line)
+        self.file.flush()
+        self.size += len(line)
 
     def error(self, location, error):
         self.last_error = self.redact(f"{location} {error}")
@@ -92,7 +150,80 @@ class Trace:
     def status(self, view):
         line = (f"{view['phase']} tick={view['tick']} balance={view['me']['balance']} "
                 f"outposts={len(view['market']['stores'])} error={self.last_error}")
-        print(re.sub(r"[\r\n\x00-\x1f]+", " ", self.redact(line)), flush=True)
+        self.console.show(re.sub(r"[\r\n\x00-\x1f]+", " ", self.redact(line)))
+
+
+class Snapshots:
+    """Keep only the latest pending full snapshot while disk writes catch up."""
+    def __init__(self, path, memory_path, trace):
+        self.path, self.memory_path, self.trace = path, memory_path, trace
+        self.condition = threading.Condition()
+        self.pending = None
+        self.stopping = False
+        self.worker = threading.Thread(target=self.run, name="spice-checkpoint", daemon=True)
+        self.worker.start()
+
+    def submit(self, state, policy, memory):
+        with self.condition:
+            self.pending = state, policy, memory
+            self.condition.notify()
+
+    def run(self):
+        stored_memory = None
+        while True:
+            with self.condition:
+                self.condition.wait_for(lambda: self.pending is not None or self.stopping)
+                if self.pending is None:
+                    return
+                state, policy, memory = self.pending
+                self.pending = None
+            try:
+                state["policy"] = encode(policy)
+            except Exception as exc:
+                self.trace.error("policy checkpoint", exc)
+                state["policy"] = None
+            if memory is not None and memory is not stored_memory:
+                try:
+                    atomic_json(self.memory_path, self.trace.redact(memory))
+                    stored_memory = memory
+                except Exception as exc:
+                    self.trace.error("round memory", exc)
+            try:
+                atomic_json(self.path, self.trace.redact(state))
+            except Exception as exc:
+                self.trace.error("checkpoint", exc)
+
+    def close(self):
+        with self.condition:
+            self.stopping = True
+            self.condition.notify()
+        self.worker.join()
+
+
+def append_journal(path, entry):
+    line = ("\n" + json.dumps(entry, separators=(",", ":")) + "\n").encode()
+    with path.open("ab") as file:
+        file.write(line)
+        file.flush()
+        os.fsync(file.fileno())
+
+
+def read_journal(path, trace):
+    entries = []
+    try:
+        with path.open("rb") as file:
+            for line in file:
+                if line.strip() and line.endswith(b"\n"):
+                    try:
+                        entries.append(json.loads(line))
+                    except ValueError:
+                        trace.error("mutation journal", "skipped an incomplete record")
+    except FileNotFoundError:
+        return []
+    except OSError as exc:
+        trace.error("mutation journal", exc)
+        return []
+    return entries
 
 
 def atomic_json(path, data):
@@ -102,7 +233,14 @@ def atomic_json(path, data):
             json.dump(data, file, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
             file.flush()
             os.fsync(file.fileno())
-        os.replace(temporary, path)
+        for attempt in range(5):
+            try:
+                os.replace(temporary, path)
+                break
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(.01)
         if os.name != "nt":
             fd = os.open(path.parent, os.O_RDONLY)
             try:

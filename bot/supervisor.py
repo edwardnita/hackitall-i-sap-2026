@@ -4,12 +4,15 @@ import subprocess
 import sys
 import time
 
+from .state import Console
+
 
 def main():
     command = [sys.executable, "-m", "bot.main", *sys.argv[1:]]
     if "--check" in sys.argv[1:]:
         return subprocess.call(command)
     child = None
+    console = Console(sys.stderr)
 
     def stop(signum, _frame):
         if child is not None and child.poll() is None:
@@ -32,7 +35,7 @@ def main():
             return status
         if time.monotonic() - started > 30:
             delay = .5
-        print(f"Live bot exited with status {status}. Restarting in {delay:g}s.", file=sys.stderr, flush=True)
+        console.show(f"Live bot exited with status {status}. Restarting in {delay:g}s.")
         time.sleep(delay)
         delay = min(3, delay * 2)
 

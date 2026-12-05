@@ -16,6 +16,13 @@ CONTRACT = ("contractId", "supplierId", "supplierName", "storeId", "quantityPerT
 PHASES = {"LOBBY", "AUCTION", "PLAYING", "FINISHED"}
 
 
+class LiveView(View):
+    def trace_payload(self):
+        # Public fields are copied on policy access. Freeze the three fields
+        # the policy can modify directly before the trace worker sees them.
+        return self._data | {key: copy_payload(self._data[key]) for key in ("me", "market", "contracts")}
+
+
 def select(row, keys):
     return {key: row[key] for key in keys}
 
@@ -23,6 +30,8 @@ def select(row, keys):
 def game_signature(state):
     identity = [state["gameName"], state["mapId"], sorted(state["teamDisplayNames"]),
                 sorted(s["id"] for s in state["stores"]), state["auctionSettings"]]
+    if state.get("gameId") is not None:
+        identity.append(state["gameId"])
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
 
 
@@ -98,4 +107,4 @@ def project(state, geometry, details, suppliers, leaderboard, me, market, contra
     own = dict(me=select(me, ("teamName", "displayName", "balance")), stores=stores,
                market={"stores": shelves}, contracts=copy_payload(contracts), nowMs=int(now),
                auction=auction, auctions=auctions or [])
-    return View(common, own)
+    return LiveView(common, own)

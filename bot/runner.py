@@ -1,19 +1,26 @@
 """Live policy lifecycle, auction scheduling and write-ahead recovery."""
 import asyncio
+from collections import defaultdict, deque
 from collections.abc import Mapping
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from dataclasses import dataclass, replace
 import math
 from statistics import median
+import sys
+import time
 
-from sim.run_match import View, policy_action
+from sim.run_match import policy_action
 
 from .client import AuthRejected, epoch_ms
 from .feed import Feed, WorldPoll
-from .state import atomic_json, decode, encode, read_json
-from .view import project
+from .state import Snapshots, append_journal, decode, read_journal, read_json
+from .view import LiveView, project
 
 
 PHASE_ORDER = ("LOBBY", "AUCTION", "PLAYING", "FINISHED")
+CHECKPOINT_MAX_AGE_MS = 2 * 60 * 60 * 1000
+BID_MARGIN_MS = 48 if sys.platform == "win32" else 8
 
 
 @dataclass
@@ -45,7 +52,7 @@ class AuctionClock:
 
 def round_state():
     return dict(phase="LOBBY", tick=-1, awarded=[], lots={}, clearing={}, bids={},
-                bid_after=0, write_after=0, plan=None, inbox={}, marked=None)
+                bid_after=0, write_after=0, plan=None, inbox={}, marked=None, rest_orders=[])
 
 
 class Bot:
@@ -56,6 +63,7 @@ class Bot:
         self.poll = WorldPoll(client, trace, self.feed, self.wake)
         self.checkpoint = config.log_dir / "live-state.json"
         self.memory_file = config.log_dir / "round-memory.json"
+        self.journal = config.log_dir / "mutation-journal.jsonl"
         memory = read_json(self.memory_file, {}, trace)
         self.memory = memory if isinstance(memory, dict) else {}
         for key in ("rttMs", "tickIntervalMs", "auctionRoundMs"):
@@ -70,8 +78,22 @@ class Bot:
         self.saved = read_json(self.checkpoint, {}, trace)
         if not isinstance(self.saved, dict) or self.saved.get("config") != config.signature or self.saved.get("version") != 1:
             self.saved = {}
-        games = self.saved.get("games", 0)
-        self.games = games if type(games) is int and games >= 0 else 0
+        if not self.checkpoint_fresh(self.saved):
+            self.saved = {}
+        self.recovery = [entry for entry in read_journal(self.journal, trace)
+                         if isinstance(entry, dict) and entry.get("config") == config.signature
+                         and type(entry.get("seq")) is int and type(entry.get("at")) is int
+                         and 0 <= epoch_ms() - entry["at"] <= CHECKPOINT_MAX_AGE_MS]
+        self.journal_seq = max((entry["seq"] for entry in self.recovery), default=0)
+        if type(seq := self.saved.get("journalSeq")) is int:
+            self.journal_seq = max(seq, self.journal_seq)
+        self.journal_pool = ThreadPoolExecutor(1, thread_name_prefix="spice-journal")
+        self.local_work = deque(maxlen=32)
+        self.journal_work = deque(maxlen=32)
+        self.snapshot_work = deque(maxlen=32)
+        self.checkpoint_pending = False
+        self.pending_memory = None
+        self.games = 0
         self.identity = None
         self.policy = None
         self.policy_ready = False
@@ -96,20 +118,53 @@ class Bot:
             self.trace.error(f"policy {name}", f"{type(exc).__name__} {exc}")
             return None
 
+    @staticmethod
+    def checkpoint_fresh(saved):
+        stamp = saved.get("savedAtMs")
+        return type(stamp) is int and 0 <= epoch_ms() - stamp <= CHECKPOINT_MAX_AGE_MS
+
     def checkpoint_now(self):
+        self.checkpoint_pending = True
+
+    def submit_checkpoint(self):
+        if not self.checkpoint_pending:
+            return
+        started = time.perf_counter()
+        self.checkpoint_pending = False
         try:
-            policy = encode(vars(self.policy)) if self.policy is not None else None
-        except (TypeError, ValueError) as exc:
+            policy = deepcopy(vars(self.policy)) if self.policy is not None else None
+        except Exception as exc:
             self.trace.error("policy checkpoint", exc)
             policy = None
-        data = dict(version=1, config=self.config.signature, identity=self.identity,
-                    state=self.state, games=self.games, policy=policy)
-        atomic_json(self.checkpoint, self.trace.redact(data))
+        data = dict(version=1, config=self.config.signature, identity=self.identity, savedAtMs=int(epoch_ms()),
+                    state=deepcopy(self.state), games=self.games, journalSeq=self.journal_seq)
+        self.snapshots.submit(data, policy, self.pending_memory)
+        self.snapshot_work.append((time.perf_counter() - started) * 1000)
+
+    async def journal_mutation(self, kind, **fields):
+        self.journal_seq += 1
+        entry = dict(seq=self.journal_seq, config=self.config.signature, identity=self.identity,
+                     at=int(epoch_ms()), kind=kind, status="pending", **fields)
+        await asyncio.get_running_loop().run_in_executor(self.journal_pool, append_journal, self.journal, entry)
+
+    def recover_mutations(self, initial, phase, resumed):
+        sequence = initial.get("journalSeq") if resumed else None
+        sequence = sequence if type(sequence) is int else 0
+        for entry in self.recovery:
+            if entry["seq"] <= sequence or entry.get("identity") != self.identity:
+                continue
+            if (phase == "AUCTION" and entry.get("kind") == "bid" and type(entry.get("until")) is int
+                    and entry["until"] > self.client.clock.now() and type(entry.get("roundId")) is int
+                    and type(entry.get("amount")) is int):
+                self.state["bids"][str(entry["roundId"])] = {"amount": entry["amount"], "status": None}
+            elif resumed and phase == "PLAYING" and entry.get("kind") == "tick" and type(entry.get("tick")) is int:
+                self.state["tick"] = max(self.state["tick"], entry["tick"])
+                self.state["plan"] = None
+        self.recovery.clear()
 
     def observe(self, frame, callback=None):
-        data = dict(frame)
-        self.trace.log("view", callback=callback, body=data)
-        self.status(data)
+        self.trace.log("view", callback=callback, body=frame.trace_payload())
+        self.status(frame)
 
     def status(self, frame):
         marker = self.identity, PHASE_ORDER.index(frame["phase"]), frame["tick"]
@@ -127,7 +182,7 @@ class Bot:
 
     def start_game(self, world):
         state = world.state
-        initial = self.saved
+        initial = self.saved if self.checkpoint_fresh(self.saved) else {}
         self.identity = world.signature
         self.reported = None
         self.observed_static = None
@@ -169,11 +224,16 @@ class Bot:
                     raise ValueError("policy state unavailable")
                 vars(self.policy).update(restored)
                 self.policy_ready = True
+                games = initial.get("games")
+                if type(games) is int and 0 <= games < self.config.games:
+                    self.games = games
+                self.recover_mutations(initial, state["phase"], resumed=True)
                 self.saved = {}
                 self.trace.log("restored", phase=prior["phase"], tick=prior["tick"], plan=prior["plan"])
                 return
             except (TypeError, KeyError, ValueError, IndexError, AttributeError) as exc:
                 self.trace.error("restore policy", exc)
+                self.state = round_state()
 
         frame = self.frame(world)
         if frame["phase"] != "LOBBY":
@@ -186,7 +246,7 @@ class Bot:
             data["me"] = data["me"] | {"balance": 0}
             data["contracts"] = {"contracts": []}
             data["market"] = {"stores": []}
-            frame = View(data, data)
+            frame = LiveView(data, data)
         self.observe(frame, "reset")
         try:
             self.policy.reset(frame)
@@ -195,6 +255,7 @@ class Bot:
             return
         self.policy_ready = True
         self.saved = {}
+        self.recover_mutations(initial, state["phase"], resumed=False)
         if state["phase"] == "AUCTION" and isinstance(getattr(self.policy, "auctioned", None), set):
             self.policy.auctioned.update(s["name"] for s in state["stores"] if s["owner"])
         self.checkpoint_now()
@@ -216,7 +277,7 @@ class Bot:
                         links=world.links, auction=lot, auctions=lots)
         if self.state["inbox"]:
             data = dict(frame) | self.state["inbox"]
-            frame = View(data, data)
+            frame = LiveView(data, data)
         return frame
 
     def settled(self, lots):
@@ -283,8 +344,6 @@ class Bot:
         self.callback("_auction_batch", frame, lots)
 
     async def auction(self, world, frame):
-        if not self.feed.live:
-            return
         now = self.client.clock.now()
         lots = sorted((lot for lot in self.feed.lots.values() if lot["endsAtEpochMs"] > now),
                       key=lambda lot: lot["roundId"])
@@ -313,11 +372,14 @@ class Bot:
         duration = self.lot_duration(settings, lots)
         if world.sampled + self.client.clock.offset + 10 < min(lot["endsAtEpochMs"] - duration for lot in lots):
             return  # REST still describes the previous lot's owners and cash.
-        lead = self.client.clock.rtt / 2 + 8
+        wire_lead = self.client.clock.rtt / 2 + BID_MARGIN_MS
+        lead = wire_lead + sum(max(samples, default=0) for samples in
+                              (self.local_work, self.journal_work, self.snapshot_work))
         if not self.auction_clock.due(lots, now, lead, duration, cooldown,
                                       getattr(self.policy, "timers", ()), getattr(self.policy, "event_only", False)):
             return
         for lot in lots:
+            work_started = time.perf_counter()
             view = self.frame(world, lot=lot, lots=lots)
             if epoch_ms() < self.state["bid_after"]:
                 self.observe(view)
@@ -327,25 +389,44 @@ class Bot:
                 self.extend_auction_cache(view, lots)
             self.observe(view, "on_auction")
             amount = self.callback("on_auction", view)
+            self.local_work.append((time.perf_counter() - work_started) * 1000)
             if amount is None:
                 continue
             if type(amount) is not int or amount < 1:
                 self.trace.error("on_auction", "bid must be a positive integer")
                 continue
-            await self.bid(lot, amount, cooldown, lead)
+            await self.bid(lot, amount, cooldown, wire_lead)
 
     async def bid(self, lot, amount, cooldown, lead):
         rid = lot["roundId"]
         previous = self.state["bids"].get(str(rid), {})
         if self.client.clock.now() + lead >= lot["endsAtEpochMs"]:
+            self.callback("on_bid_result", rid, amount, 0)
             return
         if previous.get("amount") == amount and previous.get("status") in (None, 200):
+            self.callback("on_bid_result", rid, amount, 0)
             return
+        started = time.perf_counter()
+        try:
+            await self.journal_mutation("bid", roundId=rid, amount=amount, until=lot["endsAtEpochMs"])
+        except OSError as exc:
+            self.trace.error("bid journal", exc)
+        finally:
+            self.journal_work.append((time.perf_counter() - started) * 1000)
         self.state["bids"][str(rid)] = {"amount": amount, "status": None}
         self.state["bid_after"] = epoch_ms() + cooldown
-        self.checkpoint_now()
-        reply = await self.client.request("POST", "/auction/bid", {"roundId": rid, "amount": amount})
-        self.state["bids"][str(rid)]["status"] = reply.status
+        deadline = time.monotonic() + (lot["endsAtEpochMs"] - self.client.clock.now() - lead) / 1000
+        reply = await self.client.request("POST", "/auction/bid", {"roundId": rid, "amount": amount},
+                                          deadline=deadline)
+        if reply.status is None and not reply.sent:
+            if previous:
+                self.state["bids"][str(rid)] = previous
+            else:
+                self.state["bids"].pop(str(rid))
+            self.state["bid_after"] = 0
+            self.callback("on_bid_result", rid, amount, 0)
+        else:
+            self.state["bids"][str(rid)]["status"] = reply.status
         if reply.status == 429:
             one_way = self.client.clock.rtt / 2
             self.state["bid_after"] = epoch_ms() + max(0, reply.retry_ms(cooldown) - one_way)
@@ -358,7 +439,7 @@ class Bot:
 
     def is_current(self, kind, tick):
         world = self.poll.latest
-        if not self.feed.live or not world:
+        if not world or world.signature != self.identity:
             return False
         phase = world.state["phase"]
         if kind == "award":
@@ -368,9 +449,13 @@ class Bot:
                      or self.feed.tick.number <= tick))
 
     async def send_action(self, action, observe):
+        if action.get("type") == "cancel" and action["contractId"] < 0:
+            return 0  # REST-only order estimates have no server contract ID.
         method, path, body = policy_action(action)
         reply = await self.client.request(method, path, body)
         status = reply.status
+        if method == "POST" and path == "/contracts" and (status == 200 or status is None and reply.sent):
+            self.state["rest_orders"].append({"tick": self.state["tick"], **body})
         if status is not None and observe:
             if callable(getattr(self.policy, "on_response", None)):
                 self.callback("on_response", action, status, reply.body)
@@ -378,7 +463,7 @@ class Bot:
                   and "duration must not exceed" in reply.body.get("error", "")):
                 self.state["inbox"]["contractError"] = reply.body
         if status == 429:
-            self.state["write_after"] = epoch_ms() + reply.retry_ms(1000)
+            self.state["write_after"] = max(self.state["write_after"], epoch_ms() + reply.retry_ms(1000))
         if status != 200:
             self.trace.error("action", f"{method} {path} HTTP {status} {reply.body or ''}")
         return status
@@ -388,11 +473,14 @@ class Bot:
             status = None
             try:
                 action = next(actions)
+                journaled = False
                 while self.is_current(kind, tick) and epoch_ms() >= self.state["write_after"]:
                     # A generator's call stack cannot be checkpointed. Record the
                     # issued action and never restart a half-driven generator.
                     self.state["plan"] = dict(kind=kind, tick=tick, actions=[action], next=1)
-                    self.checkpoint_now()
+                    if not journaled:
+                        await self.journal_mutation(kind, tick=tick)
+                        journaled = True
                     status = await self.send_action(action, observe)
                     if status is None:
                         break
@@ -406,7 +494,6 @@ class Bot:
             return
         if actions is not None:
             self.state["plan"] = dict(kind=kind, tick=tick, actions=list(actions), next=0)
-            self.checkpoint_now()
         await self.resume_plan(observe=observe)
 
     async def resume_plan(self, *, observe=True):
@@ -414,21 +501,53 @@ class Bot:
         if plan is None:
             return
         kind, tick = plan["kind"], plan["tick"]
-        while plan["next"] < len(plan["actions"]) and self.is_current(kind, tick):
-            if epoch_ms() < self.state["write_after"]:
-                return
-            action = plan["actions"][plan["next"]]
-            plan["next"] += 1
-            self.checkpoint_now()
+        if epoch_ms() < self.state["write_after"] and self.is_current(kind, tick):
+            return
+        lanes = defaultdict(deque)
+        cancellations = defaultdict(deque)
+        for action in plan["actions"][plan["next"]:]:
             try:
-                status = await self.send_action(action, observe and kind != "award")
+                method, path, body = policy_action(action)
+                if method == "DELETE":
+                    cancellations[path].append(action)
+                elif method == "POST" and path == "/contracts":
+                    lanes[method, path, body["supplierId"]].append(action)
+                elif method == "PUT":
+                    sku = body or {}
+                    lanes[method, path, sku.get("productCategory"), sku.get("qualityTier")].append(action)
+                else:
+                    lanes[method, path].append(action)
             except (TypeError, KeyError, ValueError, AttributeError) as exc:
                 self.trace.error("invalid action", exc)
-            else:
-                if status is None:
-                    # The next committed contracts frame resolves the unknown
-                    # outcome. Never send the ambiguous mutation a second time.
+        journaled = False
+        # Cancellations can free funds and contract slots for the rest of the
+        # plan. Preserve same-supplier submission and same-SKU price order.
+        for group in (cancellations, lanes):
+            while group and self.is_current(kind, tick) and epoch_ms() >= self.state["write_after"]:
+                if not journaled:
+                    await self.journal_mutation(kind, tick=tick)
+                    journaled = True
+                    if not self.is_current(kind, tick):
+                        break
+                window = []
+                for key in list(group)[:self.client.write_parallelism]:
+                    window.append(group[key].popleft())
+                    if not group[key]:
+                        del group[key]
+                plan["next"] += len(window)
+                replies = await asyncio.gather(*(self.send_action(action, observe and kind != "award")
+                                                 for action in window), return_exceptions=True)
+                for reply in replies:
+                    if isinstance(reply, AuthRejected):
+                        raise reply
+                    if isinstance(reply, Exception):
+                        self.trace.error("action", reply)
+                if any(reply is None for reply in replies):
+                    # The next frame reconciles ambiguous writes. The other
+                    # actions already dispatched in this window can finish.
                     break
+            if group:
+                break
         if plan["next"] < len(plan["actions"]):
             self.trace.log("plan_interrupted", plan=plan)
         self.state["plan"] = None
@@ -436,12 +555,22 @@ class Bot:
 
     async def trade(self, world):
         tick = world.state["tick"]
-        current = self.feed.committed
-        if not self.feed.live:
-            return
-        if tick and (current is None or current.number != tick or current.phase != "PLAYING"):
-            return  # REST can see the tick counter before shopping commits.
-        frame = self.frame(world, current if tick else None)
+        snapshot = world.snapshot if tick else None
+        if world.rest_only and snapshot:
+            # Retain short-lived reservations for recent submissions. The kit
+            # provides neither the ID nor activation state in the POST reply.
+            orders = [row for row in self.state["rest_orders"] if row["tick"] + row["durationTicks"] > tick]
+            self.state["rest_orders"] = orders
+            names = {row["id"]: row["name"] for row in world.suppliers}
+            estimates = [dict(contractId=-i, supplierId=row["supplierId"], storeId=row["storeId"],
+                              supplierName=names.get(row["supplierId"], ""), quantityPerTick=row["quantityPerTick"],
+                              offeredPrice=row["offeredPrice"], durationTicks=row["tick"] + row["durationTicks"] - tick,
+                              startTick=None, endTick=row["tick"] + row["durationTicks"], status="QUEUED")
+                         for i, row in enumerate(orders, 1)]
+            snapshot = replace(snapshot, contracts={"contracts": snapshot.contracts["contracts"] + estimates})
+        elif tick:
+            self.state["rest_orders"] = [row for row in self.state["rest_orders"] if row["tick"] >= tick]
+        frame = self.frame(world, snapshot)
         await self.award(world, frame)
         await self.resume_plan()
         if tick <= self.state["tick"]:
@@ -477,7 +606,7 @@ class Bot:
                            outpostClearingPrices=list(self.state["clearing"].values()))
         if self.config.safety_net:
             self.memory["softSecondOutpost"] = count < 2
-        atomic_json(self.memory_file, self.memory)
+        self.pending_memory = self.memory
         self.poll.tick_prior_ms = self.memory["tickIntervalMs"]
         self.games += 1
         self.trace.log("finished", game=self.games, score=score, outposts=count, measurements=self.memory,
@@ -495,13 +624,9 @@ class Bot:
         if not state["gameName"] and phase == "LOBBY":
             return
         if self.identity is None and phase == "FINISHED":
-            prior = self.saved.get("state")
-            if (self.saved.get("identity") and isinstance(prior, dict)
-                    and prior.get("phase") == "PLAYING" and 0 <= prior.get("tick", -1) <= state["tick"]):
-                self.identity, self.state = self.saved["identity"], prior
-                self.saved = {}
-            else:
-                return
+            # The kit drops gameName on finish. Only count finals for games we
+            # have identified while active in this process.
+            return
         if (phase in ("LOBBY", "AUCTION") and self.state["phase"] == "PLAYING"
                 and self.last_active_world and self.feed.final):
             # A new lobby can be published between REST polls. Preserve the final
@@ -559,30 +684,48 @@ class Bot:
         while self.poll.profile is None:
             try:
                 self.poll.profile = await self.poll.get("/teams/me", dict, retry=True)
-            except ValueError as exc:
+            except AuthRejected:
+                raise
+            except Exception as exc:
                 self.trace.error("initial connection", exc)
                 await asyncio.sleep(.8)
         self.client.start_stream(self.feed.queue)
-        tasks = [asyncio.create_task(self.feed.consume()), asyncio.create_task(self.poll.run())]
+        self.snapshots = Snapshots(self.checkpoint, self.memory_file, self.trace)
+        tasks = [asyncio.create_task(self.feed.consume()), asyncio.create_task(self.poll.run()),
+                 asyncio.create_task(self.warm_bid_connection())]
         try:
             while self.games < self.config.games:
-                self.client.check_auth()
+                auth_pause = self.client.check_auth()
                 for task in tasks:
                     if task.done():
                         task.result()
                 self.wake.clear()
-                if self.poll.latest is not None:
+                if not auth_pause and self.poll.latest is not None:
                     try:
                         await self.step(self.poll.latest)
-                    except (TypeError, KeyError, ValueError, AttributeError, IndexError, SystemExit) as exc:
+                    except AuthRejected:
+                        raise
+                    except (Exception, SystemExit) as exc:
                         self.trace.error("live frame", f"{type(exc).__name__} {exc}")
+                    try:
+                        self.submit_checkpoint()
+                    except Exception as exc:
+                        self.trace.error("checkpoint snapshot", exc)
                 try:
-                    auction = self.state["phase"] == "AUCTION"
+                    auction = not auth_pause and self.state["phase"] == "AUCTION"
                     await asyncio.wait_for(self.wake.wait(), .008 if auction else .1)
                 except TimeoutError:
                     pass
         finally:
-            self.client.stop_stream.set()
+            self.client.close()
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
+            self.journal_pool.shutdown(cancel_futures=True)
+            self.snapshots.close()
+
+    async def warm_bid_connection(self):
+        while True:
+            if self.state["phase"] == "LOBBY" and (not self.poll.latest or self.poll.latest.state["phase"] == "LOBBY"):
+                await self.client.request("GET", "/game/state", bid_lane=True)
+            await asyncio.sleep(4)

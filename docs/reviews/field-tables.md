@@ -1,146 +1,107 @@
 # Field study
 
-As of 2026-12-05T09:42+02:00, plan 5 has 3,960 matches and 1,320 paired cases completed. Filled quotas account for 1,320 of 1,320 planned cases.
+As of 2026-12-05T11:08+02:00, plan 6 has 5,830 matches and 2,913 paired cases completed. Filled quotas account for 2,913 of 5,940 planned cases.
 
-The plan uses 3 challengers, 2 rival mixes and 36 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
+The plan uses 2 challengers, 3 rival mixes and 36 map types. All matches have twenty teams and forty outposts. Rounds span 300–800 ticks, with 500 sampled most often, and lots last 9–11 seconds.
 
-The server's latest chunk admitted 15 team bots and rejected 1.
+The server's latest chunk admitted 0 team bots and rejected 0.
 
-- **team_c12**. source check (import sys, name sys)
-
-The highest-scoring lobby portfolio won in 35.2% of eligible cases on average. Location quality added 31.7% of the variation in final rank after outpost count.
+The highest-scoring lobby portfolio won in 32.9% of eligible cases on average. Location quality added 31.7% of the variation in final rank after outpost count.
 
 ## Overall results
 
 | Slice | Challenger | Matches | Mean rank | First | Top 3 | Top 7 |
 | --- | --- | --- | --- | --- | --- | --- |
-| All | proven_2 | 1320 | 4.88 ± 0.27 | 31.5% [29.1%, 34.1%] | 59.2% [56.5%, 61.8%] | 78.3% [76.0%, 80.4%] |
-| All | ours_v2 | 1320 | 4.66 ± 0.24 | 24.2% [21.9%, 26.5%] | 55.5% [52.8%, 58.1%] | 81.5% [79.3%, 83.5%] |
-| All | ours_atlas | 1320 | 5.52 ± 0.30 | 27.7% [25.3%, 30.1%] | 55.2% [52.5%, 57.8%] | 73.0% [70.6%, 75.4%] |
+| All | proven_2 | 2917 | 5.06 ± 0.17 | 25.3% [23.7%, 26.9%] | 53.1% [51.3%, 54.9%] | 77.5% [76.0%, 79.0%] |
+| All | fable_frozen | 2913 | 5.28 ± 0.18 | 28.2% [26.6%, 29.8%] | 51.2% [49.4%, 53.0%] | 73.9% [72.3%, 75.5%] |
 
 ## Results by rival mix
 
 | Slice | Challenger | Matches | Mean rank | First | Top 3 | Top 7 |
 | --- | --- | --- | --- | --- | --- | --- |
-| distinct | proven_2 | 660 | 2.73 ± 0.21 | 41.8% [38.1%, 45.6%] | 77.1% [73.8%, 80.2%] | 95.5% [93.6%, 96.8%] |
-| distinct | ours_v2 | 660 | 2.97 ± 0.18 | 30.3% [26.9%, 33.9%] | 71.7% [68.1%, 75.0%] | 95.3% [93.4%, 96.7%] |
-| distinct | ours_atlas | 660 | 2.75 ± 0.18 | 38.2% [34.6%, 41.9%] | 75.8% [72.3%, 78.9%] | 94.5% [92.5%, 96.0%] |
-| strongest | proven_2 | 660 | 7.03 ± 0.45 | 21.2% [18.3%, 24.5%] | 41.2% [37.5%, 45.0%] | 61.1% [57.3%, 64.7%] |
-| strongest | ours_v2 | 660 | 6.36 ± 0.40 | 18.0% [15.3%, 21.1%] | 39.2% [35.6%, 43.0%] | 67.7% [64.1%, 71.2%] |
-| strongest | ours_atlas | 660 | 8.29 ± 0.48 | 17.1% [14.4%, 20.2%] | 34.5% [31.0%, 38.3%] | 51.5% [47.7%, 55.3%] |
+| distinct | proven_2 | 973 | 2.73 ± 0.18 | 41.1% [38.1%, 44.2%] | 78.1% [75.4%, 80.6%] | 95.1% [93.5%, 96.3%] |
+| distinct | fable_frozen | 973 | 4.80 ± 0.24 | 25.6% [22.9%, 28.4%] | 48.5% [45.4%, 51.6%] | 75.3% [72.5%, 77.9%] |
+| strongest | proven_2 | 971 | 7.18 ± 0.37 | 17.7% [15.4%, 20.2%] | 39.4% [36.4%, 42.6%] | 59.9% [56.8%, 63.0%] |
+| strongest | fable_frozen | 969 | 4.50 ± 0.36 | 45.6% [42.5%, 48.8%] | 68.4% [65.4%, 71.3%] | 82.4% [79.8%, 84.6%] |
+| challenger_copies | proven_2 | 973 | 5.26 ± 0.26 | 17.0% [14.7%, 19.4%] | 41.7% [38.7%, 44.9%] | 77.6% [74.9%, 80.1%] |
+| challenger_copies | fable_frozen | 971 | 6.54 ± 0.30 | 13.4% [11.4%, 15.7%] | 36.8% [33.8%, 39.8%] | 64.2% [61.1%, 67.1%] |
 
 ## Results by map type
 
 | Slice | Challenger | Matches | Mean rank | First | Top 3 | Top 7 |
 | --- | --- | --- | --- | --- | --- | --- |
-| default_like | proven_2 | 60 | 4.15 ± 1.11 | 35.0% [24.2%, 47.6%] | 66.7% [54.1%, 77.3%] | 80.0% [68.2%, 88.2%] |
-| default_like | ours_v2 | 60 | 4.37 ± 1.02 | 15.0% [8.1%, 26.1%] | 60.0% [47.4%, 71.4%] | 85.0% [73.9%, 91.9%] |
-| default_like | ours_atlas | 60 | 4.45 ± 1.15 | 26.7% [17.1%, 39.0%] | 66.7% [54.1%, 77.3%] | 80.0% [68.2%, 88.2%] |
-| scarce_supply | proven_2 | 60 | 3.62 ± 0.76 | 25.0% [15.8%, 37.2%] | 68.3% [55.8%, 78.7%] | 85.0% [73.9%, 91.9%] |
-| scarce_supply | ours_v2 | 60 | 5.15 ± 1.15 | 11.7% [5.8%, 22.2%] | 56.7% [44.1%, 68.4%] | 73.3% [61.0%, 82.9%] |
-| scarce_supply | ours_atlas | 60 | 4.43 ± 1.13 | 26.7% [17.1%, 39.0%] | 66.7% [54.1%, 77.3%] | 78.3% [66.4%, 86.9%] |
-| abundant_supply | proven_2 | 60 | 4.42 ± 1.11 | 35.0% [24.2%, 47.6%] | 60.0% [47.4%, 71.4%] | 76.7% [64.6%, 85.6%] |
-| abundant_supply | ours_v2 | 60 | 5.60 ± 1.32 | 25.0% [15.8%, 37.2%] | 48.3% [36.2%, 60.7%] | 75.0% [62.8%, 84.2%] |
-| abundant_supply | ours_atlas | 60 | 4.63 ± 1.28 | 40.0% [28.6%, 52.6%] | 65.0% [52.4%, 75.8%] | 73.3% [61.0%, 82.9%] |
-| few_big_zones | proven_2 | 60 | 3.07 ± 0.88 | 55.0% [42.5%, 66.9%] | 73.3% [61.0%, 82.9%] | 88.3% [77.8%, 94.2%] |
-| few_big_zones | ours_v2 | 60 | 4.02 ± 1.02 | 28.3% [18.5%, 40.8%] | 63.3% [50.7%, 74.4%] | 85.0% [73.9%, 91.9%] |
-| few_big_zones | ours_atlas | 60 | 3.00 ± 0.89 | 56.7% [44.1%, 68.4%] | 76.7% [64.6%, 85.6%] | 88.3% [77.8%, 94.2%] |
-| many_small_zones | proven_2 | 60 | 4.52 ± 1.06 | 21.7% [13.1%, 33.6%] | 63.3% [50.7%, 74.4%] | 78.3% [66.4%, 86.9%] |
-| many_small_zones | ours_v2 | 60 | 5.32 ± 0.96 | 8.3% [3.6%, 18.1%] | 40.0% [28.6%, 52.6%] | 78.3% [66.4%, 86.9%] |
-| many_small_zones | ours_atlas | 60 | 6.38 ± 1.35 | 8.3% [3.6%, 18.1%] | 43.3% [31.6%, 55.9%] | 70.0% [57.5%, 80.1%] |
-| high_overlap | proven_2 | 60 | 3.87 ± 1.26 | 43.3% [31.6%, 55.9%] | 76.7% [64.6%, 85.6%] | 86.7% [75.8%, 93.1%] |
-| high_overlap | ours_v2 | 60 | 3.38 ± 1.10 | 45.0% [33.1%, 57.5%] | 75.0% [62.8%, 84.2%] | 88.3% [77.8%, 94.2%] |
-| high_overlap | ours_atlas | 60 | 4.67 ± 1.50 | 30.0% [19.9%, 42.5%] | 78.3% [66.4%, 86.9%] | 81.7% [70.1%, 89.4%] |
-| no_overlap | proven_2 | 60 | 7.05 ± 1.73 | 25.0% [15.8%, 37.2%] | 51.7% [39.3%, 63.8%] | 66.7% [54.1%, 77.3%] |
-| no_overlap | ours_v2 | 60 | 3.55 ± 1.01 | 31.7% [21.3%, 44.2%] | 71.7% [59.2%, 81.5%] | 91.7% [81.9%, 96.4%] |
-| no_overlap | ours_atlas | 60 | 7.83 ± 1.80 | 20.0% [11.8%, 31.8%] | 45.0% [33.1%, 57.5%] | 61.7% [49.0%, 72.9%] |
-| cheap_vs_expensive_suppliers | proven_2 | 60 | 3.60 ± 0.95 | 35.0% [24.2%, 47.6%] | 66.7% [54.1%, 77.3%] | 85.0% [73.9%, 91.9%] |
-| cheap_vs_expensive_suppliers | ours_v2 | 60 | 3.97 ± 0.80 | 23.3% [14.4%, 35.4%] | 58.3% [45.7%, 69.9%] | 88.3% [77.8%, 94.2%] |
-| cheap_vs_expensive_suppliers | ours_atlas | 60 | 3.82 ± 1.01 | 35.0% [24.2%, 47.6%] | 68.3% [55.8%, 78.7%] | 85.0% [73.9%, 91.9%] |
-| tiny_shelves | proven_2 | 60 | 5.62 ± 1.01 | 11.7% [5.8%, 22.2%] | 31.7% [21.3%, 44.2%] | 78.3% [66.4%, 86.9%] |
-| tiny_shelves | ours_v2 | 60 | 4.13 ± 0.60 | 3.3% [0.9%, 11.4%] | 48.3% [36.2%, 60.7%] | 95.0% [86.3%, 98.3%] |
-| tiny_shelves | ours_atlas | 60 | 5.97 ± 1.08 | 10.0% [4.7%, 20.1%] | 31.7% [21.3%, 44.2%] | 73.3% [61.0%, 82.9%] |
-| huge_shelves | proven_2 | 60 | 3.62 ± 1.05 | 48.3% [36.2%, 60.7%] | 73.3% [61.0%, 82.9%] | 83.3% [72.0%, 90.7%] |
-| huge_shelves | ours_v2 | 60 | 4.42 ± 0.98 | 30.0% [19.9%, 42.5%] | 50.0% [37.7%, 62.3%] | 81.7% [70.1%, 89.4%] |
-| huge_shelves | ours_atlas | 60 | 4.42 ± 1.09 | 31.7% [21.3%, 44.2%] | 66.7% [54.1%, 77.3%] | 76.7% [64.6%, 85.6%] |
-| few_outposts | proven_2 | 60 | 3.35 ± 0.87 | 38.3% [27.1%, 51.0%] | 73.3% [61.0%, 82.9%] | 88.3% [77.8%, 94.2%] |
-| few_outposts | ours_v2 | 60 | 4.60 ± 1.07 | 26.7% [17.1%, 39.0%] | 55.0% [42.5%, 66.9%] | 80.0% [68.2%, 88.2%] |
-| few_outposts | ours_atlas | 60 | 4.58 ± 1.16 | 35.0% [24.2%, 47.6%] | 63.3% [50.7%, 74.4%] | 75.0% [62.8%, 84.2%] |
-| one_supplier | proven_2 | 60 | 3.72 ± 0.91 | 38.3% [27.1%, 51.0%] | 66.7% [54.1%, 77.3%] | 83.3% [72.0%, 90.7%] |
-| one_supplier | ours_v2 | 60 | 4.52 ± 1.10 | 26.7% [17.1%, 39.0%] | 55.0% [42.5%, 66.9%] | 81.7% [70.1%, 89.4%] |
-| one_supplier | ours_atlas | 60 | 4.87 ± 1.16 | 31.7% [21.3%, 44.2%] | 56.7% [44.1%, 68.4%] | 75.0% [62.8%, 84.2%] |
-| dominant_zone | proven_2 | 30 | 10.30 ± 2.22 | 16.7% [7.3%, 33.6%] | 20.0% [9.5%, 37.3%] | 33.3% [19.2%, 51.2%] |
-| dominant_zone | ours_v2 | 30 | 9.40 ± 1.54 | 0.0% [0.0%, 11.4%] | 10.0% [3.5%, 25.6%] | 33.3% [19.2%, 51.2%] |
-| dominant_zone | ours_atlas | 30 | 11.00 ± 1.82 | 6.7% [1.8%, 21.3%] | 6.7% [1.8%, 21.3%] | 23.3% [11.8%, 40.9%] |
-| rich_and_poor | proven_2 | 24 | 4.04 ± 1.04 | 8.3% [2.3%, 25.8%] | 58.3% [38.8%, 75.5%] | 91.7% [74.2%, 97.7%] |
-| rich_and_poor | ours_v2 | 24 | 3.42 ± 1.19 | 45.8% [27.9%, 64.9%] | 58.3% [38.8%, 75.5%] | 83.3% [64.1%, 93.3%] |
-| rich_and_poor | ours_atlas | 24 | 4.83 ± 1.80 | 12.5% [4.3%, 31.0%] | 58.3% [38.8%, 75.5%] | 83.3% [64.1%, 93.3%] |
-| three_zones_per_site | proven_2 | 24 | 2.42 ± 0.82 | 41.7% [24.5%, 61.2%] | 79.2% [59.5%, 90.8%] | 95.8% [79.8%, 99.3%] |
-| three_zones_per_site | ours_v2 | 24 | 2.33 ± 0.62 | 41.7% [24.5%, 61.2%] | 75.0% [55.1%, 88.0%] | 100.0% [86.2%, 100.0%] |
-| three_zones_per_site | ours_atlas | 24 | 2.83 ± 1.12 | 50.0% [31.4%, 68.6%] | 75.0% [55.1%, 88.0%] | 87.5% [69.0%, 95.7%] |
-| pure_monopolies | proven_2 | 24 | 3.08 ± 1.57 | 41.7% [24.5%, 61.2%] | 83.3% [64.1%, 93.3%] | 87.5% [69.0%, 95.7%] |
-| pure_monopolies | ours_v2 | 24 | 3.75 ± 1.39 | 12.5% [4.3%, 31.0%] | 75.0% [55.1%, 88.0%] | 87.5% [69.0%, 95.7%] |
-| pure_monopolies | ours_atlas | 24 | 4.79 ± 2.27 | 37.5% [21.2%, 57.3%] | 75.0% [55.1%, 88.0%] | 75.0% [55.1%, 88.0%] |
-| twin_outposts | proven_2 | 24 | 4.25 ± 1.69 | 20.8% [9.2%, 40.5%] | 58.3% [38.8%, 75.5%] | 91.7% [74.2%, 97.7%] |
-| twin_outposts | ours_v2 | 24 | 3.83 ± 1.35 | 25.0% [12.0%, 44.9%] | 62.5% [42.7%, 78.8%] | 87.5% [69.0%, 95.7%] |
-| twin_outposts | ours_atlas | 24 | 6.88 ± 2.43 | 8.3% [2.3%, 25.8%] | 41.7% [24.5%, 61.2%] | 75.0% [55.1%, 88.0%] |
-| crowded_centre | proven_2 | 30 | 8.43 ± 2.74 | 26.7% [14.2%, 44.4%] | 43.3% [27.4%, 60.8%] | 56.7% [39.2%, 72.6%] |
-| crowded_centre | ours_v2 | 30 | 2.03 ± 0.65 | 63.3% [45.5%, 78.1%] | 86.7% [70.3%, 94.7%] | 96.7% [83.3%, 99.4%] |
-| crowded_centre | ours_atlas | 30 | 7.47 ± 2.68 | 30.0% [16.7%, 47.9%] | 53.3% [36.1%, 69.8%] | 66.7% [48.8%, 80.8%] |
-| uneven_shelves | proven_2 | 24 | 4.79 ± 2.15 | 20.8% [9.2%, 40.5%] | 58.3% [38.8%, 75.5%] | 83.3% [64.1%, 93.3%] |
-| uneven_shelves | ours_v2 | 24 | 4.21 ± 2.22 | 41.7% [24.5%, 61.2%] | 70.8% [50.8%, 85.1%] | 87.5% [69.0%, 95.7%] |
-| uneven_shelves | ours_atlas | 24 | 7.54 ± 3.08 | 25.0% [12.0%, 44.9%] | 50.0% [31.4%, 68.6%] | 66.7% [46.7%, 82.0%] |
-| inverted_shelves | proven_2 | 30 | 7.17 ± 1.92 | 10.0% [3.5%, 25.6%] | 23.3% [11.8%, 40.9%] | 70.0% [52.1%, 83.3%] |
-| inverted_shelves | ours_v2 | 30 | 7.00 ± 1.98 | 20.0% [9.5%, 37.3%] | 33.3% [19.2%, 51.2%] | 63.3% [45.5%, 78.1%] |
-| inverted_shelves | ours_atlas | 30 | 7.73 ± 2.21 | 6.7% [1.8%, 21.3%] | 30.0% [16.7%, 47.9%] | 66.7% [48.8%, 80.8%] |
-| equal_sites | proven_2 | 30 | 4.53 ± 0.90 | 16.7% [7.3%, 33.6%] | 33.3% [19.2%, 51.2%] | 86.7% [70.3%, 94.7%] |
-| equal_sites | ours_v2 | 30 | 3.07 ± 0.89 | 40.0% [24.6%, 57.7%] | 63.3% [45.5%, 78.1%] | 93.3% [78.7%, 98.2%] |
-| equal_sites | ours_atlas | 30 | 3.77 ± 0.97 | 16.7% [7.3%, 33.6%] | 60.0% [42.3%, 75.4%] | 90.0% [74.4%, 96.5%] |
-| one_jewel | proven_2 | 24 | 4.33 ± 1.80 | 45.8% [27.9%, 64.9%] | 54.2% [35.1%, 72.1%] | 79.2% [59.5%, 90.8%] |
-| one_jewel | ours_v2 | 24 | 4.21 ± 1.29 | 25.0% [12.0%, 44.9%] | 54.2% [35.1%, 72.1%] | 87.5% [69.0%, 95.7%] |
-| one_jewel | ours_atlas | 24 | 2.75 ± 0.92 | 50.0% [31.4%, 68.6%] | 70.8% [50.8%, 85.1%] | 95.8% [79.8%, 99.3%] |
-| two_jewels | proven_2 | 24 | 2.92 ± 0.76 | 33.3% [18.0%, 53.3%] | 62.5% [42.7%, 78.8%] | 100.0% [86.2%, 100.0%] |
-| two_jewels | ours_v2 | 24 | 5.12 ± 1.20 | 12.5% [4.3%, 31.0%] | 29.2% [14.9%, 49.2%] | 83.3% [64.1%, 93.3%] |
-| two_jewels | ours_atlas | 24 | 3.00 ± 0.84 | 25.0% [12.0%, 44.9%] | 66.7% [46.7%, 82.0%] | 95.8% [79.8%, 99.3%] |
-| one_crowded_zone | proven_2 | 24 | 8.38 ± 3.15 | 41.7% [24.5%, 61.2%] | 50.0% [31.4%, 68.6%] | 54.2% [35.1%, 72.1%] |
-| one_crowded_zone | ours_v2 | 24 | 1.33 ± 0.42 | 83.3% [64.1%, 93.3%] | 95.8% [79.8%, 99.3%] | 100.0% [86.2%, 100.0%] |
-| one_crowded_zone | ours_atlas | 24 | 9.29 ± 3.10 | 25.0% [12.0%, 44.9%] | 45.8% [27.9%, 64.9%] | 45.8% [27.9%, 64.9%] |
-| extreme_scarcity | proven_2 | 24 | 9.50 ± 3.43 | 37.5% [21.2%, 57.3%] | 50.0% [31.4%, 68.6%] | 50.0% [31.4%, 68.6%] |
-| extreme_scarcity | ours_v2 | 24 | 12.71 ± 3.08 | 8.3% [2.3%, 25.8%] | 20.8% [9.2%, 40.5%] | 41.7% [24.5%, 61.2%] |
-| extreme_scarcity | ours_atlas | 24 | 10.92 ± 3.32 | 12.5% [4.3%, 31.0%] | 33.3% [18.0%, 53.3%] | 50.0% [31.4%, 68.6%] |
-| supply_glut | proven_2 | 24 | 3.12 ± 1.44 | 50.0% [31.4%, 68.6%] | 79.2% [59.5%, 90.8%] | 87.5% [69.0%, 95.7%] |
-| supply_glut | ours_v2 | 24 | 4.54 ± 1.93 | 29.2% [14.9%, 49.2%] | 58.3% [38.8%, 75.5%] | 83.3% [64.1%, 93.3%] |
-| supply_glut | ours_atlas | 24 | 4.21 ± 1.86 | 50.0% [31.4%, 68.6%] | 58.3% [38.8%, 75.5%] | 79.2% [59.5%, 90.8%] |
-| cheap_scarce_supply | proven_2 | 24 | 3.58 ± 0.74 | 0.0% [0.0%, 13.8%] | 58.3% [38.8%, 75.5%] | 95.8% [79.8%, 99.3%] |
-| cheap_scarce_supply | ours_v2 | 24 | 3.79 ± 0.89 | 0.0% [0.0%, 13.8%] | 58.3% [38.8%, 75.5%] | 91.7% [74.2%, 97.7%] |
-| cheap_scarce_supply | ours_atlas | 24 | 4.00 ± 0.95 | 0.0% [0.0%, 13.8%] | 54.2% [35.1%, 72.1%] | 91.7% [74.2%, 97.7%] |
-| one_tight_supplier | proven_2 | 24 | 16.71 ± 0.89 | 0.0% [0.0%, 13.8%] | 0.0% [0.0%, 13.8%] | 0.0% [0.0%, 13.8%] |
-| one_tight_supplier | ours_v2 | 24 | 12.17 ± 1.85 | 0.0% [0.0%, 13.8%] | 4.2% [0.7%, 20.2%] | 12.5% [4.3%, 31.0%] |
-| one_tight_supplier | ours_atlas | 24 | 13.25 ± 0.97 | 0.0% [0.0%, 13.8%] | 0.0% [0.0%, 13.8%] | 0.0% [0.0%, 13.8%] |
-| five_zones | proven_2 | 24 | 6.58 ± 2.78 | 37.5% [21.2%, 57.3%] | 62.5% [42.7%, 78.8%] | 62.5% [42.7%, 78.8%] |
-| five_zones | ours_v2 | 24 | 4.17 ± 2.03 | 29.2% [14.9%, 49.2%] | 70.8% [50.8%, 85.1%] | 87.5% [69.0%, 95.7%] |
-| five_zones | ours_atlas | 24 | 7.12 ± 2.88 | 41.7% [24.5%, 61.2%] | 54.2% [35.1%, 72.1%] | 58.3% [38.8%, 75.5%] |
-| thirty_zones | proven_2 | 24 | 4.96 ± 1.90 | 25.0% [12.0%, 44.9%] | 58.3% [38.8%, 75.5%] | 75.0% [55.1%, 88.0%] |
-| thirty_zones | ours_v2 | 24 | 3.37 ± 0.87 | 8.3% [2.3%, 25.8%] | 66.7% [46.7%, 82.0%] | 91.7% [74.2%, 97.7%] |
-| thirty_zones | ours_atlas | 24 | 6.71 ± 2.20 | 16.7% [6.7%, 35.9%] | 45.8% [27.9%, 64.9%] | 58.3% [38.8%, 75.5%] |
-| one_shared_market | proven_2 | 24 | 1.42 ± 0.29 | 70.8% [50.8%, 85.1%] | 100.0% [86.2%, 100.0%] | 100.0% [86.2%, 100.0%] |
-| one_shared_market | ours_v2 | 24 | 2.96 ± 1.18 | 29.2% [14.9%, 49.2%] | 75.0% [55.1%, 88.0%] | 95.8% [79.8%, 99.3%] |
-| one_shared_market | ours_atlas | 24 | 1.29 ± 0.28 | 79.2% [59.5%, 90.8%] | 95.8% [79.8%, 99.3%] | 100.0% [86.2%, 100.0%] |
-| two_shared_markets | proven_2 | 24 | 1.25 ± 0.27 | 83.3% [64.1%, 93.3%] | 95.8% [79.8%, 99.3%] | 100.0% [86.2%, 100.0%] |
-| two_shared_markets | ours_v2 | 24 | 2.71 ± 1.06 | 50.0% [31.4%, 68.6%] | 70.8% [50.8%, 85.1%] | 95.8% [79.8%, 99.3%] |
-| two_shared_markets | ours_atlas | 24 | 2.08 ± 1.56 | 83.3% [64.1%, 93.3%] | 87.5% [69.0%, 95.7%] | 95.8% [79.8%, 99.3%] |
-| hub_and_spokes | proven_2 | 24 | 6.38 ± 2.45 | 20.8% [9.2%, 40.5%] | 54.2% [35.1%, 72.1%] | 66.7% [46.7%, 82.0%] |
-| hub_and_spokes | ours_v2 | 24 | 4.08 ± 1.58 | 8.3% [2.3%, 25.8%] | 66.7% [46.7%, 82.0%] | 83.3% [64.1%, 93.3%] |
-| hub_and_spokes | ours_atlas | 24 | 8.00 ± 2.26 | 8.3% [2.3%, 25.8%] | 29.2% [14.9%, 49.2%] | 54.2% [35.1%, 72.1%] |
-| large_tiny_shelf | proven_2 | 24 | 6.33 ± 1.06 | 0.0% [0.0%, 13.8%] | 12.5% [4.3%, 31.0%] | 62.5% [42.7%, 78.8%] |
-| large_tiny_shelf | ours_v2 | 24 | 8.58 ± 1.16 | 0.0% [0.0%, 13.8%] | 0.0% [0.0%, 13.8%] | 54.2% [35.1%, 72.1%] |
-| large_tiny_shelf | ours_atlas | 24 | 6.83 ± 1.21 | 0.0% [0.0%, 13.8%] | 4.2% [0.7%, 20.2%] | 62.5% [42.7%, 78.8%] |
-| bimodal_shelves | proven_2 | 24 | 6.54 ± 1.98 | 4.2% [0.7%, 20.2%] | 33.3% [18.0%, 53.3%] | 66.7% [46.7%, 82.0%] |
-| bimodal_shelves | ours_v2 | 24 | 5.04 ± 1.51 | 16.7% [6.7%, 35.9%] | 33.3% [18.0%, 53.3%] | 79.2% [59.5%, 90.8%] |
-| bimodal_shelves | ours_atlas | 24 | 7.04 ± 2.35 | 12.5% [4.3%, 31.0%] | 33.3% [18.0%, 53.3%] | 66.7% [46.7%, 82.0%] |
-| fragmented_supply | proven_2 | 24 | 3.33 ± 1.02 | 33.3% [18.0%, 53.3%] | 66.7% [46.7%, 82.0%] | 95.8% [79.8%, 99.3%] |
-| fragmented_supply | ours_v2 | 24 | 4.71 ± 1.80 | 20.8% [9.2%, 40.5%] | 58.3% [38.8%, 75.5%] | 83.3% [64.1%, 93.3%] |
-| fragmented_supply | ours_atlas | 24 | 5.08 ± 1.64 | 29.2% [14.9%, 49.2%] | 45.8% [27.9%, 64.9%] | 70.8% [50.8%, 85.1%] |
+| default_like | proven_2 | 131 | 3.61 ± 0.53 | 30.5% [23.3%, 38.9%] | 61.1% [52.5%, 69.0%] | 87.8% [81.1%, 92.3%] |
+| default_like | fable_frozen | 131 | 3.78 ± 0.54 | 30.5% [23.3%, 38.9%] | 57.3% [48.7%, 65.4%] | 90.8% [84.7%, 94.7%] |
+| scarce_supply | proven_2 | 132 | 4.34 ± 0.65 | 25.0% [18.4%, 33.0%] | 56.1% [47.5%, 64.2%] | 82.6% [75.2%, 88.1%] |
+| scarce_supply | fable_frozen | 132 | 4.36 ± 0.54 | 20.5% [14.5%, 28.1%] | 45.5% [37.2%, 54.0%] | 85.6% [78.6%, 90.6%] |
+| abundant_supply | proven_2 | 131 | 4.11 ± 0.59 | 25.2% [18.5%, 33.3%] | 57.3% [48.7%, 65.4%] | 83.2% [75.9%, 88.6%] |
+| abundant_supply | fable_frozen | 131 | 3.93 ± 0.57 | 25.2% [18.5%, 33.3%] | 58.0% [49.5%, 66.1%] | 89.3% [82.9%, 93.5%] |
+| few_big_zones | proven_2 | 132 | 3.11 ± 0.51 | 43.9% [35.8%, 52.5%] | 71.2% [63.0%, 78.2%] | 90.2% [83.9%, 94.2%] |
+| few_big_zones | fable_frozen | 131 | 3.17 ± 0.42 | 32.8% [25.4%, 41.3%] | 61.8% [53.3%, 69.7%] | 94.7% [89.4%, 97.4%] |
+| many_small_zones | proven_2 | 129 | 4.51 ± 0.68 | 17.1% [11.5%, 24.5%] | 51.9% [43.4%, 60.4%] | 82.9% [75.5%, 88.5%] |
+| many_small_zones | fable_frozen | 129 | 4.91 ± 0.63 | 17.8% [12.2%, 25.3%] | 43.4% [35.2%, 52.0%] | 79.1% [71.3%, 85.2%] |
+| high_overlap | proven_2 | 130 | 4.68 ± 0.87 | 32.3% [24.9%, 40.8%] | 60.8% [52.2%, 68.7%] | 80.8% [73.2%, 86.6%] |
+| high_overlap | fable_frozen | 130 | 4.71 ± 0.69 | 30.8% [23.5%, 39.2%] | 50.0% [41.5%, 58.5%] | 75.4% [67.3%, 82.0%] |
+| no_overlap | proven_2 | 132 | 6.18 ± 0.93 | 18.2% [12.5%, 25.6%] | 46.2% [37.9%, 54.7%] | 67.4% [59.0%, 74.8%] |
+| no_overlap | fable_frozen | 132 | 5.43 ± 0.88 | 31.8% [24.5%, 40.2%] | 58.3% [49.8%, 66.4%] | 66.7% [58.3%, 74.1%] |
+| cheap_vs_expensive_suppliers | proven_2 | 130 | 3.86 ± 0.66 | 31.5% [24.2%, 40.0%] | 64.6% [56.1%, 72.3%] | 86.9% [80.1%, 91.7%] |
+| cheap_vs_expensive_suppliers | fable_frozen | 130 | 4.02 ± 0.66 | 36.2% [28.4%, 44.7%] | 57.7% [49.1%, 65.8%] | 84.6% [77.4%, 89.8%] |
+| tiny_shelves | proven_2 | 131 | 5.66 ± 0.75 | 11.5% [7.1%, 18.0%] | 35.1% [27.5%, 43.6%] | 77.9% [70.0%, 84.1%] |
+| tiny_shelves | fable_frozen | 131 | 6.68 ± 0.74 | 9.2% [5.3%, 15.3%] | 30.5% [23.3%, 38.9%] | 60.3% [51.7%, 68.3%] |
+| huge_shelves | proven_2 | 131 | 3.89 ± 0.65 | 34.4% [26.8%, 42.8%] | 61.8% [53.3%, 69.7%] | 84.0% [76.7%, 89.3%] |
+| huge_shelves | fable_frozen | 131 | 4.37 ± 0.59 | 23.7% [17.2%, 31.6%] | 49.6% [41.2%, 58.1%] | 85.5% [78.5%, 90.5%] |
+| few_outposts | proven_2 | 130 | 3.57 ± 0.53 | 33.8% [26.3%, 42.3%] | 61.5% [53.0%, 69.5%] | 91.5% [85.5%, 95.2%] |
+| few_outposts | fable_frozen | 130 | 3.88 ± 0.58 | 28.5% [21.4%, 36.7%] | 58.5% [49.9%, 66.6%] | 83.1% [75.7%, 88.6%] |
+| one_supplier | proven_2 | 130 | 3.80 ± 0.58 | 32.3% [24.9%, 40.8%] | 65.4% [56.9%, 73.0%] | 85.4% [78.3%, 90.4%] |
+| one_supplier | fable_frozen | 130 | 4.67 ± 0.64 | 25.4% [18.7%, 33.5%] | 50.0% [41.5%, 58.5%] | 76.9% [69.0%, 83.3%] |
+| dominant_zone | proven_2 | 69 | 9.68 ± 1.21 | 7.2% [3.1%, 15.9%] | 15.9% [9.1%, 26.3%] | 31.9% [22.1%, 43.6%] |
+| dominant_zone | fable_frozen | 69 | 1.74 ± 0.22 | 52.2% [40.6%, 63.5%] | 91.3% [82.3%, 96.0%] | 100.0% [94.7%, 100.0%] |
+| rich_and_poor | proven_2 | 55 | 6.02 ± 1.15 | 10.9% [5.1%, 21.8%] | 30.9% [20.3%, 44.0%] | 74.5% [61.7%, 84.2%] |
+| rich_and_poor | fable_frozen | 54 | 1.80 ± 0.31 | 59.3% [46.0%, 71.3%] | 85.2% [73.4%, 92.3%] | 100.0% [93.4%, 100.0%] |
+| three_zones_per_site | proven_2 | 53 | 2.28 ± 0.41 | 45.3% [32.7%, 58.5%] | 75.5% [62.4%, 85.1%] | 100.0% [93.2%, 100.0%] |
+| three_zones_per_site | fable_frozen | 53 | 14.79 ± 1.15 | 0.0% [0.0%, 6.8%] | 0.0% [0.0%, 6.8%] | 1.9% [0.3%, 9.9%] |
+| pure_monopolies | proven_2 | 54 | 3.76 ± 0.98 | 25.9% [16.1%, 38.9%] | 72.2% [59.1%, 82.4%] | 81.5% [69.2%, 89.6%] |
+| pure_monopolies | fable_frozen | 54 | 4.72 ± 0.92 | 27.8% [17.6%, 40.9%] | 48.1% [35.4%, 61.1%] | 72.2% [59.1%, 82.4%] |
+| twin_outposts | proven_2 | 53 | 5.42 ± 1.22 | 17.0% [9.2%, 29.2%] | 47.2% [34.4%, 60.3%] | 77.4% [64.5%, 86.5%] |
+| twin_outposts | fable_frozen | 53 | 5.62 ± 1.37 | 30.2% [19.5%, 43.5%] | 49.1% [36.1%, 62.1%] | 67.9% [54.5%, 78.9%] |
+| crowded_centre | proven_2 | 69 | 7.70 ± 1.53 | 15.9% [9.1%, 26.3%] | 42.0% [31.1%, 53.8%] | 59.4% [47.6%, 70.2%] |
+| crowded_centre | fable_frozen | 68 | 2.13 ± 0.49 | 58.8% [47.0%, 69.7%] | 85.3% [75.0%, 91.8%] | 98.5% [92.1%, 99.7%] |
+| uneven_shelves | proven_2 | 54 | 4.54 ± 1.29 | 29.6% [19.1%, 42.8%] | 57.4% [44.2%, 69.7%] | 83.3% [71.3%, 91.0%] |
+| uneven_shelves | fable_frozen | 54 | 4.19 ± 1.20 | 44.4% [32.0%, 57.6%] | 68.5% [55.3%, 79.3%] | 75.9% [63.1%, 85.4%] |
+| inverted_shelves | proven_2 | 69 | 6.38 ± 1.17 | 10.1% [5.0%, 19.5%] | 37.7% [27.2%, 49.5%] | 66.7% [54.9%, 76.6%] |
+| inverted_shelves | fable_frozen | 69 | 3.99 ± 0.78 | 26.1% [17.2%, 37.5%] | 58.0% [46.2%, 68.9%] | 85.5% [75.3%, 91.9%] |
+| equal_sites | proven_2 | 68 | 4.68 ± 0.68 | 11.8% [6.1%, 21.5%] | 41.2% [30.3%, 53.0%] | 85.3% [75.0%, 91.8%] |
+| equal_sites | fable_frozen | 68 | 14.43 ± 0.97 | 0.0% [0.0%, 5.3%] | 0.0% [0.0%, 5.3%] | 5.9% [2.3%, 14.2%] |
+| one_jewel | proven_2 | 54 | 5.11 ± 1.22 | 31.5% [20.7%, 44.7%] | 50.0% [37.1%, 62.9%] | 75.9% [63.1%, 85.4%] |
+| one_jewel | fable_frozen | 54 | 3.78 ± 1.40 | 68.5% [55.3%, 79.3%] | 74.1% [61.1%, 83.9%] | 83.3% [71.3%, 91.0%] |
+| two_jewels | proven_2 | 54 | 2.85 ± 0.64 | 35.2% [23.8%, 48.5%] | 72.2% [59.1%, 82.4%] | 92.6% [82.4%, 97.1%] |
+| two_jewels | fable_frozen | 54 | 3.69 ± 1.53 | 68.5% [55.3%, 79.3%] | 83.3% [71.3%, 91.0%] | 83.3% [71.3%, 91.0%] |
+| one_crowded_zone | proven_2 | 53 | 7.85 ± 1.86 | 28.3% [18.0%, 41.6%] | 45.3% [32.7%, 58.5%] | 50.9% [37.9%, 63.9%] |
+| one_crowded_zone | fable_frozen | 53 | 3.36 ± 1.14 | 54.7% [41.5%, 67.3%] | 79.2% [66.5%, 88.0%] | 83.0% [70.8%, 90.8%] |
+| extreme_scarcity | proven_2 | 54 | 9.41 ± 2.04 | 27.8% [17.6%, 40.9%] | 42.6% [30.3%, 55.8%] | 46.3% [33.7%, 59.4%] |
+| extreme_scarcity | fable_frozen | 54 | 8.56 ± 1.40 | 20.4% [11.8%, 32.9%] | 27.8% [17.6%, 40.9%] | 40.7% [28.7%, 54.0%] |
+| supply_glut | proven_2 | 54 | 3.54 ± 0.85 | 37.0% [25.4%, 50.4%] | 66.7% [53.4%, 77.8%] | 87.0% [75.6%, 93.6%] |
+| supply_glut | fable_frozen | 54 | 4.20 ± 0.80 | 16.7% [9.0%, 28.7%] | 53.7% [40.6%, 66.3%] | 85.2% [73.4%, 92.3%] |
+| cheap_scarce_supply | proven_2 | 54 | 3.89 ± 0.54 | 3.7% [1.0%, 12.5%] | 53.7% [40.6%, 66.3%] | 92.6% [82.4%, 97.1%] |
+| cheap_scarce_supply | fable_frozen | 54 | 5.02 ± 0.53 | 0.0% [0.0%, 6.6%] | 24.1% [14.6%, 36.9%] | 88.9% [77.8%, 94.8%] |
+| one_tight_supplier | proven_2 | 54 | 16.85 ± 0.59 | 0.0% [0.0%, 6.6%] | 0.0% [0.0%, 6.6%] | 0.0% [0.0%, 6.6%] |
+| one_tight_supplier | fable_frozen | 54 | 3.41 ± 0.89 | 31.5% [20.7%, 44.7%] | 70.4% [57.2%, 80.9%] | 87.0% [75.6%, 93.6%] |
+| five_zones | proven_2 | 54 | 7.78 ± 1.76 | 27.8% [17.6%, 40.9%] | 42.6% [30.3%, 55.8%] | 55.6% [42.4%, 68.0%] |
+| five_zones | fable_frozen | 54 | 3.04 ± 0.87 | 53.7% [40.6%, 66.3%] | 74.1% [61.1%, 83.9%] | 87.0% [75.6%, 93.6%] |
+| thirty_zones | proven_2 | 53 | 5.36 ± 1.25 | 9.4% [4.1%, 20.3%] | 50.9% [37.9%, 63.9%] | 73.6% [60.4%, 83.6%] |
+| thirty_zones | fable_frozen | 53 | 5.25 ± 0.95 | 15.1% [7.9%, 27.1%] | 43.4% [31.0%, 56.7%] | 64.2% [50.7%, 75.7%] |
+| one_shared_market | proven_2 | 53 | 1.98 ± 0.39 | 54.7% [41.5%, 67.3%] | 86.8% [75.2%, 93.5%] | 100.0% [93.2%, 100.0%] |
+| one_shared_market | fable_frozen | 53 | 14.49 ± 1.12 | 0.0% [0.0%, 6.8%] | 0.0% [0.0%, 6.8%] | 0.0% [0.0%, 6.8%] |
+| two_shared_markets | proven_2 | 53 | 1.92 ± 0.37 | 52.8% [39.7%, 65.6%] | 90.6% [79.7%, 95.9%] | 98.1% [90.1%, 99.7%] |
+| two_shared_markets | fable_frozen | 53 | 14.91 ± 1.14 | 0.0% [0.0%, 6.8%] | 0.0% [0.0%, 6.8%] | 1.9% [0.3%, 9.9%] |
+| hub_and_spokes | proven_2 | 54 | 9.13 ± 1.75 | 20.4% [11.8%, 32.9%] | 31.5% [20.7%, 44.7%] | 46.3% [33.7%, 59.4%] |
+| hub_and_spokes | fable_frozen | 53 | 2.21 ± 0.53 | 45.3% [32.7%, 58.5%] | 86.8% [75.2%, 93.5%] | 98.1% [90.1%, 99.7%] |
+| large_tiny_shelf | proven_2 | 55 | 6.24 ± 0.64 | 0.0% [0.0%, 6.5%] | 9.1% [3.9%, 19.6%] | 69.1% [56.0%, 79.7%] |
+| large_tiny_shelf | fable_frozen | 55 | 15.25 ± 0.38 | 0.0% [0.0%, 6.5%] | 0.0% [0.0%, 6.5%] | 0.0% [0.0%, 6.5%] |
+| bimodal_shelves | proven_2 | 52 | 5.67 ± 1.19 | 13.5% [6.7%, 25.3%] | 36.5% [24.8%, 50.1%] | 76.9% [63.9%, 86.3%] |
+| bimodal_shelves | fable_frozen | 52 | 4.02 ± 1.09 | 40.4% [28.2%, 53.9%] | 63.5% [49.9%, 75.2%] | 78.8% [66.0%, 87.8%] |
+| fragmented_supply | proven_2 | 53 | 3.58 ± 0.77 | 28.3% [18.0%, 41.6%] | 64.2% [50.7%, 75.7%] | 86.8% [75.2%, 93.5%] |
+| fragmented_supply | fable_frozen | 53 | 4.92 ± 0.88 | 18.9% [10.6%, 31.4%] | 39.6% [27.6%, 53.1%] | 79.2% [66.5%, 88.0%] |
 
 ## Differences on the same case
 
@@ -148,57 +109,17 @@ Positive values favor the challenger in the second column. Net-worth change uses
 
 | Compared with | Challenger | Pairs | Net worth Δ | Ranks gained | Net worth spread |
 | --- | --- | --- | --- | --- | --- |
-| proven_2 | ours_v2 | 1320 | -0.8% ± 2.4% | 0.22 ± 0.27 | 44.7% |
-| proven_2 | ours_atlas | 1320 | -3.2% ± 1.9% | -0.64 ± 0.21 | 35.5% |
-| ours_v2 | ours_atlas | 1320 | -2.9% ± 2.2% | -0.86 ± 0.28 | 41.3% |
+| proven_2 | fable_frozen | 2913 | 2.4% ± 2.7% | -0.23 ± 0.26 | 73.8% |
 
 ### Paired against v2 by rival mix
 
 | Slice | Challenger | Pairs | Net worth Δ | Ranks gained |
 | --- | --- | --- | --- | --- |
-| distinct | ours_atlas | 660 | 3.2% ± 2.8% | 0.22 ± 0.18 |
-| strongest | ours_atlas | 660 | -8.9% ± 3.4% | -1.93 ± 0.52 |
 
 ### Paired against v2 by map type
 
 | Slice | Challenger | Pairs | Net worth Δ | Ranks gained |
 | --- | --- | --- | --- | --- |
-| default_like | ours_atlas | 60 | 0.6% ± 8.3% | -0.08 ± 1.18 |
-| scarce_supply | ours_atlas | 60 | 9.1% ± 8.6% | 0.72 ± 1.12 |
-| abundant_supply | ours_atlas | 60 | 7.0% ± 6.8% | 0.97 ± 1.12 |
-| few_big_zones | ours_atlas | 60 | 10.3% ± 7.9% | 1.02 ± 1.23 |
-| many_small_zones | ours_atlas | 60 | -3.4% ± 6.4% | -1.07 ± 1.13 |
-| high_overlap | ours_atlas | 60 | -6.1% ± 7.1% | -1.28 ± 1.73 |
-| no_overlap | ours_atlas | 60 | -20.4% ± 7.4% | -4.28 ± 1.67 |
-| cheap_vs_expensive_suppliers | ours_atlas | 60 | 2.0% ± 6.9% | 0.15 ± 0.89 |
-| tiny_shelves | ours_atlas | 60 | -10.8% ± 5.8% | -1.83 ± 1.12 |
-| huge_shelves | ours_atlas | 60 | 2.1% ± 8.0% | -0.00 ± 1.27 |
-| few_outposts | ours_atlas | 60 | 3.8% ± 6.4% | 0.02 ± 0.88 |
-| one_supplier | ours_atlas | 60 | 1.1% ± 7.0% | -0.35 ± 1.02 |
-| dominant_zone | ours_atlas | 30 | -15.3% ± 27.9% | -1.60 ± 2.23 |
-| rich_and_poor | ours_atlas | 24 | -25.0% ± 22.2% | -1.42 ± 1.95 |
-| three_zones_per_site | ours_atlas | 24 | 0.9% ± 2.5% | -0.50 ± 1.17 |
-| pure_monopolies | ours_atlas | 24 | -4.9% ± 7.9% | -1.04 ± 1.66 |
-| twin_outposts | ours_atlas | 24 | -10.4% ± 12.8% | -3.04 ± 2.47 |
-| crowded_centre | ours_atlas | 30 | -41.1% ± 16.3% | -5.43 ± 2.59 |
-| uneven_shelves | ours_atlas | 24 | -16.0% ± 11.7% | -3.33 ± 2.63 |
-| inverted_shelves | ours_atlas | 30 | -6.9% ± 8.0% | -0.73 ± 0.98 |
-| equal_sites | ours_atlas | 30 | -2.8% ± 6.7% | -0.70 ± 1.34 |
-| one_jewel | ours_atlas | 24 | 34.7% ± 25.0% | 1.46 ± 0.82 |
-| two_jewels | ours_atlas | 24 | 43.3% ± 26.3% | 2.13 ± 1.20 |
-| one_crowded_zone | ours_atlas | 24 | -34.6% ± 12.5% | -7.96 ± 3.07 |
-| extreme_scarcity | ours_atlas | 24 | 35.5% ± 32.8% | 1.79 ± 1.80 |
-| supply_glut | ours_atlas | 24 | 7.7% ± 13.0% | 0.33 ± 1.88 |
-| cheap_scarce_supply | ours_atlas | 24 | 2.6% ± 10.8% | -0.21 ± 0.53 |
-| one_tight_supplier | ours_atlas | 24 | -2.9% ± 44.4% | -1.08 ± 1.69 |
-| five_zones | ours_atlas | 24 | -15.9% ± 14.4% | -2.96 ± 2.88 |
-| thirty_zones | ours_atlas | 24 | -17.3% ± 12.3% | -3.33 ± 2.24 |
-| one_shared_market | ours_atlas | 24 | 7.5% ± 1.7% | 1.67 ± 1.15 |
-| two_shared_markets | ours_atlas | 24 | 4.6% ± 5.2% | 0.62 ± 1.76 |
-| hub_and_spokes | ours_atlas | 24 | -69.0% ± 26.9% | -3.92 ± 1.85 |
-| large_tiny_shelf | ours_atlas | 24 | 4.8% ± 0.8% | 1.75 ± 0.66 |
-| bimodal_shelves | ours_atlas | 24 | -10.0% ± 11.2% | -2.00 ± 2.29 |
-| fragmented_supply | ours_atlas | 24 | 2.0% ± 12.2% | -0.38 ± 1.79 |
 
 ## Team-bot league
 
@@ -206,21 +127,21 @@ Net-worth ranks are averaged within a match for repeated seats of the same bot. 
 
 | Bot | Mean rank | Matches | Seats | Revisions | Callback errors |
 | --- | --- | --- | --- | --- | --- |
-| team_x3 | 5.51 | 3954 | 8184 | 1 | 0 |
-| team_x2 | 5.96 | 3942 | 8193 | 1 | 0 |
-| team_x4 | 8.45 | 3951 | 8205 | 1 | 0 |
-| team_c10 | 8.61 | 3921 | 8169 | 1 | 0 |
-| team_c11 | 8.84 | 3954 | 8202 | 1 | 0 |
-| team_c07 | 9.37 | 2022 | 2109 | 1 | 0 |
-| team_c06 | 9.63 | 1989 | 2010 | 1 | 0 |
-| team_c08 | 9.69 | 1986 | 1998 | 1 | 0 |
-| team_c04 | 9.70 | 2172 | 2604 | 1 | 0 |
-| team_c09 | 10.76 | 1992 | 2016 | 1 | 0 |
-| team_x1 | 11.52 | 3762 | 7662 | 1 | 0 |
-| team_c05 | 12.35 | 1986 | 1998 | 1 | 0 |
-| team_c03 | 15.71 | 1980 | 1980 | 1 | 0 |
-| team_c01 | 17.09 | 1983 | 1989 | 1 | 0 |
-| team_c02 | 18.11 | 1986 | 2001 | 1 | 0 |
+| team_x3 | 5.29 | 5826 | 10004 | 2 | 0 |
+| team_x2 | 6.11 | 5826 | 10017 | 2 | 0 |
+| team_x4 | 8.11 | 5828 | 10014 | 2 | 0 |
+| team_c11 | 8.56 | 5812 | 10002 | 2 | 0 |
+| team_c10 | 8.60 | 5794 | 9931 | 2 | 0 |
+| team_c04 | 9.74 | 3964 | 4120 | 2 | 0 |
+| team_c07 | 10.11 | 3950 | 4078 | 2 | 0 |
+| team_c06 | 10.45 | 3945 | 4067 | 2 | 0 |
+| team_c08 | 11.18 | 3924 | 3994 | 2 | 0 |
+| team_x1 | 11.38 | 5659 | 9495 | 2 | 0 |
+| team_c09 | 11.45 | 3892 | 3896 | 2 | 0 |
+| team_c05 | 13.07 | 3892 | 3896 | 2 | 0 |
+| team_c03 | 16.14 | 3892 | 3896 | 2 | 0 |
+| team_c01 | 17.33 | 3894 | 3902 | 2 | 0 |
+| team_c02 | 18.32 | 3892 | 3898 | 2 | 0 |
 
 ## Where the challengers lose
 
@@ -228,126 +149,89 @@ A loss means a rival finished with more net worth. Tied leaders with different l
 
 | Challenger | Most frequent winning rivals (matches) | Worst deficit | Mix | Map | Winning rival | Match seed |
 | --- | --- | --- | --- | --- | --- | --- |
-| proven_2 | team_x2 (289), team_x3 (193), team_c10 (114), team_x1 (110), team_x4 (80) | -23,273,477 | strongest | one_jewel | team_x1 | 10330202064450586175 |
-| ours_v2 | team_x2 (358), team_x3 (203), team_c11 (110), team_c10 (105), team_x1 (89) | -22,832,111 | strongest | one_jewel | team_c11 | 17408658481931890748 |
-| ours_atlas | team_x2 (319), team_x3 (219), team_c10 (124), team_x1 (92), team_x4 (78) | -23,125,419 | strongest | one_jewel | team_x1 | 10330202064450586175 |
+| proven_2 | team_x2 (538), proven_2 (409), team_x3 (377), team_x1 (220), team_c10 (185) | -23,576,194 | challenger_copies | one_jewel | team_c11 | 8367471277422806062 |
+| fable_frozen | team_x3 (435), fable_frozen (408), team_x2 (399), team_x4 (203), team_c10 (189) | -22,333,405 | challenger_copies | one_jewel | fable_frozen | 11753131176495696591 |
 
 | Challenger | Slice | Outright losses | Most frequent winning rivals |
 | --- | --- | --- | --- |
-| ours_atlas | abundant_supply | 36/60 | team_x2 (14), team_x3 (9), team_c11 (6) |
-| ours_atlas | bimodal_shelves | 21/24 | team_x2 (10), team_c10 (3), team_c08 (3) |
-| ours_atlas | cheap_scarce_supply | 24/24 | team_x4 (24) |
-| ours_atlas | cheap_vs_expensive_suppliers | 39/60 | team_x3 (22), team_x2 (9), team_c11 (5) |
-| ours_atlas | crowded_centre | 21/30 | team_x2 (14), team_c11 (2), team_x3 (2) |
-| ours_atlas | default_like | 44/60 | team_x2 (23), team_x3 (15), team_c10 (3) |
-| ours_atlas | dominant_zone | 28/30 | team_x2 (13), team_c11 (6), team_x1 (4) |
-| ours_atlas | equal_sites | 25/30 | team_c10 (16), team_x2 (4), team_x3 (2) |
-| ours_atlas | extreme_scarcity | 21/24 | team_x4 (14), team_c04 (5), team_c10 (2) |
-| ours_atlas | few_big_zones | 26/60 | team_x2 (8), team_x3 (6), team_x1 (5) |
-| ours_atlas | few_outposts | 39/60 | team_x2 (18), team_x3 (11), team_c10 (4) |
-| ours_atlas | five_zones | 14/24 | team_x2 (7), team_c10 (4), team_x3 (3) |
-| ours_atlas | fragmented_supply | 17/24 | team_x2 (9), team_x3 (6), team_c10 (2) |
-| ours_atlas | high_overlap | 42/60 | team_x2 (19), team_c10 (8), team_x3 (8) |
-| ours_atlas | hub_and_spokes | 22/24 | team_x2 (10), team_x1 (4), team_x3 (3) |
-| ours_atlas | huge_shelves | 41/60 | team_x2 (19), team_x3 (12), team_c11 (4) |
-| ours_atlas | inverted_shelves | 28/30 | team_x3 (12), team_x2 (6), team_x1 (3) |
-| ours_atlas | large_tiny_shelf | 24/24 | team_c08 (11), team_x4 (9), team_x1 (4) |
-| ours_atlas | many_small_zones | 55/60 | team_x3 (18), team_x2 (16), team_x1 (14) |
-| ours_atlas | no_overlap | 48/60 | team_c10 (21), team_x3 (9), team_x2 (8) |
-| ours_atlas | one_crowded_zone | 18/24 | team_x2 (9), team_c10 (7), team_c11 (1) |
-| ours_atlas | one_jewel | 12/24 | team_x2 (4), team_c11 (3), blind_astra (1) |
-| ours_atlas | one_shared_market | 5/24 | team_c10 (4), team_c06 (1) |
-| ours_atlas | one_supplier | 41/60 | team_x2 (20), team_x3 (13), team_c10 (3) |
-| ours_atlas | one_tight_supplier | 24/24 | team_x3 (14), team_c11 (6), team_x4 (2) |
-| ours_atlas | pure_monopolies | 15/24 | team_x2 (6), team_x1 (4), team_x3 (4) |
-| ours_atlas | rich_and_poor | 21/24 | team_x2 (12), team_x1 (4), team_x3 (3) |
-| ours_atlas | scarce_supply | 44/60 | team_x2 (29), team_x3 (7), team_x4 (5) |
-| ours_atlas | supply_glut | 12/24 | team_x1 (4), team_x2 (4), team_x3 (3) |
-| ours_atlas | thirty_zones | 20/24 | team_x2 (10), team_x1 (6), team_x3 (3) |
-| ours_atlas | three_zones_per_site | 12/24 | team_c10 (8), team_x3 (3), team_c11 (1) |
-| ours_atlas | tiny_shelves | 54/60 | team_x1 (22), team_x3 (20), team_x4 (6) |
-| ours_atlas | twin_outposts | 22/24 | team_x2 (7), team_x4 (4), team_x1 (4) |
-| ours_atlas | two_jewels | 18/24 | team_x2 (7), team_c11 (7), team_x1 (2) |
-| ours_atlas | two_shared_markets | 4/24 | team_c10 (3), team_c06 (1) |
-| ours_atlas | uneven_shelves | 18/24 | team_x3 (6), team_c10 (5), team_c11 (3) |
-| ours_atlas | distinct | 408/660 | team_x2 (161), team_x3 (71), team_c11 (44) |
-| ours_atlas | strongest | 547/660 | team_x2 (158), team_x3 (148), team_c10 (98) |
-| ours_v2 | abundant_supply | 45/60 | team_x2 (17), team_x3 (10), team_x1 (7) |
-| ours_v2 | bimodal_shelves | 20/24 | team_x2 (7), team_x4 (4), team_c08 (4) |
-| ours_v2 | cheap_scarce_supply | 24/24 | team_x4 (24) |
-| ours_v2 | cheap_vs_expensive_suppliers | 46/60 | team_x3 (19), team_x2 (18), team_c11 (4) |
-| ours_v2 | crowded_centre | 11/30 | team_x2 (6), team_c11 (2), team_c10 (2) |
-| ours_v2 | default_like | 51/60 | team_x2 (29), team_x3 (11), team_c11 (5) |
-| ours_v2 | dominant_zone | 30/30 | team_x2 (12), team_c11 (7), team_x1 (4) |
-| ours_v2 | equal_sites | 18/30 | team_c10 (8), team_x2 (2), team_x4 (2) |
-| ours_v2 | extreme_scarcity | 22/24 | team_x4 (12), team_c04 (7), team_x2 (1) |
-| ours_v2 | few_big_zones | 43/60 | team_x2 (15), team_x3 (10), team_c11 (8) |
-| ours_v2 | few_outposts | 44/60 | team_x2 (23), team_x3 (6), team_c11 (6) |
-| ours_v2 | five_zones | 17/24 | team_x2 (10), team_c11 (3), team_x1 (2) |
-| ours_v2 | fragmented_supply | 19/24 | team_x2 (11), team_x3 (3), team_c10 (2) |
-| ours_v2 | high_overlap | 33/60 | team_x3 (13), team_x2 (8), team_x4 (3) |
-| ours_v2 | hub_and_spokes | 22/24 | team_x2 (10), team_x3 (4), team_x1 (3) |
-| ours_v2 | huge_shelves | 42/60 | team_x2 (20), team_c11 (8), team_c10 (5) |
-| ours_v2 | inverted_shelves | 24/30 | team_x2 (11), team_x3 (8), team_c10 (2) |
-| ours_v2 | large_tiny_shelf | 24/24 | team_c08 (11), team_x4 (9), team_x1 (4) |
-| ours_v2 | many_small_zones | 55/60 | team_x3 (20), team_x2 (20), team_x1 (10) |
-| ours_v2 | no_overlap | 41/60 | team_c10 (13), team_x2 (8), team_x3 (7) |
-| ours_v2 | one_crowded_zone | 4/24 | team_x2 (2), team_c11 (1), team_c10 (1) |
-| ours_v2 | one_jewel | 18/24 | team_x2 (6), team_c11 (6), team_x3 (2) |
-| ours_v2 | one_shared_market | 17/24 | team_c10 (11), team_x3 (3), team_c11 (3) |
-| ours_v2 | one_supplier | 44/60 | team_x2 (21), team_x3 (12), team_x1 (6) |
-| ours_v2 | one_tight_supplier | 24/24 | team_c11 (9), team_x3 (6), team_x4 (4) |
-| ours_v2 | pure_monopolies | 21/24 | team_x2 (13), team_x1 (4), team_x3 (3) |
-| ours_v2 | rich_and_poor | 13/24 | team_x2 (7), team_c11 (2), team_x1 (2) |
-| ours_v2 | scarce_supply | 53/60 | team_x2 (35), team_x3 (12), team_x4 (4) |
-| ours_v2 | supply_glut | 17/24 | team_x3 (7), team_x2 (4), team_x1 (3) |
-| ours_v2 | thirty_zones | 22/24 | team_x2 (11), team_x3 (6), team_x1 (3) |
-| ours_v2 | three_zones_per_site | 14/24 | team_c10 (9), team_x3 (3), team_c11 (1) |
-| ours_v2 | tiny_shelves | 58/60 | team_x1 (24), team_x3 (15), team_x2 (13) |
-| ours_v2 | twin_outposts | 18/24 | team_x2 (8), team_x4 (3), team_c11 (3) |
-| ours_v2 | two_jewels | 21/24 | team_c11 (11), team_x2 (5), team_x3 (2) |
-| ours_v2 | two_shared_markets | 12/24 | team_c10 (9), team_c11 (2), team_x3 (1) |
-| ours_v2 | uneven_shelves | 14/24 | team_x2 (5), team_c11 (4), team_x3 (3) |
-| ours_v2 | distinct | 460/660 | team_x2 (187), team_c11 (66), team_x3 (59) |
-| ours_v2 | strongest | 541/660 | team_x2 (171), team_x3 (144), team_c10 (79) |
-| proven_2 | abundant_supply | 39/60 | team_x2 (15), team_x1 (10), team_c11 (7) |
-| proven_2 | bimodal_shelves | 23/24 | team_x2 (9), team_c10 (5), team_x4 (3) |
-| proven_2 | cheap_scarce_supply | 24/24 | team_x4 (24) |
-| proven_2 | cheap_vs_expensive_suppliers | 39/60 | team_x3 (20), team_x2 (7), team_x1 (7) |
-| proven_2 | crowded_centre | 22/30 | team_x2 (14), team_x3 (3), team_x1 (2) |
-| proven_2 | default_like | 39/60 | team_x2 (23), team_x3 (12), team_x1 (3) |
-| proven_2 | dominant_zone | 25/30 | team_x2 (12), team_x1 (5), team_c11 (4) |
-| proven_2 | equal_sites | 25/30 | team_c10 (15), team_x2 (2), team_c04 (1) |
-| proven_2 | extreme_scarcity | 15/24 | team_x4 (9), team_c10 (4), team_c04 (2) |
-| proven_2 | few_big_zones | 27/60 | team_x2 (12), team_x3 (4), team_x1 (4) |
-| proven_2 | few_outposts | 37/60 | team_x2 (17), team_x3 (10), team_x1 (4) |
-| proven_2 | five_zones | 15/24 | team_x2 (5), team_c10 (5), team_x3 (3) |
-| proven_2 | fragmented_supply | 16/24 | team_x2 (9), team_x3 (5), team_x4 (1) |
-| proven_2 | high_overlap | 34/60 | team_x3 (14), team_x2 (8), team_c10 (5) |
-| proven_2 | hub_and_spokes | 19/24 | team_x2 (10), team_x1 (4), team_c10 (2) |
-| proven_2 | huge_shelves | 31/60 | team_x2 (11), team_x3 (10), team_x1 (4) |
-| proven_2 | inverted_shelves | 27/30 | team_x3 (9), team_x2 (8), team_x1 (4) |
-| proven_2 | large_tiny_shelf | 24/24 | team_c08 (11), team_x4 (9), team_x1 (4) |
-| proven_2 | many_small_zones | 47/60 | team_x2 (18), team_x3 (16), team_x1 (9) |
-| proven_2 | no_overlap | 45/60 | team_c10 (18), team_x3 (9), team_x2 (5) |
-| proven_2 | one_crowded_zone | 14/24 | team_c10 (5), team_x2 (5), team_c11 (2) |
-| proven_2 | one_jewel | 13/24 | team_x2 (4), team_c11 (2), team_x1 (2) |
-| proven_2 | one_shared_market | 7/24 | team_c10 (6), team_c11 (1) |
-| proven_2 | one_supplier | 37/60 | team_x2 (18), team_x3 (10), team_x1 (5) |
-| proven_2 | one_tight_supplier | 24/24 | team_c11 (9), team_x3 (8), team_x4 (3) |
-| proven_2 | pure_monopolies | 14/24 | team_x2 (7), team_x3 (6), team_x1 (1) |
-| proven_2 | rich_and_poor | 22/24 | team_x2 (13), team_x1 (4), team_x3 (3) |
-| proven_2 | scarce_supply | 45/60 | team_x2 (30), team_x3 (7), team_x4 (5) |
-| proven_2 | supply_glut | 12/24 | team_x3 (4), team_x2 (3), team_c10 (2) |
-| proven_2 | thirty_zones | 18/24 | team_x1 (7), team_x2 (5), team_x3 (3) |
-| proven_2 | three_zones_per_site | 14/24 | team_c10 (11), team_x3 (2), team_c11 (1) |
-| proven_2 | tiny_shelves | 53/60 | team_x1 (23), team_x3 (20), team_x4 (7) |
-| proven_2 | twin_outposts | 19/24 | team_x2 (9), team_x4 (2), team_c10 (2) |
-| proven_2 | two_jewels | 16/24 | team_c11 (7), team_x2 (6), team_x1 (2) |
-| proven_2 | two_shared_markets | 4/24 | team_c10 (2), team_c11 (1), team_c06 (1) |
-| proven_2 | uneven_shelves | 19/24 | team_c10 (6), team_x2 (4), team_x3 (4) |
-| proven_2 | distinct | 384/660 | team_x2 (142), team_x3 (67), team_c11 (44) |
-| proven_2 | strongest | 520/660 | team_x2 (147), team_x3 (126), team_c10 (89) |
+| fable_frozen | abundant_supply | 98/131 | team_c11 (24), fable_frozen (21), team_x3 (20) |
+| fable_frozen | bimodal_shelves | 31/52 | fable_frozen (10), team_x2 (9), team_x4 (7) |
+| fable_frozen | cheap_scarce_supply | 54/54 | team_x4 (51), team_x2 (1), team_x3 (1) |
+| fable_frozen | cheap_vs_expensive_suppliers | 83/130 | team_x3 (36), fable_frozen (18), team_x2 (12) |
+| fable_frozen | crowded_centre | 28/68 | fable_frozen (17), team_x2 (6), team_c11 (3) |
+| fable_frozen | default_like | 91/131 | team_x2 (24), fable_frozen (22), team_x3 (17) |
+| fable_frozen | dominant_zone | 33/69 | fable_frozen (17), team_x2 (10), team_x1 (3) |
+| fable_frozen | equal_sites | 68/68 | team_x2 (19), team_c10 (16), team_x4 (9) |
+| fable_frozen | extreme_scarcity | 43/54 | team_x4 (26), team_c04 (14), fable_frozen (2) |
+| fable_frozen | few_big_zones | 88/131 | fable_frozen (30), team_x2 (21), team_x3 (20) |
+| fable_frozen | few_outposts | 93/130 | team_x3 (34), team_x2 (19), fable_frozen (17) |
+| fable_frozen | five_zones | 25/54 | fable_frozen (8), team_x2 (8), team_x3 (6) |
+| fable_frozen | fragmented_supply | 43/53 | team_x3 (18), team_x2 (12), team_x4 (4) |
+| fable_frozen | high_overlap | 90/130 | team_x3 (27), team_x2 (21), fable_frozen (20) |
+| fable_frozen | hub_and_spokes | 29/53 | team_x2 (14), fable_frozen (9), team_x4 (5) |
+| fable_frozen | huge_shelves | 100/131 | team_x3 (24), team_x2 (21), fable_frozen (20) |
+| fable_frozen | inverted_shelves | 51/69 | team_x3 (17), team_x2 (13), fable_frozen (11) |
+| fable_frozen | large_tiny_shelf | 55/55 | team_c08 (33), team_x4 (16), team_x1 (6) |
+| fable_frozen | many_small_zones | 106/129 | team_x3 (32), team_x2 (28), fable_frozen (17) |
+| fable_frozen | no_overlap | 90/132 | fable_frozen (18), team_c10 (15), team_c11 (13) |
+| fable_frozen | one_crowded_zone | 24/53 | fable_frozen (14), team_x2 (5), team_c11 (3) |
+| fable_frozen | one_jewel | 17/54 | fable_frozen (12), team_x2 (2), team_x1 (2) |
+| fable_frozen | one_shared_market | 53/53 | team_c10 (37), team_x3 (11), team_c11 (3) |
+| fable_frozen | one_supplier | 97/130 | fable_frozen (28), team_x1 (25), team_x2 (15) |
+| fable_frozen | one_tight_supplier | 37/54 | team_x3 (17), team_x4 (10), fable_frozen (5) |
+| fable_frozen | pure_monopolies | 39/54 | team_x2 (16), team_x3 (9), team_x1 (7) |
+| fable_frozen | rich_and_poor | 22/54 | fable_frozen (11), team_x2 (7), team_x3 (2) |
+| fable_frozen | scarce_supply | 105/132 | team_x2 (40), team_x3 (32), fable_frozen (17) |
+| fable_frozen | supply_glut | 45/54 | team_x3 (15), fable_frozen (10), team_x2 (8) |
+| fable_frozen | thirty_zones | 45/53 | team_x2 (15), team_x3 (9), team_x1 (9) |
+| fable_frozen | three_zones_per_site | 53/53 | team_c10 (23), team_x3 (16), team_c11 (6) |
+| fable_frozen | tiny_shelves | 119/131 | team_x1 (52), team_x3 (28), fable_frozen (16) |
+| fable_frozen | twin_outposts | 37/53 | team_x2 (11), team_x3 (6), fable_frozen (6) |
+| fable_frozen | two_jewels | 17/54 | fable_frozen (11), team_x2 (3), team_x3 (1) |
+| fable_frozen | two_shared_markets | 53/53 | team_c10 (41), team_x3 (7), team_c06 (3) |
+| fable_frozen | uneven_shelves | 30/54 | fable_frozen (8), team_x4 (5), team_x3 (5) |
+| fable_frozen | challenger_copies | 841/971 | fable_frozen (408), team_x3 (121), team_x2 (89) |
+| fable_frozen | distinct | 724/973 | team_x2 (204), team_x3 (153), team_c11 (100) |
+| fable_frozen | strongest | 527/969 | team_x3 (161), team_x2 (106), team_c10 (91) |
+| proven_2 | abundant_supply | 98/131 | team_x2 (26), proven_2 (24), team_x3 (16) |
+| proven_2 | bimodal_shelves | 45/52 | team_x2 (16), team_x4 (7), proven_2 (6) |
+| proven_2 | cheap_scarce_supply | 52/54 | team_x4 (50), team_x3 (2) |
+| proven_2 | cheap_vs_expensive_suppliers | 89/130 | team_x3 (40), proven_2 (23), team_x2 (12) |
+| proven_2 | crowded_centre | 58/69 | team_x2 (34), proven_2 (9), team_x3 (5) |
+| proven_2 | default_like | 91/131 | team_x2 (33), proven_2 (23), team_x3 (17) |
+| proven_2 | dominant_zone | 64/69 | team_x2 (22), team_x1 (17), team_c10 (9) |
+| proven_2 | equal_sites | 60/68 | team_c10 (28), team_x2 (9), proven_2 (9) |
+| proven_2 | extreme_scarcity | 39/54 | team_x4 (22), proven_2 (8), team_c04 (8) |
+| proven_2 | few_big_zones | 74/132 | team_x2 (22), proven_2 (21), team_x3 (12) |
+| proven_2 | few_outposts | 86/130 | team_x2 (30), team_x3 (27), proven_2 (15) |
+| proven_2 | five_zones | 39/54 | team_x2 (12), team_x3 (8), team_c10 (7) |
+| proven_2 | fragmented_supply | 38/53 | team_x2 (15), proven_2 (11), team_x3 (8) |
+| proven_2 | high_overlap | 88/130 | proven_2 (22), team_x3 (21), team_x2 (21) |
+| proven_2 | hub_and_spokes | 43/54 | team_x2 (14), proven_2 (10), team_x3 (7) |
+| proven_2 | huge_shelves | 86/131 | team_x2 (29), proven_2 (20), team_x3 (14) |
+| proven_2 | inverted_shelves | 62/69 | team_x2 (20), team_x3 (19), proven_2 (10) |
+| proven_2 | large_tiny_shelf | 55/55 | team_c08 (32), team_x4 (17), team_x1 (5) |
+| proven_2 | many_small_zones | 107/129 | team_x3 (33), team_x2 (31), proven_2 (15) |
+| proven_2 | no_overlap | 108/132 | team_c10 (24), team_c11 (22), team_x3 (16) |
+| proven_2 | one_crowded_zone | 38/53 | proven_2 (12), team_c10 (12), team_x2 (10) |
+| proven_2 | one_jewel | 37/54 | team_c11 (16), team_x1 (5), team_x2 (4) |
+| proven_2 | one_shared_market | 24/53 | proven_2 (15), team_c10 (8), team_c11 (1) |
+| proven_2 | one_supplier | 88/130 | team_x2 (27), team_x1 (20), proven_2 (19) |
+| proven_2 | one_tight_supplier | 54/54 | team_x3 (20), team_c11 (17), team_x4 (8) |
+| proven_2 | pure_monopolies | 40/54 | proven_2 (15), team_x3 (9), team_x2 (9) |
+| proven_2 | rich_and_poor | 49/55 | team_x2 (21), team_x1 (12), team_x3 (7) |
+| proven_2 | scarce_supply | 99/132 | team_x2 (51), proven_2 (27), team_x3 (15) |
+| proven_2 | supply_glut | 34/54 | proven_2 (11), team_x3 (10), team_x2 (7) |
+| proven_2 | thirty_zones | 48/53 | team_x2 (18), proven_2 (12), team_x1 (9) |
+| proven_2 | three_zones_per_site | 29/53 | team_c10 (15), proven_2 (11), team_x3 (2) |
+| proven_2 | tiny_shelves | 116/131 | team_x1 (62), team_x3 (20), team_x4 (12) |
+| proven_2 | twin_outposts | 44/53 | team_x2 (11), team_x3 (7), team_c10 (6) |
+| proven_2 | two_jewels | 35/54 | team_x2 (11), team_c11 (10), team_x1 (6) |
+| proven_2 | two_shared_markets | 25/53 | team_c10 (14), proven_2 (9), team_c11 (2) |
+| proven_2 | uneven_shelves | 38/54 | team_c10 (8), team_x3 (7), team_x4 (6) |
+| proven_2 | challenger_copies | 808/973 | proven_2 (409), team_x2 (107), team_x3 (84) |
+| proven_2 | distinct | 573/973 | team_x2 (219), team_x3 (80), team_c11 (67) |
+| proven_2 | strongest | 799/971 | team_x3 (213), team_x2 (212), team_c10 (133) |
 
 ## How much outpost choice matters
 
@@ -359,45 +243,45 @@ Lot order is numbered from the first lot. The adjusted column controls for lobby
 
 | Map | Cases | Lobby ρ | Shared population ρ | Shelf-capped demand ρ | Lot order ρ | Lot order adjusted ρ | Lot order vs price ρ | Holdings R² | Site quality ΔR² | Trading yield ΔR² | Best portfolio wins |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All | 1320 | 0.57 ± 0.01 | 0.57 ± 0.01 | 0.56 ± 0.01 | -0.08 ± 0.01 | -0.15 ± 0.01 | -0.70 ± 0.01 | 46.9% ± 1.5% | 31.7% ± 1.2% | 42.6% ± 1.6% | 35.2% ± 1.9% |
-| default_like | 60 | 0.67 ± 0.04 | 0.67 ± 0.04 | 0.67 ± 0.04 | -0.05 ± 0.04 | -0.16 ± 0.04 | -0.68 ± 0.04 | 60.6% ± 5.1% | 41.5% ± 3.7% | 32.1% ± 5.0% | 49.2% ± 8.9% |
-| scarce_supply | 60 | 0.52 ± 0.05 | 0.52 ± 0.05 | 0.52 ± 0.05 | -0.14 ± 0.04 | -0.24 ± 0.03 | -0.66 ± 0.04 | 44.0% ± 6.8% | 27.9% ± 3.9% | 44.0% ± 6.2% | 46.7% ± 7.9% |
-| abundant_supply | 60 | 0.72 ± 0.04 | 0.72 ± 0.04 | 0.72 ± 0.04 | -0.04 ± 0.05 | -0.13 ± 0.04 | -0.67 ± 0.05 | 69.4% ± 4.4% | 49.6% ± 3.5% | 23.3% ± 4.1% | 53.3% ± 9.1% |
-| few_big_zones | 60 | 0.66 ± 0.04 | 0.66 ± 0.04 | 0.66 ± 0.04 | -0.10 ± 0.04 | -0.25 ± 0.04 | -0.70 ± 0.03 | 61.0% ± 5.5% | 42.5% ± 4.2% | 32.5% ± 5.5% | 46.1% ± 9.8% |
-| many_small_zones | 60 | 0.69 ± 0.04 | 0.69 ± 0.04 | 0.68 ± 0.04 | -0.00 ± 0.05 | -0.08 ± 0.04 | -0.62 ± 0.05 | 60.3% ± 4.8% | 42.9% ± 3.4% | 32.2% ± 4.8% | 50.6% ± 8.1% |
-| high_overlap | 60 | 0.64 ± 0.04 | 0.64 ± 0.04 | 0.64 ± 0.04 | -0.08 ± 0.03 | -0.17 ± 0.03 | -0.70 ± 0.04 | 56.2% ± 5.5% | 36.5% ± 4.0% | 36.4% ± 6.0% | 18.6% ± 6.6% |
-| no_overlap | 60 | 0.41 ± 0.05 | 0.41 ± 0.05 | 0.41 ± 0.05 | -0.17 ± 0.04 | -0.20 ± 0.04 | -0.63 ± 0.05 | 40.0% ± 4.3% | 17.2% ± 3.5% | 49.0% ± 5.4% | 5.6% ± 3.7% |
-| cheap_vs_expensive_suppliers | 60 | 0.62 ± 0.04 | 0.62 ± 0.04 | 0.62 ± 0.04 | -0.10 ± 0.04 | -0.18 ± 0.04 | -0.68 ± 0.04 | 56.5% ± 5.0% | 37.3% ± 3.9% | 36.3% ± 5.1% | 30.3% ± 8.3% |
-| tiny_shelves | 60 | 0.67 ± 0.03 | 0.64 ± 0.03 | 0.65 ± 0.03 | 0.18 ± 0.06 | 0.21 ± 0.08 | -0.66 ± 0.05 | 50.4% ± 4.1% | 38.3% ± 3.4% | 37.7% ± 4.4% | 49.4% ± 9.5% |
-| huge_shelves | 60 | 0.67 ± 0.04 | 0.67 ± 0.04 | 0.67 ± 0.04 | -0.07 ± 0.04 | -0.18 ± 0.04 | -0.69 ± 0.04 | 61.1% ± 5.9% | 44.2% ± 4.5% | 32.2% ± 5.8% | 47.5% ± 9.3% |
-| few_outposts | 60 | 0.67 ± 0.04 | 0.67 ± 0.04 | 0.67 ± 0.04 | -0.08 ± 0.04 | -0.18 ± 0.03 | -0.67 ± 0.04 | 59.9% ± 5.6% | 42.4% ± 3.9% | 33.2% ± 5.5% | 47.8% ± 8.2% |
-| one_supplier | 60 | 0.71 ± 0.04 | 0.71 ± 0.04 | 0.71 ± 0.04 | 0.04 ± 0.04 | -0.05 ± 0.05 | -0.65 ± 0.04 | 67.3% ± 5.0% | 48.7% ± 4.2% | 26.0% ± 4.5% | 53.1% ± 10.7% |
-| dominant_zone | 30 | 0.44 ± 0.06 | 0.44 ± 0.06 | 0.44 ± 0.06 | -0.00 ± 0.07 | -0.07 ± 0.07 | -0.73 ± 0.03 | 46.2% ± 9.2% | 33.7% ± 7.4% | 31.1% ± 9.4% | 43.6% ± 9.4% |
-| rich_and_poor | 24 | 0.68 ± 0.07 | 0.68 ± 0.07 | 0.68 ± 0.07 | 0.01 ± 0.07 | -0.10 ± 0.09 | -0.61 ± 0.06 | 62.5% ± 10.5% | 49.6% ± 9.1% | 26.2% ± 8.3% | 49.9% ± 13.4% |
-| three_zones_per_site | 24 | — | — | — | -0.30 ± 0.04 | -0.30 ± 0.04 | -0.91 ± 0.03 | 3.4% ± 2.3% | 0.0% ± 0.0% | 95.5% ± 2.2% | 5.1% ± 0.1% |
-| pure_monopolies | 24 | 0.82 ± 0.07 | 0.82 ± 0.07 | 0.82 ± 0.07 | 0.07 ± 0.07 | -0.07 ± 0.06 | -0.63 ± 0.07 | 72.2% ± 10.4% | 59.4% ± 8.2% | 19.0% ± 7.9% | 69.4% ± 13.3% |
-| twin_outposts | 24 | 0.63 ± 0.06 | 0.63 ± 0.06 | 0.63 ± 0.06 | -0.12 ± 0.07 | -0.17 ± 0.05 | -0.64 ± 0.08 | 51.4% ± 7.9% | 32.1% ± 7.7% | 38.9% ± 8.6% | 21.8% ± 11.4% |
-| crowded_centre | 30 | 0.67 ± 0.07 | 0.67 ± 0.07 | 0.67 ± 0.07 | -0.14 ± 0.06 | -0.25 ± 0.06 | -0.65 ± 0.07 | 54.0% ± 10.5% | 39.7% ± 7.7% | 38.3% ± 10.1% | 34.7% ± 7.1% |
-| uneven_shelves | 24 | 0.23 ± 0.07 | 0.17 ± 0.06 | 0.26 ± 0.06 | -0.17 ± 0.07 | -0.16 ± 0.07 | -0.77 ± 0.07 | 27.2% ± 5.1% | 10.7% ± 3.4% | 32.8% ± 10.8% | 10.4% ± 3.5% |
-| inverted_shelves | 30 | 0.54 ± 0.05 | 0.50 ± 0.05 | 0.26 ± 0.06 | -0.05 ± 0.06 | -0.09 ± 0.06 | -0.66 ± 0.07 | 47.4% ± 6.8% | 27.1% ± 5.4% | 29.7% ± 8.5% | 21.1% ± 9.6% |
-| equal_sites | 30 | — | — | — | -0.27 ± 0.04 | -0.27 ± 0.04 | -0.89 ± 0.04 | 3.8% ± 2.4% | 0.0% ± 0.0% | 94.4% ± 2.7% | 5.1% ± 0.1% |
-| one_jewel | 24 | 0.07 ± 0.06 | 0.07 ± 0.06 | 0.07 ± 0.06 | -0.23 ± 0.06 | -0.24 ± 0.06 | -0.75 ± 0.10 | 11.0% ± 4.6% | 4.7% ± 2.0% | 76.8% ± 6.4% | 62.5% ± 19.8% |
-| two_jewels | 24 | 0.13 ± 0.06 | 0.13 ± 0.06 | 0.13 ± 0.06 | -0.16 ± 0.07 | -0.18 ± 0.07 | -0.75 ± 0.08 | 13.6% ± 4.9% | 9.0% ± 3.8% | 73.0% ± 6.7% | 50.7% ± 6.4% |
-| one_crowded_zone | 24 | 0.51 ± 0.08 | 0.51 ± 0.08 | 0.51 ± 0.08 | -0.16 ± 0.07 | -0.27 ± 0.07 | -0.76 ± 0.06 | 35.6% ± 9.4% | 18.8% ± 4.8% | 55.7% ± 11.5% | 24.5% ± 7.7% |
-| extreme_scarcity | 24 | 0.02 ± 0.08 | 0.02 ± 0.08 | 0.02 ± 0.08 | -0.28 ± 0.04 | -0.26 ± 0.04 | -0.68 ± 0.07 | 11.9% ± 2.8% | 8.9% ± 2.6% | 49.4% ± 4.8% | 6.9% ± 7.8% |
-| supply_glut | 24 | 0.75 ± 0.05 | 0.75 ± 0.05 | 0.75 ± 0.05 | 0.03 ± 0.07 | -0.12 ± 0.05 | -0.66 ± 0.06 | 70.4% ± 7.7% | 53.9% ± 5.8% | 22.9% ± 6.9% | 48.6% ± 14.7% |
-| cheap_scarce_supply | 24 | 0.23 ± 0.06 | 0.23 ± 0.06 | 0.23 ± 0.06 | 0.05 ± 0.11 | 0.05 ± 0.11 | -0.69 ± 0.05 | 19.2% ± 5.7% | 9.8% ± 3.6% | 70.6% ± 4.5% | 0.0% ± 0.0% |
-| one_tight_supplier | 24 | 0.08 ± 0.06 | 0.08 ± 0.06 | 0.08 ± 0.06 | -0.28 ± 0.06 | -0.29 ± 0.06 | -0.67 ± 0.06 | 19.5% ± 4.6% | 6.5% ± 2.3% | 70.1% ± 5.6% | 8.3% ± 7.1% |
-| five_zones | 24 | 0.69 ± 0.08 | 0.69 ± 0.08 | 0.69 ± 0.08 | -0.08 ± 0.07 | -0.24 ± 0.07 | -0.61 ± 0.08 | 55.3% ± 10.8% | 34.7% ± 7.4% | 36.4% ± 10.8% | 30.1% ± 9.6% |
-| thirty_zones | 24 | 0.73 ± 0.06 | 0.73 ± 0.06 | 0.73 ± 0.06 | 0.00 ± 0.07 | -0.04 ± 0.06 | -0.63 ± 0.06 | 66.0% ± 8.6% | 46.6% ± 6.6% | 24.9% ± 8.0% | 59.4% ± 13.2% |
-| one_shared_market | 24 | — | — | — | -0.25 ± 0.04 | -0.25 ± 0.04 | -0.96 ± 0.01 | 2.3% ± 1.7% | 0.0% ± 0.0% | 96.4% ± 1.7% | 5.1% ± 0.1% |
-| two_shared_markets | 24 | — | — | — | -0.26 ± 0.03 | -0.26 ± 0.03 | -0.96 ± 0.01 | 4.7% ± 2.7% | 0.0% ± 0.0% | 94.1% ± 2.7% | 5.1% ± 0.1% |
-| hub_and_spokes | 24 | 0.71 ± 0.09 | 0.71 ± 0.09 | 0.71 ± 0.09 | 0.03 ± 0.08 | -0.16 ± 0.11 | -0.63 ± 0.09 | 60.6% ± 12.1% | 47.3% ± 9.7% | 27.6% ± 9.5% | 48.8% ± 11.4% |
-| large_tiny_shelf | 24 | — | — | — | 0.13 ± 0.08 | 0.13 ± 0.08 | -0.95 ± 0.01 | 2.2% ± 1.7% | 0.0% ± 0.0% | 94.7% ± 1.8% | 5.1% ± 0.1% |
-| bimodal_shelves | 24 | 0.45 ± 0.05 | 0.44 ± 0.05 | 0.32 ± 0.05 | -0.06 ± 0.07 | -0.11 ± 0.06 | -0.69 ± 0.07 | 33.3% ± 6.8% | 18.3% ± 3.6% | 21.9% ± 8.2% | 2.8% ± 3.8% |
-| fragmented_supply | 24 | 0.57 ± 0.08 | 0.57 ± 0.08 | 0.57 ± 0.08 | -0.04 ± 0.07 | -0.13 ± 0.07 | -0.67 ± 0.07 | 53.0% ± 9.7% | 35.7% ± 7.2% | 38.7% ± 9.2% | 45.1% ± 14.8% |
+| All | 2917 | 0.56 ± 0.01 | 0.55 ± 0.01 | 0.55 ± 0.01 | -0.07 ± 0.01 | -0.12 ± 0.01 | -0.69 ± 0.01 | 43.2% ± 0.9% | 31.7% ± 0.8% | 46.3% ± 0.9% | 32.9% ± 1.3% |
+| default_like | 131 | 0.67 ± 0.02 | 0.67 ± 0.02 | 0.67 ± 0.02 | -0.08 ± 0.03 | -0.16 ± 0.03 | -0.67 ± 0.02 | 55.7% ± 3.5% | 44.9% ± 2.5% | 37.8% ± 3.4% | 36.8% ± 6.2% |
+| scarce_supply | 132 | 0.47 ± 0.03 | 0.47 ± 0.03 | 0.47 ± 0.03 | -0.15 ± 0.03 | -0.22 ± 0.02 | -0.67 ± 0.02 | 34.5% ± 3.6% | 23.1% ± 2.1% | 52.3% ± 3.5% | 34.3% ± 6.2% |
+| abundant_supply | 131 | 0.70 ± 0.02 | 0.70 ± 0.02 | 0.70 ± 0.02 | -0.02 ± 0.03 | -0.11 ± 0.03 | -0.66 ± 0.02 | 62.2% ± 2.9% | 49.1% ± 2.1% | 30.0% ± 2.7% | 41.2% ± 6.2% |
+| few_big_zones | 132 | 0.64 ± 0.03 | 0.64 ± 0.03 | 0.64 ± 0.03 | -0.08 ± 0.03 | -0.19 ± 0.03 | -0.69 ± 0.02 | 53.5% ± 3.8% | 40.7% ± 2.7% | 40.0% ± 3.8% | 42.0% ± 6.4% |
+| many_small_zones | 129 | 0.69 ± 0.02 | 0.69 ± 0.02 | 0.68 ± 0.02 | -0.01 ± 0.03 | -0.09 ± 0.03 | -0.66 ± 0.02 | 58.8% ± 3.0% | 45.9% ± 2.3% | 34.6% ± 3.0% | 50.0% ± 6.5% |
+| high_overlap | 130 | 0.61 ± 0.02 | 0.61 ± 0.02 | 0.61 ± 0.02 | -0.07 ± 0.03 | -0.16 ± 0.02 | -0.69 ± 0.02 | 50.1% ± 3.8% | 34.1% ± 2.3% | 43.0% ± 3.9% | 19.0% ± 5.2% |
+| no_overlap | 132 | 0.42 ± 0.03 | 0.42 ± 0.03 | 0.42 ± 0.03 | -0.10 ± 0.03 | -0.14 ± 0.03 | -0.63 ± 0.03 | 33.5% ± 2.8% | 19.0% ± 1.9% | 57.7% ± 3.3% | 9.5% ± 3.1% |
+| cheap_vs_expensive_suppliers | 130 | 0.55 ± 0.02 | 0.55 ± 0.02 | 0.55 ± 0.02 | -0.10 ± 0.03 | -0.16 ± 0.02 | -0.69 ± 0.02 | 45.6% ± 3.2% | 32.7% ± 2.1% | 47.5% ± 3.3% | 28.5% ± 5.5% |
+| tiny_shelves | 131 | 0.68 ± 0.02 | 0.65 ± 0.02 | 0.65 ± 0.02 | 0.13 ± 0.04 | 0.15 ± 0.05 | -0.68 ± 0.02 | 54.4% ± 2.6% | 42.8% ± 2.2% | 35.6% ± 2.8% | 55.0% ± 6.3% |
+| huge_shelves | 131 | 0.66 ± 0.02 | 0.66 ± 0.02 | 0.66 ± 0.02 | -0.05 ± 0.03 | -0.12 ± 0.03 | -0.67 ± 0.02 | 57.4% ± 3.4% | 45.6% ± 2.6% | 35.3% ± 3.3% | 38.4% ± 6.4% |
+| few_outposts | 130 | 0.65 ± 0.02 | 0.65 ± 0.02 | 0.65 ± 0.02 | -0.03 ± 0.03 | -0.12 ± 0.03 | -0.66 ± 0.02 | 56.4% ± 3.5% | 44.5% ± 2.8% | 36.6% ± 3.4% | 37.1% ± 6.5% |
+| one_supplier | 130 | 0.71 ± 0.02 | 0.71 ± 0.02 | 0.71 ± 0.02 | -0.01 ± 0.03 | -0.07 ± 0.02 | -0.67 ± 0.02 | 61.8% ± 3.6% | 51.1% ± 2.7% | 31.0% ± 3.2% | 49.8% ± 6.0% |
+| dominant_zone | 69 | 0.42 ± 0.03 | 0.42 ± 0.03 | 0.42 ± 0.03 | -0.00 ± 0.05 | -0.02 ± 0.04 | -0.69 ± 0.03 | 40.2% ± 5.3% | 29.1% ± 3.8% | 37.2% ± 5.1% | 50.1% ± 6.5% |
+| rich_and_poor | 55 | 0.67 ± 0.03 | 0.67 ± 0.03 | 0.67 ± 0.03 | -0.03 ± 0.05 | -0.05 ± 0.05 | -0.63 ± 0.05 | 57.2% ± 5.7% | 50.7% ± 5.2% | 29.7% ± 4.6% | 47.6% ± 8.7% |
+| three_zones_per_site | 53 | — | — | — | -0.19 ± 0.04 | -0.19 ± 0.04 | -0.86 ± 0.01 | 10.9% ± 1.9% | 0.0% ± 0.0% | 87.1% ± 2.0% | 5.5% ± 0.1% |
+| pure_monopolies | 54 | 0.82 ± 0.04 | 0.82 ± 0.04 | 0.82 ± 0.04 | 0.01 ± 0.04 | -0.12 ± 0.05 | -0.69 ± 0.03 | 70.0% ± 5.8% | 60.0% ± 4.4% | 20.0% ± 4.4% | 69.1% ± 8.7% |
+| twin_outposts | 53 | 0.60 ± 0.03 | 0.60 ± 0.03 | 0.60 ± 0.03 | -0.08 ± 0.05 | -0.12 ± 0.04 | -0.62 ± 0.04 | 47.0% ± 5.1% | 34.6% ± 3.6% | 43.2% ± 5.5% | 24.4% ± 7.3% |
+| crowded_centre | 69 | 0.62 ± 0.05 | 0.62 ± 0.05 | 0.62 ± 0.05 | -0.08 ± 0.04 | -0.16 ± 0.05 | -0.64 ± 0.03 | 48.7% ± 6.6% | 35.2% ± 4.9% | 43.4% ± 6.4% | 31.3% ± 3.4% |
+| uneven_shelves | 54 | 0.22 ± 0.04 | 0.16 ± 0.04 | 0.32 ± 0.04 | -0.17 ± 0.04 | -0.17 ± 0.04 | -0.78 ± 0.04 | 20.3% ± 2.7% | 10.4% ± 2.1% | 42.4% ± 6.7% | 10.1% ± 2.3% |
+| inverted_shelves | 69 | 0.52 ± 0.03 | 0.49 ± 0.03 | 0.24 ± 0.03 | -0.09 ± 0.03 | -0.12 ± 0.03 | -0.67 ± 0.03 | 41.7% ± 3.9% | 28.6% ± 2.6% | 35.8% ± 5.5% | 18.8% ± 7.0% |
+| equal_sites | 68 | — | — | — | -0.21 ± 0.03 | -0.21 ± 0.03 | -0.85 ± 0.02 | 8.5% ± 1.3% | 0.0% ± 0.0% | 90.0% ± 1.3% | 5.4% ± 0.1% |
+| one_jewel | 54 | 0.10 ± 0.03 | 0.10 ± 0.03 | 0.10 ± 0.03 | -0.09 ± 0.05 | -0.10 ± 0.05 | -0.64 ± 0.06 | 12.0% ± 2.3% | 6.8% ± 1.6% | 76.5% ± 3.4% | 81.5% ± 6.5% |
+| two_jewels | 54 | 0.19 ± 0.03 | 0.19 ± 0.03 | 0.19 ± 0.03 | -0.13 ± 0.04 | -0.14 ± 0.04 | -0.71 ± 0.07 | 19.2% ± 2.6% | 13.3% ± 2.2% | 70.8% ± 3.3% | 53.7% ± 5.7% |
+| one_crowded_zone | 53 | 0.45 ± 0.05 | 0.45 ± 0.05 | 0.45 ± 0.05 | -0.10 ± 0.06 | -0.14 ± 0.07 | -0.73 ± 0.05 | 32.9% ± 5.2% | 19.5% ± 2.9% | 59.5% ± 6.5% | 26.3% ± 2.5% |
+| extreme_scarcity | 54 | 0.02 ± 0.04 | 0.02 ± 0.04 | 0.02 ± 0.04 | -0.22 ± 0.03 | -0.22 ± 0.03 | -0.65 ± 0.04 | 11.6% ± 2.3% | 6.7% ± 1.7% | 47.3% ± 3.1% | 9.3% ± 5.2% |
+| supply_glut | 54 | 0.70 ± 0.03 | 0.70 ± 0.03 | 0.70 ± 0.03 | 0.02 ± 0.04 | -0.06 ± 0.04 | -0.65 ± 0.04 | 62.4% ± 4.7% | 50.3% ± 4.0% | 30.1% ± 4.3% | 46.3% ± 8.9% |
+| cheap_scarce_supply | 54 | 0.32 ± 0.04 | 0.32 ± 0.04 | 0.32 ± 0.04 | 0.05 ± 0.06 | 0.02 ± 0.06 | -0.69 ± 0.04 | 21.7% ± 3.4% | 13.9% ± 2.5% | 67.5% ± 2.7% | 0.9% ± 1.8% |
+| one_tight_supplier | 54 | 0.12 ± 0.03 | 0.12 ± 0.03 | 0.12 ± 0.03 | -0.24 ± 0.04 | -0.25 ± 0.04 | -0.66 ± 0.04 | 13.5% ± 2.7% | 4.2% ± 0.8% | 75.9% ± 2.8% | 11.1% ± 6.2% |
+| five_zones | 54 | 0.62 ± 0.05 | 0.62 ± 0.05 | 0.62 ± 0.05 | -0.03 ± 0.04 | -0.14 ± 0.05 | -0.60 ± 0.04 | 45.8% ± 7.1% | 30.5% ± 4.0% | 45.1% ± 6.9% | 20.2% ± 6.8% |
+| thirty_zones | 53 | 0.75 ± 0.03 | 0.75 ± 0.03 | 0.75 ± 0.03 | -0.02 ± 0.04 | -0.05 ± 0.04 | -0.69 ± 0.03 | 64.8% ± 5.3% | 52.8% ± 4.7% | 24.9% ± 4.5% | 68.4% ± 9.8% |
+| one_shared_market | 53 | — | — | — | -0.22 ± 0.04 | -0.22 ± 0.04 | -0.91 ± 0.01 | 10.2% ± 2.0% | 0.0% ± 0.0% | 87.8% ± 2.1% | 5.4% ± 0.1% |
+| two_shared_markets | 53 | — | — | — | -0.20 ± 0.04 | -0.20 ± 0.04 | -0.88 ± 0.03 | 11.2% ± 1.8% | 0.0% ± 0.0% | 87.0% ± 1.8% | 5.4% ± 0.1% |
+| hub_and_spokes | 54 | 0.69 ± 0.05 | 0.69 ± 0.05 | 0.69 ± 0.05 | 0.06 ± 0.05 | -0.06 ± 0.07 | -0.60 ± 0.04 | 55.4% ± 6.9% | 43.2% ± 4.8% | 30.6% ± 5.4% | 41.5% ± 7.1% |
+| large_tiny_shelf | 55 | — | — | — | 0.11 ± 0.05 | 0.11 ± 0.05 | -0.89 ± 0.01 | 9.7% ± 1.7% | 0.0% ± 0.0% | 83.9% ± 2.4% | 5.4% ± 0.1% |
+| bimodal_shelves | 52 | 0.37 ± 0.04 | 0.37 ± 0.04 | 0.32 ± 0.04 | -0.06 ± 0.04 | -0.09 ± 0.04 | -0.69 ± 0.04 | 27.4% ± 4.1% | 16.9% ± 2.7% | 27.3% ± 5.2% | 1.0% ± 1.9% |
+| fragmented_supply | 53 | 0.58 ± 0.04 | 0.58 ± 0.04 | 0.58 ± 0.04 | -0.11 ± 0.04 | -0.17 ± 0.05 | -0.67 ± 0.04 | 46.6% ± 5.6% | 34.8% ± 3.6% | 44.8% ± 5.5% | 41.5% ± 9.0% |
 
-Of the maps with at least 20 eligible cases, site quality adds the most rank variation on **pure_monopolies** (59.4%) and the least on **three_zones_per_site** (0.0%).
+Of the maps with at least 20 eligible cases, site quality adds the most rank variation on **pure_monopolies** (60.0%) and the least on **three_zones_per_site** (0.0%).
 
 ### Return by auction price relative to lobby value
 
@@ -405,15 +289,15 @@ Return is net trading profit minus the auction payment, divided by the payment. 
 
 | Paid / lobby value | Outposts | Median return on auction payment |
 | --- | --- | --- |
-| Below 0.25× | 148367 | 4411.9% |
-| 0.25–0.50× | 160 | 214.4% |
-| 0.50–1× | 23 | -100.0% |
+| Below 0.25× | 218981 | 3921.3% |
+| 0.25–0.50× | 196 | 165.0% |
+| 0.50–1× | 19 | -100.0% |
 | 1–2× | 0 | — |
 | 2× and above | 0 | — |
 
 ## Coverage and limits
 
-0 of 72 cells are empty. 48 cells have fewer than 20 complete paired cases. The overnight precision target applies to the pooled challenger comparison, and individual cells are exploratory.
+0 of 108 cells are empty. 60 cells have fewer than 20 complete paired cases. The overnight precision target applies to the pooled challenger comparison, and individual cells are exploratory.
 
 The plan targets roughly a two-percentage-point 95% margin with a paired standard deviation near 0.365. Mean ranks and paired differences use 1.96 standard errors. Finish rates use Wilson 95% intervals. A single observation has no estimated standard error.
 
@@ -421,49 +305,50 @@ The simulator uses no network delay, publishes changed auction snapshots every 2
 
 Three copy seats use the featured challenger in each replay. Rival identities are fixed in the other mixes within a case. Team revisions and the adaptive strongest field can change between chunks. Measures here describe these fields and auction orders, with no causal assignment of sites to buyers.
 
-| Map | Paired quota per mix | distinct | strongest |
-| --- | --- | --- | --- |
-| default_like | 30 | 30 | 30 |
-| scarce_supply | 30 | 30 | 30 |
-| abundant_supply | 30 | 30 | 30 |
-| few_big_zones | 30 | 30 | 30 |
-| many_small_zones | 30 | 30 | 30 |
-| high_overlap | 30 | 30 | 30 |
-| no_overlap | 30 | 30 | 30 |
-| cheap_vs_expensive_suppliers | 30 | 30 | 30 |
-| tiny_shelves | 30 | 30 | 30 |
-| huge_shelves | 30 | 30 | 30 |
-| few_outposts | 30 | 30 | 30 |
-| one_supplier | 30 | 30 | 30 |
-| dominant_zone | 15 | 15 | 15 |
-| rich_and_poor | 12 | 12 | 12 |
-| three_zones_per_site | 12 | 12 | 12 |
-| pure_monopolies | 12 | 12 | 12 |
-| twin_outposts | 12 | 12 | 12 |
-| crowded_centre | 15 | 15 | 15 |
-| uneven_shelves | 12 | 12 | 12 |
-| inverted_shelves | 15 | 15 | 15 |
-| equal_sites | 15 | 15 | 15 |
-| one_jewel | 12 | 12 | 12 |
-| two_jewels | 12 | 12 | 12 |
-| one_crowded_zone | 12 | 12 | 12 |
-| extreme_scarcity | 12 | 12 | 12 |
-| supply_glut | 12 | 12 | 12 |
-| cheap_scarce_supply | 12 | 12 | 12 |
-| one_tight_supplier | 12 | 12 | 12 |
-| five_zones | 12 | 12 | 12 |
-| thirty_zones | 12 | 12 | 12 |
-| one_shared_market | 12 | 12 | 12 |
-| two_shared_markets | 12 | 12 | 12 |
-| hub_and_spokes | 12 | 12 | 12 |
-| large_tiny_shelf | 12 | 12 | 12 |
-| bimodal_shelves | 12 | 12 | 12 |
-| fragmented_supply | 12 | 12 | 12 |
+| Map | Paired quota per mix | distinct | strongest | challenger_copies |
+| --- | --- | --- | --- | --- |
+| default_like | 90 | 44 | 43 | 44 |
+| scarce_supply | 90 | 44 | 44 | 44 |
+| abundant_supply | 90 | 43 | 44 | 44 |
+| few_big_zones | 90 | 44 | 44 | 43 |
+| many_small_zones | 90 | 43 | 43 | 43 |
+| high_overlap | 90 | 44 | 43 | 43 |
+| no_overlap | 90 | 44 | 44 | 44 |
+| cheap_vs_expensive_suppliers | 90 | 42 | 44 | 44 |
+| tiny_shelves | 90 | 44 | 44 | 43 |
+| huge_shelves | 90 | 44 | 43 | 44 |
+| few_outposts | 90 | 44 | 42 | 44 |
+| one_supplier | 90 | 44 | 42 | 44 |
+| dominant_zone | 45 | 23 | 23 | 23 |
+| rich_and_poor | 36 | 18 | 18 | 18 |
+| three_zones_per_site | 36 | 18 | 18 | 17 |
+| pure_monopolies | 36 | 18 | 18 | 18 |
+| twin_outposts | 36 | 18 | 18 | 17 |
+| crowded_centre | 45 | 23 | 22 | 23 |
+| uneven_shelves | 36 | 18 | 18 | 18 |
+| inverted_shelves | 45 | 23 | 23 | 23 |
+| equal_sites | 45 | 23 | 23 | 22 |
+| one_jewel | 36 | 18 | 18 | 18 |
+| two_jewels | 36 | 18 | 18 | 18 |
+| one_crowded_zone | 36 | 17 | 18 | 18 |
+| extreme_scarcity | 36 | 18 | 18 | 18 |
+| supply_glut | 36 | 18 | 18 | 18 |
+| cheap_scarce_supply | 36 | 18 | 18 | 18 |
+| one_tight_supplier | 36 | 18 | 18 | 18 |
+| five_zones | 36 | 18 | 18 | 18 |
+| thirty_zones | 36 | 18 | 18 | 17 |
+| one_shared_market | 36 | 18 | 17 | 18 |
+| two_shared_markets | 36 | 17 | 18 | 18 |
+| hub_and_spokes | 36 | 18 | 18 | 17 |
+| large_tiny_shelf | 36 | 18 | 18 | 19 |
+| bimodal_shelves | 36 | 18 | 17 | 17 |
+| fragmented_supply | 36 | 17 | 18 | 18 |
 
 ### Rival mixes
 
 - **distinct**. Different admitted team bots with distinct fillers for spare seats.
 - **strongest**. Copies of the six best-ranked admitted team bots, drawing on the distinct and half-reference fields.
+- **challenger_copies**. Sixteen rival seats and three copies of the featured challenger.
 
 ### Map types
 
