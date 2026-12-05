@@ -1,6 +1,6 @@
 # Strategy draft for the owner's approval (5 Dec, morning)
 
-Built from: the strategy base (`strategy-base.md`, 4 Dec), the field study against 16 blind rival bots (`field-tables-v2.md`, 9,241 matches), Atlas 1 (`atlas-report.md`, 86,767 matches) and the rival diagnosis (`rival-diagnosis.md`). Rematch of the leaders: done (`field-tables-v3.md`). Still running: the pickier-first-outpost test (plan 4) and the three-round copy test (about 11:00). No live bot code is written until this is approved.
+Built from: the strategy base (`strategy-base.md`, 4 Dec), the field study against 16 blind rival bots (`field-tables-v2.md`, 9,241 matches), Atlas 1 (`atlas-report.md`, 86,767 matches) and the rival diagnosis (`rival-diagnosis.md`). Rematch of the leaders: done (`field-tables-v3.md`). Pickier first outpost: tested and rejected (`field-tables-v4.md`). Still running: the three-round copy test (about 11:00) and the teammate bot challenge (until 23:30). No live bot code is written until this is approved.
 
 Sunday is scored on the **sum of net worth over three rounds**, so money earned counts, not only the place in each round.
 
@@ -12,7 +12,7 @@ Sunday is scored on the **sum of net worth over three rounds**, so money earned 
 
 ### Auction
 3. **Always end with two outposts.** One instead of two costs 41% of net worth (sure).
-4. **First outpost: bid only on the best quarter of what is still for sale**; the bar is worked out again after every sale. *Candidate:* the best tenth instead, +9% net worth for v2 (120 pairs, ± 6%, being checked this afternoon).
+4. **First outpost: bid only on the best quarter of what is still for sale**; the bar is worked out again after every sale. Pickier (best tenth) was tested on Proven 2 over 1,397 paired matches and rejected: −0.44 places, top 7 on the hardest tables 56.5% against 65.7% (`field-tables-v4.md`).
 5. **Second outpost: only the best tenth**, and a zone we already serve counts for less (sure in direct tests).
 6. **Never be left with nothing:** when the lots left fall to 1.25 × the teams still without an outpost, drop the bar and take the best one we can afford.
 7. **Bid late:** a token opening bid if nobody has bid, otherwise one decisive bid just before the lot's own deadline (`endsAtEpochMs` minus the measured network delay). Bidding early costs 12% (sure).
@@ -35,7 +35,7 @@ Sunday is scored on the **sum of net worth over three rounds**, so money earned 
    - **Proven 2** (my recommendation): about 4% more net worth than v2 on the same 1,320 matches, first place 39% against 31%, and in a fresh head-to-head with the two strongest rival bots it averaged place 3.48 against v2's 4.24. Because Sunday adds up money, this counts most.
    - **v2**: the steadiest: top 7 in 89% against 87%, and a few points better on the hardest tables (inside the noise). The rematch at 12:30 settles whether that gap is real.
 2. **The Atlas 1 pick (`ours_atlas`) is not the base.** It earns more against ordinary tables but lost ground with copies of itself at the table and won none of 12 rounds against teams that tune their bots; it once priced so high it sold nothing. Its tick-0 opening and refinancing ideas get tested this afternoon in the challenge field.
-3. **First outpost pickier (rule 4 candidate):** adopt only if the afternoon test confirms it on the chosen base.
+3. **First outpost pickier (rule 4 candidate): rejected.** Better only on easy tables; worse where it matters.
 
 ## After approval
 
