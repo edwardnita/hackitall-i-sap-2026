@@ -1,19 +1,16 @@
 {
-  "seed": "spice-field-2026-12-06-renew-rating-confirm",
+  "seed": "spice-field-2026-12-06-adapt-practice",
   "end": "2026-12-06T20:00:00+02:00",
-  "target_pairs": 1200,
+  "target_pairs": 600,
   "latency": "venue_spiky",
   "mixes": [
+    "practice_field",
     "strongest",
-    "challenger_copies",
-    "practice_field"
+    "challenger_copies"
   ],
   "maps": {
-    "trial_forty": 120,
-    "practice": 120,
-    "default_like": 20,
-    "high_overlap": 20,
-    "scarce_supply": 20
+    "practice": 150,
+    "trial_forty": 50
   },
   "ticks": [
     500
@@ -29,9 +26,9 @@
     "team_petru5-steroizi": {
       "team": "team_petru5-steroizi"
     },
-    "team_petru5-steroizi-renew-rating": {
-      "team": "team_petru5-steroizi-renew-rating"
+    "team_petru5-steroizi-adapt": {
+      "team": "team_petru5-steroizi-adapt"
     }
   },
-  "version": 27
+  "version": 28
 }

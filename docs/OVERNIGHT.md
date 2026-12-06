@@ -43,3 +43,5 @@ Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.t
 - 06:22 autopilot: published plan 26 from 30-combined-renew.json: team_petru5-steroizi, team_petru5-steroizi-renew, steroizi_renew_lead150, team_petru5-steroizi-renew-rating.
 - 06:42 autopilot: plan 26 settled (1483 paired games each); best team_petru5-steroizi-renew-rating +2.8 top-3 points [+1.6, +4.0] over team_petru5-steroizi, table in docs/reviews/field-plan-26.md.
 - 06:52 autopilot: published plan 27 from 35-renew-rating-confirm.json: team_petru5-steroizi, team_petru5-steroizi-renew-rating.
+- 07:12 autopilot: plan 27 settled (1009 paired games each); best team_petru5-steroizi-renew-rating +4.2 top-3 points [+2.2, +6.1] over team_petru5-steroizi, table in docs/reviews/field-plan-27.md.
+- 07:12 autopilot: published plan 28 from 40-adapt-practice.json: team_petru5-steroizi, team_petru5-steroizi-adapt.
