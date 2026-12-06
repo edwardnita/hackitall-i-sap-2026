@@ -1,0 +1,15 @@
+# The live bot on Wi-Fi, to compare with the home MacBook on Ethernet (see tools/trial.py).
+[policy]
+class = "sim.policies.team_petru5-steroizi-renew-rating:Policy"
+
+[play]
+safety_net = false
+games = 1000
+
+[network]
+timeout = 0.85
+poll_interval = 0.15
+
+[logging]
+directory = "logs/trial/live"
+rotate_bytes = 33554432
