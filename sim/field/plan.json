@@ -1,16 +1,19 @@
 {
-  "seed": "spice-field-2026-12-06-diana-practice",
+  "seed": "spice-field-2026-12-06-vlad-petru5-variants",
   "end": "2026-12-06T20:00:00+02:00",
-  "target_pairs": 600,
+  "target_pairs": 1020,
   "latency": "venue_spiky",
   "mixes": [
-    "practice_field",
     "strongest",
-    "challenger_copies"
+    "challenger_copies",
+    "practice_hard"
   ],
   "maps": {
-    "practice": 150,
-    "trial_forty": 50
+    "practice": 140,
+    "trial_forty": 140,
+    "default_like": 20,
+    "high_overlap": 20,
+    "scarce_supply": 20
   },
   "ticks": [
     500
@@ -23,12 +26,27 @@
     11
   ],
   "challengers": {
-    "team_petru5-steroizi": {
-      "team": "team_petru5-steroizi"
+    "team_petru5-steroizi-renew-rating": {
+      "team": "team_petru5-steroizi-renew-rating"
     },
-    "team_petru5-steroizi-floor": {
-      "team": "team_petru5-steroizi-floor"
+    "p5_orders": {
+      "team": "team_petru5-auction-timed-stock-orders"
+    },
+    "p5_second_site": {
+      "team": "team_petru5-auction-timed-stock-opening-second-site"
+    },
+    "p5_offers": {
+      "team": "team_petru5-auction-timed-stock-opening-second-site-offers"
+    },
+    "p5_queue_grace": {
+      "team": "team_petru5-auction-timed-stock-opening-second-site-offers-queue-grace"
+    },
+    "p5_grace_split": {
+      "team": "team_petru5-auction-timed-stock-opening-second-site-offers-queue-grace-split"
+    },
+    "p5_pair_profit": {
+      "team": "team_petru5-auction-timed-stock-opening-second-site-offers-pair-profit"
     }
   },
-  "version": 30
+  "version": 31
 }
