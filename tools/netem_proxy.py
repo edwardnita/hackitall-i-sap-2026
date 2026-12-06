@@ -2,8 +2,10 @@
 import argparse
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import queue
 import random
 import socket
+import threading
 import time
 from urllib.parse import urlsplit
 
@@ -57,8 +59,25 @@ class Handler(BaseHTTPRequestHandler):
             if streaming:
                 self.send_header("Transfer-Encoding", "chunked")
                 self.end_headers()
-                while chunk := response.read1(65536):
-                    time.sleep(delay)
+                # A network adds latency, it does not queue: a reader stamps each chunk on arrival and
+                # the writer delivers it `delay` later, so the feed lags by a constant instead of drifting.
+                chunks = queue.Queue()
+
+                def read():
+                    try:
+                        while chunk := response.read1(65536):
+                            chunks.put((time.monotonic(), chunk))
+                    except Exception:  # IncompleteRead, reset or closed by the writer: end the stream
+                        pass
+                    finally:
+                        chunks.put((time.monotonic(), b""))
+
+                threading.Thread(target=read, daemon=True).start()
+                while True:
+                    arrived, chunk = chunks.get()
+                    if not chunk:
+                        break
+                    time.sleep(max(0., arrived + delay - time.monotonic()))
                     self.wfile.write(f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n")
                     self.wfile.flush()
                 self.wfile.write(b"0\r\n\r\n")
