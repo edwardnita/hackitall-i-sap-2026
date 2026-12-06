@@ -35,8 +35,10 @@ URL = os.environ.get("TRIAL_URL", "http://10.200.21.56:8080").rstrip("/")
 BOTS = {1: ("petru", "ph0en1x 1"), 2: ("benchmark", "benchmark_ph0en1x"), 3: ("laur_gamble", "ph0en1x 3"),
         4: ("laur_catan3", "ph0en1x 4"), 5: ("vlad", "ph0en1x 5"), 6: ("vlad7", "ph0en1x 6")}
 # Game 1 (Team A keys) also ran Laur Primu and Laur, 10th and 11th; from the Team B keys on, five bots on keys 1-5.
-DECOY_KEY = ROOT / "trial-decoy-key.txt"
 DECOY_NAME = os.environ.get("TRIAL_NAME", "ph0en1x")
+# One key file per lobby name, so several single bots can run side by side on one computer.
+DECOY_KEY = ROOT / ("trial-decoy-key.txt" if "TRIAL_NAME" not in os.environ
+                    else "trial-key-" + re.sub(r"[^A-Za-z0-9]+", "-", DECOY_NAME).strip("-") + ".txt")
 SINGLE_BOT = os.environ.get("TRIAL_BOT", "vlad")
 LINE = re.compile(r"Team\s+\S+\s+(\d+)\s+([A-Za-z0-9_-]{20,64})")
 
@@ -64,7 +66,7 @@ def decoy_key():
     if not DECOY_KEY.is_file():
         found = None
         while not found:
-            found = re.search(r"[A-Za-z0-9_-]{20,64}", input("Paste the one API key and press Enter: "))
+            found = re.search(r"[A-Za-z0-9_-]{8,64}", input(f"Paste the API key for '{DECOY_NAME}' and press Enter: "))
         DECOY_KEY.write_text(found.group() + "\n", encoding="utf-8")
         try:
             DECOY_KEY.chmod(0o600)
