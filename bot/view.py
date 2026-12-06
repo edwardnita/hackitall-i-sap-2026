@@ -37,7 +37,7 @@ def game_signature(state):
 
 def map_for_policy(state, geometry):
     data = geometry.get("data")
-    if data is None or any("storeIds" not in z for z in state["zones"]):
+    if any("storeIds" not in z for z in state["zones"]):
         return geometry
     by_name = {s["name"]: s["id"] for s in state["stores"]}
     by_store = {sid: [] for sid in by_name.values()}
@@ -45,6 +45,12 @@ def map_for_policy(state, geometry):
         for sid in zone["storeIds"]:
             if sid in by_store:
                 by_store[sid].append(zone["name"])
+    if data is None:
+        # The real server sends no map data, only each zone's storeIds. Every simulation gave the
+        # policies the map, so rebuild the part they read: which zones each outpost serves.
+        return geometry | {"data": {"stores": [
+            {"id": sid, "name": name, "zones": sorted(by_store[sid])} for name, sid in by_name.items()
+        ]}}
     return geometry | {"data": data | {"stores": [
         row | {"zones": sorted(by_store[by_name[row["name"]]])}
         if row["name"] in by_name else row for row in data["stores"]

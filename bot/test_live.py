@@ -52,9 +52,13 @@ class ViewTests(unittest.TestCase):
         cursor = [[0, 0], [0, 0]]
         v = view(engine, 0, None, cursor)
         live = adapter_view(engine)
-        self.assertEqual(dict(v), live)
+        # The server sends no map data; the live view rebuilds the outposts' zones from storeIds,
+        # as the simulations hand policies the map.
+        self.assertEqual(live["map"]["data"], {"stores": [
+            {"id": 1, "name": "North", "zones": ["Central"]}, {"id": 2, "name": "South", "zones": ["Central"]}]})
+        self.assertEqual(dict(v) | {"map": live["map"]}, live)
         sim, bot = GeneBot(GENES), GeneBot(GENES)
-        sim.reset(v)
+        sim.reset(dict(v) | {"map": live["map"]})  # the simulations hand policies the map too
         bot.reset(live)
 
         engine.start_auction()
@@ -62,7 +66,7 @@ class ViewTests(unittest.TestCase):
         lot = engine.auction_event(7)
         v = view(engine, 0, lot, cursor, [lot])
         live = adapter_view(engine, lot)
-        self.assertEqual(dict(v), live)
+        self.assertEqual(dict(v) | {"map": live["map"]}, live)
         amount = sim.on_auction(v)
         self.assertEqual(amount, bot.on_auction(live))
         self.assertIsNotNone(amount)
@@ -76,7 +80,7 @@ class ViewTests(unittest.TestCase):
             self.assertEqual(engine.tick, tick)
             live = adapter_view(engine, cursor=cursor[0])
             simulated = view(engine, 0, None, cursor)
-            self.assertEqual(dict(simulated), live)
+            self.assertEqual(dict(simulated) | {"map": live["map"]}, live)
             left, right = sim.on_tick(simulated), bot.on_tick(live)
             self.assertEqual(left, right)
             from sim.run_match import apply_actions
