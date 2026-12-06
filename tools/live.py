@@ -293,6 +293,52 @@ def keypair():
     return openssl("pkey", "-in", str(KEY), "-pubout").decode()
 
 
+LOGS_REQUEST = f"refs/heads/{PREFIX}/logs-request"  # after the contest: a public key asking for this computer's logs
+LOGS_PART = 45 << 20  # GitHub refuses files over 100 MB
+
+
+def send_logs():
+    """Send the contest-day game logs, encrypted for the key on live/logs-request, to live/logs-<host>. Never raises."""
+    try:
+        if not shutil.which("openssl") or not git("ls-remote", "origin", LOGS_REQUEST):
+            return
+        request = git("ls-remote", "origin", LOGS_REQUEST).split()[0]
+        done = ROOT / "logs" / ".logs-sent"
+        if done.is_file() and done.read_text().strip() == request:
+            return
+        files = sorted(f for f in (ROOT / "logs").glob("live-20261206T*.jsonl") if f.name[14:18] >= "0900")
+        if (ROOT / "logs" / "live.log").is_file():
+            files.append(ROOT / "logs" / "live.log")
+        if not files:
+            return
+        say(f"Sending {len(files)} log files, encrypted, to {PREFIX}/logs-{HOST}.")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            subprocess.run(["tar", "-czf", str(tmp / "logs.tgz"), "-C", str(ROOT / "logs"), *(f.name for f in files)],
+                           check=True, timeout=600)
+            secret = os.urandom(48)
+            (tmp / "pub.pem").write_text(message(LOGS_REQUEST, "%b") + "\n")
+            wrapped = openssl("pkeyutl", "-encrypt", "-pubin", "-inkey", str(tmp / "pub.pem"),
+                              "-pkeyopt", "rsa_padding_mode:oaep", data=secret)
+            (tmp / "key.enc").write_bytes(wrapped)
+            openssl("enc", "-aes-256-cbc", "-K", secret[:32].hex(), "-iv", secret[32:].hex(),
+                    "-in", str(tmp / "logs.tgz"), "-out", str(tmp / "logs.enc"))
+            data = (tmp / "logs.enc").read_bytes()
+            entries = ["100644 blob %s\tkey.enc" % git("hash-object", "-w", str(tmp / "key.enc"))]
+            for i in range(0, len(data), LOGS_PART):
+                part = tmp / f"logs.enc.{i // LOGS_PART:03d}"
+                part.write_bytes(data[i:i + LOGS_PART])
+                entries.append("100644 blob %s\t%s" % (git("hash-object", "-w", str(part)), part.name))
+            tree = git("mktree", data="\n".join(entries) + "\n")
+            commit = git("-c", "user.name=live", "-c", "user.email=live@localhost", "commit-tree", tree,
+                         "-m", f"logs from {HOST} for {request} ({len(files)} files, {len(data)} bytes)")
+            git("push", "-q", "-f", "origin", f"{commit}:refs/heads/{PREFIX}/logs-{HOST}", timeout=900)
+        done.write_text(request)
+        report(f"Logs sent to {PREFIX}/logs-{HOST} ({len(files)} files, {len(data) >> 20} MB encrypted).")
+    except Exception as exc:  # the logs are a courtesy; never stop the primary for them
+        say(f"Could not send the logs ({type(exc).__name__}).")
+
+
 def remote_primary():
     """Primary that gets the URL and key from ./live.sh standby (through GitHub), checks them and plays.
 
@@ -301,6 +347,7 @@ def remote_primary():
     live.sh (or the Mac's launch agent) starts it again with the latest code."""
     pub, settings_in, published, fresh, retry_at, last = keypair(), Settings(), False, False, None, ""
     awake()
+    send_logs()
     say(f"Remote primary on {HOST}: waiting for the URL and key from ./live.sh standby.")
 
     def tell(text):
