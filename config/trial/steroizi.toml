@@ -1,0 +1,15 @@
+# Trial run against other teams (see tools/trial.py).
+[policy]
+class = "sim.policies.team_petru5-steroizi:Policy"
+
+[play]
+safety_net = false
+games = 1000
+
+[network]
+timeout = 0.85
+poll_interval = 0.15
+
+[logging]
+directory = "logs/trial/steroizi"
+rotate_bytes = 33554432
