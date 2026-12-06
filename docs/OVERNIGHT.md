@@ -53,3 +53,4 @@ Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.t
 - 08:44 autopilot: published plan 31 from 45-vlad-petru5-variants.json: team_petru5-steroizi-renew-rating, p5_orders, p5_second_site, p5_offers, p5_queue_grace, p5_grace_split, p5_pair_profit.
 - 09:07 autopilot: plan 31 settled (514 paired games each, every range decided); best p5_grace_split -8.3 top-3 points [-13.9, -2.8] over team_petru5-steroizi-renew-rating, table in docs/reviews/field-plan-31.md.
 - 09:07 autopilot: published plan 32 from 46-map-and-margin.json: team_petru5-steroizi-renew-rating, live_nomap, live_margin, live_venue, margin_venue, live_nolatency, margin_nolatency.
+- 09:52 autopilot: plan 32 settled (1278 paired games each); best live_venue +0.2 top-3 points [-3.1, +3.6] over team_petru5-steroizi-renew-rating, table in docs/reviews/field-plan-32.md.
