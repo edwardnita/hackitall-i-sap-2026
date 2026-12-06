@@ -7,7 +7,7 @@ class = "sim.policies.team_petru5-steroizi-renew-rating:Policy"
 
 [play]
 safety_net = false
-games = 3
+games = 1000
 
 [network]
 timeout = 0.85

@@ -113,7 +113,7 @@ def cups():
     games = arena.call("GET", "/admin/games")
     out = []
     for g in games:
-        if str(g.get("gameName", "")).startswith("private-"):
+        if str(g.get("gameName", "")).startswith(("private-", "strong-")):
             out.append(g)
     return sorted(out, key=lambda g: g["gameId"])
 
