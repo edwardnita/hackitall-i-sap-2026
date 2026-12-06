@@ -928,6 +928,83 @@
       "seconds": 0.61,
       "rank": 2,
       "outposts": 2
+    },
+    "team_petru5-auction-timed-stock-opening-second-site-offers-pair-profit|e162542ebca283dad57f7797a002eb6cf91f671b4c994d252a3ff0ab28da0bd2": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.2,
+      "max_ms": 2.8,
+      "errors": 0,
+      "calls": 2063,
+      "seconds": 0.65,
+      "rank": 5,
+      "outposts": 2
+    },
+    "team_petru5-auction-timed-stock-opening-second-site-offers-queue-grace-split|2955ffca3420a423cd919eeeb489b863701f13a37f40eed4f46d87671e0a8f34": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.22,
+      "max_ms": 3.0,
+      "errors": 0,
+      "calls": 2221,
+      "seconds": 0.65,
+      "rank": 5,
+      "outposts": 2
+    },
+    "team_petru5-auction-timed-stock-opening-second-site-offers-queue-grace-steroizi-timing|5c92429d6b73de09d50ac95184aa99a8fb99699a03ab900818359fc7a99b1544": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.22,
+      "max_ms": 3.9,
+      "errors": 0,
+      "calls": 1895,
+      "seconds": 0.64,
+      "rank": 5,
+      "outposts": 2
+    },
+    "team_petru5-auction-timed-stock-opening-second-site-offers-queue-grace|a0fbf5923a3d51872c0d9026bf6fe615db75a40e8f3b4228194d6001438acb8b": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.22,
+      "max_ms": 1.7,
+      "errors": 0,
+      "calls": 1895,
+      "seconds": 0.65,
+      "rank": 5,
+      "outposts": 2
+    },
+    "team_petru5-auction-timed-stock-opening-second-site-offers|dccedaf69b3eeb87b5e25ecd0dd553e622fcf945fd951340caaf44499193eae5": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.2,
+      "max_ms": 1.6,
+      "errors": 0,
+      "calls": 2063,
+      "seconds": 0.62,
+      "rank": 5,
+      "outposts": 2
+    },
+    "team_petru5-auction-timed-stock-opening-second-site|195743bcbda7c7d5df23deefb885ad045dc5bfc82089f12456b60acc5e3782e1": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.21,
+      "max_ms": 1.8,
+      "errors": 0,
+      "calls": 1817,
+      "seconds": 0.61,
+      "rank": 5,
+      "outposts": 2
+    },
+    "team_petru5-auction-timed-stock-orders|4b2d2086e3b26898096c4e767f9ead1bb7781e14b2347e49f5c8bbfade0dd834": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.2,
+      "max_ms": 0.6,
+      "errors": 0,
+      "calls": 1967,
+      "seconds": 0.6,
+      "rank": 3,
+      "outposts": 2
     }
   }
 }
