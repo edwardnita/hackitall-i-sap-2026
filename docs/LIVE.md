@@ -14,6 +14,16 @@ On the standby laptop:
 
 The first start on each computer asks for the game server URL and the team key and keeps them in `.env` (not committed). It then checks both with two read requests before doing anything. Delete `.env` to enter new ones.
 
+## Primary left at home (remote)
+
+When the primary stays somewhere you cannot reach (no SSH, no Tailscale), start it before you leave, without any URL or key:
+
+    cd hackitall-i-sap-2026 && ./live.sh remote
+
+It makes its own key pair (`.live-key.pem`, never leaves that computer), publishes the public half on `live/pubkey` and waits. At the venue, `./live.sh standby` on the laptop asks for the URL and key as usual and sends them on `live/config`, encrypted so only the remote primary can read them. The primary updates its code, checks the URL and key, and plays; its news shows on the standby as "Primary says: …" (also on `live/status`). If it cannot reach the game server from home or the check fails, it says so and does not play, and the standby takes over after 60 s. Starting the standby again with the same settings does not restart the primary's bot; different settings restart it with the new ones.
+
+`./live.sh pause` (from any clone) stops the primary's bot; `./live.sh reset` lets it play again.
+
 ## What happens
 
 - The primary pushes a heartbeat to the branch `live/primary` every 10 s and runs the live bot (`config/bot.toml`, restarted by `bot.supervisor` if it crashes). On a Mac it keeps the computer awake while it runs; keep the lid open and the charger in.

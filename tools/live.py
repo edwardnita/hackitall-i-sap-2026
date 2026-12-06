@@ -3,6 +3,9 @@
 
     ./live.sh primary    on the computer that plays (the MacBook on Ethernet); start it first
     ./live.sh standby    on the fallback laptop; it plays only if the primary goes silent
+    ./live.sh remote     a primary you cannot reach (a MacBook left at home): it waits for the URL and key, which
+                         ./live.sh standby sends it through GitHub, encrypted for that computer only
+    ./live.sh pause      stop the primary's bot from anywhere (./live.sh reset lets it play again)
     ./live.sh reset      hand back to the primary after a takeover (run it once the standby is stopped)
 
 The first run asks for the server URL and the team key and keeps them in .env (never committed, mode 600).
@@ -16,7 +19,9 @@ and only while it can reach GitHub and the game server itself. A takeover leaves
 without a bot. Ctrl+C on the primary hands over at once (the standby starts after the 15 s grace). To stop
 everything, stop the standby first, then the primary. Bot output and logs are those of ./run.sh.
 """
+import base64
 import getpass
+import json
 import os
 from pathlib import Path
 import re
@@ -25,6 +30,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -32,7 +38,10 @@ import urllib.request
 ROOT = Path(__file__).resolve().parent.parent
 ENV = ROOT / ".env"
 PREFIX = os.environ.get("LIVE_PREFIX", "live")  # tests use another prefix
-PRIMARY, TAKEOVER = f"refs/heads/{PREFIX}/primary", f"refs/heads/{PREFIX}/takeover"
+PRIMARY, TAKEOVER, CONFIG, PUBKEY, STATUS = (f"refs/heads/{PREFIX}/{name}" for name in
+                                              ("primary", "takeover", "config", "pubkey", "status"))
+KEY = ROOT / ".live-key.pem"  # the remote primary's private key; never leaves that computer (gitignored)
+RECONFIGURE = "reconfigure"
 BEAT, FENCE, STALE, GRACE, POLL = 10, 45, 60, 15, 5
 HOST = re.sub(r"[^a-z0-9-]+", "-", socket.gethostname().lower()).strip("-")[:30] or "computer"
 GIT_ENV = os.environ | {"GIT_TERMINAL_PROMPT": "0"}
@@ -40,6 +49,8 @@ GIT_ENV.setdefault("GIT_SSH_COMMAND", "ssh -o ConnectTimeout=5 -o BatchMode=yes 
                                       "-o ServerAliveCountMax=2")
 COMMAND = os.environ.get("LIVE_COMMAND", "").split() or [sys.executable, "-m", "bot.supervisor",
                                                          "--config", "config/bot.toml"]
+RUN_ENV = dict(os.environ)  # the bot's environment; remote mode adds GAME_URL and TEAM_API_KEY (they beat .env)
+NET_ERRORS = (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError)
 
 
 def say(text):
@@ -53,14 +64,27 @@ def git(*args, data=None, timeout=15):
 
 def remote():
     """{ref: sha} of the two coordination branches; raises when GitHub cannot be reached."""
-    out = git("ls-remote", "origin", PRIMARY, TAKEOVER)
+    out = git("ls-remote", "origin", PRIMARY, TAKEOVER, CONFIG, PUBKEY, STATUS)
     return {line.split()[1]: line.split()[0] for line in out.splitlines() if line.strip()}
 
 
-def message(ref):
+def message(ref, part="%s"):
     local = "refs/remotes/origin/" + ref.removeprefix("refs/heads/")
     git("fetch", "-q", "origin", f"+{ref}:{local}")
-    return git("log", "-1", "--format=%s", local)
+    return git("log", "-1", f"--format={part}", local)
+
+
+def report(text):
+    """Say it here and leave it on live/status, so the other computer (and anyone with the repo) can read it."""
+    say(text)
+    try:
+        mark(STATUS, f"{HOST} {time.strftime('%H:%M:%S')} {text}")
+    except NET_ERRORS:
+        pass
+
+
+def openssl(*args, data=None):
+    return subprocess.run(["openssl", *args], input=data, capture_output=True, timeout=30, check=True).stdout
 
 
 def mark(ref, text):
@@ -111,7 +135,7 @@ def check():
     """Configuration plus two read requests with the key (bot.main --check); plays nothing."""
     if os.environ.get("LIVE_COMMAND"):
         return True
-    status = subprocess.call([sys.executable, "-m", "bot.main", "--check"], cwd=ROOT)
+    status = subprocess.call([sys.executable, "-m", "bot.main", "--check"], cwd=ROOT, env=RUN_ENV)
     if status:
         say("The check failed (see above): fix the URL or key (delete .env to enter them again).")
     return status == 0
@@ -132,7 +156,7 @@ class Bot:
 
     def start(self):
         if not self.running():
-            self.proc, self.stopped = subprocess.Popen(COMMAND, cwd=ROOT), False
+            self.proc, self.stopped = subprocess.Popen(COMMAND, cwd=ROOT, env=RUN_ENV), False
 
     def stop(self):
         if self.running():
@@ -145,19 +169,25 @@ class Bot:
                 self.proc.wait()
 
 
-def primary(url):
-    run = f"{HOST}-{int(time.time())}"
+def awake():
     if sys.platform == "darwin" and shutil.which("caffeinate"):
         subprocess.Popen(["caffeinate", "-dimsu", "-w", str(os.getpid())])  # no sleep while this runs
+
+
+def primary(url, settings_from=None):
+    run = f"{HOST}-{int(time.time())}"
     bot, last_push, waiting = Bot(), None, False
     say(f"Primary on {HOST}. Heartbeat to {PRIMARY} every {BEAT} s. Ctrl+C hands over to the standby.")
     try:
         while True:
             try:
                 refs = remote()
+                if settings_from and settings_from.poll(refs):
+                    bot.stop()
+                    return RECONFIGURE
                 if TAKEOVER in refs:
                     if bot.running():
-                        say("The standby has taken over: stopping this bot. It stays stopped until ./live.sh reset.")
+                        report("The standby has taken over (or a pause): bot stopped until ./live.sh reset.")
                         bot.stop()
                     elif not waiting:
                         say("The standby is playing: waiting here until ./live.sh reset hands back.")
@@ -168,23 +198,23 @@ def primary(url):
                 status = bot.exited()
                 if status is not None:
                     mark(PRIMARY, f"done {run} {status}")
-                    say(f"The bot finished (status {status}). The standby has been told to stand down.")
+                    report(f"The bot finished (status {status}). The standby has been told to stand down.")
                     return status
                 mark(PRIMARY, f"alive {run} {int(time.time())}")
                 last_push = time.monotonic()
                 if not bot.running():
-                    say("Starting the bot.")
+                    report("Starting the bot.")
                     bot.start()
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
                 silent = time.monotonic() - last_push if last_push else None
                 if bot.running() and silent and silent > FENCE:
-                    say(f"No heartbeat for {silent:.0f} s: stopping the bot so the standby can take over safely.")
+                    report(f"No heartbeat for {silent:.0f} s: stopping the bot so the standby can take over safely.")
                     bot.stop()
                 elif silent is None or int(silent) % 30 < BEAT:
                     say("Cannot reach GitHub; retrying.")
             time.sleep(BEAT)
     except KeyboardInterrupt:
-        say("Stopping the bot and handing over to the standby.")
+        report("Stopping the bot and handing over to the standby.")
         bot.stop()
         try:
             mark(PRIMARY, f"handover {run}")
@@ -193,44 +223,156 @@ def primary(url):
         return 130
 
 
+class Settings:
+    """The URL and key a standby sent this computer through live/config, encrypted with its public key."""
+
+    def __init__(self):
+        self.sha, self.values = None, None
+
+    def poll(self, refs):
+        """True when live/config holds settings different from the ones in use (they are then in self.values)."""
+        sha = refs.get(CONFIG)
+        if not sha or sha == self.sha:
+            return False
+        text = message(CONFIG, "%b")  # network errors propagate; the same sha is read again next time
+        self.sha = sha
+        try:
+            raw = openssl("pkeyutl", "-decrypt", "-inkey", str(KEY), "-pkeyopt", "rsa_padding_mode:oaep",
+                          data=base64.b64decode("".join(text.split())))
+            values = json.loads(raw)
+            url, key = values["url"], values["key"]
+            if not (re.fullmatch(r"https?://[^\s/]+", url) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", key)):
+                raise ValueError
+        except (subprocess.CalledProcessError, ValueError, KeyError, TypeError):
+            report("Settings arrived but could not be read here (sent for another key?): start ./live.sh standby again.")
+            return False
+        if values == self.values:
+            return False
+        self.values = values
+        return True
+
+
+def keypair():
+    if not shutil.which("openssl"):
+        sys.exit("openssl is missing on this computer.")
+    if not KEY.is_file():
+        old = os.umask(0o077)
+        try:
+            openssl("genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", str(KEY))
+        finally:
+            os.umask(old)
+    return openssl("pkey", "-in", str(KEY), "-pubout").decode()
+
+
+def remote_primary():
+    """Primary that gets the URL and key from ./live.sh standby (through GitHub), checks them and plays."""
+    pub, settings_in, published, fresh = keypair(), Settings(), False, False
+    awake()
+    say(f"Remote primary on {HOST}: waiting for the URL and key from ./live.sh standby. Ctrl+C to stop.")
+    while True:
+        if not fresh:
+            try:
+                if not published:
+                    mark(PUBKEY, f"pubkey {HOST}\n\n{pub}")
+                    published = True
+                    report("Waiting for the game URL and key from ./live.sh standby.")
+                if not settings_in.poll(remote()):
+                    time.sleep(POLL)
+                    continue
+            except NET_ERRORS:
+                say("Cannot reach GitHub; retrying.")
+                time.sleep(BEAT)
+                continue
+        fresh = False
+        url = settings_in.values["url"]
+        RUN_ENV.update(GAME_URL=url, TEAM_API_KEY=settings_in.values["key"])
+        try:
+            git("pull", "-q", "--ff-only", timeout=60)  # the latest bot, as the standby got when it started
+        except NET_ERRORS:
+            say("Could not update the code; carrying on with this copy.")
+        if not server_reachable(url):
+            report(f"Got the settings, but {url} does not answer from here: not playing (the standby will).")
+            continue
+        if not check():
+            report("Got the settings, but the check with them failed: not playing (the standby will).")
+            continue
+        report(f"Got the settings for {url} and checked them: playing.")
+        status = primary(url, settings_in)
+        if status != RECONFIGURE:
+            return status
+        report("New settings arrived: restarting the bot with them.")
+        fresh = True
+
+
+def send_settings(url, refs):
+    """Send this computer's URL and key to a remote primary, encrypted for it (only it can read them)."""
+    if PUBKEY not in refs or not shutil.which("openssl"):
+        return
+    values = {k.strip(): v.strip().strip("\"'") for k, _, v in
+              (line.partition("=") for line in ENV.read_text(encoding="utf-8-sig").splitlines()) if _}
+    key = values.get("TEAM_API_KEY") or values.get("TEAM_TOKEN", "")
+    with tempfile.TemporaryDirectory() as tmp:
+        pem = Path(tmp) / "pub.pem"
+        pem.write_text(message(PUBKEY, "%b") + "\n")
+        secret = openssl("pkeyutl", "-encrypt", "-pubin", "-inkey", str(pem), "-pkeyopt", "rsa_padding_mode:oaep",
+                         data=json.dumps({"url": url, "key": key}).encode())
+    mark(CONFIG, f"settings from {HOST} {int(time.time())}\n\n{base64.b64encode(secret).decode()}")
+    say(f"Sent the URL and key to {message(PUBKEY).removeprefix('pubkey ')}, encrypted for it.")
+
+
 def standby(url):
     try:
         refs = remote()
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
         sys.exit(f"Cannot reach GitHub from this computer ({type(exc).__name__}); the standby needs it.")
     if TAKEOVER in refs:
-        sys.exit("A takeover is already recorded (another standby playing, or a leftover). "
+        sys.exit("A takeover is already recorded (another standby playing, a pause, or a leftover). "
                  "If nothing else is playing, run ./live.sh reset, then start again.")
+    try:
+        send_settings(url, refs)
+    except NET_ERRORS:
+        say("Could not send the settings to the remote primary.")
     say(f"Standby on {HOST}: plays only if the primary is silent for {STALE} s. Ctrl+C to stop.")
     seen, since, blind, handover, alive = None, time.monotonic(), False, False, False
-    while True:
-        try:
-            refs = remote()
-            if blind:
-                say("GitHub reachable again.")
-                blind, since = False, time.monotonic()  # measure the silence afresh
-            sha = refs.get(PRIMARY)
-            if sha != seen:
-                seen, since = sha, time.monotonic()
-                text = message(PRIMARY) if sha else ""
-                if text.startswith("done"):
-                    say("The primary finished. Nothing to do.")
-                    return 0
-                handover = text.startswith("handover")
-                if text.startswith("alive") and not alive:
-                    alive = True
-                    say("Primary alive.")
-            if (handover or time.monotonic() - since > STALE):
-                if not server_reachable(url):
-                    say("The primary is silent, but this computer cannot reach the game server either; waiting.")
-                    time.sleep(POLL)
-                    continue
-                break
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
-            if not blind:
-                say("Cannot reach GitHub from here: not taking over while blind.")
-            blind = True
-        time.sleep(POLL)
+    news, said = refs.get(STATUS), ""
+    try:
+        while True:
+            try:
+                refs = remote()
+                if refs.get(STATUS) != news:
+                    news = refs.get(STATUS)
+                    text = message(STATUS) if news else ""
+                    if text and text != said:
+                        said = text
+                        say("Primary says: " + text)
+                if blind:
+                    say("GitHub reachable again.")
+                    blind, since = False, time.monotonic()  # measure the silence afresh
+                sha = refs.get(PRIMARY)
+                if sha != seen:
+                    seen, since = sha, time.monotonic()
+                    text = message(PRIMARY) if sha else ""
+                    if text.startswith("done"):
+                        say("The primary finished. Nothing to do.")
+                        return 0
+                    handover = text.startswith("handover")
+                    if text.startswith("alive") and not alive:
+                        alive = True
+                        say("Primary alive.")
+                if (handover or time.monotonic() - since > STALE):
+                    if not server_reachable(url):
+                        say("The primary is silent, but this computer cannot reach the game server either; waiting.")
+                        time.sleep(POLL)
+                        continue
+                    break
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
+                if not blind:
+                    say("Cannot reach GitHub from here: not taking over while blind.")
+                blind = True
+            time.sleep(POLL)
+    except KeyboardInterrupt:
+        say("Standby stopped (it was not playing).")
+        return 130
     reason = "handed over" if handover else f"silent for {time.monotonic() - since:.0f} s"
     mark(TAKEOVER, f"takeover {HOST} {int(time.time())}")
     say(f"Primary {reason}: takeover recorded, starting the bot in {GRACE} s.")
@@ -269,6 +411,12 @@ def main():
         except subprocess.CalledProcessError:
             pass  # nothing to clear
         return say("Takeover cleared: the primary resumes within 10 s.")
+    if mode == "pause":
+        mark(TAKEOVER, f"pause {HOST} {int(time.time())}")
+        return say("Paused: the primary stops its bot within 10 s. ./live.sh reset lets it play again.")
+    if mode == "remote":
+        signal.signal(signal.SIGTERM, interrupt)
+        return remote_primary()
     if mode not in ("primary", "standby"):
         sys.exit(__doc__)
     url = settings()
@@ -277,7 +425,10 @@ def main():
     if not check():
         return 2
     signal.signal(signal.SIGTERM, interrupt)
-    return primary(url) if mode == "primary" else standby(url)
+    if mode == "primary":
+        awake()
+        return primary(url)
+    return standby(url)
 
 
 if __name__ == "__main__":

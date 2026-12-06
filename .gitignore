@@ -26,3 +26,6 @@ trial-keys.txt
 trial-decoy-key.txt
 trial-key-*.txt
 logs/trial/
+
+# contest-day remote primary key (tools/live.py)
+.live-key.pem
