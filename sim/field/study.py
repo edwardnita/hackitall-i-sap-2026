@@ -7,7 +7,11 @@ import os
 from pathlib import Path
 import random
 import re
+from functools import lru_cache
+from itertools import cycle
 from tempfile import NamedTemporaryFile
+
+from .maps import PRACTICE_GAMES, practice_game, practice_record
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN_PATH = Path(__file__).with_name("plan.json")
@@ -30,6 +34,14 @@ GAME15_STYLES = tuple(dict.fromkeys(GAME15))
 # Our guess at the three strongest styles after an overnight patch, each replacing its original.
 GAME15_PLUS = {"rival_diana1": "rival_diana1_plus", "rival_wildcard2": "rival_wildcard2_plus",
                "rival_moto2": "rival_moto2_plus"}
+# The 6 Dec practice games: seat -> replica (sim/policies/rival_p_*.py) per game, e.g. {"g12": {"Diana 2": "rival_p_diana2"}}.
+# Seats without one play the closest game-15 replica (by seat name), else a filler.
+PRACTICE_POOL = Path(__file__).with_name("practice_pool.json")
+PRACTICE_CLOSEST = {"diana1": "rival_diana1", "diana2": "rival_diana2", "diana3": "rival_diana1",
+                    "wildcard1": "rival_wildcard1", "wildcard2": "rival_wildcard2", "moto1": "rival_moto1",
+                    "moto2": "rival_moto2", "andrei": "rival_andrei2", "andreea": "rival_andrei2"}
+PRACTICE_FILLERS = tuple(label for label in FILLERS  # fillers that trade; these five end near 0 or 100,000
+                         if label not in ("idle", "random_bot", "reference", "price_dumper", "auction_whale"))
 MIXES = {
     "distinct": "Different admitted team bots with distinct fillers for spare seats.",
     "half_reference": "Up to ten different team bots, with nine one-credit reference seats.",
@@ -41,6 +53,8 @@ MIXES = {
     "game15_styles": "The twelve game-15 replica seats and seven more seats drawn from the same eleven styles.",
     "game15_plus": "Improved Diana 1, Wildcard 2 and Moto 2 replicas, three seats each, and the other nine game-15 seats"
                    " with one more drawn from them.",
+    "practice_field": "The recorded seats of one 6 Dec practice game (its own on a practice map, else a random one) as"
+                      " replicas, closest game-15 replicas or fillers; one seat dropped from 20-team games.",
 }
 MIRROR = "@challenger"
 CASE_COLUMNS = ("v", "id", "machine", "mix", "map", "seed", "map_seed", "ticks", "lot", "rivals", "hashes")
@@ -99,6 +113,26 @@ def challenger_teams(plan):
     return {spec["team"] for spec in plan["challengers"].values() if "team" in spec}
 
 
+def practice_closest(seat):
+    """The game-15 replica closest to a practice seat label, or None."""
+    key = re.sub(r"[^a-z0-9]", "", seat.lower())
+    return next((label for prefix, label in PRACTICE_CLOSEST.items() if key.startswith(prefix)), None)
+
+
+@lru_cache(maxsize=None)
+def practice_pool():
+    return load_json(PRACTICE_POOL, {})
+
+
+def practice_seats(game, fillers=PRACTICE_FILLERS, registered=None):
+    """Seat -> policy for every recorded seat of a practice game, in recorded order (pool entries outside
+    `registered`, when given, fall back like seats without one)."""
+    pool = {seat: policy for seat, policy in practice_pool().get(game, {}).items()
+            if registered is None or policy in registered}
+    spare = cycle(fillers)
+    return {seat: pool.get(seat) or practice_closest(seat) or next(spare) for seat in practice_record(game)["seats"]}
+
+
 def make_case(plan, machine, number, cell, admitted, strongest):
     mix, family = cell
     seed = seed_for(plan["seed"], plan["version"], machine, number, mix, family)
@@ -131,6 +165,11 @@ def make_case(plan, machine, number, cell, admitted, strongest):
     elif mix == "game15_plus":
         rest = [label for label in GAME15 if label not in GAME15_PLUS]
         rivals = [label for label in GAME15_PLUS.values() for _ in range(3)] + rest + [rng.choice(rest)]
+    elif mix == "practice_field":
+        game = practice_game(seed_for(seed, "map")) if family == "practice" else rng.choice(PRACTICE_GAMES)
+        rivals = list(practice_seats(game, rng.sample(PRACTICE_FILLERS, len(PRACTICE_FILLERS))).values())
+        if len(rivals) > 19:
+            rivals.pop(rng.randrange(len(rivals)))
     else:
         raise ValueError(f"Unknown mix {mix}")
     rng.shuffle(rivals)

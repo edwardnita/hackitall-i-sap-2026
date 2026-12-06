@@ -1,10 +1,12 @@
 """Verify every map against the engine and exercise the paired design."""
+from collections import Counter
 import hashlib
 import unittest
 
 from . import admit, maps, play
 from .report import correlation, holdings_fit
-from .study import GAME15, GAME15_PLUS, MIRROR, Coverage, make_case, read_plan, text_json
+from .study import (GAME15, GAME15_PLUS, MIRROR, PRACTICE_FILLERS, Coverage, make_case, practice_pool,
+                    practice_seats, read_plan, seed_for, text_json)
 from .. import latency
 
 
@@ -104,6 +106,48 @@ class FieldTests(unittest.TestCase):
         self.assertIsNone(error)
         self.assertEqual(len(row["sites"]), 40)
         self.assertGreater(sum(seat[3] for seat in row["seats"] if seat[0] in GAME15_PLUS.values()), 0)
+
+    def test_practice_family_and_mix(self):
+        """Practice maps keep the recording; the practice_field mix seats the game's line-up (19 seats) and plays."""
+        self.assertEqual(set(maps.PRACTICE_GAMES), {"g7", "g12", "g13", "g17", "g20"})
+        for game in maps.PRACTICE_GAMES:
+            record = maps.practice_record(game)
+            self.assertEqual(len(record["stores"]), 40)
+            self.assertEqual(sorted(record["auctionOrder"]), sorted(s["name"] for s in record["stores"]))
+            self.assertEqual(set(record["recorded"]), set(record["seats"]))
+            seats = practice_seats(game)
+            self.assertEqual(list(seats), record["seats"])
+            self.assertTrue(all(policy in play.REGISTRY for policy in seats.values()))
+        for game, pool in practice_pool().items():   # replicas named in the pool exist and take the case seed
+            self.assertIn(game, maps.PRACTICE_GAMES)
+            for seat, label in pool.items():
+                self.assertIn(seat, maps.practice_record(game)["seats"])
+                policy, kwargs = play.rival(label, 5, 2)
+                play.REGISTRY[policy](**kwargs)
+        self.assertEqual({maps.generate("practice", seed)["name"] for seed in range(5)},
+                         {f"practice-{game}" for game in maps.PRACTICE_GAMES})
+        plan = {"version": 9, "seed": "practice", "maps": {"practice": 1, "trial_forty": 1}, "ticks": [500],
+                "lot_seconds": [10], "mixes": ["practice_field"], "challengers": CHALLENGERS}
+        admitted = {f"team_{x}": (b"", f"h{x}") for x in "ab"}
+        for n in range(1, 6):
+            for family in plan["maps"]:
+                case = make_case(plan, "check", n, ("practice_field", family), admitted, ())
+                self.assertEqual(len(case["rivals"]), 19)
+                self.assertEqual(case["hashes"], {})
+                self.assertTrue(all(label in play.REGISTRY for label in case["rivals"]))
+                if family == "practice":
+                    game = maps.practice_game(case["map_seed"])
+                    self.assertEqual(case["map_seed"], seed_for(case["seed"], "map"))
+                    recorded = Counter(p for p in practice_seats(game).values() if p not in PRACTICE_FILLERS)
+                    drawn = Counter(p for p in case["rivals"] if p not in PRACTICE_FILLERS)
+                    self.assertLessEqual(drawn, recorded)
+                    self.assertGreaterEqual(drawn.total(), recorded.total() - 1)
+        case = make_case(plan, "check", 1, ("practice_field", "practice"), admitted, ()) | {"ticks": 300}
+        play.initialize({}, {"ours_v2": CHALLENGERS["ours_v2"]})
+        row, team, error = play.play_match(case, "ours_v2")
+        self.assertIsNone(error)
+        self.assertEqual(len(row["seats"]), 20)
+        self.assertEqual(len(row["sites"]), 40)
 
     def test_admission_checks_callbacks_and_paths(self):
         self.assertTrue(admit.static_check("import sys\nclass Policy: pass"))

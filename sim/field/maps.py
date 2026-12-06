@@ -33,8 +33,22 @@ DESCRIPTIONS = {
     "bimodal_shelves": "Half the sites have shelves an order of magnitude larger than the other half.",
     "fragmented_supply": "Twenty small drills split normal total capacity at similar prices.",
     "trial_forty": "One of the two forty-outpost maps the organisers used in the 5 Dec trial games.",
+    "practice": "One of the five recorded 6 Dec practice-game maps (games 7 and 12 share a map).",
 }
 TRIAL_MAPS = sorted(Path(__file__).with_name("trial_maps").glob("trial-forty-*.json"))
+# Built from the 6 Dec practice recordings (docs/briefs/practice-games.md): map, seats and results per game.
+PRACTICE_MAPS = sorted(Path(__file__).with_name("trial_maps").glob("practice_g*.json"))
+PRACTICE_GAMES = tuple(path.stem.removeprefix("practice_") for path in PRACTICE_MAPS)
+
+
+def practice_game(seed):
+    """The practice game ("g12") whose map the practice family plays for this map seed."""
+    return PRACTICE_GAMES[seed % len(PRACTICE_GAMES)]
+
+
+def practice_record(game):
+    """The full recorded practice map: stores, zones, suppliers, settings, seats, lot order and results."""
+    return json.loads(Path(__file__).with_name("trial_maps").joinpath(f"practice_{game}.json").read_text(encoding="utf-8"))
 
 
 def partition(stores, sizes):
@@ -76,6 +90,9 @@ def generate(kind, seed):
         raise ValueError(f"Unknown field map {kind}")
     if kind == "trial_forty":  # fixed maps; the engine still shuffles the lot order per case, as the server does
         return json.loads(TRIAL_MAPS[seed % len(TRIAL_MAPS)].read_text(encoding="utf-8"))
+    if kind == "practice":  # the recorded map only; the field keeps its own settings and shuffled lot order
+        record = practice_record(practice_game(seed))
+        return {key: record[key] for key in ("name", "stores", "zones", "suppliers")}
 
     supply = {
         "extreme_scarcity": {"capacity_multiplier": .125},

@@ -1,0 +1,758 @@
+{
+ "name": "practice-g20",
+ "source": "practice base / practice-base-20261224 (game 20)",
+ "stores": [
+  {
+   "name": "Outpost 273",
+   "shelfCapacity": 660
+  },
+  {
+   "name": "Outpost 274",
+   "shelfCapacity": 580
+  },
+  {
+   "name": "Outpost 275",
+   "shelfCapacity": 500
+  },
+  {
+   "name": "Outpost 276",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Outpost 277",
+   "shelfCapacity": 580
+  },
+  {
+   "name": "Outpost 278",
+   "shelfCapacity": 480
+  },
+  {
+   "name": "Outpost 279",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Outpost 280",
+   "shelfCapacity": 500
+  },
+  {
+   "name": "Outpost 281",
+   "shelfCapacity": 620
+  },
+  {
+   "name": "Outpost 282",
+   "shelfCapacity": 540
+  },
+  {
+   "name": "Outpost 283",
+   "shelfCapacity": 650
+  },
+  {
+   "name": "Outpost 284",
+   "shelfCapacity": 660
+  },
+  {
+   "name": "Outpost 285",
+   "shelfCapacity": 400
+  },
+  {
+   "name": "Outpost 286",
+   "shelfCapacity": 580
+  },
+  {
+   "name": "Outpost 287",
+   "shelfCapacity": 670
+  },
+  {
+   "name": "Outpost 288",
+   "shelfCapacity": 460
+  },
+  {
+   "name": "Outpost 289",
+   "shelfCapacity": 350
+  },
+  {
+   "name": "Outpost 290",
+   "shelfCapacity": 510
+  },
+  {
+   "name": "Outpost 291",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Outpost 292",
+   "shelfCapacity": 430
+  },
+  {
+   "name": "Outpost 293",
+   "shelfCapacity": 440
+  },
+  {
+   "name": "Outpost 294",
+   "shelfCapacity": 560
+  },
+  {
+   "name": "Outpost 295",
+   "shelfCapacity": 430
+  },
+  {
+   "name": "Outpost 296",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Outpost 297",
+   "shelfCapacity": 350
+  },
+  {
+   "name": "Outpost 298",
+   "shelfCapacity": 610
+  },
+  {
+   "name": "Outpost 299",
+   "shelfCapacity": 640
+  },
+  {
+   "name": "Outpost 300",
+   "shelfCapacity": 450
+  },
+  {
+   "name": "Outpost 301",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Outpost 302",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Outpost 303",
+   "shelfCapacity": 670
+  },
+  {
+   "name": "Outpost 304",
+   "shelfCapacity": 500
+  },
+  {
+   "name": "Outpost 305",
+   "shelfCapacity": 530
+  },
+  {
+   "name": "Outpost 306",
+   "shelfCapacity": 590
+  },
+  {
+   "name": "Outpost 307",
+   "shelfCapacity": 570
+  },
+  {
+   "name": "Outpost 308",
+   "shelfCapacity": 520
+  },
+  {
+   "name": "Outpost 309",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Outpost 310",
+   "shelfCapacity": 590
+  },
+  {
+   "name": "Outpost 311",
+   "shelfCapacity": 680
+  },
+  {
+   "name": "Outpost 312",
+   "shelfCapacity": 470
+  }
+ ],
+ "zones": [
+  {
+   "name": "Tribe 80",
+   "population": 583,
+   "stores": [
+    "Outpost 274",
+    "Outpost 298",
+    "Outpost 306",
+    "Outpost 310"
+   ]
+  },
+  {
+   "name": "Tribe 81",
+   "population": 564,
+   "stores": [
+    "Outpost 276",
+    "Outpost 286",
+    "Outpost 307",
+    "Outpost 309"
+   ]
+  },
+  {
+   "name": "Tribe 82",
+   "population": 612,
+   "stores": [
+    "Outpost 279",
+    "Outpost 281",
+    "Outpost 291",
+    "Outpost 301"
+   ]
+  },
+  {
+   "name": "Tribe 83",
+   "population": 529,
+   "stores": [
+    "Outpost 282",
+    "Outpost 296",
+    "Outpost 305",
+    "Outpost 308"
+   ]
+  },
+  {
+   "name": "Tribe 84",
+   "population": 443,
+   "stores": [
+    "Outpost 273",
+    "Outpost 288",
+    "Outpost 293",
+    "Outpost 312"
+   ]
+  },
+  {
+   "name": "Tribe 85",
+   "population": 634,
+   "stores": [
+    "Outpost 283",
+    "Outpost 287",
+    "Outpost 299",
+    "Outpost 311"
+   ]
+  },
+  {
+   "name": "Tribe 86",
+   "population": 495,
+   "stores": [
+    "Outpost 275",
+    "Outpost 280",
+    "Outpost 290",
+    "Outpost 303"
+   ]
+  },
+  {
+   "name": "Tribe 87",
+   "population": 390,
+   "stores": [
+    "Outpost 281",
+    "Outpost 283",
+    "Outpost 284",
+    "Outpost 285"
+   ]
+  },
+  {
+   "name": "Tribe 88",
+   "population": 353,
+   "stores": [
+    "Outpost 278",
+    "Outpost 289",
+    "Outpost 294",
+    "Outpost 297"
+   ]
+  },
+  {
+   "name": "Tribe 89",
+   "population": 440,
+   "stores": [
+    "Outpost 292",
+    "Outpost 295",
+    "Outpost 300"
+   ]
+  },
+  {
+   "name": "Tribe 90",
+   "population": 475,
+   "stores": [
+    "Outpost 278",
+    "Outpost 304",
+    "Outpost 308",
+    "Outpost 309"
+   ]
+  },
+  {
+   "name": "Tribe 91",
+   "population": 640,
+   "stores": [
+    "Outpost 273",
+    "Outpost 284",
+    "Outpost 299",
+    "Outpost 303"
+   ]
+  },
+  {
+   "name": "Tribe 92",
+   "population": 544,
+   "stores": [
+    "Outpost 277",
+    "Outpost 294",
+    "Outpost 302",
+    "Outpost 306"
+   ]
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Drill 44",
+   "pricePerUnit": 20,
+   "capacityPerTick": 1667
+  },
+  {
+   "name": "Drill 45",
+   "pricePerUnit": 18,
+   "capacityPerTick": 1502
+  },
+  {
+   "name": "Drill 46",
+   "pricePerUnit": 20,
+   "capacityPerTick": 2172
+  },
+  {
+   "name": "Drill 47",
+   "pricePerUnit": 19,
+   "capacityPerTick": 1597
+  },
+  {
+   "name": "Drill 48",
+   "pricePerUnit": 20,
+   "capacityPerTick": 2134
+  },
+  {
+   "name": "Drill 49",
+   "pricePerUnit": 19,
+   "capacityPerTick": 1786
+  },
+  {
+   "name": "Drill 50",
+   "pricePerUnit": 21,
+   "capacityPerTick": 1709
+  }
+ ],
+ "settings": {
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "startingBalance": 100000,
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0
+ },
+ "seats": [
+  "Wildcard2",
+  "Stefan 1",
+  "Stefan 2",
+  "Echipa 13",
+  "Echipa 14",
+  "Sniper",
+  "Diana 1",
+  "Diana 2",
+  "Diana 3",
+  "Erikobot-1",
+  "Erikobot-2",
+  "\u03bb",
+  "\u03b3",
+  "\u03c0",
+  "\u03c6",
+  "\u03b2",
+  "Stefan 3",
+  "\u03ba",
+  "\u03b1Z"
+ ],
+ "auctionOrder": [
+  "Outpost 303",
+  "Outpost 295",
+  "Outpost 300",
+  "Outpost 312",
+  "Outpost 288",
+  "Outpost 276",
+  "Outpost 294",
+  "Outpost 306",
+  "Outpost 311",
+  "Outpost 309",
+  "Outpost 283",
+  "Outpost 281",
+  "Outpost 297",
+  "Outpost 292",
+  "Outpost 290",
+  "Outpost 305",
+  "Outpost 277",
+  "Outpost 301",
+  "Outpost 289",
+  "Outpost 275",
+  "Outpost 287",
+  "Outpost 284",
+  "Outpost 274",
+  "Outpost 298",
+  "Outpost 293",
+  "Outpost 279",
+  "Outpost 302",
+  "Outpost 282",
+  "Outpost 285",
+  "Outpost 280",
+  "Outpost 296",
+  "Outpost 291",
+  "Outpost 310",
+  "Outpost 304",
+  "Outpost 273",
+  "Outpost 278",
+  "Outpost 308",
+  "Outpost 286",
+  "Outpost 299",
+  "Outpost 307"
+ ],
+ "recordedAuction": [
+  {
+   "store": "Outpost 303",
+   "winner": "Erikobot-1",
+   "price": 92000,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 295",
+   "winner": "Erikobot-1",
+   "price": 830,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 300",
+   "winner": "Echipa 14",
+   "price": 645,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 312",
+   "winner": "\u03bb",
+   "price": 2540,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 288",
+   "winner": "\u03bb",
+   "price": 710,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 276",
+   "winner": "Echipa 14",
+   "price": 559,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 294",
+   "winner": "\u03c6",
+   "price": 76000,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 306",
+   "winner": "Stefan 3",
+   "price": 85230,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 311",
+   "winner": "Erikobot-2",
+   "price": 4336,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 309",
+   "winner": "Diana 2",
+   "price": 84863,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 283",
+   "winner": "Stefan 1",
+   "price": 73717,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 281",
+   "winner": "\u03b1Z",
+   "price": 78657,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 297",
+   "winner": "Diana 2",
+   "price": 5482,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 292",
+   "winner": "\u03ba",
+   "price": 14342,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 290",
+   "winner": "Diana 3",
+   "price": 3587,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 305",
+   "winner": "Diana 1",
+   "price": 7430,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 277",
+   "winner": "\u03c6",
+   "price": 2880,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 301",
+   "winner": "\u03b3",
+   "price": 35750,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 289",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Outpost 275",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Outpost 287",
+   "winner": "Wildcard2",
+   "price": 74357,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 284",
+   "winner": "\u03c0",
+   "price": 70000,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 274",
+   "winner": "Wildcard2",
+   "price": 4331,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 298",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Outpost 293",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Outpost 279",
+   "winner": "Erikobot-2",
+   "price": 2,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 302",
+   "winner": "\u03b3",
+   "price": 25700,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 282",
+   "winner": "\u03b1Z",
+   "price": 785,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 285",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Outpost 280",
+   "winner": "Stefan 2",
+   "price": 78178,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 296",
+   "winner": "Echipa 13",
+   "price": 11908,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 291",
+   "winner": "\u03b2",
+   "price": 26034,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 310",
+   "winner": "\u03c0",
+   "price": 21000,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 304",
+   "winner": "Stefan 2",
+   "price": 5935,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 273",
+   "winner": "Diana 1",
+   "price": 76230,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 278",
+   "winner": "\u03b2",
+   "price": 23878,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 308",
+   "winner": "Sniper",
+   "price": 51725,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 286",
+   "winner": "Sniper",
+   "price": 24132,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 299",
+   "winner": "Diana 3",
+   "price": 70598,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Outpost 307",
+   "winner": "Stefan 1",
+   "price": 15787,
+   "outcome": "HIGH_BIDDER"
+  }
+ ],
+ "recorded": {
+  "Diana 3": {
+   "rank": 1,
+   "score": 1869035,
+   "outposts": 2
+  },
+  "\u03b1Z": {
+   "rank": 2,
+   "score": 1784134,
+   "outposts": 2
+  },
+  "Diana 1": {
+   "rank": 3,
+   "score": 1725183,
+   "outposts": 2
+  },
+  "Stefan 1": {
+   "rank": 4,
+   "score": 1714802,
+   "outposts": 2
+  },
+  "\u03b2": {
+   "rank": 5,
+   "score": 1704884,
+   "outposts": 2
+  },
+  "\u03c0": {
+   "rank": 6,
+   "score": 1693121,
+   "outposts": 2
+  },
+  "Erikobot-1": {
+   "rank": 7,
+   "score": 1527236,
+   "outposts": 2
+  },
+  "Sniper": {
+   "rank": 8,
+   "score": 1496924,
+   "outposts": 2
+  },
+  "Erikobot-2": {
+   "rank": 9,
+   "score": 1425374,
+   "outposts": 2
+  },
+  "Stefan 3": {
+   "rank": 10,
+   "score": 1424105,
+   "outposts": 1
+  },
+  "\u03bb": {
+   "rank": 11,
+   "score": 1330869,
+   "outposts": 2
+  },
+  "Echipa 14": {
+   "rank": 12,
+   "score": 1283214,
+   "outposts": 2
+  },
+  "Wildcard2": {
+   "rank": 13,
+   "score": 1245834,
+   "outposts": 2
+  },
+  "Stefan 2": {
+   "rank": 14,
+   "score": 1228221,
+   "outposts": 2
+  },
+  "Diana 2": {
+   "rank": 15,
+   "score": 1107218,
+   "outposts": 2
+  },
+  "\u03b3": {
+   "rank": 16,
+   "score": 1076641,
+   "outposts": 2
+  },
+  "\u03c6": {
+   "rank": 17,
+   "score": 952808,
+   "outposts": 2
+  },
+  "\u03ba": {
+   "rank": 18,
+   "score": 631434,
+   "outposts": 1
+  },
+  "Echipa 13": {
+   "rank": 19,
+   "score": 593084,
+   "outposts": 1
+  }
+ }
+}
