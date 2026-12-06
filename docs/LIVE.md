@@ -38,3 +38,7 @@ It makes its own key pair (`.live-key.pem`, never leaves that computer), publish
 
 - Stop the field study (`join.sh`) on both computers: it competes for CPU and network.
 - Check that the contest server answers from the primary's network. If the server lives only on the venue network, the primary must be at the venue.
+
+## Rehearsal
+
+To try the whole path on a practice server without showing the contest bot, start the remote primary with the decoy (`LIVE_BOT_CONFIG=config/trial/decoy.toml ./live.sh remote`) and give the standby a practice URL and a practice key no other bot is using. Afterwards: Ctrl+C on both, `rm .env` on the standby laptop, and start the primary again without the variable.

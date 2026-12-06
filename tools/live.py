@@ -47,8 +47,9 @@ HOST = re.sub(r"[^a-z0-9-]+", "-", socket.gethostname().lower()).strip("-")[:30]
 GIT_ENV = os.environ | {"GIT_TERMINAL_PROMPT": "0"}
 GIT_ENV.setdefault("GIT_SSH_COMMAND", "ssh -o ConnectTimeout=5 -o BatchMode=yes -o ServerAliveInterval=5 "
                                       "-o ServerAliveCountMax=2")
+BOT_CONFIG = os.environ.get("LIVE_BOT_CONFIG", "config/bot.toml")  # a rehearsal can play another bot (e.g. decoy)
 COMMAND = os.environ.get("LIVE_COMMAND", "").split() or [sys.executable, "-m", "bot.supervisor",
-                                                         "--config", "config/bot.toml"]
+                                                         "--config", BOT_CONFIG]
 RUN_ENV = dict(os.environ)  # the bot's environment; remote mode adds GAME_URL and TEAM_API_KEY (they beat .env)
 NET_ERRORS = (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError)
 
@@ -135,7 +136,8 @@ def check():
     """Configuration plus two read requests with the key (bot.main --check); plays nothing."""
     if os.environ.get("LIVE_COMMAND"):
         return True
-    status = subprocess.call([sys.executable, "-m", "bot.main", "--check"], cwd=ROOT, env=RUN_ENV)
+    status = subprocess.call([sys.executable, "-m", "bot.main", "--check", "--config", BOT_CONFIG], cwd=ROOT,
+                             env=RUN_ENV)
     if status:
         say("The check failed (see above): fix the URL or key (delete .env to enter them again).")
     return status == 0
