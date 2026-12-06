@@ -42,6 +42,16 @@ PRACTICE_CLOSEST = {"diana1": "rival_diana1", "diana2": "rival_diana2", "diana3"
                     "moto2": "rival_moto2", "andrei": "rival_andrei2", "andreea": "rival_andrei2"}
 PRACTICE_FILLERS = tuple(label for label in FILLERS  # fillers that trade; these five end near 0 or 100,000
                          if label not in ("idle", "random_bot", "reference", "price_dumper", "auction_whale"))
+# Harder variants of the decoded practice families (sim/policies/p_hard.py), parameters drawn per case and seat.
+HARD_UNSEEN = ("rival_h_stefan", "rival_h_erikobot", "rival_h_octabot")
+HARD_WHALE = "rival_h_whale"
+HARD = HARD_UNSEEN + (
+    HARD_WHALE, "rival_h_diana", "rival_h_ioan", "rival_h_andrei", "rival_h_andrei_late", "rival_h_pi",
+    "rival_h_gamma", "rival_h_phi", "rival_h_omega", "rival_h_nutmeg", "rival_h_quote", "rival_h_lambda",
+    "rival_h_sniper", "rival_h_echipa", "rival_h_wildcard", "rival_h_moto",
+)
+# Practice replicas left out of practice_hard: seats that never trade, broke, or ran an older version.
+PRACTICE_WEAK = ("rival_p_absent", "rival_p_bot6", "rival_p_bot7", "rival_p_diana_g12")
 MIXES = {
     "distinct": "Different admitted team bots with distinct fillers for spare seats.",
     "half_reference": "Up to ten different team bots, with nine one-credit reference seats.",
@@ -55,6 +65,8 @@ MIXES = {
                    " with one more drawn from them.",
     "practice_field": "The recorded seats of one 6 Dec practice game (its own on a practice map, else a random one) as"
                       " replicas, closest game-15 replicas or fillers; one seat dropped from 20-team games.",
+    "practice_hard": "Ten harder variants of the practice families (two unseen snipers and two whales always), four"
+                     " practice replicas, two copies of the challenger and three of the strongest team bots.",
 }
 MIRROR = "@challenger"
 CASE_COLUMNS = ("v", "id", "machine", "mix", "map", "seed", "map_seed", "ticks", "lot", "rivals", "hashes")
@@ -133,6 +145,12 @@ def practice_seats(game, fillers=PRACTICE_FILLERS, registered=None):
     return {seat: pool.get(seat) or practice_closest(seat) or next(spare) for seat in practice_record(game)["seats"]}
 
 
+def practice_replicas():
+    """The distinct practice replicas of the pool that play a real game, in pool order."""
+    return tuple(label for label in dict.fromkeys(p for game in practice_pool().values() for p in game.values())
+                 if label.startswith("rival_p_") and label not in PRACTICE_WEAK)
+
+
 def make_case(plan, machine, number, cell, admitted, strongest):
     mix, family = cell
     seed = seed_for(plan["seed"], plan["version"], machine, number, mix, family)
@@ -170,6 +188,10 @@ def make_case(plan, machine, number, cell, admitted, strongest):
         rivals = list(practice_seats(game, rng.sample(PRACTICE_FILLERS, len(PRACTICE_FILLERS))).values())
         if len(rivals) > 19:
             rivals.pop(rng.randrange(len(rivals)))
+    elif mix == "practice_hard":
+        elite = (list(strongest) + [team for team in teams if team not in strongest])[:6] or fillers[:6]
+        rivals = (rng.choices(HARD_UNSEEN, k=2) + [HARD_WHALE] * 2 + rng.choices(HARD, k=6)
+                  + rng.sample(practice_replicas(), 4) + [MIRROR] * 2 + rng.choices(elite, k=3))
     else:
         raise ValueError(f"Unknown mix {mix}")
     rng.shuffle(rivals)

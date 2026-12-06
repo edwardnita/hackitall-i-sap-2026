@@ -5,8 +5,8 @@ import unittest
 
 from . import admit, maps, play
 from .report import correlation, holdings_fit
-from .study import (GAME15, GAME15_PLUS, MIRROR, PRACTICE_FILLERS, Coverage, make_case, practice_pool,
-                    practice_seats, read_plan, seed_for, text_json)
+from .study import (GAME15, GAME15_PLUS, HARD, HARD_UNSEEN, HARD_WHALE, MIRROR, PRACTICE_FILLERS, Coverage,
+                    make_case, practice_pool, practice_replicas, practice_seats, read_plan, seed_for, text_json)
 from .. import latency
 
 
@@ -148,6 +148,39 @@ class FieldTests(unittest.TestCase):
         self.assertIsNone(error)
         self.assertEqual(len(row["seats"]), 20)
         self.assertEqual(len(row["sites"]), 40)
+
+    def test_practice_hard_mix(self):
+        """Harder practice variants (half the field, always two unseen snipers and two whales), practice replicas, the
+        challenger's copies and the strongest teams; every rival label is registered, takes the seed, and plays."""
+        self.assertEqual(len(set(HARD)), len(HARD))
+        for label in HARD + practice_replicas():
+            policy, kwargs = play.rival(label, 5, 2)
+            self.assertIn("seed", kwargs)
+            play.REGISTRY[policy](**kwargs)
+            self.assertNotEqual(kwargs, play.rival(label, 5, 3)[1])
+        plan = {"version": 9, "seed": "hard", "maps": {"practice": 1, "trial_forty": 1}, "ticks": [500],
+                "lot_seconds": [10], "mixes": ["practice_hard"], "challengers": CHALLENGERS}
+        admitted = {f"team_{x}": (b"", f"h{x}") for x in "abcdefg"}
+        for n in range(1, 8):
+            for family in plan["maps"]:
+                case = make_case(plan, "check", n, ("practice_hard", family), admitted, ["team_c", "team_e"])
+                rivals = case["rivals"]
+                self.assertEqual(len(rivals), 19)
+                self.assertEqual(rivals.count(MIRROR), 2)
+                self.assertEqual(sum(r in HARD for r in rivals), 10)
+                self.assertGreaterEqual(sum(r in HARD_UNSEEN for r in rivals), 2)
+                self.assertGreaterEqual(rivals.count(HARD_WHALE), 2)
+                self.assertEqual(sum(r in practice_replicas() for r in rivals), 4)
+                self.assertEqual(sum(r in admitted for r in rivals), 3)
+                self.assertEqual(set(case["hashes"]), {r for r in rivals if r in admitted})
+                self.assertTrue(all(r in play.REGISTRY for r in rivals if r != MIRROR and r not in admitted))
+        case = make_case(plan, "check", 1, ("practice_hard", "practice"), {}, ()) | {"ticks": 300}
+        play.initialize({}, {"ours_v2": CHALLENGERS["ours_v2"]})
+        row, team, error = play.play_match(case, "ours_v2")
+        self.assertIsNone(error)
+        self.assertEqual(len(row["seats"]), 20)
+        self.assertEqual(len(row["sites"]), 40)
+        self.assertEqual([seat[0] for seat in row["seats"]].count("ours_v2"), 3)
 
     def test_admission_checks_callbacks_and_paths(self):
         self.assertTrue(admit.static_check("import sys\nclass Policy: pass"))

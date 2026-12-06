@@ -347,7 +347,7 @@ Where the fit is loose:
 5. **Opportunity.** Many late lots go uncontested and are won for 50, 740, 785 or 2,880. A cheap second outpost
    late in the auction is often free.
 
-## Steroizi replayed in the practice games (6 Dec 07:50)
+## Steroizi replayed in the practice games (6 Dec 07:00)
 
 Steroizi took the 10th-placed seat of each game (`tools/practice_replay.py --replace "<seat>=team_petru5-steroizi" --seeds 10`, recorded lot order, full replica pool). 50 matches:
 
