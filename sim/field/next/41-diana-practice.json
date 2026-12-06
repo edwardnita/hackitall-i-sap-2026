@@ -3,13 +3,31 @@
   "end": "2026-12-06T20:00:00+02:00",
   "target_pairs": 600,
   "latency": "venue_spiky",
-  "mixes": ["practice_field", "strongest", "challenger_copies"],
-  "maps": {"practice": 150, "trial_forty": 50},
-  "ticks": [500],
-  "lot_seconds": [9, 10, 10, 10, 11],
+  "mixes": [
+    "practice_field",
+    "strongest",
+    "challenger_copies"
+  ],
+  "maps": {
+    "practice": 150,
+    "trial_forty": 50
+  },
+  "ticks": [
+    500
+  ],
+  "lot_seconds": [
+    9,
+    10,
+    10,
+    10,
+    11
+  ],
   "challengers": {
-    "team_petru5-steroizi": {"team": "team_petru5-steroizi"},
-    "team_petru5-steroizi-floor": {"team": "team_petru5-steroizi-floor"},
-    "team_petru5-steroizi-bigbid": {"team": "team_petru5-steroizi-bigbid"}
+    "team_petru5-steroizi": {
+      "team": "team_petru5-steroizi"
+    },
+    "team_petru5-steroizi-floor": {
+      "team": "team_petru5-steroizi-floor"
+    }
   }
 }
