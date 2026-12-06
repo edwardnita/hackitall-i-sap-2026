@@ -40,7 +40,8 @@ from .rival_p_stefan import Policy as Stefan
 from .rival_p_alphaz import Policy as AlphaZ
 from .rival_p_wildcard import Policy as Wildcard
 
-MAX_SHARE = .95          # no bid above this share of the cash
+MAX_SHARE = .90          # no bid above this share of the cash
+RESERVE = .08            # a raise never leaves less than this share of the start cash (stock costs money)
 SCALE = (1.0, 1.4)       # bid caps and fixed bids
 SNIPE = (50, 400)        # ms before close
 UNSEEN = (50, 240)       # after the last published snapshot (250 ms)
@@ -57,6 +58,8 @@ class Hard:
         self.k = r.uniform(*SCALE)
         self.snipe = int(r.uniform(*self.snipe_range)) // 10 * 10
         self.per_customer_value = r.uniform(*VALUE)
+        start = (v.get("auctionSettings") or {}).get("startingBalance") or (v.get("me") or {}).get("balance")
+        self.reserve = RESERVE * (start or 100000)
         self.draw(r)
         super().reset(v)
 
@@ -64,12 +67,16 @@ class Hard:
         pass
 
     def scaled(self, amount, cash):
-        return int(min(MAX_SHARE * cash, amount * self.k))
+        """`amount` x k, the extra never above 90% of the cash nor into the reserve (the recorded amount stays)."""
+        return int(max(min(amount, cash), min(amount * self.k, MAX_SHARE * cash, cash - self.reserve)))
 
     def firm(self, plain, high, cash):
         """The recorded bid, raised only on a contested lot: when it does not top the standing bid by 10%, bid
-        10% over the standing bid, up to k x the recorded bid (95% of cash at most)."""
-        plain = min(plain, cash)
+        10% over the standing bid, up to k x the recorded bid. Never into the reserve, so a raise on the first lot
+        cannot leave the second outpost's recorded bid eating the stock money."""
+        plain = min(plain, cash - self.reserve)
+        if plain <= high:
+            return None
         if plain > 1.1 * high:
             return int(plain)
         amount = int(min(self.scaled(plain, cash), max(plain, 1.1 * high + 100)))
@@ -77,7 +84,7 @@ class Hard:
 
     def worth(self, cust, cash, share=.9):
         """The lot's value: a price per expected customer, never above `share` of the cash."""
-        return min(min(MAX_SHARE, share) * cash, self.per_customer_value * cust)
+        return max(0, min(min(MAX_SHARE, share) * cash, cash - self.reserve, self.per_customer_value * cust))
 
 
 class FieldHard(Hard):
@@ -120,12 +127,11 @@ class BetterSelling:
 
 # ---------------------------------------------------------------- winners (Diana, Ioan, Andrei)
 class HardDiana(Hard, Diana):
-    """Diana: the big-lot moment drawn from early, mid or late, one snipe time per seat; on a contested big lot the
-    budget goes up to k x (95% of the start cash at most). Diana's own selling."""
+    """Diana: the big-lot moment of one of the recorded Dianas (early, mid or late), her own bid times; on a
+    contested big lot the budget goes up to k x (90% of the start cash at most). Diana's own selling."""
 
     def draw(self, r):
-        self.big_from = r.choice((0., 0., .45, .8))
-        self.timers = (self.snipe,)
+        self.big_from = r.choice((0., .45, .8))
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
         if not self.at_my_time(rid, remaining):
@@ -138,7 +144,7 @@ class HardDiana(Hard, Diana):
             plain = share * self.start_balance - spent
             if plain > 1.1 * high:
                 return plain
-            top = min(MAX_SHARE, share * self.k) * self.start_balance - spent
+            top = max(plain, min(min(MAX_SHARE, share * self.k) * self.start_balance - spent, cash - self.reserve))
             amount = min(top, max(plain, 1.1 * high + 100))
             return amount if amount > high else None
         self.fired.discard((rid, "bid"))     # the recorded rule for everything else, at the same moment
@@ -197,7 +203,7 @@ class HardAndrei(Hard, Andrei):
         if "cap" not in memo:
             super().bid(a, memo, 0, balance, owned, left_ms)     # draws the recorded cap and opening step
             multi = len(a.get("zoneNames") or ()) > 1 or len(self.zones_of.get(a.get("storeName"), ())) > 1
-            cap = min(MAX_SHARE * balance, memo["cap"] * self.k)
+            cap = self.scaled(memo["cap"], balance)
             if multi:   # a good two-zone lot is worth up to k x the recorded cap, a poor one keeps it
                 cap = min(cap, max(memo["cap"], self.worth(self.customers(a.get("storeName")), balance)))
             memo["cap"] = int(cap)

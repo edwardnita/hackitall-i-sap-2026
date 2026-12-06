@@ -167,10 +167,10 @@ class FieldTests(unittest.TestCase):
                 rivals = case["rivals"]
                 self.assertEqual(len(rivals), 19)
                 self.assertEqual(rivals.count(MIRROR), 2)
-                self.assertEqual(sum(r in HARD for r in rivals), 10)
+                self.assertGreaterEqual(sum(r in HARD for r in rivals), 10)
                 self.assertGreaterEqual(sum(r in HARD_UNSEEN for r in rivals), 2)
                 self.assertGreaterEqual(rivals.count(HARD_WHALE), 2)
-                self.assertEqual(sum(r in practice_replicas() for r in rivals), 4)
+                self.assertEqual(sum(r in HARD or r in practice_replicas() for r in rivals), 14)
                 self.assertEqual(sum(r in admitted for r in rivals), 3)
                 self.assertEqual(set(case["hashes"]), {r for r in rivals if r in admitted})
                 self.assertTrue(all(r in play.REGISTRY for r in rivals if r != MIRROR and r not in admitted))

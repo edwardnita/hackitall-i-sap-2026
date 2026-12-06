@@ -43,12 +43,16 @@ PRACTICE_CLOSEST = {"diana1": "rival_diana1", "diana2": "rival_diana2", "diana3"
 PRACTICE_FILLERS = tuple(label for label in FILLERS  # fillers that trade; these five end near 0 or 100,000
                          if label not in ("idle", "random_bot", "reference", "price_dumper", "auction_whale"))
 # Harder variants of the decoded practice families (sim/policies/p_hard.py), parameters drawn per case and seat.
-HARD_UNSEEN = ("rival_h_stefan", "rival_h_erikobot", "rival_h_octabot")
-HARD_WHALE = "rival_h_whale"
+# practice_hard seats: the harder variant (rival_h_*) of a family where it scored at least as well as the plain
+# replica in the same recorded seat, otherwise the plain replica, so this field is never weaker than the practice
+# one. Hard kept: Diana, Andrei, γ, φ, Nutmeg, αZ, Sniper, Echipa, Erikobot. Plain (the hard one scored less): α,
+# ω, π, Wildcard, Ioan, Andrei 5%, Octabot, Stefan, Moto, λ.
+HARD_UNSEEN = ("rival_p_stefan", "rival_h_erikobot", "rival_p_octabot")
+HARD_WHALE = "rival_p_alpha"
 HARD = HARD_UNSEEN + (
-    HARD_WHALE, "rival_h_diana", "rival_h_ioan", "rival_h_andrei", "rival_h_andrei_late", "rival_h_pi",
-    "rival_h_gamma", "rival_h_phi", "rival_h_omega", "rival_h_nutmeg", "rival_h_quote", "rival_h_lambda",
-    "rival_h_sniper", "rival_h_echipa", "rival_h_wildcard", "rival_h_moto",
+    HARD_WHALE, "rival_h_diana", "rival_h_andrei", "rival_h_gamma", "rival_h_phi", "rival_h_nutmeg",
+    "rival_h_quote", "rival_h_sniper", "rival_h_echipa", "rival_p_pi", "rival_p_omega", "rival_p_wildcard",
+    "rival_p_ioan1", "rival_p_andrei_late", "rival_p_moto", "rival_p_lambda",
 )
 # Practice replicas left out of practice_hard: seats that never trade, broke, or ran an older version.
 PRACTICE_WEAK = ("rival_p_absent", "rival_p_bot6", "rival_p_bot7", "rival_p_diana_g12")
@@ -65,8 +69,8 @@ MIXES = {
                    " with one more drawn from them.",
     "practice_field": "The recorded seats of one 6 Dec practice game (its own on a practice map, else a random one) as"
                       " replicas, closest game-15 replicas or fillers; one seat dropped from 20-team games.",
-    "practice_hard": "Ten harder variants of the practice families (two unseen snipers and two whales always), four"
-                     " practice replicas, two copies of the challenger and three of the strongest team bots.",
+    "practice_hard": "Ten seats of the practice families, harder variants where they proved stronger (two unseen"
+                     " snipers and two whales always), four more practice replicas, two copies of the challenger and three of the strongest team bots.",
 }
 MIRROR = "@challenger"
 CASE_COLUMNS = ("v", "id", "machine", "mix", "map", "seed", "map_seed", "ticks", "lot", "rivals", "hashes")
