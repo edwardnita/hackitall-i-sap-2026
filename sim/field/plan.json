@@ -1,5 +1,5 @@
 {
-  "seed": "spice-field-2026-12-06-map-and-margin",
+  "seed": "spice-field-2026-12-06-plus-one",
   "end": "2026-12-06T20:00:00+02:00",
   "target_pairs": 1020,
   "latency": "venue_spiky",
@@ -29,28 +29,25 @@
     "team_petru5-steroizi-renew-rating": {
       "team": "team_petru5-steroizi-renew-rating"
     },
-    "live_nomap": {
-      "team": "team_petru5-steroizi-renew-rating-nomap"
-    },
-    "live_margin": {
-      "team": "team_petru5-steroizi-renew-rating-margin"
+    "plus_one": {
+      "team": "team_petru5-steroizi-renew-rating-plus-one"
     },
     "live_venue": {
       "team": "team_petru5-steroizi-renew-rating",
       "latency": "venue"
     },
-    "margin_venue": {
-      "team": "team_petru5-steroizi-renew-rating-margin",
+    "plus_one_venue": {
+      "team": "team_petru5-steroizi-renew-rating-plus-one",
       "latency": "venue"
     },
     "live_nolatency": {
       "team": "team_petru5-steroizi-renew-rating",
       "latency": null
     },
-    "margin_nolatency": {
-      "team": "team_petru5-steroizi-renew-rating-margin",
+    "plus_one_nolatency": {
+      "team": "team_petru5-steroizi-renew-rating-plus-one",
       "latency": null
     }
   },
-  "version": 32
+  "version": 33
 }
