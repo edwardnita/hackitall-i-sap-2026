@@ -2,7 +2,7 @@
   "version": 25,
   "machine": "desktop-9hu6dh7-awgk",
   "workers": 4,
-  "at": 1796515698.9455838,
+  "at": 1796516613.23491,
   "end": "2026-12-06T20:00:00+02:00",
   "state": "running",
   "chunk_matches": 316,
@@ -62,8 +62,8 @@
   "chunk_seconds": 900.02,
   "matches_per_second": 0.351,
   "chunk_matches_per_second": 0.351,
-  "pooled_cases": 79,
+  "pooled_cases": 158,
   "target_cases": 1200,
   "strikes": {},
-  "last_serial": 80
+  "last_serial": 160
 }
