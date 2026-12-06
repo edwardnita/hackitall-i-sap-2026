@@ -1,0 +1,14 @@
+{
+  "seed": "spice-field-2026-12-06-renew-rating-confirm",
+  "end": "2026-12-06T20:00:00+02:00",
+  "target_pairs": 1200,
+  "latency": "venue_spiky",
+  "mixes": ["strongest", "challenger_copies", "practice_field"],
+  "maps": {"trial_forty": 120, "practice": 120, "default_like": 20, "high_overlap": 20, "scarce_supply": 20},
+  "ticks": [500],
+  "lot_seconds": [9, 10, 10, 10, 11],
+  "challengers": {
+    "team_petru5-steroizi": {"team": "team_petru5-steroizi"},
+    "team_petru5-steroizi-renew-rating": {"team": "team_petru5-steroizi-renew-rating"}
+  }
+}
