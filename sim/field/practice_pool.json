@@ -1,1 +1,34 @@
-{}
+{
+  "g7": {
+    "Ioan 1": "rival_p_ioan1_late",
+    "Ioan 2": "rival_p_ioan2",
+    "Andreea (Andrei era ocupat)": "rival_p_andrei"
+  },
+  "g12": {
+    "Diana 2": "rival_p_diana",
+    "Diana 1": "rival_p_diana_g12",
+    "Diana 3": "rival_p_diana_g12",
+    "Andrei 70%": "rival_p_andrei",
+    "Andrei 30%": "rival_p_andrei",
+    "Andrei 20%": "rival_p_andrei",
+    "Andrei 5%": "rival_p_andrei_late",
+    "Ioan 1": "rival_p_ioan1",
+    "Ioan 2": "rival_p_ioan2_late"
+  },
+  "g13": {
+    "Diana 1": "rival_p_diana",
+    "Diana 3": "rival_p_diana",
+    "Diana 2": "rival_p_diana_mid",
+    "Andrei": "rival_p_andrei"
+  },
+  "g17": {
+    "Diana 3": "rival_p_diana",
+    "Diana 2": "rival_p_diana_mid",
+    "Diana 1": "rival_p_diana_late"
+  },
+  "g20": {
+    "Diana 2": "rival_p_diana",
+    "Diana 1": "rival_p_diana_late",
+    "Diana 3": "rival_p_diana_late"
+  }
+}
