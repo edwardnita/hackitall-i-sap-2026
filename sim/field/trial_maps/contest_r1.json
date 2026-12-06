@@ -1,0 +1,1423 @@
+{
+ "name": "contest-r1",
+ "source": "6 Dec contest, Round 1 — Opening Bazaar (Easy) (our bot's logs, logs/contest)",
+ "stores": [
+  {
+   "name": "Clove Exchange",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Tamarind Outfitter",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Paprika Dry Goods",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Pepper Trading Post",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Arroyo Trading Post",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Afterglow Exchange",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Sandstorm Outfitter",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Dromedary Market Hall",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Starfall Night Market",
+   "shelfCapacity": 320
+  },
+  {
+   "name": "Acacia Dry Goods",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Starfall Waystation",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Agave Waystation",
+   "shelfCapacity": 240
+  },
+  {
+   "name": "Salt Flat Market Hall",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Fennec Bazaar",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Saffron Trade Depot",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Suncrest Supply Counter",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Suncrest Trade Depot",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Gazelle Bazaar",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Ochre Bazaar",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Cactus Night Market",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Caraway Waystation",
+   "shelfCapacity": 320
+  },
+  {
+   "name": "Goldsand Outfitter",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Fenugreek Exchange",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Sandbloom Outfitter",
+   "shelfCapacity": 320
+  },
+  {
+   "name": "Juniper Bazaar",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Redstone Dry Goods",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Falcon Night Market",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Sandglass Water Market",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Aloe Salt Shop",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Anise Market Hall",
+   "shelfCapacity": 320
+  },
+  {
+   "name": "Creosote Market Hall",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Jerboa Spice Stall",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Agate Market Hall",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Nomad Provision House",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Mesquite Market Hall",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Malachite Caravan Market",
+   "shelfCapacity": 370
+  },
+  {
+   "name": "Garnet Salt Shop",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Salt Flat Exchange",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Saffron Market Hall",
+   "shelfCapacity": 310
+  },
+  {
+   "name": "Mesa Outfitter",
+   "shelfCapacity": 370
+  }
+ ],
+ "zones": [
+  {
+   "name": "Hoopoe Hollow",
+   "population": 430,
+   "stores": [
+    "Aloe Salt Shop",
+    "Creosote Market Hall",
+    "Mesa Outfitter",
+    "Ochre Bazaar",
+    "Salt Flat Market Hall"
+   ]
+  },
+  {
+   "name": "Windscar Pass",
+   "population": 300,
+   "stores": [
+    "Agave Waystation",
+    "Creosote Market Hall",
+    "Falcon Night Market",
+    "Garnet Salt Shop",
+    "Nomad Provision House",
+    "Salt Flat Market Hall",
+    "Starfall Waystation"
+   ]
+  },
+  {
+   "name": "Coriander Plateau",
+   "population": 430,
+   "stores": [
+    "Afterglow Exchange",
+    "Falcon Night Market",
+    "Fennec Bazaar",
+    "Malachite Caravan Market",
+    "Sandglass Water Market"
+   ]
+  },
+  {
+   "name": "Onyx Plateau",
+   "population": 350,
+   "stores": [
+    "Cactus Night Market",
+    "Clove Exchange",
+    "Garnet Salt Shop",
+    "Mesquite Market Hall"
+   ]
+  },
+  {
+   "name": "Moontrail Plateau",
+   "population": 350,
+   "stores": [
+    "Gazelle Bazaar",
+    "Goldsand Outfitter",
+    "Saffron Market Hall",
+    "Suncrest Supply Counter"
+   ]
+  },
+  {
+   "name": "Redstone Pass",
+   "population": 300,
+   "stores": [
+    "Afterglow Exchange",
+    "Agave Waystation",
+    "Anise Market Hall",
+    "Arroyo Trading Post",
+    "Goldsand Outfitter",
+    "Saffron Trade Depot",
+    "Sandglass Water Market"
+   ]
+  },
+  {
+   "name": "Scorpion Ridge",
+   "population": 350,
+   "stores": [
+    "Juniper Bazaar",
+    "Pepper Trading Post",
+    "Saffron Trade Depot",
+    "Sandstorm Outfitter"
+   ]
+  },
+  {
+   "name": "Sunflare Hollow",
+   "population": 350,
+   "stores": [
+    "Acacia Dry Goods",
+    "Arroyo Trading Post",
+    "Jerboa Spice Stall",
+    "Redstone Dry Goods"
+   ]
+  },
+  {
+   "name": "Aloe Ridge",
+   "population": 350,
+   "stores": [
+    "Agate Market Hall",
+    "Dromedary Market Hall",
+    "Salt Flat Exchange",
+    "Starfall Waystation"
+   ]
+  },
+  {
+   "name": "Topaz Hollow",
+   "population": 430,
+   "stores": [
+    "Fenugreek Exchange",
+    "Nomad Provision House",
+    "Paprika Dry Goods",
+    "Suncrest Trade Depot",
+    "Tamarind Outfitter"
+   ]
+  },
+  {
+   "name": "Cardamom Reach",
+   "population": 360,
+   "stores": [
+    "Anise Market Hall",
+    "Caraway Waystation",
+    "Sandbloom Outfitter",
+    "Starfall Night Market"
+   ]
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Starfall Supply Cooperative",
+   "pricePerUnit": 10,
+   "capacityPerTick": 280
+  },
+  {
+   "name": "Alabaster Supply Cooperative",
+   "pricePerUnit": 11,
+   "capacityPerTick": 310
+  },
+  {
+   "name": "Cactus Spice Company",
+   "pricePerUnit": 8,
+   "capacityPerTick": 210
+  },
+  {
+   "name": "White Cliff Carriers",
+   "pricePerUnit": 11,
+   "capacityPerTick": 310
+  },
+  {
+   "name": "Flint Carriers",
+   "pricePerUnit": 9,
+   "capacityPerTick": 250
+  },
+  {
+   "name": "Acacia Spice Company",
+   "pricePerUnit": 11,
+   "capacityPerTick": 290
+  },
+  {
+   "name": "Camel Freight",
+   "pricePerUnit": 10,
+   "capacityPerTick": 270
+  },
+  {
+   "name": "Agate Trade Combine",
+   "pricePerUnit": 10,
+   "capacityPerTick": 280
+  },
+  {
+   "name": "Alabaster Carriers",
+   "pricePerUnit": 11,
+   "capacityPerTick": 310
+  },
+  {
+   "name": "Sandgrouse Freight",
+   "pricePerUnit": 11,
+   "capacityPerTick": 290
+  },
+  {
+   "name": "Alabaster Trade Combine",
+   "pricePerUnit": 8,
+   "capacityPerTick": 230
+  },
+  {
+   "name": "Solstice Provisioners",
+   "pricePerUnit": 9,
+   "capacityPerTick": 260
+  },
+  {
+   "name": "Dune Provisioners",
+   "pricePerUnit": 9,
+   "capacityPerTick": 250
+  },
+  {
+   "name": "Sandbloom Caravan",
+   "pricePerUnit": 8,
+   "capacityPerTick": 230
+  },
+  {
+   "name": "Gazelle Freight",
+   "pricePerUnit": 11,
+   "capacityPerTick": 300
+  },
+  {
+   "name": "Acacia Trade Combine",
+   "pricePerUnit": 11,
+   "capacityPerTick": 310
+  }
+ ],
+ "settings": {
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "startingBalance": 100000,
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0
+ },
+ "seats": [
+  "ByteM3Pro",
+  "Databaes",
+  "AAArray",
+  "Puzzled",
+  "Win_RAR",
+  "Twilight",
+  "Ph0en1x",
+  "Undefined",
+  "AKA Trio",
+  "RizzOps",
+  "better call sol",
+  "3 grame de haz",
+  "GTA67",
+  "CyberOwls",
+  "UPBeee",
+  "Frams",
+  "Cei3",
+  "Ajax",
+  "8Mustard",
+  "paeony"
+ ],
+ "auctionOrder": [
+  "Gazelle Bazaar",
+  "Agave Waystation",
+  "Jerboa Spice Stall",
+  "Afterglow Exchange",
+  "Sandstorm Outfitter",
+  "Agate Market Hall",
+  "Ochre Bazaar",
+  "Falcon Night Market",
+  "Tamarind Outfitter",
+  "Suncrest Trade Depot",
+  "Nomad Provision House",
+  "Malachite Caravan Market",
+  "Mesa Outfitter",
+  "Juniper Bazaar",
+  "Sandglass Water Market",
+  "Saffron Trade Depot",
+  "Redstone Dry Goods",
+  "Garnet Salt Shop",
+  "Creosote Market Hall",
+  "Acacia Dry Goods",
+  "Salt Flat Market Hall",
+  "Fennec Bazaar",
+  "Starfall Waystation",
+  "Mesquite Market Hall",
+  "Salt Flat Exchange",
+  "Caraway Waystation",
+  "Goldsand Outfitter",
+  "Suncrest Supply Counter",
+  "Starfall Night Market",
+  "Saffron Market Hall",
+  "Sandbloom Outfitter",
+  "Dromedary Market Hall",
+  "Aloe Salt Shop",
+  "Cactus Night Market",
+  "Anise Market Hall",
+  "Paprika Dry Goods",
+  "Fenugreek Exchange",
+  "Clove Exchange",
+  "Arroyo Trading Post",
+  "Pepper Trading Post"
+ ],
+ "recordedAuction": [
+  {
+   "store": "Gazelle Bazaar",
+   "winner": "CyberOwls",
+   "price": 4027,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Agave Waystation",
+   "winner": "Cei3",
+   "price": 6500,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Jerboa Spice Stall",
+   "winner": "Twilight",
+   "price": 736,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Afterglow Exchange",
+   "winner": "RizzOps",
+   "price": 58023,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sandstorm Outfitter",
+   "winner": "better call sol",
+   "price": 1,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Agate Market Hall",
+   "winner": "better call sol",
+   "price": 1,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Ochre Bazaar",
+   "winner": "ByteM3Pro",
+   "price": 4010,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Falcon Night Market",
+   "winner": "Frams",
+   "price": 58297,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Tamarind Outfitter",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Suncrest Trade Depot",
+   "winner": "AKA Trio",
+   "price": 42205,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Nomad Provision House",
+   "winner": "CyberOwls",
+   "price": 85973,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Malachite Caravan Market",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Mesa Outfitter",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Juniper Bazaar",
+   "winner": "Win_RAR",
+   "price": 29703,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sandglass Water Market",
+   "winner": "Cei3",
+   "price": 74800,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Saffron Trade Depot",
+   "winner": "AKA Trio",
+   "price": 48005,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Redstone Dry Goods",
+   "winner": "Win_RAR",
+   "price": 49552,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Garnet Salt Shop",
+   "winner": "ByteM3Pro",
+   "price": 49551,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Creosote Market Hall",
+   "winner": "Ph0en1x",
+   "price": 71899,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Acacia Dry Goods",
+   "winner": "AAArray",
+   "price": 2779,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Salt Flat Market Hall",
+   "winner": "AAArray",
+   "price": 90013,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Fennec Bazaar",
+   "winner": "Databaes",
+   "price": 15718,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Starfall Waystation",
+   "winner": "Ajax",
+   "price": 49331,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Mesquite Market Hall",
+   "winner": "Puzzled",
+   "price": 7644,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Salt Flat Exchange",
+   "winner": "Puzzled",
+   "price": 7644,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Caraway Waystation",
+   "winner": "Frams",
+   "price": 16769,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Goldsand Outfitter",
+   "winner": "Undefined",
+   "price": 56559,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Suncrest Supply Counter",
+   "winner": "3 grame de haz",
+   "price": 10156,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Starfall Night Market",
+   "winner": "UPBeee",
+   "price": 4572,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Saffron Market Hall",
+   "winner": "Ajax",
+   "price": 5581,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sandbloom Outfitter",
+   "winner": "Twilight",
+   "price": 3232,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Dromedary Market Hall",
+   "winner": "Ph0en1x",
+   "price": 1,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Aloe Salt Shop",
+   "winner": "RizzOps",
+   "price": 15665,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Cactus Night Market",
+   "winner": "UPBeee",
+   "price": 1,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Anise Market Hall",
+   "winner": "Databaes",
+   "price": 50411,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Paprika Dry Goods",
+   "winner": "3 grame de haz",
+   "price": 19023,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Fenugreek Exchange",
+   "winner": "Undefined",
+   "price": 4852,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Clove Exchange",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Arroyo Trading Post",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Pepper Trading Post",
+   "winner": "GTA67",
+   "price": 500,
+   "outcome": "HIGH_BIDDER"
+  }
+ ],
+ "recordedBids": {
+  "Gazelle Bazaar": [
+   [
+    "better call sol",
+    1,
+    8698
+   ],
+   [
+    "Twilight",
+    667,
+    1982
+   ],
+   [
+    "CyberOwls",
+    4027,
+    222
+   ]
+  ],
+  "Agave Waystation": [
+   [
+    "better call sol",
+    1,
+    9425
+   ],
+   [
+    "Twilight",
+    751,
+    984
+   ],
+   [
+    "AAArray",
+    1147,
+    271
+   ],
+   [
+    "Cei3",
+    6500,
+    23
+   ]
+  ],
+  "Jerboa Spice Stall": [
+   [
+    "better call sol",
+    1,
+    9486
+   ],
+   [
+    "Twilight",
+    736,
+    -12
+   ]
+  ],
+  "Afterglow Exchange": [
+   [
+    "better call sol",
+    1,
+    9488
+   ],
+   [
+    "Puzzled",
+    17475,
+    2488
+   ],
+   [
+    "Twilight",
+    20308,
+    2241
+   ],
+   [
+    "Puzzled",
+    21805,
+    1984
+   ],
+   [
+    "UPBeee",
+    23005,
+    985
+   ],
+   [
+    "Puzzled",
+    24502,
+    743
+   ],
+   [
+    "Frams",
+    39633,
+    493
+   ],
+   [
+    "Puzzled",
+    49541,
+    236
+   ],
+   [
+    "RizzOps",
+    58023,
+    -17
+   ],
+   [
+    "Ph0en1x",
+    25639,
+    493,
+    400
+   ]
+  ],
+  "Sandstorm Outfitter": [
+   [
+    "better call sol",
+    1,
+    9233
+   ]
+  ],
+  "Agate Market Hall": [
+   [
+    "better call sol",
+    1,
+    9479
+   ]
+  ],
+  "Ochre Bazaar": [
+   [
+    "ByteM3Pro",
+    4010,
+    -14
+   ]
+  ],
+  "Falcon Night Market": [
+   [
+    "Puzzled",
+    17475,
+    2468
+   ],
+   [
+    "Twilight",
+    20237,
+    1753
+   ],
+   [
+    "Puzzled",
+    21734,
+    1503
+   ],
+   [
+    "UPBeee",
+    22934,
+    995
+   ],
+   [
+    "Puzzled",
+    24431,
+    752
+   ],
+   [
+    "Frams",
+    36768,
+    502
+   ],
+   [
+    "Puzzled",
+    45960,
+    252
+   ],
+   [
+    "Frams",
+    58297,
+    -28
+   ],
+   [
+    "Ph0en1x",
+    24432,
+    646,
+    400
+   ]
+  ],
+  "Tamarind Outfitter": [],
+  "Suncrest Trade Depot": [
+   [
+    "AAArray",
+    389,
+    981
+   ],
+   [
+    "Frams",
+    4405,
+    731
+   ],
+   [
+    "AAArray",
+    6729,
+    473
+   ],
+   [
+    "AKA Trio",
+    42205,
+    -19
+   ]
+  ],
+  "Nomad Provision House": [
+   [
+    "Puzzled",
+    17475,
+    2482
+   ],
+   [
+    "Twilight",
+    71657,
+    1918
+   ],
+   [
+    "CyberOwls",
+    85973,
+    234
+   ],
+   [
+    "Ph0en1x",
+    71658,
+    594,
+    200
+   ]
+  ],
+  "Malachite Caravan Market": [],
+  "Mesa Outfitter": [],
+  "Juniper Bazaar": [
+   [
+    "Win_RAR",
+    29703,
+    226
+   ]
+  ],
+  "Sandglass Water Market": [
+   [
+    "Puzzled",
+    17475,
+    2490
+   ],
+   [
+    "Twilight",
+    71898,
+    1493
+   ],
+   [
+    "Cei3",
+    74800,
+    -30
+   ],
+   [
+    "Ph0en1x",
+    71899,
+    508,
+    200
+   ]
+  ],
+  "Saffron Trade Depot": [
+   [
+    "Puzzled",
+    17475,
+    2490
+   ],
+   [
+    "Frams",
+    21645,
+    457
+   ],
+   [
+    "Puzzled",
+    27056,
+    240
+   ],
+   [
+    "AKA Trio",
+    48005,
+    -26
+   ],
+   [
+    "Ph0en1x",
+    17476,
+    681,
+    400
+   ]
+  ],
+  "Redstone Dry Goods": [
+   [
+    "Win_RAR",
+    49552,
+    -19
+   ]
+  ],
+  "Garnet Salt Shop": [
+   [
+    "Puzzled",
+    17475,
+    2468
+   ],
+   [
+    "Frams",
+    21991,
+    734
+   ],
+   [
+    "AAArray",
+    30112,
+    476
+   ],
+   [
+    "ByteM3Pro",
+    49551,
+    -31
+   ],
+   [
+    "Ph0en1x",
+    37644,
+    523,
+    200
+   ]
+  ],
+  "Creosote Market Hall": [
+   [
+    "Puzzled",
+    17475,
+    2481
+   ],
+   [
+    "Undefined",
+    18523,
+    1484
+   ],
+   [
+    "Puzzled",
+    20020,
+    1236
+   ],
+   [
+    "Twilight",
+    71898,
+    986
+   ],
+   [
+    "Ph0en1x",
+    71899,
+    542,
+    200
+   ]
+  ],
+  "Acacia Dry Goods": [
+   [
+    "AAArray",
+    1389,
+    976
+   ],
+   [
+    "AAArray",
+    2779,
+    -14
+   ],
+   [
+    "Ph0en1x",
+    1390,
+    515,
+    200
+   ]
+  ],
+  "Salt Flat Market Hall": [
+   [
+    "Puzzled",
+    20975,
+    2485
+   ],
+   [
+    "Twilight",
+    81134,
+    1987
+   ],
+   [
+    "AAArray",
+    90013,
+    482
+   ]
+  ],
+  "Fennec Bazaar": [
+   [
+    "Puzzled",
+    1,
+    971
+   ],
+   [
+    "Frams",
+    4168,
+    453
+   ],
+   [
+    "Databaes",
+    15718,
+    -22
+   ]
+  ],
+  "Starfall Waystation": [
+   [
+    "Puzzled",
+    20975,
+    2480
+   ],
+   [
+    "Undefined",
+    22233,
+    1483
+   ],
+   [
+    "Puzzled",
+    24030,
+    1234
+   ],
+   [
+    "Frams",
+    27524,
+    714
+   ],
+   [
+    "Puzzled",
+    34405,
+    481
+   ],
+   [
+    "Ajax",
+    49331,
+    -19
+   ],
+   [
+    "Ph0en1x",
+    27525,
+    566,
+    400
+   ]
+  ],
+  "Mesquite Market Hall": [
+   [
+    "Puzzled",
+    7644,
+    2488
+   ]
+  ],
+  "Salt Flat Exchange": [
+   [
+    "Puzzled",
+    7644,
+    2483
+   ]
+  ],
+  "Caraway Waystation": [
+   [
+    "Frams",
+    16769,
+    473
+   ]
+  ],
+  "Goldsand Outfitter": [
+   [
+    "Undefined",
+    6787,
+    1480
+   ],
+   [
+    "Undefined",
+    56559,
+    -18
+   ],
+   [
+    "Ph0en1x",
+    25335,
+    601,
+    200
+   ]
+  ],
+  "Suncrest Supply Counter": [
+   [
+    "UPBeee",
+    1,
+    977
+   ],
+   [
+    "3 grame de haz",
+    10156,
+    -21
+   ],
+   [
+    "Ph0en1x",
+    4801,
+    324,
+    200
+   ]
+  ],
+  "Starfall Night Market": [
+   [
+    "Twilight",
+    1972,
+    983
+   ],
+   [
+    "Ajax",
+    2072,
+    486
+   ],
+   [
+    "UPBeee",
+    4572,
+    -13
+   ]
+  ],
+  "Saffron Market Hall": [
+   [
+    "Ajax",
+    2,
+    472
+   ],
+   [
+    "Twilight",
+    3103,
+    241
+   ],
+   [
+    "Ajax",
+    5581,
+    -12
+   ]
+  ],
+  "Sandbloom Outfitter": [
+   [
+    "Twilight",
+    3232,
+    1983
+   ]
+  ],
+  "Dromedary Market Hall": [
+   [
+    "Ph0en1x",
+    1,
+    313,
+    200
+   ]
+  ],
+  "Aloe Salt Shop": [
+   [
+    "UPBeee",
+    1,
+    980
+   ],
+   [
+    "Undefined",
+    10000,
+    229
+   ],
+   [
+    "RizzOps",
+    15665,
+    -19
+   ]
+  ],
+  "Cactus Night Market": [
+   [
+    "UPBeee",
+    1,
+    985
+   ]
+  ],
+  "Anise Market Hall": [
+   [
+    "Undefined",
+    4852,
+    1475
+   ],
+   [
+    "Databaes",
+    50411,
+    -15
+   ]
+  ],
+  "Paprika Dry Goods": [
+   [
+    "Undefined",
+    10000,
+    238
+   ],
+   [
+    "3 grame de haz",
+    19023,
+    -17
+   ]
+  ],
+  "Fenugreek Exchange": [
+   [
+    "Undefined",
+    4852,
+    1481
+   ]
+  ],
+  "Clove Exchange": [],
+  "Arroyo Trading Post": [],
+  "Pepper Trading Post": [
+   [
+    "GTA67",
+    500,
+    1730
+   ]
+  ]
+ },
+ "recorded": {
+  "3 grame de haz": {
+   "rank": 12,
+   "score": 316989,
+   "revenue": 1024415,
+   "outposts": 2
+  },
+  "8Mustard": {
+   "rank": 19,
+   "score": 100000,
+   "revenue": 0,
+   "outposts": 0
+  },
+  "AAArray": {
+   "rank": 3,
+   "score": 519095,
+   "revenue": 1239515,
+   "outposts": 2
+  },
+  "AKA Trio": {
+   "rank": 9,
+   "score": 359483,
+   "revenue": 1294541,
+   "outposts": 2
+  },
+  "Ajax": {
+   "rank": 18,
+   "score": 182006,
+   "revenue": 917326,
+   "outposts": 2
+  },
+  "ByteM3Pro": {
+   "rank": 1,
+   "score": 720658,
+   "revenue": 1797740,
+   "outposts": 2
+  },
+  "Cei3": {
+   "rank": 17,
+   "score": 184647,
+   "revenue": 1114101,
+   "outposts": 2
+  },
+  "CyberOwls": {
+   "rank": 14,
+   "score": 261043,
+   "revenue": 1219027,
+   "outposts": 2
+  },
+  "Databaes": {
+   "rank": 2,
+   "score": 616851,
+   "revenue": 2112532,
+   "outposts": 2
+  },
+  "Frams": {
+   "rank": 16,
+   "score": 227027,
+   "revenue": 509715,
+   "outposts": 2
+  },
+  "GTA67": {
+   "rank": 13,
+   "score": 303445,
+   "revenue": 487322,
+   "outposts": 1
+  },
+  "Ph0en1x": {
+   "rank": 7,
+   "score": 414393,
+   "revenue": 1416712,
+   "outposts": 2
+  },
+  "Puzzled": {
+   "rank": 4,
+   "score": 496944,
+   "revenue": 1145495,
+   "outposts": 2
+  },
+  "RizzOps": {
+   "rank": 10,
+   "score": 335263,
+   "revenue": 1535723,
+   "outposts": 2
+  },
+  "Twilight": {
+   "rank": 6,
+   "score": 434195,
+   "revenue": 1245618,
+   "outposts": 2
+  },
+  "UPBeee": {
+   "rank": 15,
+   "score": 227110,
+   "revenue": 604936,
+   "outposts": 2
+  },
+  "Undefined": {
+   "rank": 8,
+   "score": 382741,
+   "revenue": 1368295,
+   "outposts": 2
+  },
+  "Win_RAR": {
+   "rank": 5,
+   "score": 441298,
+   "revenue": 1058760,
+   "outposts": 2
+  },
+  "better call sol": {
+   "rank": 11,
+   "score": 332268,
+   "revenue": 593080,
+   "outposts": 2
+  },
+  "paeony": {
+   "rank": 19,
+   "score": 100000,
+   "revenue": 0,
+   "outposts": 0
+  }
+ }
+}

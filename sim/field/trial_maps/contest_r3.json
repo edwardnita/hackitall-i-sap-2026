@@ -1,0 +1,1473 @@
+{
+ "name": "contest-r3",
+ "source": "6 Dec contest, Round 3 — The Final Trade (Hard) (our bot's logs, logs/contest)",
+ "stores": [
+  {
+   "name": "Sand Sea Exchange",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Sandfire Water Market",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Equinox Caravan Market",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Travertine Trade Depot",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Sundial Exchange",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Afterglow Water Market",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Dunecrest Spice Stall",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Mirage Bazaar",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Red Cliff Water Market",
+   "shelfCapacity": 450
+  },
+  {
+   "name": "Cinder Bazaar 2",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Gypsum Outfitter",
+   "shelfCapacity": 560
+  },
+  {
+   "name": "Duneheart Dry Goods",
+   "shelfCapacity": 560
+  },
+  {
+   "name": "Sandstorm Caravan Market",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Stonewind Dry Goods",
+   "shelfCapacity": 450
+  },
+  {
+   "name": "Sunwake Exchange",
+   "shelfCapacity": 520
+  },
+  {
+   "name": "Jackal Spice Vault",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Suncrest Spice Vault",
+   "shelfCapacity": 450
+  },
+  {
+   "name": "Sandstone Waystation",
+   "shelfCapacity": 480
+  },
+  {
+   "name": "Moonridge Trade Depot",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Horizon Night Market",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Duneshade Spice Vault",
+   "shelfCapacity": 520
+  },
+  {
+   "name": "Caracal Bazaar",
+   "shelfCapacity": 520
+  },
+  {
+   "name": "Wayfarer Bazaar",
+   "shelfCapacity": 480
+  },
+  {
+   "name": "Nomad Market Hall",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Dustveil Waystation",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Coriander Market Hall",
+   "shelfCapacity": 480
+  },
+  {
+   "name": "Garnet Salt Shop 2",
+   "shelfCapacity": 520
+  },
+  {
+   "name": "Stonewind Spice Vault",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Camel Dry Goods",
+   "shelfCapacity": 480
+  },
+  {
+   "name": "Henna Waystation",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Basalt Caravan Market",
+   "shelfCapacity": 560
+  },
+  {
+   "name": "Dromedary Bazaar",
+   "shelfCapacity": 560
+  },
+  {
+   "name": "Gypsum Trade Depot",
+   "shelfCapacity": 560
+  },
+  {
+   "name": "Nightwell Water Market",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Sandglass Salt Shop",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Cinnamon Trading Post",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Starfall Supply Counter",
+   "shelfCapacity": 450
+  },
+  {
+   "name": "Coriander Water Market",
+   "shelfCapacity": 550
+  },
+  {
+   "name": "Moonstone Exchange",
+   "shelfCapacity": 600
+  },
+  {
+   "name": "Wadi Waystation",
+   "shelfCapacity": 550
+  }
+ ],
+ "zones": [
+  {
+   "name": "Moontrail Plateau 2",
+   "population": 570,
+   "stores": [
+    "Camel Dry Goods",
+    "Coriander Market Hall",
+    "Sandstone Waystation",
+    "Wayfarer Bazaar"
+   ]
+  },
+  {
+   "name": "Falcon Cistern",
+   "population": 540,
+   "stores": [
+    "Coriander Market Hall",
+    "Dromedary Bazaar",
+    "Gypsum Trade Depot",
+    "Nomad Market Hall",
+    "Suncrest Spice Vault",
+    "Wayfarer Bazaar"
+   ]
+  },
+  {
+   "name": "Topaz Pass",
+   "population": 710,
+   "stores": [
+    "Basalt Caravan Market",
+    "Dromedary Bazaar",
+    "Duneheart Dry Goods",
+    "Gypsum Outfitter",
+    "Gypsum Trade Depot"
+   ]
+  },
+  {
+   "name": "Agate Plateau",
+   "population": 790,
+   "stores": [
+    "Dunecrest Spice Stall",
+    "Dustveil Waystation",
+    "Equinox Caravan Market",
+    "Henna Waystation",
+    "Nomad Market Hall",
+    "Sand Sea Exchange"
+   ]
+  },
+  {
+   "name": "Duneheart Refuge",
+   "population": 540,
+   "stores": [
+    "Red Cliff Water Market",
+    "Starfall Supply Counter",
+    "Stonewind Dry Goods",
+    "Suncrest Spice Vault"
+   ]
+  },
+  {
+   "name": "Moonridge Ridge",
+   "population": 490,
+   "stores": [
+    "Garnet Salt Shop 2",
+    "Jackal Spice Vault",
+    "Mirage Bazaar",
+    "Sandfire Water Market",
+    "Sandglass Salt Shop",
+    "Starfall Supply Counter",
+    "Stonewind Dry Goods"
+   ]
+  },
+  {
+   "name": "Turmeric Basin",
+   "population": 660,
+   "stores": [
+    "Coriander Water Market",
+    "Sandglass Salt Shop",
+    "Stonewind Spice Vault",
+    "Wadi Waystation"
+   ]
+  },
+  {
+   "name": "Stonewind Basin",
+   "population": 660,
+   "stores": [
+    "Afterglow Water Market",
+    "Cinnamon Trading Post",
+    "Jackal Spice Vault",
+    "Nightwell Water Market"
+   ]
+  },
+  {
+   "name": "Sandfire Pass",
+   "population": 660,
+   "stores": [
+    "Cinder Bazaar 2",
+    "Moonridge Trade Depot",
+    "Sandfire Water Market",
+    "Sandstorm Caravan Market"
+   ]
+  },
+  {
+   "name": "Jackal Reach",
+   "population": 620,
+   "stores": [
+    "Caracal Bazaar",
+    "Duneshade Spice Vault",
+    "Garnet Salt Shop 2",
+    "Sunwake Exchange"
+   ]
+  },
+  {
+   "name": "Alabaster Hollow",
+   "population": 760,
+   "stores": [
+    "Horizon Night Market",
+    "Mirage Bazaar",
+    "Moonstone Exchange",
+    "Sundial Exchange",
+    "Travertine Trade Depot"
+   ]
+  }
+ ],
+ "suppliers": [
+  {
+   "name": "Drywell Freight",
+   "pricePerUnit": 35,
+   "capacityPerTick": 590
+  },
+  {
+   "name": "Mesquite Caravan",
+   "pricePerUnit": 32,
+   "capacityPerTick": 540
+  },
+  {
+   "name": "Juniper Provisioners",
+   "pricePerUnit": 37,
+   "capacityPerTick": 620
+  },
+  {
+   "name": "Creosote Harvesters",
+   "pricePerUnit": 32,
+   "capacityPerTick": 538
+  },
+  {
+   "name": "Henna Harvesters",
+   "pricePerUnit": 32,
+   "capacityPerTick": 537
+  },
+  {
+   "name": "Travertine Trade Combine",
+   "pricePerUnit": 31,
+   "capacityPerTick": 516
+  },
+  {
+   "name": "Alabaster Supply Cooperative 2",
+   "pricePerUnit": 29,
+   "capacityPerTick": 479
+  },
+  {
+   "name": "Cassia Spice Company",
+   "pricePerUnit": 34,
+   "capacityPerTick": 581
+  },
+  {
+   "name": "Pathfinder Carriers",
+   "pricePerUnit": 34,
+   "capacityPerTick": 568
+  },
+  {
+   "name": "Creosote Carriers",
+   "pricePerUnit": 35,
+   "capacityPerTick": 596
+  }
+ ],
+ "settings": {
+  "tickIntervalMs": 2000,
+  "playingTicks": 500,
+  "auctionRoundDurationSeconds": 10,
+  "startingBalance": 100000,
+  "auctionPollIntervalMs": 250,
+  "auctionBidCooldownMs": 500,
+  "auctionMaxStoresPerTeam": 2,
+  "auctionMinBid": 1,
+  "auctionMaxBid": 1000000,
+  "contractCancelPenaltyPercent": 20,
+  "maxContractDurationFraction": 0.1,
+  "initialRating": 3.0,
+  "minRating": 0.5,
+  "maxRating": 5.0,
+  "demandPerCustomer": 1.5,
+  "fulfillmentTarget": 0.8,
+  "fulfillmentRewardScale": 0.02,
+  "stockoutPenaltyScale": 0.05,
+  "ratingDeltaScale": 0.05,
+  "demandElasticityK": 3.0
+ },
+ "seats": [
+  "ByteM3Pro",
+  "better call sol",
+  "Cei3",
+  "Databaes",
+  "3 grame de haz",
+  "Frams",
+  "RizzOps",
+  "GTA67",
+  "Undefined",
+  "CyberOwls",
+  "Twilight",
+  "AAArray",
+  "Ph0en1x",
+  "Puzzled",
+  "Ajax",
+  "AKA Trio",
+  "UPBeee",
+  "paeony",
+  "8Mustard",
+  "Win_RAR"
+ ],
+ "auctionOrder": [
+  "Henna Waystation",
+  "Nomad Market Hall",
+  "Nightwell Water Market",
+  "Stonewind Dry Goods",
+  "Starfall Supply Counter",
+  "Duneheart Dry Goods",
+  "Basalt Caravan Market",
+  "Dustveil Waystation",
+  "Sandglass Salt Shop",
+  "Duneshade Spice Vault",
+  "Travertine Trade Depot",
+  "Cinnamon Trading Post",
+  "Sundial Exchange",
+  "Sand Sea Exchange",
+  "Stonewind Spice Vault",
+  "Camel Dry Goods",
+  "Jackal Spice Vault",
+  "Wadi Waystation",
+  "Caracal Bazaar",
+  "Coriander Market Hall",
+  "Moonridge Trade Depot",
+  "Sunwake Exchange",
+  "Moonstone Exchange",
+  "Dunecrest Spice Stall",
+  "Mirage Bazaar",
+  "Sandfire Water Market",
+  "Gypsum Outfitter",
+  "Sandstone Waystation",
+  "Sandstorm Caravan Market",
+  "Cinder Bazaar 2",
+  "Equinox Caravan Market",
+  "Afterglow Water Market",
+  "Dromedary Bazaar",
+  "Wayfarer Bazaar",
+  "Horizon Night Market",
+  "Garnet Salt Shop 2",
+  "Coriander Water Market",
+  "Red Cliff Water Market",
+  "Gypsum Trade Depot",
+  "Suncrest Spice Vault"
+ ],
+ "recordedAuction": [
+  {
+   "store": "Henna Waystation",
+   "winner": "paeony",
+   "price": 29258,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Nomad Market Hall",
+   "winner": "RizzOps",
+   "price": 57358,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Nightwell Water Market",
+   "winner": "better call sol",
+   "price": 14850,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Stonewind Dry Goods",
+   "winner": "ByteM3Pro",
+   "price": 41878,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Starfall Supply Counter",
+   "winner": "Ph0en1x",
+   "price": 53636,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Duneheart Dry Goods",
+   "winner": "better call sol",
+   "price": 10028,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Basalt Caravan Market",
+   "winner": "Cei3",
+   "price": 6500,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Dustveil Waystation",
+   "winner": "GTA67",
+   "price": 169,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sandglass Salt Shop",
+   "winner": "CyberOwls",
+   "price": 87000,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Duneshade Spice Vault",
+   "winner": "Win_RAR",
+   "price": 30450,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Travertine Trade Depot",
+   "winner": "CyberOwls",
+   "price": 2999,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Cinnamon Trading Post",
+   "winner": "Win_RAR",
+   "price": 42117,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sundial Exchange",
+   "winner": "GTA67",
+   "price": 71,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sand Sea Exchange",
+   "winner": "UPBeee",
+   "price": 102,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Stonewind Spice Vault",
+   "winner": "UPBeee",
+   "price": 166,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Camel Dry Goods",
+   "winner": "Twilight",
+   "price": 122,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Jackal Spice Vault",
+   "winner": "Ajax",
+   "price": 60500,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Wadi Waystation",
+   "winner": "Twilight",
+   "price": 15134,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Caracal Bazaar",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Coriander Market Hall",
+   "winner": "3 grame de haz",
+   "price": 50226,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Moonridge Trade Depot",
+   "winner": "Puzzled",
+   "price": 14982,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sunwake Exchange",
+   "winner": "AKA Trio",
+   "price": 35403,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Moonstone Exchange",
+   "winner": "Puzzled",
+   "price": 1,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Dunecrest Spice Stall",
+   "winner": "Frams",
+   "price": 1,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Mirage Bazaar",
+   "winner": "Frams",
+   "price": 51074,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sandfire Water Market",
+   "winner": "Cei3",
+   "price": 42682,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Gypsum Outfitter",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Sandstone Waystation",
+   "winner": "Databaes",
+   "price": 6,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Sandstorm Caravan Market",
+   "winner": "Ajax",
+   "price": 3,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Cinder Bazaar 2",
+   "winner": "Ph0en1x",
+   "price": 7975,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Equinox Caravan Market",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Afterglow Water Market",
+   "winner": null,
+   "price": 0,
+   "outcome": "NO_BIDS"
+  },
+  {
+   "store": "Dromedary Bazaar",
+   "winner": "Databaes",
+   "price": 43794,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Wayfarer Bazaar",
+   "winner": "paeony",
+   "price": 36665,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Horizon Night Market",
+   "winner": "RizzOps",
+   "price": 6917,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Garnet Salt Shop 2",
+   "winner": "ByteM3Pro",
+   "price": 41311,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Coriander Water Market",
+   "winner": "AAArray",
+   "price": 15581,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Red Cliff Water Market",
+   "winner": "Undefined",
+   "price": 72250,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Gypsum Trade Depot",
+   "winner": "3 grame de haz",
+   "price": 42000,
+   "outcome": "HIGH_BIDDER"
+  },
+  {
+   "store": "Suncrest Spice Vault",
+   "winner": "Undefined",
+   "price": 23587,
+   "outcome": "HIGH_BIDDER"
+  }
+ ],
+ "recordedBids": {
+  "Henna Waystation": [
+   [
+    "better call sol",
+    1,
+    9463
+   ],
+   [
+    "GTA67",
+    2,
+    2218
+   ],
+   [
+    "Twilight",
+    628,
+    1716
+   ],
+   [
+    "GTA67",
+    773,
+    1466
+   ],
+   [
+    "UPBeee",
+    1016,
+    957
+   ],
+   [
+    "GTA67",
+    1250,
+    719
+   ],
+   [
+    "paeony",
+    7652,
+    467
+   ],
+   [
+    "better call sol",
+    7918,
+    219
+   ],
+   [
+    "paeony",
+    29258,
+    -53
+   ]
+  ],
+  "Nomad Market Hall": [
+   [
+    "better call sol",
+    1,
+    9481
+   ],
+   [
+    "AAArray",
+    390,
+    981
+   ],
+   [
+    "Twilight",
+    1182,
+    735
+   ],
+   [
+    "Databaes",
+    28592,
+    483
+   ],
+   [
+    "better call sol",
+    41429,
+    236
+   ],
+   [
+    "RizzOps",
+    57358,
+    -17
+   ],
+   [
+    "Ph0en1x",
+    52437,
+    249,
+    200
+   ]
+  ],
+  "Nightwell Water Market": [
+   [
+    "better call sol",
+    1,
+    9731
+   ],
+   [
+    "Twilight",
+    747,
+    2717
+   ],
+   [
+    "GTA67",
+    919,
+    2231
+   ],
+   [
+    "UPBeee",
+    1198,
+    731
+   ],
+   [
+    "CyberOwls",
+    4258,
+    200
+   ],
+   [
+    "better call sol",
+    14850,
+    -17
+   ]
+  ],
+  "Stonewind Dry Goods": [
+   [
+    "better call sol",
+    1,
+    9489
+   ],
+   [
+    "Twilight",
+    746,
+    1490
+   ],
+   [
+    "UPBeee",
+    982,
+    740
+   ],
+   [
+    "Frams",
+    9739,
+    486
+   ],
+   [
+    "ByteM3Pro",
+    41878,
+    -32
+   ],
+   [
+    "Ph0en1x",
+    20083,
+    306,
+    200
+   ]
+  ],
+  "Starfall Supply Counter": [
+   [
+    "better call sol",
+    1,
+    9480
+   ],
+   [
+    "AAArray",
+    390,
+    980
+   ],
+   [
+    "Frams",
+    9623,
+    481
+   ],
+   [
+    "Ph0en1x",
+    53636,
+    220,
+    200
+   ]
+  ],
+  "Duneheart Dry Goods": [
+   [
+    "better call sol",
+    1,
+    9474
+   ],
+   [
+    "GTA67",
+    2,
+    2227
+   ],
+   [
+    "UPBeee",
+    52,
+    728
+   ],
+   [
+    "GTA67",
+    64,
+    478
+   ],
+   [
+    "better call sol",
+    10028,
+    -20
+   ]
+  ],
+  "Basalt Caravan Market": [
+   [
+    "Twilight",
+    57,
+    3230
+   ],
+   [
+    "GTA67",
+    70,
+    2234
+   ],
+   [
+    "UPBeee",
+    137,
+    731
+   ],
+   [
+    "GTA67",
+    168,
+    482
+   ],
+   [
+    "Cei3",
+    6500,
+    -17
+   ]
+  ],
+  "Dustveil Waystation": [
+   [
+    "Twilight",
+    58,
+    2489
+   ],
+   [
+    "GTA67",
+    71,
+    2237
+   ],
+   [
+    "UPBeee",
+    138,
+    740
+   ],
+   [
+    "GTA67",
+    169,
+    490
+   ]
+  ],
+  "Sandglass Salt Shop": [
+   [
+    "Puzzled",
+    20975,
+    2489
+   ],
+   [
+    "Twilight",
+    72433,
+    1490
+   ],
+   [
+    "CyberOwls",
+    87000,
+    239
+   ]
+  ],
+  "Duneshade Spice Vault": [
+   [
+    "Twilight",
+    66,
+    2704
+   ],
+   [
+    "GTA67",
+    81,
+    2211
+   ],
+   [
+    "UPBeee",
+    151,
+    675
+   ],
+   [
+    "GTA67",
+    185,
+    480
+   ],
+   [
+    "CyberOwls",
+    2999,
+    233
+   ],
+   [
+    "Win_RAR",
+    30450,
+    -22
+   ]
+  ],
+  "Travertine Trade Depot": [
+   [
+    "GTA67",
+    1,
+    2229
+   ],
+   [
+    "Twilight",
+    655,
+    1482
+   ],
+   [
+    "GTA67",
+    806,
+    1233
+   ],
+   [
+    "UPBeee",
+    1057,
+    633
+   ],
+   [
+    "GTA67",
+    1301,
+    483
+   ],
+   [
+    "CyberOwls",
+    2999,
+    230
+   ]
+  ],
+  "Cinnamon Trading Post": [
+   [
+    "GTA67",
+    1,
+    2156
+   ],
+   [
+    "UPBeee",
+    51,
+    662
+   ],
+   [
+    "Twilight",
+    765,
+    478
+   ],
+   [
+    "Win_RAR",
+    42117,
+    -31
+   ]
+  ],
+  "Sundial Exchange": [
+   [
+    "Twilight",
+    6,
+    3187
+   ],
+   [
+    "GTA67",
+    7,
+    2180
+   ],
+   [
+    "UPBeee",
+    58,
+    728
+   ],
+   [
+    "GTA67",
+    71,
+    482
+   ]
+  ],
+  "Sand Sea Exchange": [
+   [
+    "Twilight",
+    42,
+    2979
+   ],
+   [
+    "UPBeee",
+    102,
+    676
+   ]
+  ],
+  "Stonewind Spice Vault": [
+   [
+    "Twilight",
+    93,
+    1981
+   ],
+   [
+    "UPBeee",
+    166,
+    642
+   ]
+  ],
+  "Camel Dry Goods": [
+   [
+    "Twilight",
+    122,
+    984
+   ]
+  ],
+  "Jackal Spice Vault": [
+   [
+    "Puzzled",
+    20975,
+    2481
+   ],
+   [
+    "Undefined",
+    22233,
+    1480
+   ],
+   [
+    "Puzzled",
+    24030,
+    1209
+   ],
+   [
+    "Ajax",
+    60500,
+    482
+   ]
+  ],
+  "Wadi Waystation": [
+   [
+    "Twilight",
+    15134,
+    1143
+   ]
+  ],
+  "Caracal Bazaar": [],
+  "Coriander Market Hall": [
+   [
+    "Puzzled",
+    17475,
+    2478
+   ],
+   [
+    "Undefined",
+    26999,
+    731
+   ],
+   [
+    "Puzzled",
+    33748,
+    479
+   ],
+   [
+    "3 grame de haz",
+    50226,
+    -24
+   ],
+   [
+    "Ph0en1x",
+    33749,
+    291,
+    200
+   ]
+  ],
+  "Moonridge Trade Depot": [
+   [
+    "Puzzled",
+    14982,
+    2484
+   ]
+  ],
+  "Sunwake Exchange": [
+   [
+    "Puzzled",
+    1,
+    976
+   ],
+   [
+    "Frams",
+    10282,
+    477
+   ],
+   [
+    "AKA Trio",
+    35403,
+    -19
+   ]
+  ],
+  "Moonstone Exchange": [
+   [
+    "Puzzled",
+    1,
+    978
+   ]
+  ],
+  "Dunecrest Spice Stall": [
+   [
+    "Frams",
+    1,
+    488
+   ]
+  ],
+  "Mirage Bazaar": [
+   [
+    "Frams",
+    51074,
+    647
+   ]
+  ],
+  "Sandfire Water Market": [
+   [
+    "Undefined",
+    5039,
+    1493
+   ],
+   [
+    "AAArray",
+    7796,
+    486
+   ],
+   [
+    "Cei3",
+    42682,
+    -10
+   ],
+   [
+    "Ph0en1x",
+    21446,
+    308,
+    200
+   ]
+  ],
+  "Gypsum Outfitter": [],
+  "Sandstone Waystation": [
+   [
+    "Databaes",
+    6,
+    -23
+   ]
+  ],
+  "Sandstorm Caravan Market": [
+   [
+    "paeony",
+    1,
+    653
+   ],
+   [
+    "Ajax",
+    3,
+    481
+   ]
+  ],
+  "Cinder Bazaar 2": [
+   [
+    "Ph0en1x",
+    7975,
+    265,
+    200
+   ]
+  ],
+  "Equinox Caravan Market": [],
+  "Afterglow Water Market": [],
+  "Dromedary Bazaar": [
+   [
+    "AAArray",
+    4828,
+    976
+   ],
+   [
+    "Databaes",
+    43794,
+    -22
+   ]
+  ],
+  "Wayfarer Bazaar": [
+   [
+    "Undefined",
+    5639,
+    1469
+   ],
+   [
+    "AAArray",
+    8614,
+    484
+   ],
+   [
+    "paeony",
+    36665,
+    -21
+   ]
+  ],
+  "Horizon Night Market": [
+   [
+    "AAArray",
+    2578,
+    983
+   ],
+   [
+    "RizzOps",
+    6917,
+    -20
+   ]
+  ],
+  "Garnet Salt Shop 2": [
+   [
+    "Undefined",
+    10079,
+    1487
+   ],
+   [
+    "AAArray",
+    15396,
+    478
+   ],
+   [
+    "ByteM3Pro",
+    41311,
+    -16
+   ]
+  ],
+  "Coriander Water Market": [
+   [
+    "Undefined",
+    10200,
+    1473
+   ],
+   [
+    "AAArray",
+    15581,
+    483
+   ]
+  ],
+  "Red Cliff Water Market": [
+   [
+    "Undefined",
+    10200,
+    1478
+   ],
+   [
+    "AAArray",
+    15581,
+    479
+   ],
+   [
+    "Undefined",
+    72250,
+    230
+   ]
+  ],
+  "Gypsum Trade Depot": [
+   [
+    "Undefined",
+    8255,
+    1473
+   ],
+   [
+    "AAArray",
+    12690,
+    484
+   ],
+   [
+    "3 grame de haz",
+    42000,
+    -19
+   ]
+  ],
+  "Suncrest Spice Vault": [
+   [
+    "Undefined",
+    8255,
+    1487
+   ],
+   [
+    "AAArray",
+    12764,
+    483
+   ],
+   [
+    "Undefined",
+    23587,
+    -15
+   ]
+  ]
+ },
+ "recorded": {
+  "3 grame de haz": {
+   "rank": 5,
+   "score": 2621651,
+   "revenue": 8043678,
+   "outposts": 2
+  },
+  "8Mustard": {
+   "rank": 19,
+   "score": 100000,
+   "revenue": 0,
+   "outposts": 0
+  },
+  "AAArray": {
+   "rank": 12,
+   "score": 1627787,
+   "revenue": 4155444,
+   "outposts": 1
+  },
+  "AKA Trio": {
+   "rank": 16,
+   "score": 914927,
+   "revenue": 3572464,
+   "outposts": 1
+  },
+  "Ajax": {
+   "rank": 15,
+   "score": 1087807,
+   "revenue": 2804976,
+   "outposts": 2
+  },
+  "ByteM3Pro": {
+   "rank": 1,
+   "score": 3993637,
+   "revenue": 10958586,
+   "outposts": 2
+  },
+  "Cei3": {
+   "rank": 3,
+   "score": 2965355,
+   "revenue": 8016961,
+   "outposts": 2
+  },
+  "CyberOwls": {
+   "rank": 10,
+   "score": 1649384,
+   "revenue": 7708787,
+   "outposts": 2
+  },
+  "Databaes": {
+   "rank": 4,
+   "score": 2640034,
+   "revenue": 9938285,
+   "outposts": 2
+  },
+  "Frams": {
+   "rank": 6,
+   "score": 2594933,
+   "revenue": 7634778,
+   "outposts": 2
+  },
+  "GTA67": {
+   "rank": 8,
+   "score": 2165283,
+   "revenue": 6478630,
+   "outposts": 2
+  },
+  "Ph0en1x": {
+   "rank": 13,
+   "score": 1503305,
+   "revenue": 5328260,
+   "outposts": 2
+  },
+  "Puzzled": {
+   "rank": 14,
+   "score": 1098741,
+   "revenue": 7450894,
+   "outposts": 2
+  },
+  "RizzOps": {
+   "rank": 7,
+   "score": 2272349,
+   "revenue": 5715509,
+   "outposts": 2
+  },
+  "Twilight": {
+   "rank": 11,
+   "score": 1636820,
+   "revenue": 5565849,
+   "outposts": 2
+  },
+  "UPBeee": {
+   "rank": 17,
+   "score": 313144,
+   "revenue": 1254830,
+   "outposts": 2
+  },
+  "Undefined": {
+   "rank": 9,
+   "score": 1672129,
+   "revenue": 5441735,
+   "outposts": 2
+  },
+  "Win_RAR": {
+   "rank": 20,
+   "score": 28852,
+   "revenue": 1856352,
+   "outposts": 2
+  },
+  "better call sol": {
+   "rank": 2,
+   "score": 3100565,
+   "revenue": 8600705,
+   "outposts": 2
+  },
+  "paeony": {
+   "rank": 18,
+   "score": 271090,
+   "revenue": 1639742,
+   "outposts": 2
+  }
+ }
+}
