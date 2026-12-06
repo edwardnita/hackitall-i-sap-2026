@@ -346,3 +346,17 @@ Where the fit is loose:
    lots for 147 and 519 and still scored 1.87M.
 5. **Opportunity.** Many late lots go uncontested and are won for 50, 740, 785 or 2,880. A cheap second outpost
    late in the auction is often free.
+
+## Steroizi replayed in the practice games (6 Dec 07:50)
+
+Steroizi took the 10th-placed seat of each game (`tools/practice_replay.py --replace "<seat>=team_petru5-steroizi" --seeds 10`, recorded lot order, full replica pool). 50 matches:
+
+| Game | Seat taken | Seat's real rank | Steroizi first | Steroizi top 3 | Worst rank | Auction spend |
+|---|---|---|---|---|---|---|
+| 7 | Anise House | 10 | 10/10 | 10/10 | 1 | 94k |
+| 12 | Octabot 3 | 10 | 9/10 | 10/10 | 2 | 93k |
+| 13 | Echipa 14 | 10 | 6/10 | 10/10 | 2 | 98k |
+| 17 | Wildcard2 | 10 | 4/10 | 9/10 | 4 | 98k |
+| 20 | Stefan 3 | 10 | 10/10 | 10/10 | 1 | 87k |
+
+Top 3 in 49 of 50, first in 39. Read with care: many replicas score below their real result (Diana 2 in game 17 by 0.8M, Diana 2 in game 12 by 0.8M), so this is the plain field. Game 17, the strongest recorded field, is where Steroizi is weakest. The decision field is `practice_hard` (stronger variants of every family).
