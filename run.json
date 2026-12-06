@@ -1,11 +1,11 @@
 {
-  "version": 30,
+  "version": 31,
   "machine": "desktop-9hu6dh7-awgk",
   "workers": 4,
-  "at": 1796540151.1594603,
+  "at": 1796541064.184498,
   "end": "2026-12-06T20:00:00+02:00",
   "state": "running",
-  "chunk_matches": 246,
+  "chunk_matches": 255,
   "admitted": {
     "team_c01": "f8357cea94015932e7289246d9e3826599170a7d5a653fe07546ee3099bbab15",
     "team_c02": "28f90682f9071567216dfc49e251226bec2c6af9a611a89b1ff2e53581fc78b0",
@@ -70,11 +70,11 @@
   },
   "admission_pending": [],
   "chunk_failures": 0,
-  "chunk_seconds": 900.02,
-  "matches_per_second": 0.275,
-  "chunk_matches_per_second": 0.273,
-  "pooled_cases": 361,
-  "target_cases": 600,
+  "chunk_seconds": 900.0,
+  "matches_per_second": 0.284,
+  "chunk_matches_per_second": 0.283,
+  "pooled_cases": 36,
+  "target_cases": 1020,
   "strikes": {},
-  "last_serial": 367
+  "last_serial": 37
 }
