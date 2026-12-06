@@ -1,9 +1,11 @@
 [policy]
 # Plan 20 (1,929 paired games, final version): top 3 +15.6 points over petru5_safe, +11.3 on the strongest mix; 8 empty rounds vs 0 (strongest mix only).
 # 6 Dec 07:20: renew-rating passed rule 4 in plan 27 (1,009 paired games): strongest +5.3 [+1.4, +9.3], copies +5.1 [+1.0, +9.1], practice +2.1 [+0.6, +3.6], 0 empty rounds.
-# Revert: swap the two lines below.
-# class = "sim.policies.team_petru5-steroizi:Policy"
-class = "sim.policies.team_petru5-steroizi-renew-rating:Policy"
+# 6 Dec 12:20, round 3: same bot with one final bid 150 ms before the close (after the last 250 ms publish, so rivals cannot answer it).
+# Venue round trip measured 33 ms median with a new connection per request. Plan 26 lead150: strongest +7.1, copies +6.4, game-15 field -5.7.
+# Revert: swap the two class lines below.
+# class = "sim.policies.team_petru5-steroizi-renew-rating:Policy"
+class = "sim.policies.team_petru5-steroizi-renew-rating-late:Policy"
 
 [play]
 safety_net = false
