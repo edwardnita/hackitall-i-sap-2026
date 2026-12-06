@@ -4,12 +4,15 @@ Rival teams have probably kept stronger versions of the bots they showed. Each c
 family (docs/RIVALS-PRACTICE.md, "Winners" and "Field") with its parameters drawn once per match and seat, biased
 stronger, so our bot is tested against a spread of better versions rather than tuned to one recording:
 
-- bid caps and fixed bids x 1.0-1.4 (`k`), never above 95% of the cash;
+- bid caps and fixed bids x 1.0-1.4 (`k`), never above 95% of the cash, used only when the lot is contested:
+  a fixed bid that already tops the standing bid by 10% stays as recorded (the auction is pay-your-bid, so paying
+  more for a lot the bot already wins only costs it);
 - snipes 0.05-0.4 s before close (0.05-0.24 s, after the last snapshot, for the unseen snipers);
 - ladders and escalators stop at the lot's value (a price per expected customer, capped by cash), not a fixed
   number, and escalators finish with one unseen bid;
-- selling closer to the one-store optimum (R + cheapest) / 2 in the second half and never above it, clearing the
-  shelf instead of a flat price, 50-tick contracts each renewed one tick before its end;
+- each replica keeps its own selling. Selling closer to the optimum with a clearing price and 50-tick renewals
+  (`BetterSelling`, `OptimumRamp`) lost in the practice replays (pi -13% with the auction nearly unchanged), so it
+  is only kept where a replay showed a gain;
 - a cheap second outpost: a small late bid on a decent single-zone lot.
 
 Each family has a thin registered wrapper `sim/policies/rival_h_<family>.py`. The draws come from the `seed`
@@ -63,31 +66,25 @@ class Hard:
     def scaled(self, amount, cash):
         return int(min(MAX_SHARE * cash, amount * self.k))
 
+    def firm(self, plain, high, cash):
+        """The recorded bid, raised only on a contested lot: when it does not top the standing bid by 10%, bid
+        10% over the standing bid, up to k x the recorded bid (95% of cash at most)."""
+        plain = min(plain, cash)
+        if plain > 1.1 * high:
+            return int(plain)
+        amount = int(min(self.scaled(plain, cash), max(plain, 1.1 * high + 100)))
+        return amount if amount > high else None
+
     def worth(self, cust, cash, share=.9):
         """The lot's value: a price per expected customer, never above `share` of the cash."""
         return min(min(MAX_SHARE, share) * cash, self.per_customer_value * cust)
 
 
 class FieldHard(Hard):
-    """Selling for the FieldBot families: the recorded price path in the first half, then `lift` of the gap to the
-    optimum closed by the end, never above the optimum; the clearing price over that floor (a full shelf sells out
-    at a better price), 50-tick contracts renewed one tick before the end."""
-    flat = False
-    cancel_before_end = True
-    dmax = 50
+    """Auction helpers for the FieldBot families; selling stays the replica's own."""
 
     def draw(self, r):
-        self.lift = r.uniform(.3, .8)
-        self.lift_from = r.uniform(.4, .6)
-        self.buffer = r.uniform(.4, .8)
         self.second_share = r.uniform(.03, .075)
-
-    def share(self, x):
-        s = super().share(x)
-        top = self.top / self.R
-        if x > self.lift_from and s < top:
-            s += self.lift * (top - s) * min(1., (x - self.lift_from) / max(.05, .9 - self.lift_from))
-        return min(s, top) if x > .1 else s
 
     def cheap_second(self, progress, cust, high, cash):
         """Second outpost: one small bid on a decent single-zone lot from mid-auction."""
@@ -99,39 +96,77 @@ class FieldHard(Hard):
     second_after, second_share = .5, .05
 
 
+class BetterSelling:
+    """FieldBot selling closer to the optimum: the recorded price path in the first half, then `lift` of the gap to
+    the optimum closed by the end, never above it; the clearing price over that floor, 50-tick contracts renewed
+    one tick before the end. Put before the FieldHard class in the bases."""
+    flat = False
+    cancel_before_end = True
+    dmax = 50
+
+    def draw(self, r):
+        super().draw(r)
+        self.lift = r.uniform(.3, .8)
+        self.lift_from = r.uniform(.4, .6)
+        self.buffer = r.uniform(.4, .8)
+
+    def share(self, x):
+        s = super().share(x)
+        top = self.top / self.R
+        if x > self.lift_from and s < top:
+            s += self.lift * (top - s) * min(1., (x - self.lift_from) / max(.05, .9 - self.lift_from))
+        return min(s, top) if x > .1 else s
+
+
 # ---------------------------------------------------------------- winners (Diana, Ioan, Andrei)
 class HardDiana(Hard, Diana):
-    """Diana: the big-lot moment drawn from early, mid or late; budget x k up to 95% of the start cash; one snipe
-    time per seat; the price ramp starts a little earlier and higher."""
+    """Diana: the big-lot moment drawn from early, mid or late, one snipe time per seat; on a contested big lot the
+    budget goes up to k x (95% of the start cash at most). Diana's own selling."""
 
     def draw(self, r):
         self.big_from = r.choice((0., 0., .45, .8))
-        self.early_budget = tuple(min(MAX_SHARE, x * self.k) for x in Diana.early_budget)
-        self.late_budget = tuple(min(MAX_SHARE, x * self.k) for x in Diana.late_budget)
         self.timers = (self.snipe,)
-        self.low_share = r.uniform(.67, .75)
-        self.ramp_start = r.uniform(.22, .36)
-        self.ramp_end = r.uniform(.8, .98)
+
+    def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
+        if not self.at_my_time(rid, remaining):
+            return None
+        mine = self.my_stores(self.view)
+        if (self.big(self.view["auction"]["storeName"]) and not any(self.big(s) for s in mine)
+                and progress >= self.big_from):
+            share = self.rng.uniform(*(self.early_budget if progress < .55 else self.late_budget))
+            spent = self.start_balance - cash
+            plain = share * self.start_balance - spent
+            if plain > 1.1 * high:
+                return plain
+            top = min(MAX_SHARE, share * self.k) * self.start_balance - spent
+            amount = min(top, max(plain, 1.1 * high + 100))
+            return amount if amount > high else None
+        self.fired.discard((rid, "bid"))     # the recorded rule for everything else, at the same moment
+        return super().bid(rid, remaining, progress, owned, cash, high, cust, multi)
 
 
 class HardIoan(Hard, Ioan):
-    """Ioan 1: bids from early in the auction, 45-60% of cash x k on big lots, at a snipe time; buys from the
-    cheapest suppliers."""
+    """Ioan 1: bids from early in the auction, 45-60% of cash on big lots (x k when contested), at a snipe time."""
     low_share = .70
     ramp_start = .30
-    prefer_room = False
+    prefer_room = True
 
     def draw(self, r):
         self.start_from = r.uniform(0, .2)
         self.timers = (self.snipe,)
-        self.ramp_start = r.uniform(.22, .32)
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
-        amount = super().bid(rid, remaining, progress, owned, cash, high, cust, multi)
-        if not amount:
+        if progress < self.start_from or not self.at_my_time(rid, remaining):
             return None
-        amount = self.scaled(amount, cash)
-        return amount if amount > high else None
+        name = self.view["auction"]["storeName"]
+        late = progress > .9 and owned < 2
+        if self.big(name):
+            plain = self.rng.uniform(.45, .60) * cash
+        elif cust >= 90 and (owned or progress > .6):
+            plain = self.rng.uniform(.05, .17) * cash * (2 if late else 1)
+        else:
+            return None
+        return self.firm(plain, high, cash)
 
 
 class OptimumRamp:
@@ -152,13 +187,11 @@ class OptimumRamp:
         return min(top, base + int((top - base) * (frac - self.hold) / max(.05, self.reach - self.hold)))
 
 
-class HardAndrei(Hard, OptimumRamp, Andrei):
-    """Andrei escalator: caps x k, stopping at the lot's value; a 50-tick contract rhythm, a straight price ramp."""
+class HardAndrei(Hard, Andrei):
+    """Andrei escalator: caps x k, stopping at the lot's value. The escalator only rises when outbid."""
 
     def draw(self, r):
-        self.hold = r.uniform(.25, .45)
-        self.reach = r.uniform(.8, .95)
-        self.limit = max(1, min(self.ticks, 50))
+        pass
 
     def bid(self, a, memo, high, balance, owned, left_ms):
         if "cap" not in memo:
@@ -171,29 +204,23 @@ class HardAndrei(Hard, OptimumRamp, Andrei):
         return super().bid(a, memo, high, balance, owned, left_ms)
 
 
-class HardAndreiLate(Hard, OptimumRamp, AndreiLate):
-    """Andrei 5%: one late fixed bid of (cash minus a reserve) x k at a snipe time."""
+class HardAndreiLate(Hard, AndreiLate):
+    """Andrei 5%: one late fixed bid of cash minus a reserve (x k when contested) at a snipe time."""
 
     def draw(self, r):
-        self.hold = r.uniform(.25, .45)
-        self.reach = r.uniform(.8, .95)
-        self.limit = max(1, min(self.ticks, 50))
         self.timers = (self.snipe,)
 
     def bid(self, a, memo, high, balance, owned, left_ms):
         if "done" in memo or not 0 < left_ms <= self.snipe:
             return None
         amount = super().bid(a, memo, high, balance, owned, 340)
-        if not amount:
-            return None
-        amount = self.scaled(amount, balance)
-        return amount if amount > high else None
+        return self.firm(amount, high, balance) if amount else None
 
 
 # ---------------------------------------------------------------- fixed one-shot (π, γ, φ)
 class HardPi(FieldHard, Pi):
-    """70,000 x k on any lot of 165+ customers that is contested or among the best, at a snipe time; second
-    outpost 21,000 x k."""
+    """70,000 (x k when contested) on any lot of 165+ customers that is contested or among the best, at a snipe
+    time; second outpost 21,000."""
 
     def draw(self, r):
         super().draw(r)
@@ -203,11 +230,9 @@ class HardPi(FieldHard, Pi):
         if not self.at(rid, remaining, self.snipe):
             return None
         if not owned:
-            amount = self.scaled(70000, cash)
             wanted = cust >= 165 and (high >= 40000 or progress >= .8 or cust >= .85 * self.best_cust)
-            return amount if wanted and high < amount else None
-        amount = self.scaled(21000, cash)
-        return amount if progress >= .6 and cust >= 140 and high < amount else None
+            return self.firm(70000, high, cash) if wanted else None
+        return self.firm(21000, high, cash) if progress >= .6 and cust >= 140 else None
 
 
 class HardGamma(FieldHard, Gamma):
@@ -221,8 +246,9 @@ class HardGamma(FieldHard, Gamma):
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
         if not self.at(rid, remaining, self.snipe) or cust < .5 * self.best_cust:
             return None
-        amount = self.scaled(35750 if not owned else 25700, cash)
-        return amount if progress >= (self.start if not owned else .65) and high < amount else None
+        if progress < (self.start if not owned else .65):
+            return None
+        return self.firm(35750 if not owned else 25700, high, cash)
 
 
 class HardPhi(FieldHard, Phi):
@@ -237,8 +263,7 @@ class HardPhi(FieldHard, Phi):
         if not self.at(rid, remaining, self.snipe):
             return None
         if not owned:
-            amount = self.scaled(76000, cash)
-            return amount if multi and progress > 0 and high < amount else None
+            return self.firm(76000, high, cash) if multi and progress > 0 else None
         return self.cheap_second(progress, cust, high, cash)
 
 
@@ -256,16 +281,13 @@ class HardOmega(FieldHard, Omega):
 
 
 class HardWhale(FieldHard, Alpha):
-    """α: prime lots from 85-93% of the best lot's customers, cap 85% x k of cash (at most 95%), a last unseen
-    top-up; second outpost from 50-80% of the lots on lots of 110+ customers."""
+    """α: the recorded prime lots and second outpost; the ladder answers rival bids up to 85% x k of cash (at most
+    95%), and one last unseen top-up when a rival leads."""
     snipe_range = UNSEEN
 
     def draw(self, r):
         super().draw(r)
-        self.prime = r.uniform(.85, .93)
         self.first_cap = min(MAX_SHARE, Alpha.first_cap * self.k)
-        self.second_from = r.uniform(.5, .8)
-        self.second_min_cust = 110
         self.timers = POLL + (self.snipe,)
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
@@ -330,9 +352,7 @@ class HardQuote(FieldHard, AlphaZ):
         if not owned:
             if not multi or cust < self.min_cust:
                 return None
-            amount = min(min(MAX_SHARE, self.first_cap * self.k) * cash,
-                         cust * self.rng.uniform(*self.first_value) * self.k)
-            return int(amount) if amount > high else None
+            return self.firm(min(self.first_cap * cash, cust * self.rng.uniform(*self.first_value)), high, cash)
         return self.cheap_second(progress, cust, high, cash)
 
 
@@ -366,11 +386,10 @@ class HardStefan(FieldHard, Stefan):
         if not owned:
             if not (multi and cust >= min(250, .8 * self.best_cust) and self.rng.random() < self.pick):
                 return None
-            amount = cash * min(MAX_SHARE, self.rng.uniform(.74, .82) * self.k)
-        else:
-            if not (cust >= 115 and progress >= .15 and self.rng.random() < .25):
-                return None
-            amount = cash * self.rng.uniform(.60, .78)
+            return self.firm(cash * self.rng.uniform(.74, .82), high, cash)
+        if not (cust >= 115 and progress >= .15 and self.rng.random() < .25):
+            return None
+        amount = cash * self.rng.uniform(.60, .78)
         return int(amount) if amount > high else None
 
 
@@ -404,7 +423,6 @@ class HardOctabot(FieldHard, Octabot):
     def draw(self, r):
         super().draw(r)
         self.timers = (720, 210, self.snipe)
-        self.snipe_share = tuple(min(.93, x * self.k) for x in Octabot.snipe)
         self.start = r.uniform(.2, .45)
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
@@ -421,7 +439,7 @@ class HardOctabot(FieldHard, Octabot):
         if remaining == 720:
             amount = cash * self.rng.uniform(.18, .46)
         elif remaining == self.snipe:
-            amount = cash * self.rng.uniform(*self.snipe_share)
+            return self.firm(cash * self.rng.uniform(*Octabot.snipe), high, cash)
         else:
             return None
         return int(amount) if amount > high else None
@@ -489,8 +507,7 @@ class HardWildcard(FieldHard, Wildcard):
             return self.cheap_second(progress, cust, high, cash)
         if self.rng.random() > self.pick:
             return None
-        amount = cash * min(MAX_SHARE, self.rng.uniform(.36, .89) * self.k)
-        return int(amount) if amount > high else None
+        return self.firm(cash * self.rng.uniform(.36, .89), high, cash)
 
 
 class HardMoto(FieldHard, Moto):
