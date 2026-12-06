@@ -2,10 +2,10 @@
   "version": 25,
   "machine": "desktop-9hu6dh7-awgk",
   "workers": 4,
-  "at": 1796526642.1648228,
+  "at": 1796530741.300205,
   "end": "2026-12-06T20:00:00+02:00",
   "state": "running",
-  "chunk_matches": 270,
+  "chunk_matches": 446,
   "admitted": {
     "team_c01": "f8357cea94015932e7289246d9e3826599170a7d5a653fe07546ee3099bbab15",
     "team_c02": "28f90682f9071567216dfc49e251226bec2c6af9a611a89b1ff2e53581fc78b0",
@@ -60,10 +60,10 @@
   "admission_pending": [],
   "chunk_failures": 0,
   "chunk_seconds": 900.02,
-  "matches_per_second": 0.3,
-  "chunk_matches_per_second": 0.3,
-  "pooled_cases": 990,
+  "matches_per_second": 0.496,
+  "chunk_matches_per_second": 0.496,
+  "pooled_cases": 1140,
   "target_cases": 1200,
   "strikes": {},
-  "last_serial": 1003
+  "last_serial": 1155
 }
