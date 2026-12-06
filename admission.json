@@ -906,6 +906,17 @@
       "seconds": 1.34,
       "rank": 3,
       "outposts": 2
+    },
+    "team_petru5-steroizi-renew-rating-plus-one|b0abaea1cef04fad22d4800bddcea0502f5efac64c1808a4de6d723f1e67aee1": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.4,
+      "max_ms": 0.5,
+      "errors": 0,
+      "calls": 2772,
+      "seconds": 0.95,
+      "rank": 1,
+      "outposts": 2
     }
   }
 }
