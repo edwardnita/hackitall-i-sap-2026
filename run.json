@@ -1,11 +1,11 @@
 {
-  "version": 32,
+  "version": 33,
   "machine": "vlads-macbook-pro-local-659g",
   "workers": 11,
-  "at": 1796545902.430112,
+  "at": 1796551631.835142,
   "end": "2026-12-06T20:00:00+02:00",
-  "state": "quota_met",
-  "chunk_matches": 0,
+  "state": "running",
+  "chunk_matches": 2314,
   "admitted": {
     "team_c01": "38fd9e9c22eb6e04f24545cab8b1cbdbf2c86e49e31171b014e538e8147475ec",
     "team_c02": "c81b2b37284d79b6f788e052057fa9aaffa54eb62c9d3c3662ff9c2d2f8bcf4f",
@@ -50,6 +50,7 @@
     "team_petru5-steroizi-rating": "d0d6af5ed98b8276459e05a65d96702636a310b0595189efe7ecc5acd0cc839f",
     "team_petru5-steroizi-renew-rating-margin": "0dbe519c0ea2833cd51a40977232e57950c504dad3796e335f0f52a2d35b0f56",
     "team_petru5-steroizi-renew-rating-nomap": "45fd7c4f78b71aed11a406c830df632b2fa7dd31d92dd37ffb286cf60e118212",
+    "team_petru5-steroizi-renew-rating-plus-one": "ad31d702a98cd6818ac049d9fbc80ef432d4c31d0e6d0bc412f6b27ba872045a",
     "team_petru5-steroizi-renew-rating": "8d74527d90184551ef89de3d13873b2c13745d35b430b4a1bd9bcd26d4031f93",
     "team_petru5-steroizi-renew": "8c67934dcc67c43d0d32c2ac0a77cd30396387b22d0fe7d1b6905eebd13721ef",
     "team_petru5-steroizi-second": "d71faae892ecab8179dde5631e64646ab63daee8290909147ce9058d63d2e78a",
@@ -72,11 +73,11 @@
   },
   "admission_pending": [],
   "chunk_failures": 0,
-  "chunk_seconds": 4.94,
-  "matches_per_second": 0.0,
-  "chunk_matches_per_second": 0.0,
-  "pooled_cases": 1020,
+  "chunk_seconds": 900.02,
+  "matches_per_second": 2.583,
+  "chunk_matches_per_second": 2.571,
+  "pooled_cases": 527,
   "target_cases": 1020,
   "strikes": {},
-  "last_serial": 1026
+  "last_serial": 531
 }
