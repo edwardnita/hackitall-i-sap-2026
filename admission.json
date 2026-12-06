@@ -796,6 +796,17 @@
       "seconds": 1.61,
       "rank": 1,
       "outposts": 2
+    },
+    "team_petru5-steroizi-adapt|7321729d4418d0b029d4ab28dc25cc558aa73a817f04545cee03734199cdbb06": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.44,
+      "max_ms": 1.1,
+      "errors": 0,
+      "calls": 2290,
+      "seconds": 1.19,
+      "rank": 2,
+      "outposts": 2
     }
   }
 }
