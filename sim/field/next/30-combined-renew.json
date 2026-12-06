@@ -1,0 +1,47 @@
+{
+  "seed": "spice-field-2026-12-06-combined",
+  "end": "2026-12-06T20:00:00+02:00",
+  "target_pairs": 1200,
+  "latency": "venue_spiky",
+  "mixes": [
+    "strongest",
+    "challenger_copies",
+    "game15_field",
+    "game15_styles",
+    "game15_plus"
+  ],
+  "maps": {
+    "trial_forty": 150,
+    "default_like": 30,
+    "few_outposts": 30,
+    "high_overlap": 30,
+    "scarce_supply": 30
+  },
+  "ticks": [
+    500
+  ],
+  "lot_seconds": [
+    9,
+    10,
+    10,
+    10,
+    11
+  ],
+  "challengers": {
+    "team_petru5-steroizi": {
+      "team": "team_petru5-steroizi"
+    },
+    "team_petru5-steroizi-renew": {
+      "team": "team_petru5-steroizi-renew"
+    },
+    "steroizi_renew_lead150": {
+      "team": "team_petru5-steroizi-renew",
+      "timers": [
+        150
+      ]
+    },
+    "team_petru5-steroizi-renew-rating": {
+      "team": "team_petru5-steroizi-renew-rating"
+    }
+  }
+}

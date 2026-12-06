@@ -15,15 +15,18 @@ Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.t
 | # | Question | State |
 |---|---|---|
 | 22 | Steroizi vs Safe, Petru5 stock variants | Settled 00:25: Steroizi +20.7 over Safe (1,024 pairs); stock rule +4.3 over plain Petru5 |
-| 23 | Final-bid lead 150/250/300/400/480 ms under network delay | Running on the helpers since 00:35 (plan 23, delay model on) |
-| 24 | Steroizi against the tuned game-15 rival replicas, Sunday format | Replicas being tuned |
-| 25 | Steroizi + stock reserve, + cancel-and-replace, + supplier tip | To build |
-| 26 | Second-outpost bid from rivals' free slots and cash; rating value at hubs | To build if time allows |
+| 23 | Final-bid lead 150/250/300/400/480 ms under network delay | Settled 01:12: lead150 +4.6 overall (+15.4 strongest), others no gain |
+| 24 | Steroizi variants stock/renew/tip/rating/second | Settled 01:42 (plan 24): renew +3.1, tip -7.2, rest undecided |
+| 25 | Lead150, rating, Safe against the game-15 replica pools | Settled 02:02 (plan 25): lead150 -5.9, rating +0.6 undecided |
+| 26 | Combined: renew, renew + lead150, renew + rating vs Steroizi, strongest/copies/game-15 pools, venue_spiky | Queued 06:20 (sim/field/next/30-combined-renew.json) |
 
 ## Findings so far
 - Rivals decoded: `docs/RIVALS-GAME15.md`. Speed and lead time: `docs/SPEED-BENCHMARK.md`.
 - A rewrite in another language saves about 0.3 ms against a bid round trip of 173 ms: not worth it.
 - Last auction publish is 250 ms before close. Steroizi bids at 480 ms, so rivals see its final bid.
+- Plan 23: a 150 ms final-bid lead gains 4.6 top-3 points overall, all of it in the strongest mix (+15.4); 250-480 ms leads gain nothing.
+- Plan 24: cancelling a contract one tick early and renewing (`-renew`) is the only clear win, +3.1 [+1.2, +5.1], positive in every mix; the supplier tip loses 7.2 and is dropped; stock, rating, second are within noise.
+- Plan 25: against the game-15 replica pools the 150 ms lead loses 5.9 [-9.2, -2.5], so the lead result depends on the field; rating +0.6 undecided; Steroizi beats Safe by 6.7. Live bot unchanged: no challenger has passed rule 4 yet.
 
 ## Log
 - 00:25 Plan 22 settled. Lead-time and replica work started.
@@ -36,3 +39,4 @@ Finish in the top 3. Live bot at the start of the night: Steroizi (`config/bot.t
 - 01:42 autopilot: plan 24 settled (825 paired games each, every range decided); best team_petru5-steroizi-renew +3.1 top-3 points [+1.2, +5.1] over team_petru5-steroizi, table in docs/reviews/field-plan-24.md.
 - 01:42 autopilot: published plan 25 from 20-replica-pool.json: team_petru5-steroizi, steroizi_lead150, team_petru5-steroizi-rating, petru5_safe.
 - 02:02 autopilot: plan 25 settled (526 paired games each, every range decided); best team_petru5-steroizi-rating +0.6 top-3 points [-0.9, +2.0] over team_petru5-steroizi, table in docs/reviews/field-plan-25.md.
+- 06:20 coordinator: queue had been empty since plan 25 settled at 02:02 (helpers kept adding plan 25 rows until 05:12). Built `team_petru5-steroizi-renew-rating` (renew + rating price, smoke run ok) and queued plan 26: Steroizi vs renew, renew + lead150, renew + rating on strongest, copies and the three game-15 pools, venue_spiky, 1,350 cases. Helpers: three pushed in the last hour (Vlad, Andrei, Eduard MacBooks; desktop-9hu6dh7 61 min ago; desktop-grr3jmg 4 h; 192.168.1.128 24 h). 347,900 games so far. Live bot unchanged.

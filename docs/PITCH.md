@@ -19,15 +19,15 @@ We did not guess a strategy. We built a copy of the game, played it more than 30
 
 | What | Number |
 |---|---|
-| Simulated matches played | 311,000 by 6 Dec 00:45, on six laptops (open: final count) |
+| Simulated matches played | 347,900 by 6 Dec 06:20, on six laptops; four field plans settled overnight (22 to 25) |
 | Map shapes tested | 37 families, including the two real 40-outpost maps from the practice day |
 | Rival seats rebuilt from a recording | 12, ten of them within 15% of their real score |
 | Simulator against the real server | 16,395 recorded sales: 97.2% predicted exactly, 99.9% within one unit |
 | Live bot against our previous one | reaches the top 3 in 44.5% of games against 23.8%, a gain of 20.7 points (range 17.2 to 24.3) over 1,024 paired games |
 | Time to settle a question | about 25 minutes for 1,000 paired games |
 | Bot decision time against network time | 0.27 ms against 173 ms median |
-| Best moment for the last bid | (open: plan 23, tonight) |
-| Value of each change tested tonight | (open: plans 24 to 26) |
+| Best moment for the last bid | a 150 ms lead gains 15.4 top-3 points against the strongest field but loses 5.9 against the game-15 rival replicas, so no single lead wins everywhere; to be re-measured on the real server's round trips (plans 23, 25) |
+| Value of each change tested tonight | renew a contract one tick early +3.1 top-3 points (range 1.2 to 5.1); rating price +0.8 and second-outpost bid +0.8 (not decided); opening-stock cap -0.1; supplier tip -7.2 (rejected); 825 paired games each (plan 24). Combined bot: (open: plan 26) |
 
 ## What makes it more than a contest bot
 
