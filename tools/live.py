@@ -6,6 +6,9 @@
     ./live.sh remote     a primary you cannot reach (a MacBook left at home): it waits for the URL and key, which
                          ./live.sh standby sends it through GitHub, encrypted for that computer only
     ./live.sh pause      stop the primary's bot from anywhere (./live.sh reset lets it play again)
+    ./live.sh restart    the remote primary restarts with the latest code from GitHub
+    ./live.sh status     what the primary last said, its heartbeat, any takeover
+    ./live.sh install    (Mac) run ./live.sh remote as a login agent: restarts on crash and after a reboot
     ./live.sh reset      hand back to the primary after a takeover (run it once the standby is stopped)
 
 The first run asks for the server URL and the team key and keeps them in .env (never committed, mode 600).
@@ -38,10 +41,11 @@ import urllib.request
 ROOT = Path(__file__).resolve().parent.parent
 ENV = ROOT / ".env"
 PREFIX = os.environ.get("LIVE_PREFIX", "live")  # tests use another prefix
-PRIMARY, TAKEOVER, CONFIG, PUBKEY, STATUS = (f"refs/heads/{PREFIX}/{name}" for name in
-                                              ("primary", "takeover", "config", "pubkey", "status"))
+PRIMARY, TAKEOVER, CONFIG, PUBKEY, STATUS, RESTART = (f"refs/heads/{PREFIX}/{name}" for name in
+                                                       ("primary", "takeover", "config", "pubkey", "status", "restart"))
 KEY = ROOT / ".live-key.pem"  # the remote primary's private key; never leaves that computer (gitignored)
-RECONFIGURE = "reconfigure"
+RECONFIGURE, RESTARTING = "reconfigure", 75  # 75: live.sh (or launchd) starts it again with the latest code
+RETRY = 30  # a remote primary retries settings that did not work (server not up yet) every 30 s
 BEAT, FENCE, STALE, GRACE, POLL = 10, 45, 60, 15, 5
 HOST = re.sub(r"[^a-z0-9-]+", "-", socket.gethostname().lower()).strip("-")[:30] or "computer"
 GIT_ENV = os.environ | {"GIT_TERMINAL_PROMPT": "0"}
@@ -65,7 +69,7 @@ def git(*args, data=None, timeout=15):
 
 def remote():
     """{ref: sha} of the two coordination branches; raises when GitHub cannot be reached."""
-    out = git("ls-remote", "origin", PRIMARY, TAKEOVER, CONFIG, PUBKEY, STATUS)
+    out = git("ls-remote", "origin", PRIMARY, TAKEOVER, CONFIG, PUBKEY, STATUS, RESTART)
     return {line.split()[1]: line.split()[0] for line in out.splitlines() if line.strip()}
 
 
@@ -132,6 +136,20 @@ def server_reachable(url):
     return True
 
 
+def latency(url, tries=10):
+    """Round trips to the game server from here: (median ms, worst ms), or None when it does not answer."""
+    times = []
+    for _ in range(tries):
+        start = time.monotonic()
+        if server_reachable(url.rstrip("/") + "/game/state"):
+            times.append((time.monotonic() - start) * 1000)
+        time.sleep(.2)
+    if not times:
+        return None
+    times.sort()
+    return round(times[len(times) // 2]), round(times[-1])
+
+
 def check():
     """Configuration plus two read requests with the key (bot.main --check); plays nothing."""
     if os.environ.get("LIVE_COMMAND"):
@@ -184,6 +202,9 @@ def primary(url, settings_from=None):
         while True:
             try:
                 refs = remote()
+                if settings_from and settings_from.restart_asked(refs):
+                    bot.stop()
+                    return RESTARTING
                 if settings_from and settings_from.poll(refs):
                     bot.stop()
                     return RECONFIGURE
@@ -229,7 +250,13 @@ class Settings:
     """The URL and key a standby sent this computer through live/config, encrypted with its public key."""
 
     def __init__(self):
-        self.sha, self.values = None, None
+        self.sha, self.values, self.restart = None, None, False
+
+    def restart_asked(self, refs):
+        """True once ./live.sh restart has been run after this process started."""
+        if self.restart is False:
+            self.restart = refs.get(RESTART)  # the request that may have started this process
+        return refs.get(RESTART) != self.restart
 
     def poll(self, refs):
         """True when live/config holds settings different from the ones in use (they are then in self.values)."""
@@ -267,18 +294,38 @@ def keypair():
 
 
 def remote_primary():
-    """Primary that gets the URL and key from ./live.sh standby (through GitHub), checks them and plays."""
-    pub, settings_in, published, fresh = keypair(), Settings(), False, False
+    """Primary that gets the URL and key from ./live.sh standby (through GitHub), checks them and plays.
+
+    Settings that do not work yet (server not up, check failing) are tried again every 30 s until new ones
+    arrive; while the standby plays, the primary waits as usual. ./live.sh restart makes it exit with 75 so
+    live.sh (or the Mac's launch agent) starts it again with the latest code."""
+    pub, settings_in, published, fresh, retry_at, last = keypair(), Settings(), False, False, None, ""
     awake()
-    say(f"Remote primary on {HOST}: waiting for the URL and key from ./live.sh standby. Ctrl+C to stop.")
+    say(f"Remote primary on {HOST}: waiting for the URL and key from ./live.sh standby.")
+
+    def tell(text):
+        nonlocal last
+        if text != last:
+            last = text
+            report(text)
+
     while True:
         if not fresh:
             try:
                 if not published:
                     mark(PUBKEY, f"pubkey {HOST}\n\n{pub}")
                     published = True
-                    report("Waiting for the game URL and key from ./live.sh standby.")
-                if not settings_in.poll(remote()):
+                refs = remote()
+                if settings_in.restart_asked(refs):
+                    report("Restart asked: starting again with the latest code.")
+                    return RESTARTING
+                if settings_in.poll(refs):
+                    retry_at = None
+                elif retry_at and time.monotonic() >= retry_at:
+                    retry_at = None
+                else:
+                    if settings_in.values is None:
+                        tell("Waiting for the game URL and key from ./live.sh standby.")
                     time.sleep(POLL)
                     continue
             except NET_ERRORS:
@@ -292,17 +339,25 @@ def remote_primary():
             git("pull", "-q", "--ff-only", timeout=60)  # the latest bot, as the standby got when it started
         except NET_ERRORS:
             say("Could not update the code; carrying on with this copy.")
-        if not server_reachable(url):
-            report(f"Got the settings, but {url} does not answer from here: not playing (the standby will).")
+        ping = latency(url)
+        if ping is None:
+            tell(f"Got the settings, but {url} does not answer from here: trying again every {RETRY} s "
+                 "(the standby plays meanwhile if it can).")
+            retry_at = time.monotonic() + RETRY
             continue
         if not check():
-            report("Got the settings, but the check with them failed: not playing (the standby will).")
+            tell(f"Got the settings, but the check with them failed: trying again every {RETRY} s "
+                 "(the standby plays meanwhile if it can).")
+            retry_at = time.monotonic() + RETRY
             continue
-        report(f"Got the settings for {url} and checked them: playing.")
+        tell(f"Settings for {url} checked (ping {ping[0]} ms, worst {ping[1]} ms): playing.")
         status = primary(url, settings_in)
+        if status == RESTARTING:
+            report("Restart asked: starting again with the latest code.")
+            return status
         if status != RECONFIGURE:
             return status
-        report("New settings arrived: restarting the bot with them.")
+        tell("New settings arrived: restarting the bot with them.")
         fresh = True
 
 
@@ -334,6 +389,9 @@ def standby(url):
         send_settings(url, refs)
     except NET_ERRORS:
         say("Could not send the settings to the remote primary.")
+    ping = latency(url, 5)
+    say(f"Ping from here to the game server: {ping[0]} ms, worst {ping[1]} ms." if ping else
+        "The game server does not answer from here right now.")
     say(f"Standby on {HOST}: plays only if the primary is silent for {STALE} s. Ctrl+C to stop.")
     seen, since, blind, handover, alive = None, time.monotonic(), False, False, False
     news, said = refs.get(STATUS), ""
@@ -400,6 +458,7 @@ def standby(url):
 
 
 def interrupt(*_):
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)  # a second TERM (launchd, uv forwarding it) must not cut the handover
     raise KeyboardInterrupt
 
 
@@ -413,6 +472,17 @@ def main():
         except subprocess.CalledProcessError:
             pass  # nothing to clear
         return say("Takeover cleared: the primary resumes within 10 s.")
+    if mode == "restart":
+        mark(RESTART, f"restart {HOST} {int(time.time())}")
+        return say("Asked the remote primary to restart with the latest code (within 10 s; its bot pauses ~30 s).")
+    if mode == "status":
+        refs = remote()
+        for ref, label in ((STATUS, "Primary says"), (PRIMARY, "Heartbeat"), (TAKEOVER, "Takeover")):
+            text = message(ref) if ref in refs else "-"
+            if text.startswith("alive"):
+                text += f" (last beat {int(time.time()) - int(text.split()[-1])} s ago)"
+            print(f"{label}: {text}")
+        return 0
     if mode == "pause":
         mark(TAKEOVER, f"pause {HOST} {int(time.time())}")
         return say("Paused: the primary stops its bot within 10 s. ./live.sh reset lets it play again.")

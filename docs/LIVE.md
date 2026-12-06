@@ -16,13 +16,19 @@ The first start on each computer asks for the game server URL and the team key a
 
 ## Primary left at home (remote)
 
-When the primary stays somewhere you cannot reach (no SSH, no Tailscale), start it before you leave, without any URL or key:
+When the primary stays somewhere you cannot reach, set it up once before you leave (Mac):
 
-    cd hackitall-i-sap-2026 && ./live.sh remote
+    cd ~/hackitall-i-sap-2026 && git pull && ./live.sh install
 
-It makes its own key pair (`.live-key.pem`, never leaves that computer), publishes the public half on `live/pubkey` and waits. At the venue, `./live.sh standby` on the laptop asks for the URL and key as usual and sends them on `live/config`, encrypted so only the remote primary can read them. The primary updates its code, checks the URL and key, and plays; its news shows on the standby as "Primary says: …" (also on `live/status`). If it cannot reach the game server from home or the check fails, it says so and does not play, and the standby takes over after 60 s. Starting the standby again with the same settings does not restart the primary's bot; different settings restart it with the new ones.
+It runs `./live.sh remote` in the background as a login agent: it restarts after a crash and after a reboot (once the Mac is logged in), keeps the Mac awake, and logs to `logs/live.log` (`./live.sh logs`). On Linux, run `./live.sh remote` in a terminal; it restarts itself the same way. `./live.sh uninstall` removes the agent.
 
-`./live.sh pause` (from any clone) stops the primary's bot; `./live.sh reset` lets it play again.
+It makes its own key pair (`.live-key.pem`, never leaves that computer), publishes the public half on `live/pubkey` and waits. At the venue, `./live.sh standby` on the laptop asks for the URL and key as usual and sends them on `live/config`, encrypted so only the remote primary can read them. The primary updates its code, measures its ping to the game server, checks the URL and key, and plays. If the server does not answer yet or the check fails, it says so and tries the same settings again every 30 s; meanwhile the standby plays if it can. Its news shows on the standby as "Primary says: …" (and on `live/status`). Starting the standby again with the same settings does not restart the primary's bot; different settings restart it with the new ones.
+
+From any clone:
+
+- `./live.sh status`: what the primary last said, how old its heartbeat is, any takeover.
+- `./live.sh restart`: the primary restarts with the latest code on GitHub (its bot pauses about 30 s).
+- `./live.sh pause`: the primary stops its bot; `./live.sh reset` lets it play again.
 
 ## What happens
 
@@ -41,4 +47,4 @@ It makes its own key pair (`.live-key.pem`, never leaves that computer), publish
 
 ## Rehearsal
 
-To try the whole path on a practice server without showing the contest bot, start the remote primary with the decoy (`LIVE_BOT_CONFIG=config/trial/decoy.toml ./live.sh remote`) and give the standby a practice URL and a practice key no other bot is using. Afterwards: Ctrl+C on both, `rm .env` on the standby laptop, and start the primary again without the variable.
+Our practice arena (the organisers' game server with our house bots) can be opened for a rehearsal through a public test URL, with a venue-like delay in front of it (60–400 ms per trip, 1% dropped and 1% timed-out requests). Give the standby that URL and a free demo seat's key; the remote primary switches to it, and a cup is started from the server. Before the contest, stop the standby, `rm .env`, and start it again with the contest URL and key: the primary switches to those. To rehearse without the contest bot, start the primary with `LIVE_BOT_CONFIG=config/trial/decoy.toml`.
