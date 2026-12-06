@@ -9,10 +9,11 @@ last. The second outpost: from 45% of the lots, any lot of 110+ customers, up to
 Selling: about 0.50 R from tick 12 (higher on the first short-shelf ticks), rising to 0.567 R by tick 400.
 Contracts of 50 ticks, each cancelled one tick before its end.
 """
-from .p_common_field import FieldBot
+from .p_common_field import POLL, FieldBot
 
 
 class Policy(FieldBot):
+    timers = POLL
     knots = ((0, .502), (.2, .502), (.5, .535), (.8, .567), (1, .567))
     cancel_before_end = True
 

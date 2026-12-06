@@ -209,3 +209,140 @@ effect is an estimate from the recordings.
 
 Already in Steroizi or measured: the two cheapest suppliers with renewal one tick before the end (the "renew"
 variant, +3.1 in plan 25), and sizing contracts to demand so the shelf never empties.
+
+## Field
+
+Every other seat of the five games: the Greek seats (α, αZ, β, γ, κ, λ, π, φ, ω), the game 7 house bots (Nutmeg,
+Clove, Sumac, Fennel, Anise, Cardamom, Mace), the anonymous Bot 1-8 of game 13 and the teams that appear in
+several games (Stefan, Erikobot, Echipa 13/14, Sniper, Byte M3 Pro, Octabot, Wildcard, Moto1). The shared code is
+`sim/policies/p_common_field.py`: Diana 1's supply routine with a per-bot price path (knots of share of the
+game against share of R, read from revenue / units) and a per-bot auction. Same seat names often ran different
+code in different games, so a few seats have a per-game replica.
+
+### Groups and decoded rules
+
+Times are before the lot closes. Snapshots are published every 250 ms, so a bid inside the last 250 ms is seen by
+nobody until the result.
+
+| group | seats | replica | auction | selling |
+|---|---|---|---|---|
+| Fixed one-shot | π, Mace, Bot 3 | rival_p_pi | 70,000 at 0.33 s on a 165+ customer lot once the standing bid reaches 40k (or late); second outpost 21,000 | flat 0.515 R, 0.555 R late, then the optimum |
+| Fixed one-shot | γ, Fennel, Bot 2 | rival_p_gamma | 35,750 at 0.97 s from 42% of the lots, then 25,700 from 65% | flat 0.53 R, 0.58 R late |
+| Fixed one-shot | φ, Bot 5 | rival_p_phi | 76,000 at 1.47 s on the first two-zone lot; second outpost 2,880 | flat 0.495 R, 0.513 R from mid-game, 0.60 R at the end |
+| Ladder | ω, Bot 4 (Bot 6, Bot 7) | rival_p_omega (bot6, bot7) | opens 200, answers every bid 1.5 x up to 65,000 (55,000; 38,457); second outpost up to 50% of what is left | flat 0.515-0.53 R, 0.805 R in the last 10% |
+| Whale | α (κ, β) | rival_p_alpha (kappa, beta) | prime two-zone lots: opens 4.5-5% of cash, answers 1.45-1.55 x up to 85% of cash (κ 77%, β 65%); second outpost in the last 20% of lots | 0.467 R rising to the optimum; contracts cancelled one tick before the end |
+| Escalator | Nutmeg, Clove (Anise) | rival_p_nutmeg (anise) | opens 50, answers 1.22-1.36 x until 2.5 s on 230+ customer two-zone lots, up to 50% of cash; Anise adds 75,422 at 0.34 s | 0.50 R rising to 0.567 R |
+| Per-customer quote | Sumac, Bot 8; αZ; Byte M3 Pro | rival_p_sumac; rival_p_alphaz; rival_p_byte | one bid of 220-315 per expected customer (Byte at 0.30 s, αZ at 1.96 s, Sumac at 1-2 s) | 0.48-0.53 R rising to 0.62-0.66 R |
+| Small sniper | λ, Cardamom, Bot 1 | rival_p_lambda | standing bid + 1 at 0.97 s, then 1.1-1.4 x at 0.45 and 0.23 s, up to 180 per customer | 0.45 R mid-game, after a 0.70 R start |
+| Unseen sniper | Stefan 1/2/3 | rival_p_stefan | 74-82% of cash at 0.06 s on a 250+ customer two-zone lot; second outpost 60-78% of what is left | 0.47 R rising to 0.63 R |
+| Unseen sniper | Erikobot-1/2 | rival_p_erikobot | 2 at 0.75 s, then 3-30% over the standing bid at 0.17 s, up to 75% of cash | 0.44 R until tick 200, then up to 0.63 R |
+| Unseen sniper | Octabot, Octabot 3/4 | rival_p_octabot (octabot_g7) | 18-46% of cash at 0.72 s, then 45-48% at 0.12 s (90-93% in game 7) | flat 0.583 R, 0.65 R at the end |
+| Mixed | Echipa 13 (game 17) | rival_p_echipa | opens 50 on quiet lots; 1.26 x ladder on two-zone lots up to 72% of cash, 26% over at 0.46 s | 0.45-0.50 R, 0.63 R late |
+| Mixed | Echipa 14 | rival_p_echipa14 | opens 50; 10-25% over on single-zone lots at 0.2 s, up to 6% of cash | as Echipa 13 |
+| Mixed | Sniper (games 17, 20) | rival_p_sniper | opens 32% of cash on a 200+ customer two-zone lot, 1.1-1.2 x until 8.8 s, 15-50% over at 0.4 s, up to 57% of cash | 0.47 R, 0.62 R late |
+| Mixed | Wildcard1/2 | rival_p_wildcard | one bid on about one lot in three at 0.3-0.6 s: 36-89% of cash, then 10-50% | 0.50 R rising to 0.645 R |
+| Mixed | Moto1 (game 7) | rival_p_moto | 800 over the standing bid at 2.5 s, up to 51% of cash | 0.60-0.66 R |
+| Absent | Stefan 1-3 (game 17), Sniper and Echipa 14 (game 12) | rival_p_absent | never bids | never trades |
+
+Left to the replay tool's fillers, because their seats are weak or their recorded behaviour was not worth a
+replica: Q Jumper and Rival Leader in every game, Sniper and Echipa 13/14 in game 7, Echipa 13 in game 12, and
+Echipa 13 in games 13 and 20 (mapped to `parallel_fallback`, which fits better than `rival_p_echipa` there).
+
+### Fit
+
+Recorded score against the simulated mean over 3 seeds, with the recorded lot order and the full pool (the
+Winners replicas included). Of the 26 seats that recorded 1.5M or more, 17 land within ±15%.
+
+| game | seat | replica | recorded | simulated | Δ |
+|---|---|---|---|---|---|
+| 17 | α | rival_p_alpha | 2,518,464 | 2,091,439 | -17% |
+| 17 | ω | rival_p_omega | 2,176,650 | 2,239,572 | +3% |
+| 17 | Echipa 13 | rival_p_echipa | 2,283,991 | 2,280,436 | -0% |
+| 17 | Erikobot-2 | rival_p_erikobot | 2,125,730 | 1,953,792 | -8% |
+| 17 | Sniper | rival_p_sniper | 1,999,980 | 2,044,218 | +2% |
+| 17 | λ | rival_p_lambda | 1,865,354 | 1,224,329 | -34% |
+| 17 | Wildcard2 | rival_p_wildcard | 1,857,962 | 1,272,773 | -31% |
+| 17 | Wildcard1 | rival_p_wildcard | 1,840,022 | 1,675,718 | -9% |
+| 17 | Echipa 14 | rival_p_echipa14 | 1,714,927 | 1,722,954 | +0% |
+| 17 | π | rival_p_pi | 1,629,039 | 2,056,188 | +26% |
+| 17 | Byte M3 Pro | rival_p_byte | 1,131,196 | 952,866 | -16% |
+| 17 | γ | rival_p_gamma | 1,048,945 | 1,501,385 | +43% |
+| 17 | Erikobot-1 | rival_p_erikobot | 818,543 | 1,949,889 | +138% |
+| 17 | Stefan 1-3 | rival_p_absent | 100,000 | 100,000 | +0% |
+| 20 | αZ | rival_p_alphaz | 1,784,134 | 1,794,973 | +1% |
+| 20 | Stefan 1 | rival_p_stefan | 1,714,802 | 1,696,031 | -1% |
+| 20 | β | rival_p_beta | 1,704,884 | 1,455,567 | -15% |
+| 20 | π | rival_p_pi | 1,693,121 | 1,942,294 | +15% |
+| 20 | Erikobot-1 | rival_p_erikobot | 1,527,236 | 1,070,984 | -30% |
+| 20 | Sniper | rival_p_sniper | 1,496,924 | 1,495,031 | -0% |
+| 20 | Erikobot-2 | rival_p_erikobot | 1,425,374 | 1,660,671 | +17% |
+| 20 | Stefan 3 | rival_p_stefan | 1,424,105 | 1,817,265 | +28% |
+| 20 | λ | rival_p_lambda | 1,330,869 | 1,142,041 | -14% |
+| 20 | Echipa 14 | rival_p_echipa14 | 1,283,214 | 1,196,380 | -7% |
+| 20 | Wildcard2 | rival_p_wildcard | 1,245,834 | 1,124,266 | -10% |
+| 20 | Stefan 2 | rival_p_stefan | 1,228,221 | 969,963 | -21% |
+| 20 | γ | rival_p_gamma | 1,076,641 | 1,123,697 | +4% |
+| 20 | φ | rival_p_phi | 952,808 | 1,112,403 | +17% |
+| 20 | κ | rival_p_kappa | 631,434 | 901,282 | +43% |
+| 20 | Echipa 13 | parallel_fallback | 593,084 | 962,648 | +62% |
+| 13 | Stefan 1 | rival_p_stefan | 1,529,364 | 1,481,144 | -3% |
+| 13 | Bot 2 | rival_p_gamma | 1,401,414 | 1,356,268 | -3% |
+| 13 | Stefan 2 | rival_p_stefan | 1,395,370 | 1,457,208 | +4% |
+| 13 | Erikobot-2 | rival_p_erikobot | 1,358,551 | 1,793,013 | +32% |
+| 13 | Bot 1 | rival_p_lambda | 1,229,364 | 1,325,709 | +8% |
+| 13 | Echipa 14 | rival_p_echipa14 | 1,097,828 | 1,341,098 | +22% |
+| 13 | Byte M3 Pro | rival_p_byte | 1,024,010 | 1,020,803 | -0% |
+| 13 | Bot 5 | rival_p_phi | 1,006,007 | 1,467,023 | +46% |
+| 13 | Byte M3 Pro 2 | rival_p_byte | 1,001,544 | 1,212,917 | +21% |
+| 13 | Bot 4 | rival_p_omega | 967,758 | 1,045,183 | +8% |
+| 13 | Bot 8 | rival_p_sumac | 960,007 | 1,375,888 | +43% |
+| 13 | Erikobot-1 | rival_p_erikobot | 827,359 | 1,721,801 | +108% |
+| 13 | Echipa 13 | parallel_fallback | 826,159 | 435,291 | -47% |
+| 13 | Bot 3 | rival_p_pi | 773,512 | 1,498,118 | +94% |
+| 13 | Bot 6 | rival_p_bot6 | 72,262 | 990,434 | +1271% |
+| 13 | Bot 7 | rival_p_bot7 | 19,463 | 83,601 | +330% |
+| 7 | Nutmeg House | rival_p_nutmeg | 2,530,504 | 2,330,436 | -8% |
+| 7 | Clove House | rival_p_nutmeg | 2,201,259 | 2,002,340 | -9% |
+| 7 | Stefan 1 | rival_p_stefan | 1,997,842 | 2,227,585 | +11% |
+| 7 | Byte M3 Pro | rival_p_byte | 1,743,864 | 1,617,188 | -7% |
+| 7 | Sumac House | rival_p_sumac | 1,707,251 | 2,034,868 | +19% |
+| 7 | Fennel House | rival_p_gamma | 1,576,010 | 1,250,182 | -21% |
+| 7 | Anise House | rival_p_anise | 1,408,158 | 2,094,731 | +49% |
+| 7 | Octabot | rival_p_octabot_g7 | 1,374,081 | 1,787,771 | +30% |
+| 7 | Moto1 | rival_p_moto | 1,299,779 | 2,223,145 | +71% |
+| 7 | Cardamom House | rival_p_lambda | 1,296,789 | 1,438,683 | +11% |
+| 7 | Mace House | rival_p_pi | 973,488 | 2,287,983 | +135% |
+| 7 | Stefan 2 | rival_p_stefan | 743,536 | 1,781,612 | +140% |
+| 12 | Stefan 1 | rival_p_stefan | 1,950,846 | 2,106,479 | +8% |
+| 12 | Byte M3 Pro | rival_p_byte | 1,839,688 | 1,706,706 | -7% |
+| 12 | Octabot 4 | rival_p_octabot | 1,683,295 | 2,574,124 | +53% |
+| 12 | Octabot 3 | rival_p_octabot | 1,644,139 | 2,417,469 | +47% |
+| 12 | Stefan 2 | rival_p_stefan | 1,429,089 | 1,664,105 | +16% |
+| 12 | Byte M3 Pro 2 | rival_p_byte | 1,062,186 | 1,634,539 | +54% |
+| 12 | Sniper | rival_p_absent | 115,111 | 100,000 | -13% |
+| 12 | Echipa 14 | rival_p_absent | 24,280 | 100,000 | +312% |
+
+Where the fit is loose:
+
+- The weak seats that won only one outpost or bought late (Erikobot-1 in games 13 and 17, Bot 3, Bot 6, Mace,
+  Stefan 2 in game 7) win a second outpost in the simulator. This is because the simulator's fillers bid less
+  than the recorded field. Those replicas are stronger than the real seats, which errs on the safe side for our bot.
+- Octabot and Byte M3 Pro 2 in game 12 are about 50% too strong. Their outposts are cheap and their flat price
+  earns a high rating against the fillers. Lowering the snipe did not change the score.
+- λ and Wildcard2 in game 17 are about 30% too weak. Their recorded cheap lots (147 and 519)
+  are not repeated in the simulator.
+
+### What threatens our bot
+
+1. **Unseen last-moment snipes.** Stefan bids 74-82% of its cash at 0.06 s and Erikobot bids 3-30% over at 0.17 s.
+   Octabot bids at 0.12 s. A standing bid that looks safe at the last snapshot is not safe, so our big-lot bid
+   has to be the price we are willing to pay, not "high + a little".
+2. **Fixed big bids and whale caps on the prime lot.** Several seats hold fixed bids: 70,000 at 0.33 s, 75,422
+   at 0.34 s and 76,000 at 1.47 s. The whales answer every bid up to 77-85% of their cash. Two or three of these
+   in one game put the best two-zone lot at 70-90k.
+3. **Escalators.** Nutmeg and Clove lift two-zone lots to about 50k by 2.5 s before close. Bidding early on
+   those lots only feeds them.
+4. **Cheap early single-zone lots.** The small snipers (λ, Cardamom, Bot 1) take them for a few hundred. λ won
+   lots for 147 and 519 and still scored 1.87M.
+5. **Opportunity.** Many late lots go uncontested and are won for 50, 740, 785 or 2,880. A cheap second outpost
+   late in the auction is often free.

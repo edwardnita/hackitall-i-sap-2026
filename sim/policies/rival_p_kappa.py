@@ -8,7 +8,6 @@ class Policy(Whale):
     knots = ((0, .494), (.3, .51), (.6, .545), (.8, .562), (.9, .579))
     prime = 0                       # every lot it considers, but only two-zone ones (see bid)
     first_open, first_mult, first_cap = (.038, .042), (1.3, 1.5), .77
-    token = 0
     second_from, second_open, second_mult, second_cap = 0, (.038, .042), (1.3, 1.5), .77
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):

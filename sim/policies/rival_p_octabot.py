@@ -14,6 +14,7 @@ class Policy(FieldBot):
     timers = (720, 210, 120)
     flat = True
     knots = ((0, .583), (.89, .583), (.9, .62), (.95, .648))
+    snipe = (.45, .48)
 
     def bid(self, rid, remaining, progress, owned, cash, high, cust, multi):
         if remaining not in self.timers or not self.once(rid, remaining):
@@ -27,7 +28,7 @@ class Policy(FieldBot):
         if remaining == 720:
             amount = cash * self.rng.uniform(.18, .46)
         elif remaining == 120:
-            amount = cash * self.rng.uniform(.45, .48)
+            amount = cash * self.rng.uniform(*self.snipe)
         else:
             return None
         return int(amount) if amount > high else None

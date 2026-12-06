@@ -14,7 +14,11 @@ Selling and supply are the Diana 1 routine (rival_diana1.Tracker). What changes 
 from .common import quote
 from .rival_diana1 import Tracker
 
-__all__ = ["FieldBot"]
+__all__ = ["FieldBot", "POLL"]
+
+# Every poll slot of a 10 s lot. A bid refused by the 500 ms cooldown is only retried if the bot is called again,
+# and the simulator calls it only on a changed snapshot or a timer; the recorded ladders answer every ~0.53 s.
+POLL = tuple(range(250, 10000, 250))
 
 
 class FieldBot(Tracker):
@@ -73,7 +77,9 @@ class FieldBot(Tracker):
         return remaining == ms and self.once(rid, ("at", ms))
 
     def ladder(self, rid, remaining, high, cap, mult=(1.5, 1.5), opening=0, stop=0):
-        """Open with `opening` on the first call of the lot, then answer every rival bid with mult x high, up to `cap`,
+        """Ladder bots set `timers = POLL` so that a bid refused by the cooldown is retried on the next poll.
+
+        Open with `opening` on the first call of the lot, then answer every rival bid with mult x high, up to `cap`,
         while more than `stop` ms remain."""
         if opening and self.once(rid, "open"):
             if high < opening <= cap:

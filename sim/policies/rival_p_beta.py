@@ -7,7 +7,6 @@ from .rival_p_alpha import Policy as Whale
 class Policy(Whale):
     knots = ((0, .494), (.3, .51), (.6, .545), (.8, .562), (.9, .579))
     prime = .9
-    token = 0
     first_mult, first_cap = (1.26, 1.5), .65
     second_from, second_mult, second_cap, second_min_cust = .75, (1.26, 1.5), .30, 130
 
