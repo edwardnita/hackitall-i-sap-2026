@@ -1005,6 +1005,28 @@
       "seconds": 0.6,
       "rank": 3,
       "outposts": 2
+    },
+    "team_petru5-steroizi-renew-rating-margin|0dbe519c0ea2833cd51a40977232e57950c504dad3796e335f0f52a2d35b0f56": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.18,
+      "max_ms": 0.3,
+      "errors": 0,
+      "calls": 3229,
+      "seconds": 0.48,
+      "rank": 1,
+      "outposts": 2
+    },
+    "team_petru5-steroizi-renew-rating-nomap|45fd7c4f78b71aed11a406c830df632b2fa7dd31d92dd37ffb286cf60e118212": {
+      "ok": true,
+      "reason": "",
+      "p99_ms": 0.2,
+      "max_ms": 0.5,
+      "errors": 0,
+      "calls": 3322,
+      "seconds": 0.53,
+      "rank": 3,
+      "outposts": 2
     }
   }
 }
