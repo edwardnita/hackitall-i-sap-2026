@@ -1,0 +1,19 @@
+{
+  "seed": "spice-field-2026-12-06-map-and-margin",
+  "end": "2026-12-06T20:00:00+02:00",
+  "target_pairs": 1020,
+  "latency": "venue_spiky",
+  "mixes": ["strongest", "challenger_copies", "practice_hard"],
+  "maps": {"practice": 140, "trial_forty": 140, "default_like": 20, "high_overlap": 20, "scarce_supply": 20},
+  "ticks": [500],
+  "lot_seconds": [9, 10, 10, 10, 11],
+  "challengers": {
+    "team_petru5-steroizi-renew-rating": {"team": "team_petru5-steroizi-renew-rating"},
+    "live_nomap": {"team": "team_petru5-steroizi-renew-rating-nomap"},
+    "live_margin": {"team": "team_petru5-steroizi-renew-rating-margin"},
+    "live_venue": {"team": "team_petru5-steroizi-renew-rating", "latency": "venue"},
+    "margin_venue": {"team": "team_petru5-steroizi-renew-rating-margin", "latency": "venue"},
+    "live_nolatency": {"team": "team_petru5-steroizi-renew-rating", "latency": null},
+    "margin_nolatency": {"team": "team_petru5-steroizi-renew-rating-margin", "latency": null}
+  }
+}
